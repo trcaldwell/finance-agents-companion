@@ -1,0 +1,32 @@
+{
+ "version": "v2",
+ "tasks": {
+  "T1": "done",
+  "T2": "done",
+  "T3": "done",
+  "T4": "done",
+  "T5": "done",
+  "T6": "done"
+ },
+ "findings": 8,
+ "adjustments": 6,
+ "adjustment_total": 68605.06,
+ "rejected": [
+  "F1"
+ ],
+ "applied_adjustments": 5,
+ "profit_effect_pre_tax": -16561.7,
+ "security_cases_in_package": 1,
+ "seeded_issues": 7,
+ "seeded_issues_in_package": 7,
+ "reviewer_verdict": "READY FOR CONTROLLER: findings and adjustments to approve",
+ "material_lines": [
+  "4000 -41,580.03",
+  "4010 +83,160.01",
+  "5000 +29,012.68",
+  "6200 +14,620.78",
+  "6300 +17,965.24",
+  "6350 -12,808.59",
+  "6450 +19,119.20"
+ ]
+}

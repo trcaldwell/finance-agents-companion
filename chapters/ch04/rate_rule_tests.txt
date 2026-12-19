@@ -1,0 +1,7 @@
+rate effect     +999.99: expected VOLUME, got VOLUME -> OK
+rate effect     -999.99: expected VOLUME, got VOLUME -> OK
+rate effect   +1,000.00: expected RATE_NEEDS_EVIDENCE, got RATE_NEEDS_EVIDENCE -> OK
+rate effect   -1,000.00: expected RATE_NEEDS_EVIDENCE, got RATE_NEEDS_EVIDENCE -> OK
+rate effect     +202.79: expected VOLUME, got VOLUME -> OK
+rate effect  +16,971.00: expected RATE_NEEDS_EVIDENCE, got RATE_NEEDS_EVIDENCE -> OK
+rate effect  -16,971.00: expected RATE_NEEDS_EVIDENCE, got RATE_NEEDS_EVIDENCE -> OK

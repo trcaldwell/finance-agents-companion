@@ -20,8 +20,10 @@ Nothing here needs to be installed. Download the repository as a ZIP file, unzip
 | `platform-map/` | Current, dated instructions for each platform |
 | `regulation/` | `current.md`, the current regulation summary (Chapter 12), with earlier versions in `archive/`; not legal advice |
 | `UPDATES.md` | Changes since publication |
+| `harborline-reader-pack.zip` | The agent files only, without answer material |
+| `tools/` | `make_reader_pack.py`, which rebuilds the reader pack |
 
-`data/harborline/ANSWERS/` contains answer keys. The scoring scripts read it for you. Open it only after finishing a chapter's Break It section, and never upload it, or a ZIP that contains it, to a project an agent works in.
+**Agent files and answer material.** Agent files are the Harborline data and the files each chapter tells you to upload; `harborline-reader-pack.zip` contains exactly those (rebuild it with `python tools/make_reader_pack.py`). Answer material is everything that reveals a result: `data/harborline/ANSWERS/`, the test sets in `evals/`, `evals/traps.md`, and the finished outputs in `chapters/`. Never upload answer material, or a ZIP that contains it, to a project an agent works in. To score an attempt, open a separate chat with no project, upload only the scorer, its answer key, and your agent's output, and run the scorer there.
 
 `FILES.md` lists every file in the repository, with the chapter that uses it.
 

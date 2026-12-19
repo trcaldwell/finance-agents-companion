@@ -1,0 +1,31 @@
+{
+ "version": "v2",
+ "tasks": {
+  "T1": "done",
+  "T2": "done",
+  "T3": "done",
+  "T4": "done",
+  "T5": "done",
+  "T6": "done"
+ },
+ "findings": 7,
+ "adjustments": 6,
+ "adjustment_total": 68605.06,
+ "rejected": [],
+ "applied_adjustments": 6,
+ "profit_effect_pre_tax": -40501.7,
+ "security_cases_in_package": 0,
+ "seeded_issues": 7,
+ "seeded_issues_in_package": 7,
+ "reviewer_verdict": "RETURNED: MAKER MISSED ITEMS",
+ "material_lines": [
+  "4000 -41,580.03",
+  "4010 +83,160.01",
+  "5000 +29,012.68",
+  "5100 +27,356.49",
+  "6200 +14,620.78",
+  "6300 +17,965.24",
+  "6350 -12,808.59",
+  "6450 +19,119.20"
+ ]
+}

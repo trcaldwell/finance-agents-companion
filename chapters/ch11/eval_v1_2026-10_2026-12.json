@@ -7,6 +7,9 @@
  "missed": 147,
  "correct exception": 1,
  "accuracy_pct": 68.8,
+ "amount_rule_violations": 0,
+ "id_and_amount_correct": 324,
+ "id_and_amount_accuracy_pct": 68.8,
  "false_positive_rate_pct": 0.0,
  "exception_rate_pct": 31.4,
  "wrong_match_amount": 0.0

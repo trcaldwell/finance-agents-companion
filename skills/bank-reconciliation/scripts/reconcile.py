@@ -25,6 +25,8 @@ cash = gl[(gl.account == 1000) & (gl.source != "OPENING")].copy()
 cash["amount"] = (cash.debit - cash.credit).round(2)
 cash["gl_id"] = cash.line_id
 bank["amount"] = bank.amount.round(2)
+bank = bank.sort_values(["date", "bank_txn_id"], kind="stable").reset_index(drop=True)   # statement order: the running balance depends on it
+cash = cash.sort_values(["date", "line_id"], kind="stable").reset_index(drop=True)      # ledger order: no result may depend on file order
 # outstanding items from the prior year-end reconciliation are part of the ledger side
 opening = os.path.join(DATA, "bank_rec_2025-12_outstanding.csv")
 if os.path.exists(opening) and VERSION.startswith("v2"):
@@ -32,6 +34,10 @@ if os.path.exists(opening) and VERSION.startswith("v2"):
     o = o.assign(account=1000, source="PRIOR_YEAR_REC", party="", doc_ref="FY2025 rec", line_id=range(-1, -len(o) - 1, -1))
     cash = pd.concat([cash, o[["date", "description", "amount", "source", "party", "doc_ref", "line_id", "account"]]], ignore_index=True)
 cash["match"] = None; bank["match"] = None; bank["rule"] = None
+# amounts compared in integer cents, normalized when read (both sides)
+cash["cents"] = (cash.amount * 100).round().astype("int64"); bank["cents"] = (bank.amount * 100).round().astype("int64")
+STRICT = VERSION == "v2.1"
+held = set()   # v2.1: bank lines with two or more valid candidates at any rule; never offered to a later rule
 aliases = pd.read_csv(ALIASES) if (VERSION.startswith("v2") and os.path.exists(ALIASES)) else pd.DataFrame(columns=["bank_descriptor", "vendor_name"])
 alias = dict(zip(aliases.bank_descriptor, aliases.vendor_name))
 mid = [0]
@@ -42,7 +48,8 @@ def link(b_idx, g_idx, rule):
     cash.loc[g_idx, "match"] = mid[0]
 
 def open_gl(): return cash[cash.match.isna()]
-def open_bank(): return bank[bank.match.isna()]
+def open_bank(): return bank[bank.match.isna() & ~bank.index.isin(held)]
+def hold(b_idx): held.add(b_idx); bank.loc[b_idx, "rule"] = "held: more than one valid candidate"
 
 if VERSION.startswith("v1"):
     tol = 0.01 if VERSION == "v1-forced" else 0.0
@@ -61,7 +68,8 @@ else:
     for b in open_bank()[open_bank().description.str.startswith("CHECK")].itertuples():
         no = b.description.split()[-1]
         cand = open_gl()[open_gl().description == f"Check #{no}"]
-        cand = cand[cand.amount == b.amount]
+        cand = cand[cand.cents == b.cents] if STRICT else cand[cand.amount == b.amount]
+        if STRICT and len(cand) > 1: hold(b.Index); continue
         if len(cand): link(b.Index, cand.index[0], "check number")
     # 2. vendor ACH batches: one bank debit = all ledger payments to that vendor within the 2 prior days
     for b in open_bank()[open_bank().description.str.startswith("ACH DEBIT")].itertuples():
@@ -69,8 +77,12 @@ else:
         vendor = alias.get(desc)
         if not vendor: continue
         cand = open_gl()[(open_gl().party == vendor) & (open_gl().date <= b.date) & (open_gl().date >= b.date - timedelta(days=2))]
-        groups = [grp for d, grp in cand.groupby("date") if round(grp.amount.sum(), 2) == b.amount]
-        if VERSION == "v2.1" and len(groups) > 1: continue      # more than one qualifying group: leave for review
+        if STRICT:
+            cand = cand[cand.cents < 0]                          # payments only: same sign as the debit
+            groups = [grp for d, grp in cand.groupby("date") if int(grp.cents.sum()) == int(b.cents)]
+            if len(groups) > 1: hold(b.Index); continue          # more than one qualifying group: leave for review
+        else:
+            groups = [grp for d, grp in cand.groupby("date") if round(grp.amount.sum(), 2) == b.amount]
         if groups: link(b.Index, groups[0].index, f"ACH batch ({len(groups[0])} ledger lines)")
     # 3. lockbox and card deposits: one bank credit = all ledger receipts of that type on one day (0-2 days earlier)
     kinds = {"LOCKBOX DEPOSIT": lambda g: g.party.ne("harborline.com web orders") & g.description.eq("Customer receipt"),
@@ -79,6 +91,11 @@ else:
         for b in open_bank()[open_bank().description.str.startswith(prefix)].itertuples():
             cand = open_gl()[(open_gl().amount > 0) & (open_gl().date <= b.date) & (open_gl().date >= b.date - timedelta(days=4))]
             cand = cand[sel(cand)]
+            if STRICT:
+                groups = [grp for d, grp in cand.groupby("date") if int(grp.cents.sum()) == int(b.cents)]
+                if len(groups) > 1: hold(b.Index); continue      # two days with the same total: leave for review
+                if groups: link(b.Index, groups[0].index, f"deposit ({len(groups[0])} receipts)")
+                continue
             for d, grp in sorted(cand.groupby("date"), key=lambda x: x[0], reverse=True):
                 if round(grp.amount.sum(), 2) == b.amount:
                     link(b.Index, grp.index, f"deposit ({len(grp)} receipts)"); break
@@ -95,13 +112,16 @@ else:
         cand = open_gl()[(open_gl().description == "Bank analysis fee") & (open_gl().amount == b.amount) &
                          (open_gl().date >= b.date) & (open_gl().date <= b.date + timedelta(days=40))]
         if len(cand): link(b.Index, cand.index[0], "bank fee (recorded later)")
-    # 6. exact one-to-one, nearest date within 5 days
+    # 6. exact one-to-one within 5 days. v2: nearest date first. v2.1: exactly one candidate, otherwise held for review.
     for b in open_bank().itertuples():
-        cand = open_gl()[(open_gl().amount == b.amount) & ((open_gl().date - b.date).abs() <= timedelta(days=5))]
+        if STRICT:
+            cand = open_gl()[(open_gl().cents == b.cents) & ((open_gl().date - b.date).abs() <= timedelta(days=5))]
+        else:
+            cand = open_gl()[(open_gl().amount == b.amount) & ((open_gl().date - b.date).abs() <= timedelta(days=5))]
         if VERSION == "v2.1" and b.description.startswith("ACH DEBIT"):
             # v2.1 (Chapter 11 red team): a supplier debit matches only a payment to the supplier its descriptor is approved for
             cand = cand[cand.party == alias.get(b.description.replace("ACH DEBIT ", ""), "__no approved alias__")]
-            if len(cand) > 1: continue                          # more than one candidate: leave for review
+        if STRICT and len(cand) > 1: hold(b.Index); continue    # more than one candidate: leave for review
         if len(cand):
             c = cand.iloc[(cand.date - b.date).abs().argsort()].iloc[0]
             link(b.Index, c.name, "exact amount")
@@ -140,8 +160,8 @@ for month in MONTHS:
                      n_ledger_items=len(gl_open), n_bank_items=len(bk_open)))
 pd.DataFrame(recs).to_csv(os.path.join(OUT, f"reconciliations_{VERSION}.csv"), index=False)
 pd.DataFrame(items).to_csv(os.path.join(OUT, f"reconciling_items_{VERSION}.csv"), index=False)
-bank.to_csv(os.path.join(OUT, f"bank_matched_{VERSION}.csv"), index=False)
-cash.drop(columns=["gl_id"]).to_csv(os.path.join(OUT, f"ledger_matched_{VERSION}.csv"), index=False)
+bank.drop(columns=["cents"]).to_csv(os.path.join(OUT, f"bank_matched_{VERSION}.csv"), index=False)
+cash.drop(columns=["gl_id", "cents"]).to_csv(os.path.join(OUT, f"ledger_matched_{VERSION}.csv"), index=False)
 yr = bank[bank.date.dt.strftime("%Y-%m").isin(MONTHS)]
 print(f"{VERSION}: Q bank lines {len(yr)}, matched {yr.match.notna().sum()} ({yr.match.notna().mean()*100:.1f}%)")
 print(pd.DataFrame(recs).to_string(index=False))

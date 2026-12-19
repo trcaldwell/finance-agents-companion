@@ -1,0 +1,6 @@
+Reconciler v2.1 run time, matching script only (reconcile.py: loads the year, matches every 2026 line, builds the Oct-Dec reconciliations)
+Machine: 2-core cloud sandbox, Python 3.13.18, measured 2026-12-19
+run 1: 6.3 s
+run 2: 6.3 s
+run 3: 6.3 s
+Not measured: preflight, FX check, the model's summary, upload/download, and the reviewer's time.

@@ -2,6 +2,7 @@
  "backtest_naive_overdue,payday_timing": {
   "receipts_mape": 16.666237264398966,
   "payments_mape": 23.756761484505045,
+  "weeks_excluded_from_mape": 0,
   "receipts_bias": 0.28012027819487634,
   "payments_bias": -4.145870248519704,
   "week13_ending_fc": 5656327.68,
@@ -13,6 +14,7 @@
  "backtest_payday_timing": {
   "receipts_mape": 9.576109475801545,
   "payments_mape": 23.756761484505045,
+  "weeks_excluded_from_mape": 0,
   "receipts_bias": 0.28012027819487634,
   "payments_bias": -4.145870248519704,
   "week13_ending_fc": 5656327.68,
@@ -24,6 +26,7 @@
  "backtest_base": {
   "receipts_mape": 9.576109475801545,
   "payments_mape": 11.678043839070572,
+  "weeks_excluded_from_mape": 0,
   "receipts_bias": 0.28012027819487634,
   "payments_bias": -4.145870248519704,
   "week13_ending_fc": 5656327.68,
@@ -35,6 +38,7 @@
  "backtest_double_count": {
   "receipts_mape": 9.576109475801545,
   "payments_mape": 29.03253516861123,
+  "weeks_excluded_from_mape": 0,
   "receipts_bias": 0.28012027819487634,
   "payments_bias": 13.974146819756998,
   "week13_ending_fc": 3894684.61,
@@ -46,6 +50,7 @@
  "backtest_holdout_2026-06-30": {
   "receipts_mape": 18.595527642937252,
   "payments_mape": 12.820752872395069,
+  "weeks_excluded_from_mape": 0,
   "receipts_bias": -2.0435269266928007,
   "payments_bias": 9.30350104883462,
   "week13_ending_fc": 4008568.31,
@@ -76,10 +81,10 @@
   "minimum": 5234378.21
  },
  "scenario_downside_inconsistent": {
-  "receipts": 8002937.780000001,
+  "receipts": 8002937.790000002,
   "payments": -9319017.9,
-  "week13": 4244044.77,
-  "minimum": 4244044.77
+  "week13": 4244044.78,
+  "minimum": 4244044.78
  },
  "forward": {
   "opening": 5291585.32,

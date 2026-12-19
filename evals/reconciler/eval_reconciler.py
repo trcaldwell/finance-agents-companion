@@ -4,7 +4,11 @@ A bank line is scored:
   correct match      - matched to exactly the ledger lines the answer key says it cleared
   wrong match        - matched, but to a different set of ledger lines (a false positive: the dangerous error)
   missed             - left unmatched although the answer key has ledger lines for it (a false negative: extra work)
-  correct exception  - left unmatched and the answer key has no ledger line for it in the period (e.g. an unrecorded fee)"""
+  correct exception  - left unmatched and the answer key has no ledger line for it in the period (e.g. an unrecorded fee)
+Two measures are reported separately:
+  ID-based decision accuracy  - (correct match + correct exception) / bank lines: right ledger lines, or rightly left open
+  amount-rule violations      - matches whose ledger lines don't sum to the bank amount to the cent (a breach of the
+                                charter, whether or not the IDs are right); and the joint measure, ID-correct AND exact."""
 import sys, re, json, pandas as pd
 RUN, V = sys.argv[1], sys.argv[2]
 FROM = sys.argv[sys.argv.index("--from") + 1] if "--from" in sys.argv else "2026-10-01"
@@ -30,6 +34,8 @@ def truth_lines(ref, bdate):
     refs = ref.split(";")
     return set(cash[cash.doc_ref.isin(refs)].line_id)
 lm_by_match = lm.groupby("match").line_id.apply(set).to_dict()
+lm_sum = (lm.groupby("match").amount.sum().round(2) if "amount" in lm.columns else pd.Series(dtype=float)).to_dict()
+bm_sum = bm.groupby("match").amount.sum().round(2).to_dict()     # a match can hold several bank lines (payroll: wage + fee)
 t = truth[(truth.date >= FROM) & (truth.date <= TO)].merge(bm[["bank_txn_id", "match", "rule"]], on="bank_txn_id", how="left")
 rows = []
 for r in t.itertuples():
@@ -44,11 +50,15 @@ for r in t.itertuples():
     elif got: res = "wrong match"
     elif want: res = "missed"
     else: res = "correct exception"
-    rows.append(dict(bank_txn_id=r.bank_txn_id, date=r.date, description=r.description, amount=r.amount, result=res, rule=r.rule, n_truth=len(want), n_got=len(got)))
+    exact = None if pd.isna(r.match) else (round(abs(lm_sum[r.match] - bm_sum[r.match]), 2) < 0.005 if r.match in lm_sum else not str(r.rule).startswith("within"))
+    rows.append(dict(bank_txn_id=r.bank_txn_id, date=r.date, description=r.description, amount=r.amount, result=res, rule=r.rule, n_truth=len(want), n_got=len(got), amount_exact=exact))
 out = pd.DataFrame(rows); out.to_csv(f"eval_{V}_{FROM[:7]}_{TO[:7]}.csv", index=False)
 c = out.result.value_counts().to_dict(); n = len(out)
 m = dict(version=V, period=f"{FROM} to {TO}", bank_lines=n, **{k: int(c.get(k, 0)) for k in ["correct match", "wrong match", "missed", "correct exception"]})
-m["accuracy_pct"] = round((m["correct match"] + m["correct exception"]) / n * 100, 1)
+m["accuracy_pct"] = round((m["correct match"] + m["correct exception"]) / n * 100, 1)   # ID-based decision accuracy
+m["amount_rule_violations"] = int((out.amount_exact == False).sum())
+m["id_and_amount_correct"] = int(((out.result == "correct match") & (out.amount_exact == True)).sum() + m["correct exception"])
+m["id_and_amount_accuracy_pct"] = round(m["id_and_amount_correct"] / n * 100, 1)
 m["false_positive_rate_pct"] = round(m["wrong match"] / max(1, m["correct match"] + m["wrong match"]) * 100, 2)
 m["exception_rate_pct"] = round((m["missed"] + m["correct exception"]) / n * 100, 1)
 m["wrong_match_amount"] = round(float(out[out.result == "wrong match"].amount.abs().sum()), 2)

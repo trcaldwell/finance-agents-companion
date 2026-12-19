@@ -1,0 +1,8 @@
+A two dates, same total: expected held, got held -> OK
+B two debits, same day (1): expected [4], got [4] -> OK
+B two debits, same day (2): expected [5], got [5] -> OK
+C same amount on the GBP account: expected open, got open -> OK
+D descriptor without approved alias: expected open, got open -> OK
+E same check number on two accounts: expected [8], got [8] -> OK
+F two deposits, one group: one matched to [10], the other open; got [[10], 'open'] -> OK
+Permutation of both input files (Harborline Q4): reconciliations identical = True; bank lines matched 470 vs 470 -> OK

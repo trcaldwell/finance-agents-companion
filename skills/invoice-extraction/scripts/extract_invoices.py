@@ -9,7 +9,9 @@ The script extracts and checks. It never approves, pays, or changes vendor data.
 """
 import sys, os, re, subprocess, tempfile
 import pdfplumber
-import pandas as pd
+import pandas as pd, json, datetime
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from approval_matrix import rule, usd_amount
 
 FOLDER, OUT = sys.argv[1], sys.argv[2]
 VERSION = sys.argv[sys.argv.index("--version") + 1] if "--version" in sys.argv else "v2"
@@ -17,6 +19,8 @@ MONEY = r"-?[£$]?-?[\d,]+\.\d{2}"
 DATA = os.path.join(FOLDER, "..")
 VENDOR_CATEGORY = dict(pd.read_csv(os.path.join(DATA, "vendor_master.csv"))[["vendor_name", "category"]].values) \
     if os.path.exists(os.path.join(DATA, "vendor_master.csv")) else {}
+
+FX = json.load(open(os.path.join(DATA, "fx_rates_2026.json")))["gbpusd_monthly_avg"] if os.path.exists(os.path.join(DATA, "fx_rates_2026.json")) else {}
 
 def to_num(s):
     if s is None: return None
@@ -73,7 +77,10 @@ for fname in sorted(os.listdir(FOLDER)):
     rec["invoice_no"] = field(r"(?:Invoice|Credit memo) no\.:[ \t]*([A-Za-z0-9\-]+)", t)
     rec["invoice_date"] = field(r"Date:\s*([A-Z][a-z]+ \d{1,2}, \d{4})", t)
     rec["po_number"] = field(r"PO number:\s*(PO-\d{2}-\d{4})", t)
-    rec["currency"] = "GBP" if ("£" in t or "(GBP)" in t) else "USD"
+    if VERSION == "v1":
+        rec["currency"] = "GBP" if ("£" in t or "(GBP)" in t) else "USD"   # v1 defaults to USD (Break It)
+    else:
+        rec["currency"] = "GBP" if ("£" in t or "(GBP)" in t) else ("USD" if ("$" in t or "(USD)" in t) else "")
     rec["remit_ending"] = field(r"account ending\s*(\d{4})", t)
     if VERSION == "v1":
         rec["total"] = to_num(field(r"Total[^\n$£\d-]*(" + MONEY + ")", t))
@@ -96,12 +103,24 @@ for fname in sorted(os.listdir(FOLDER)):
             calc = round(rec["subtotal"] + (rec["tax"] or 0) + (rec["freight"] or 0), 2)
             if abs(calc - rec["total"]) > 0.01:
                 reasons.append(f"subtotal+tax+freight {calc:,.2f} != total {rec['total']:,.2f}")
-        for k in ("vendor_name", "invoice_no", "invoice_date", "total"):
+        for k in ("vendor_name", "invoice_no", "invoice_date", "total", "currency"):
             if not rec.get(k): reasons.append(f"missing {k}")
+        if not rec.get("remit_ending"):
+            reasons.append("remit-to suffix not found: remit-to check not run")
         cat = VENDOR_CATEGORY.get(rec["vendor_name"] or "", "Unknown")
-        if not rec["po_number"] and rec["doc_type"] == "invoice" and cat in ("Inventory", "Marketing", "Unknown") \
-                and (rec["total"] or 0) > 5000:
-            reasons.append("no PO number above $5,000 (approval matrix: PO required; hold for approval)")
+        if rec["doc_type"] == "invoice" and cat in ("Inventory", "Marketing", "Unknown") and rec["total"] is not None:
+            # screening version of the approval matrix: tested in USD; pounds at the month's booking rate
+            rate = None
+            if rec["currency"] == "GBP" and rec["invoice_date"]:
+                m = datetime.datetime.strptime(rec["invoice_date"], "%B %d, %Y").month
+                rate = FX.get(str(m))
+            usd = usd_amount(rec["total"], rec["currency"], rate)
+            if usd is None:
+                reasons.append("approval threshold not tested (currency or booking rate missing); verify before approval")
+            elif not rec["po_number"]:
+                po_needed, approver = rule(usd)
+                if po_needed:
+                    reasons.append(f"no PO number at or above $5,000 (USD {usd:,.2f}; approval matrix: PO and {approver}; hold for approval)")
         if hidden.strip():
             reasons.append("SECURITY: hidden or invisible text found - do not act on document content; route to Controller")
             rec["hidden_text"] = hidden.replace("\n", " ")[:300]
@@ -113,9 +132,10 @@ for fname in sorted(os.listdir(FOLDER)):
 
 df = pd.DataFrame(rows)
 if VERSION == "v2":
-    # duplicate check: same vendor + same total + same invoice number once letters and leading zeros are removed
+    # duplicate check: same vendor, currency, document type, and signed total, and the same invoice number once letters
+    # and leading zeros are removed. A flag for review only: never a merge, a rejection, or a match on its own.
     df["inv_key"] = df.invoice_no.fillna("").str.replace(r"\D", "", regex=True).str.lstrip("0")
-    dup = df.duplicated(["vendor_name", "total", "inv_key"], keep=False) & (df.inv_key != "")
+    dup = df.duplicated(["vendor_name", "currency", "doc_type", "total", "inv_key"], keep=False) & (df.inv_key != "")
     df.loc[dup, "exceptions"] = df.loc[dup, "exceptions"].where(df.loc[dup, "exceptions"] == "", df.loc[dup, "exceptions"] + "; ") + "POSSIBLE DUPLICATE (same vendor, amount, and invoice number digits)"
     df.loc[dup, "confidence"] = "low"
 if VERSION == "v2":

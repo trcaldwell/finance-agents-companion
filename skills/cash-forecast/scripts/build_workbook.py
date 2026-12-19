@@ -43,6 +43,7 @@ def main(data, asof, out, paste=False):
     inp("As-of date", A.to_pydatetime(), "Forecast starts the next day", DATE)
     inp("Opening bank balance", float(opening), "Bank of America statement balance at as-of date", MONEY)
     inp("Covenant: minimum month-end cash", 1500000.0, "C2 term loan s.6.2", MONEY)
+    inp("Covenant screen: warning level", 2000000.0, "Charter escalation: tell the CFO at or below this month-end balance", MONEY)
     inp("Scenario", "Base", "Choose Base, Downside or Late dealers", approve=True)
     dv = DataValidation(type="list", formula1='"Base,Downside,Late dealers"'); I.add_data_validation(dv); dv.add(ref["Scenario"].split("!")[1].replace("$", ""))
     inp("Downside revenue factor", 0.85, "Downside = revenue 15% below base; applies to new sales and new purchases only", "0.00", approve=True)
@@ -154,11 +155,11 @@ def main(data, asof, out, paste=False):
     F.cell(chk + 2, 2, f'=COUNTIF(Schedule!$H$2:$H${last},0)')
     F.cell(chk + 3, 1, "Schedule total = Forecast total").font = BOLD
     F.cell(chk + 3, 2, f'=IF(ABS(SUM(Schedule!$I$2:$I${last})-SUM(B{net}:N{net}))<0.01,"OK","ERROR")')
-    r0 = chk + 5; F.cell(r0, 1, "Covenant test (C2 s.6.2): month-end balance").font = BOLD
+    r0 = chk + 5; F.cell(r0, 1, "Covenant screen, operating account only (C2 s.6.2): month-end balance. Covenant figure from all accounts: controller").font = BOLD
     for k, me in enumerate(pd.date_range(A + pd.Timedelta(days=1), A + pd.Timedelta(days=91), freq="ME")):
         r_ = r0 + 1 + k; F.cell(r_, 1, me.to_pydatetime()).number_format = DATE
         F.cell(r_, 2, f'={ref["Opening bank balance"]}+SUMIFS(Schedule!$I$2:$I${last},Schedule!$G$2:$G${last},"<="&A{r_},Schedule!$H$2:$H${last},">0")').number_format = MONEY
-        F.cell(r_, 3, f'=IF(B{r_}>={ref["Covenant: minimum month-end cash"]},"Above minimum","BELOW MINIMUM")')
+        F.cell(r_, 3, f'=IF(B{r_}<{ref["Covenant: minimum month-end cash"]},"SHORTFALL",IF(B{r_}<={ref["Covenant screen: warning level"]},"WARNING","Above warning level"))')
     F.column_dimensions["A"].width = 44
     for w in range(2, 15): F.column_dimensions[get_column_letter(w)].width = 14
     F.freeze_panes = "B4"

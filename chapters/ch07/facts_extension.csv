@@ -1,0 +1,2 @@
+id,ticker,metric,period,value,unit,source,gaap,table,line,column
+X1,UBER,revenue,FY2025,52017,USD m,UBER 10-K FY2025 (0001543151-26-000015),GAAP,Consolidated Statements of Operations,Revenue,Year ended December 31 2025

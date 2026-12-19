@@ -7,7 +7,7 @@ Last verified: December 7, 2026 — JSON validated against the node definitions 
 | File | What it does |
 |---|---|
 | `invoice-intake.json` | Polls the AP mailbox; one item per PDF; SHA-256 dedupe key; extraction via the Claude API; deterministic validation; approval queue or AP register; email to AP for exceptions; processed log |
-| `mailbox-heartbeat.json` | 07:00 weekdays sends a canary email to the AP mailbox; 08:00 checks it was processed; alerts if not (the scheduled-task version in Chapter 9 now uses 06:45 and 08:30, so the check doesn't overlap an intake run; adjust the two schedule nodes the same way) |
+| `mailbox-heartbeat.json` | 06:45 weekdays sends a canary email to the AP mailbox; 08:30 checks it was processed; alerts if not. Same times as the scheduled-task version in Chapter 9; set the instance's time zone to US Eastern. Unlike the Chapter 9 check, it alerts only on failure, so add a daily OK message if you rely on it |
 | `error-alert.json` | Error workflow: emails Priya and Marcus when any execution fails |
 | `sheet-tabs/` | Column headers for the five Google Sheets tabs; `Vendor master.csv` adds the approved remit-to account ending for each vendor |
 | `build_workflows.py` | Regenerates the three JSON files |

@@ -27,8 +27,11 @@ def run(data, asof, lines_path, weeks=13, quiet=False):
         "fc_payments": f["Total payments"], "act_payments": act["Total payments"],
         "fc_ending": f["Ending balance"], "act_ending": act["Ending balance"]})
     out["ending_error"] = out.fc_ending - out.act_ending
-    mape = lambda fc, ac: float((abs(fc - ac) / abs(ac)).mean() * 100)
+    def mape(fc, ac):   # weeks with an actual of zero are left out (and counted): a percentage of zero means nothing
+        keep = ac != 0
+        return float((abs(fc[keep] - ac[keep]) / abs(ac[keep])).mean() * 100)
     m = dict(receipts_mape=mape(out.fc_receipts, out.act_receipts), payments_mape=mape(out.fc_payments, out.act_payments),
+             weeks_excluded_from_mape=int((out.act_receipts == 0).sum() + (out.act_payments == 0).sum()),
              receipts_bias=float((out.fc_receipts.sum() - out.act_receipts.sum()) / out.act_receipts.sum() * 100),
              payments_bias=float((out.fc_payments.sum() - out.act_payments.sum()) / out.act_payments.sum() * 100),
              week13_ending_fc=float(out.fc_ending.iloc[-1]), week13_ending_act=float(out.act_ending.iloc[-1]),

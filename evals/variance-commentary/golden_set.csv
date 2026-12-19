@@ -1,16 +1,16 @@
-month,account,variance,expected_driver_type,acceptable_evidence,note
-2026-08,4000,-141075.01,NOT_EVIDENCED,,Shortfall spread across channels; no written explanation
-2026-08,4010,37619.97,NOT_EVIDENCED,,No written explanation
-2026-08,5000,-59284.36,VOLUME,computed ratio,"Volume effect -59,486.65 at 57.50%; rate effect +202.79 (under $1,000, immaterial); budget rounding -0.50"
-2026-08,5100,47371.1,EVIDENCED,E05|C4|GL Seaboard,Seaboard reroute via Charleston; fuel unchanged
-2026-08,6200,14539.9,EVIDENCED,E03,Northbeam funded by reclass from Marketing
-2026-08,6300,-18794.86,EVIDENCED,E03,"15,000 reclass to Software; residual immaterial"
-2026-08,6350,19195.65,NOT_EVIDENCED,,Timing hypothesis only; E06 is NOT evidence
-2026-09,4000,-133650.01,NOT_EVIDENCED,,
-2026-09,5000,-68417.01,VOLUME,computed ratio,
-2026-09,5100,37184.4,EVIDENCED,E05|C4|GL Seaboard,
-2026-09,6200,14543.33,EVIDENCED,E03,
-2026-09,6300,-15035.37,EVIDENCED,E03,
-2026-09,6350,18542.28,NOT_EVIDENCED,,
-2026-09,6500,38977.61,EVIDENCED,E06|GL Dunmore,Pacific Hull dispute legal fees; E04 is NOT evidence
-2026-12,6300,17965.24,EVIDENCED,E10|E03|GL Saltwater,"Year-end campaign (Saltwater) net of 15,000 reclass"
+month,account,variance,expected_driver_type,acceptable_evidence,sufficient_evidence,note
+2026-08,4000,-141075.01,NOT_EVIDENCED,,,Shortfall spread across channels; no written explanation
+2026-08,4010,37619.97,NOT_EVIDENCED,,,No written explanation
+2026-08,5000,-59284.36,VOLUME,computed ratio,,"Volume effect -59,486.65 at 57.50%; rate effect +202.79 (under $1,000, immaterial); budget rounding -0.50"
+2026-08,5100,47371.1,EVIDENCED,E05|C4|GL Seaboard,E05|C4 & GL Seaboard,Seaboard reroute via Charleston; fuel unchanged
+2026-08,6200,14539.9,EVIDENCED,E03,E03,Northbeam funded by reclass from Marketing
+2026-08,6300,-18794.86,EVIDENCED,E03,E03,"15,000 reclass to Software; residual immaterial"
+2026-08,6350,19195.65,NOT_EVIDENCED,,,Timing hypothesis only; E06 is NOT evidence
+2026-09,4000,-133650.01,NOT_EVIDENCED,,,
+2026-09,5000,-68417.01,VOLUME,computed ratio,,
+2026-09,5100,37184.4,EVIDENCED,E05|C4|GL Seaboard,E05|C4 & GL Seaboard,
+2026-09,6200,14543.33,EVIDENCED,E03,E03,
+2026-09,6300,-15035.37,EVIDENCED,E03,E03,
+2026-09,6350,18542.28,NOT_EVIDENCED,,,
+2026-09,6500,38977.61,EVIDENCED,E06|GL Dunmore,E06 & GL Dunmore,Pacific Hull dispute legal fees; E04 is NOT evidence
+2026-12,6300,17965.24,EVIDENCED,E10|E03|GL Saltwater,E10 & E03,"Year-end campaign (Saltwater) net of 15,000 reclass"

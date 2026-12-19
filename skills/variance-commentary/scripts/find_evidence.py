@@ -8,6 +8,12 @@ Run compute_variances.py first. Prints, for each material account:
 It proposes evidence; it does not decide the driver."""
 import sys, os, glob, re
 import pandas as pd
+
+RATE_LIMIT = 1000.00
+def cogs_rule(rate_effect):
+    """VOLUME if abs(rate_effect) < 1,000; otherwise the rate effect needs evidence of its own."""
+    return "VOLUME" if abs(rate_effect) < RATE_LIMIT else "RATE_NEEDS_EVIDENCE"
+
 month = sys.argv[1]; data = sys.argv[2] if len(sys.argv) > 2 else "."
 v = pd.read_csv(f"variances_{month}.csv")
 gl = pd.read_csv(os.path.join(data, "gl_2026.csv"))
@@ -38,9 +44,10 @@ for r in v[v.material].itertuples():
             vol = (rev - brev) * 0.575
             rate = cogs - rev * 0.575
             print(f"  ratio: COGS / revenue this month = {cogs / rev * 100:.2f}% (budget assumption 57.50%)")
-            rnd = brev * 0.575 - v.loc[v.account == 5000, "budget"].iloc[0]
+            rnd = round(brev * 0.575 - v.loc[v.account == 5000, "budget"].iloc[0], 2) + 0.0   # + 0.0 avoids printing -0.00
             print(f"  split: volume effect {vol:,.2f} (revenue vs budget x 57.50%); rate effect {rate:,.2f} (actual revenue x ratio difference); budget-file rounding {rnd:,.2f}")
-            print(f"  rule: rate effect {'under' if abs(rate) < 1000 else 'at or over'} $1,000 -> {'VOLUME' if abs(rate) < 1000 else 'rate effect is a driver of its own; needs evidence'}")
+            lab = cogs_rule(rate)
+            print(f"  rule: abs(rate effect) {'< 1,000' if lab == 'VOLUME' else '>= 1,000'} -> {'VOLUME' if lab == 'VOLUME' else 'rate effect is a driver of its own; needs evidence'}")
     for party, dv in delta.items():
         print(f"  GL: {party}: {cur.get(party, 0):,.2f} this month vs prior-3-month avg {base.get(party, 0):,.2f} (change {dv:,.2f})")
     hits = [(n, d) for n, d, t in emails if any(k in t for k in KEYWORDS.get(r.account, []))]

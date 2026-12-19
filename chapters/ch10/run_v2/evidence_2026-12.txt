@@ -13,7 +13,8 @@
 
 === 5000 Cost of Goods Sold: variance 29,012.68 (1.5%)
   ratio: COGS / revenue this month = 57.65% (budget assumption 57.50%)
-  split: volume effect 23,908.49 (revenue vs budget x 57.50%); rate effect 5,104.19 (actual revenue x ratio difference)
+  split: volume effect 23,908.49 (revenue vs budget x 57.50%); rate effect 5,104.19 (actual revenue x ratio difference); budget-file rounding 0.00
+  rule: abs(rate effect) >= 1,000 -> rate effect is a driver of its own; needs evidence
   emails mentioning keywords: none
 
 === 5100 Freight & Shipping: variance 27,356.49 (19.7%)

@@ -1,5 +1,7 @@
 # Harborline Supply Co. — FY2026 dataset
 
+**Dataset version 1.0** (first edition of the book).
+
 Harborline Supply Co. is a **fictional** US distributor of marine and outdoor equipment used throughout the book.
 All names, figures, and documents are invented. Any resemblance to real companies is coincidental.
 

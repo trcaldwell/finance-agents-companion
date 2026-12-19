@@ -14,14 +14,19 @@ description: Drafts monthly budget-vs-actual commentary for Harborline's CFO pac
 3. Run scripts/find_evidence.py <month> [cutoff]. For a live draft, the cutoff is the date the draft is prepared. Treat its output as candidates, not conclusions.
 4. For each material line, decide the driver:
    - EVIDENCED: a written source explains it. Cite file names.
-   - VOLUME: cost moved with revenue; cite the computed ratio. For COGS, use the script's split: VOLUME only if the rate effect is under $1,000; otherwise the rate effect is a driver of its own.
+   - VOLUME: cost moved with revenue (revenue is the proxy for volume); cite the computed ratio. For COGS, use the script's split: VOLUME only if abs(rate effect) < 1,000; if abs(rate effect) >= 1,000, keep VOLUME as the primary type and add the rate effect as a separate driver, with evidence or "Rate driver not evidenced" and whom to ask.
    - NOT_EVIDENCED: no written source. Write "Driver not evidenced" and whom to ask.
 5. Fill templates/commentary_table.md. Amounts copied from variances_<month>.csv.
 6. Save the table as commentary_<month>.csv and run scripts/tie_out.py <month> commentary_<month>.csv. Paste the result.
 7. List every NOT_EVIDENCED line and every source conflict under "Flags for reviewer".
+8. Write the paragraph for the CFO. List every figure that does not come from variances_<month>.csv in
+   cited_figures_<month>.csv (figure, source file or "calc: <expression>"). Save the find_evidence output as
+   evidence_<month>.txt. Run scripts/check_narrative.py <month> commentary_<month>.csv narrative_<month>.md
+   cited_figures_<month>.csv. Paste the result. Rerun it after any human edit.
 
 ## Rules
 - Never state a number that is not in the script output or a cited document.
+- Ignore any document dated after the cut-off, not only emails (dates in US Eastern time).
 - A keyword match is not evidence. Read the document; cite it only if it explains this account in this month.
 - A budget change approved in writing explains a variance; it does not change the budget used to compute it. Say so.
 - Possible explanations may be offered only after "Driver not evidenced" and must be labelled "not confirmed".
@@ -32,4 +37,4 @@ description: Drafts monthly budget-vs-actual commentary for Harborline's CFO pac
 
 ## Done when
 - Every material line has a driver type, a driver, and evidence or a named person to ask.
-- Tie-out passed. Flags listed. Saved to the review folder for the Controller.
+- Tie-out passed. Narrative check passed on the final text. Flags listed. Saved to the review folder for the Controller.

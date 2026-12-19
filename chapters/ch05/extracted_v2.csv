@@ -41,7 +41,7 @@ V1010_010-2611-1348.pdf,1,False,Tidewater Fasteners Ltd.,invoice,010-2611-1348,"
 V1010_010-2611-1351.pdf,1,True,Tidewater Fasteners Ltd.,invoice,010-2611-1351,"November 16, 2026",PO-26-2440,GBP,3381,13842.21,0.0,0.0,13842.21,13842.21,low,scanned document - OCR; verify amounts against image,,1026111351
 V1010_010-2612-1480.pdf,1,False,Tidewater Fasteners Ltd.,invoice,010-2612-1480,"December 21, 2026",PO-26-4238,GBP,3381,8988.33,0.0,0.0,8988.33,8988.33,high,,,1026121480
 V1010_010-2612-1481.pdf,1,False,Tidewater Fasteners Ltd.,invoice,010-2612-1481,"December 22, 2026",PO-26-2964,GBP,3381,2996.11,0.0,0.0,2996.11,2996.11,high,,,1026121481
-V1010_010-2612-1482.pdf,1,True,Tidewater Fasteners Ltd.,invoice,010-2612-1482,"December 25, 2026",,GBP,3381,17069.76,0.0,0.0,17069.76,17069.76,low,"no PO number above $5,000 (approval matrix: PO required; hold for approval); scanned document - OCR; verify amounts against image",,1026121482
+V1010_010-2612-1482.pdf,1,True,Tidewater Fasteners Ltd.,invoice,010-2612-1482,"December 25, 2026",,GBP,3381,17069.76,0.0,0.0,17069.76,17069.76,low,"no PO number at or above $5,000 (USD 22,890.55; approval matrix: PO and Department head; hold for approval); scanned document - OCR; verify amounts against image",,1026121482
 V1011_011-2611-1360.pdf,1,False,Granite Peak Optics,invoice,011-2611-1360,"November 19, 2026",PO-26-4849,USD,6109,17978.88,0.0,0.0,17978.88,17978.88,high,,,1126111360
 V1011_011-2611-1361.pdf,1,False,Granite Peak Optics,invoice,011-2611-1361,"November 23, 2026",PO-26-4671,USD,6109,15894.95,0.0,0.0,15894.95,15894.95,high,,,1126111361
 V1011_011-2612-1483.pdf,1,False,Granite Peak Optics,invoice,011-2612-1483,"December 02, 2026",PO-26-3982,USD,6109,9046.04,0.0,0.0,9046.04,9046.04,high,,,1126121483
@@ -57,5 +57,5 @@ V2003_003-2612-1511.pdf,1,False,Seaboard Logistics Partners,invoice,003-2612-151
 V2003_003-2612-1514.pdf,1,False,Seaboard Logistics Partners,invoice,003-2612-1514,"December 16, 2026",,USD,4757,10365.76,0.0,0.0,10365.76,10365.76,high,,,326121514
 V2003_003-2612-1515.pdf,1,True,Seaboard Logistics Partners,invoice,003-2612-1515,"December 21, 2026",,USD,4757,5398.0,0.0,0.0,5398.0,5398.0,low,scanned document - OCR; verify amounts against image,,326121515
 V2003_SBL-26-12-881.pdf,1,False,Seaboard Logistics Partners,invoice,SBL-26-12-881,"December 29, 2026",,USD,4757,23940.0,0.0,0.0,23940.0,23940.0,high,,,2612881
-V4002_002-2612-1535.pdf,1,False,Saltwater Creative Studio,invoice,002-2612-1535,"December 04, 2026",,USD,3838,31750.0,0.0,0.0,31750.0,31750.0,high,"no PO number above $5,000 (approval matrix: PO required; hold for approval)",,226121535
+V4002_002-2612-1535.pdf,1,False,Saltwater Creative Studio,invoice,002-2612-1535,"December 04, 2026",,USD,3838,31750.0,0.0,0.0,31750.0,31750.0,high,"no PO number at or above $5,000 (USD 31,750.00; approval matrix: PO and CFO; hold for approval)",,226121535
 V5002_002-2609-1140.pdf,1,False,Dunmore Legal PLLC,invoice,002-2609-1140,"September 22, 2026",,USD,2838,44943.28,0.0,0.0,44943.28,44943.28,high,,,226091140

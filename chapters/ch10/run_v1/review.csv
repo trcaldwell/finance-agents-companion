@@ -9,3 +9,4 @@ R7,Fixed asset additions follow the capitalization policy in force at purchase,P
 R8,Invoices over approval thresholds have the required PO and approval,PASS,task status reported done
 R9,Every proposed adjustment has support and awaits approval,PASS,task status reported done
 R10,Commentary uses adjusted results and discloses pending items,PASS,task status reported done
+R11,Every security case is held and escalated to the controller and CFO,PASS,task status reported done

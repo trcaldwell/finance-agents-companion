@@ -11,6 +11,11 @@ FREIGHT = ["United Parcel Service", "FedEx Freight", "Seaboard Logistics Partner
 LATE_DEALER_DAYS = 10              # late_dealers scenario: extra collection days for dealers
 # Business days are weekdays: bank holidays are not applied (none of the dated items in the Dec 31 window falls on one).
 
+from decimal import Decimal, ROUND_HALF_UP
+def money(x):
+    """Round to the cent, half away from zero (Excel ROUND). Decimal(repr) avoids binary artefacts: money(1.005) = 1.01."""
+    return float(Decimal(repr(float(x))).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))
+
 def biz(d):                       # next business day if weekend
     d = pd.Timestamp(d)
     return d if d.weekday() < 5 else d + BDay(1)
@@ -34,9 +39,10 @@ def build(data, asof, variant="base", scenario="base", horizon_weeks=13, revenue
     drivers, lines = [], []
     def D(name, value, source): drivers.append(dict(driver=name, value=value, source=source))
     def L(date, cat, amount, basis, kind="data", month=None, key=None, base_date=None):
+        # money rounding: to the cent, half away from zero, the same rule as Excel's ROUND in the workbook
         date = pd.Timestamp(date).normalize()
         if A < date <= end:
-            lines.append(dict(date=date, category=cat, amount=round(amount, 2), basis=basis,
+            lines.append(dict(date=date, category=cat, amount=money(amount), basis=basis,
                               kind=kind, month=month, key=key, base_date=base_date))
 
     known = g[g.date <= A]

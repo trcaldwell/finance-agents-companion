@@ -1,0 +1,8 @@
++1.005: engine +1.01, workbook ROUND +1.01 -> OK
+-1.005: engine -1.01, workbook ROUND -1.01 -> OK
++2.675: engine +2.68, workbook ROUND +2.68 -> OK
+-2.675: engine -2.68, workbook ROUND -2.68 -> OK
++0.125: engine +0.13, workbook ROUND +0.13 -> OK
++1234.565: engine +1234.57, workbook ROUND +1234.57 -> OK
+-0.005: engine -0.01, workbook ROUND -0.01 -> OK
+Python's built-in round(1.005, 2) = 1.0: why the engine doesn't use it

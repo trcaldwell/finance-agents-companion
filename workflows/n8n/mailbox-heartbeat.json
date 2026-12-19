@@ -7,13 +7,13 @@
           "interval": [
             {
               "field": "cronExpression",
-              "expression": "0 7 * * 1-5"
+              "expression": "45 6 * * 1-5"
             }
           ]
         }
       },
-      "id": "2c10b7a8-4221-5b58-aced-f70111c1b1cb",
-      "name": "Weekdays 07:00",
+      "id": "5b6ca2c3-6104-5f15-935d-25445613e882",
+      "name": "Weekdays 06:45",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
       "position": [
@@ -51,13 +51,13 @@
           "interval": [
             {
               "field": "cronExpression",
-              "expression": "0 8 * * 1-5"
+              "expression": "30 8 * * 1-5"
             }
           ]
         }
       },
-      "id": "103b3ab7-dc96-5c26-b884-9a1c0189b3e5",
-      "name": "Weekdays 08:00",
+      "id": "58117dc2-995f-53fd-941c-1f844cec4c6d",
+      "name": "Weekdays 08:30",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
       "position": [
@@ -149,7 +149,7 @@
         "toEmail": "priya.nair@harborline.example, tom.okafor@harborline.example",
         "subject": "HEARTBEAT FAILED: supplier mailbox not processed",
         "emailFormat": "text",
-        "text": "={{ $json.today }} was sent at 07:00 and has not been processed by 08:00. The connector may report no error. Check the AP inbox credentials in n8n and reprocess unread emails.",
+        "text": "={{ $json.today }} was sent at 06:45 and has not been processed by 08:30. The connector may report no error. Check the AP inbox credentials in n8n and reprocess unread emails.",
         "options": {}
       },
       "id": "47a75cd3-e661-5270-9d8b-dd76aa785e1e",
@@ -169,7 +169,7 @@
     }
   ],
   "connections": {
-    "Weekdays 07:00": {
+    "Weekdays 06:45": {
       "main": [
         [
           {
@@ -180,7 +180,7 @@
         ]
       ]
     },
-    "Weekdays 08:00": {
+    "Weekdays 08:30": {
       "main": [
         [
           {

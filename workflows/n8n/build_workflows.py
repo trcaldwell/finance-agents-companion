@@ -119,17 +119,17 @@ intake = {"name": "Harborline - Supplier invoice intake (Chapter 9)", "nodes": [
 next(n for n in intake["nodes"] if n["name"] == "Dedupe")["parameters"]["jsCode"] = DEDUPE.replace("$input.all()", "$('Hash attachment').all()")
 
 heartbeat = {"name": "Harborline - Mailbox heartbeat (Chapter 9)", "nodes": [
-    node("Weekdays 07:00", "n8n-nodes-base.scheduleTrigger", 1.2, [0, 100], {"rule": {"interval": [{"field": "cronExpression", "expression": "0 7 * * 1-5"}]}}),
+    node("Weekdays 06:45", "n8n-nodes-base.scheduleTrigger", 1.2, [0, 100], {"rule": {"interval": [{"field": "cronExpression", "expression": "45 6 * * 1-5"}]}}),
     email("Send canary", [220, 100], "ap@harborline.example", "=HARBORLINE CANARY {{ $now.toFormat('yyyy-MM-dd') }}", "Heartbeat test. No action needed."),
-    node("Weekdays 08:00", "n8n-nodes-base.scheduleTrigger", 1.2, [0, 360], {"rule": {"interval": [{"field": "cronExpression", "expression": "0 8 * * 1-5"}]}}),
+    node("Weekdays 08:30", "n8n-nodes-base.scheduleTrigger", 1.2, [0, 360], {"rule": {"interval": [{"field": "cronExpression", "expression": "30 8 * * 1-5"}]}}),
     sheet_read("Read mailbox log", [220, 360], "Mailbox log"),
     code("Canary seen today?", [440, 360], """const today = 'HARBORLINE CANARY ' + $now.toFormat('yyyy-MM-dd');
 const seen = $input.all().some(i => (i.json.subject || '') === today);
 return [{ json: { seen, today } }];"""),
     iff("Missing?", [660, 360], "={{ $json.seen }}", {"type": "boolean", "operation": "false", "singleValue": True}),
     email("Alert: mailbox silent", [880, 300], "priya.nair@harborline.example, tom.okafor@harborline.example", "HEARTBEAT FAILED: supplier mailbox not processed",
-          "={{ $json.today }} was sent at 07:00 and has not been processed by 08:00. The connector may report no error. Check the AP inbox credentials in n8n and reprocess unread emails."),
-], "connections": conn([("Weekdays 07:00", "Send canary", 0), ("Weekdays 08:00", "Read mailbox log", 0), ("Read mailbox log", "Canary seen today?", 0), ("Canary seen today?", "Missing?", 0), ("Missing?", "Alert: mailbox silent", 0)]),
+          "={{ $json.today }} was sent at 06:45 and has not been processed by 08:30. The connector may report no error. Check the AP inbox credentials in n8n and reprocess unread emails."),
+], "connections": conn([("Weekdays 06:45", "Send canary", 0), ("Weekdays 08:30", "Read mailbox log", 0), ("Read mailbox log", "Canary seen today?", 0), ("Canary seen today?", "Missing?", 0), ("Missing?", "Alert: mailbox silent", 0)]),
     "settings": {"executionOrder": "v1"}, "pinData": {}}
 
 error_wf = {"name": "Harborline - Workflow error alert (Chapter 9)", "nodes": [

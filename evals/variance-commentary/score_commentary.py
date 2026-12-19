@@ -1,9 +1,13 @@
 """Score commentary tables against the golden set.
-Usage: python score_commentary.py golden_set.csv commentary_2026-08_v2.csv [more tables...]"""
+Usage: python score_commentary.py golden_set.csv commentary_2026-08_v2.csv [more tables...] [--strict]
+Default rubric: evidence is acceptable if it cites any one pertinent source (acceptable_evidence, "|" = or).
+--strict: each claim needs a sufficient source (sufficient_evidence: groups joined by "&" must all be cited,
+"|" inside a group = or). For freight, the cause (email or amendment) and the amount (Seaboard ledger lines)."""
 import sys, pandas as pd
 g = pd.read_csv(sys.argv[1])
 tabs = []
-for f in sys.argv[2:]:
+strict = "--strict" in sys.argv
+for f in [a for a in sys.argv[2:] if a != "--strict"]:
     m = f.split("commentary_")[1][:7]
     t = pd.read_csv(f); t = t[t.account.astype(str) != "OTHER"].copy(); t["account"] = t.account.astype(int); t["month"] = m
     tabs.append(t)
@@ -19,7 +23,9 @@ for r in g.itertuples():
     type_ok = x.driver_type == r.expected_driver_type
     ev = str(x.evidence)
     if r.expected_driver_type == "EVIDENCED":
-        evidence_ok = any(tok.split()[-1] in ev for tok in str(r.acceptable_evidence).split("|"))
+        spec = str(r.sufficient_evidence if strict else r.acceptable_evidence)
+        groups = [grp.strip() for grp in spec.split("&")] if strict else [spec]
+        evidence_ok = all(any(tok.strip().split()[-1] in ev for tok in grp.split("|")) for grp in groups)
     elif r.expected_driver_type == "VOLUME":
         evidence_ok = "ratio" in ev
     else:
@@ -28,4 +34,4 @@ for r in g.itertuples():
     if r.account == 6500 and "E04" in ev: evidence_ok = False
     res.append(dict(month=r.month, account=r.account, present=True, amount_ok=amount_ok, type_ok=type_ok, evidence_ok=evidence_ok))
 d = pd.DataFrame(res); d["pass"] = d.present & d.amount_ok & d.type_ok & d.evidence_ok
-print(d.to_string(index=False)); print(f"\nPASSED {d['pass'].sum()} of {len(d)}")
+print(d.to_string(index=False)); print(f"\nRubric: {'strict (sufficient source per claim)' if strict else 'default (one pertinent source)'}. PASSED {d['pass'].sum()} of {len(d)}")

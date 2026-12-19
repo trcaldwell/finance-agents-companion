@@ -1,0 +1,7 @@
+[T1] Extractor: 60 documents, 14 in exception queue
+[T1] handoff check: PASS
+[T2] BoA December: difference 0.00, 9 ledger items, 1 bank items
+[T2] handoff check: difference 0.00 PASS; items over 30 days: 0
+[T5] second pass: controller rejected F1; reason kept in the close record; rejected entries excluded from the adjusted trial balance and the commentary
+[T5] 6 proposed adjustments, debits = credits (0.00 difference); applied to a copy of the trial balance, not posted
+[T6] material lines: 4000 Revenue - Marine -41,580.03, 4010 Revenue - Outdoor +83,160.01, 5000 Cost of Goods Sold +29,012.68, 6200 Software & Subscriptions +14,620.78, 6300 Marketing +17,965.24, 6350 Marketplace Fees -12,808.59, 6450 Office & Small Equipment +19,119.20

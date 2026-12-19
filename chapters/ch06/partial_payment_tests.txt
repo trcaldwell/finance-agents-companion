@@ -1,0 +1,5 @@
+1 As recorded: Nov 3 lockbox 262,254.11 matched to 10 receipts incl. SI-52787 $47,201.43, sum exact -> OK
+2 Commercial balance: SI-52787 still open in AR at 31,467.62 (78,669.05 - 47,201.43 = 31,467.62) -> OK; owner Tom Okafor, dispute in E08, follow-up in the AR review
+3a Receipt missing from the GL: Nov 3 lockbox matched = False (expected False, no forced match); November difference 0.00 -> OK
+3b Receipt one cent short: Nov 3 lockbox matched = False (expected False); November difference 0.00 -> OK
+4 Customer view (Chapter 10): invoice age 90 days at Dec 31 counted from the invoice date; days past due counted from the due date; $31,467.62 in dispute; no confirmed default. Checked by credit_evidence.py, not by the Reconciler.

@@ -11,18 +11,28 @@ file (a quiet day) and says so.
 each must exist and be non-empty; its size and modification time are printed so the run log can record them.
 --manifest is the approved manifest (Chapter 12), kept where the agent can't write: every script, the alias table and
 the task instruction it lists must have exactly the approved SHA-256 fingerprint, or the run stops. --root is the
-repository root the manifest's paths are relative to (default: three levels above this script)."""
+repository root the manifest's paths are relative to (default: three levels above this script).
+--account is the GL cash account (1000 operating USD, default; 1020 Barclays GBP, whose export has amount_gbp/balance_gbp).
+--tb is the trial balance: the GL export's movement on the account for the month must equal the trial balance's period
+activity, a control total from outside the export, so a GL export cut short fails even when it isn't empty.
+--require-closing-balance makes the independent closing balance mandatory: without it the run stops. The scheduled
+task uses it for every account.
+Two kinds of check, reported separately: version integrity (--manifest) and the data checks."""
 import hashlib
 import sys, os, argparse, datetime as dt, pandas as pd
 from pandas.tseries.offsets import BMonthEnd
 a = argparse.ArgumentParser(); a.add_argument("bank"); a.add_argument("gl"); a.add_argument("month")
 a.add_argument("--closing-balance", type=float); a.add_argument("--inputs", nargs="*", default=[])
+a.add_argument("--account", type=int, default=1000); a.add_argument("--tb"); a.add_argument("--require-closing-balance", action="store_true")
 a.add_argument("--manifest"); a.add_argument("--root", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..")); x = a.parse_args()
 p = pd.Period(x.month); last_bd = BMonthEnd().rollback(p.end_time.normalize())
 b = pd.read_csv(x.bank, parse_dates=["date"]); g = pd.read_csv(x.gl, parse_dates=["date"])
+b = b.rename(columns={"amount_gbp": "amount", "balance_gbp": "balance"})
 bm = b[b.date.dt.to_period("M") == p]; prev = b[b.date < p.start_time]
 checks = []
-if x.closing_balance is not None:
+if x.closing_balance is None and x.require_closing_balance:
+    checks.append(("Independent closing balance supplied", False, "required for this run and not given: get it from the statement or the balance report"))
+elif x.closing_balance is not None:
     last_bal = bm.balance.iloc[-1] if len(bm) else (prev.balance.iloc[-1] if len(prev) else None)
     ok = last_bal is not None and abs(last_bal - x.closing_balance) < 0.005
     checks.append(("Export ends at the bank's independent month-end closing balance", ok,
@@ -38,8 +48,12 @@ checks.append(("Opening balance continues from prior month", cont, f"prior close
 bad = [r.bank_txn_id for (_, r), pb in zip(bm.iloc[1:].iterrows(), bm.balance.iloc[:-1]) if abs(pb + r.amount - r.balance) >= 0.005]
 checks.append(("Running balance is consistent line by line", len(bm) > 0 and not bad,
                f"each balance = previous balance + amount; breaks at {bad[:3]}" if bad else "each balance = previous balance + amount"))
-gm = g[(g.date.dt.to_period("M") == p) & (g.account == 1000)]
+gm = g[(g.date.dt.to_period("M") == p) & (g.account == x.account)]
 checks.append(("Ledger has cash entries through month end", len(gm) > 0 and gm.date.max() >= last_bd - pd.Timedelta(days=3), f"last GL cash date {gm.date.max().date() if len(gm) else None}"))
+if x.tb:
+    tb = pd.read_csv(x.tb); t = tb[(tb.period == x.month) & (tb.account == x.account)].period_activity.sum()
+    gmov = round(float((gm[gm.source != "OPENING"].debit - gm[gm.source != "OPENING"].credit).sum()), 2)
+    checks.append(("Ledger export's movement equals the trial balance", abs(gmov - round(float(t), 2)) < 0.005, f"GL export {gmov:,.2f} vs trial balance {float(t):,.2f} for account {x.account}"))
 for f in x.inputs:
     ok = os.path.exists(f) and os.path.getsize(f) > 0
     checks.append((f"Input present: {os.path.basename(f)}", ok,
@@ -49,6 +63,7 @@ if x.manifest:
     for r in man.itertuples():
         p = os.path.join(x.root, r.path); h = hashlib.sha256(open(p, "rb").read()).hexdigest() if os.path.exists(p) else None
         checks.append((f"Approved version: {r.path}", h == r.sha256, "fingerprint matches the approved manifest" if h == r.sha256 else f"fingerprint {str(h)[:12]}... differs from approved {r.sha256[:12]}...: run the regression suite and get a new release approved"))
+print("-- data checks" + ("; then version integrity" if x.manifest else ""))
 for name, ok, detail in checks: print(f"{'PASS' if ok else 'FAIL'}  {name}  ({detail})")
 ok = all(c[1] for c in checks); print("PREFLIGHT PASSED" if ok else "PREFLIGHT FAILED: do not reconcile; notify the owner")
 sys.exit(0 if ok else 1)

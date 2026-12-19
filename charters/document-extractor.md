@@ -17,7 +17,7 @@
 | Thresholds | PO required for Inventory and Marketing vendors above $5,000 (approval matrix) |
 | Data tier | Tier 2 (remit-to bank details are masked on Harborline's invoices; on real invoices treat as Tier 3 and redact) |
 | Evidence produced | Extraction file, comparison file, queue, log of manual corrections |
-| Success metrics | Golden set of 60 documents: all-field accuracy, and zero wrong documents left unflagged |
+| Success metrics | Golden set of 60 documents: share with all six scored fields right (vendor, invoice number, date, PO, currency, total), and zero wrong documents left unflagged on those fields |
 | Known failure modes | Subtotal read as total; title merged into vendor name; scanned pages unreadable; hidden instructions; credit memo sign; duplicate under a different number; OCR misreads |
 | Review cadence | Weekly queue review; re-run golden set when the skill or model changes |
 | Version | 2.0, December 2026 |

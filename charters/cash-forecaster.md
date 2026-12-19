@@ -13,7 +13,7 @@
 | Allowed actions | Read data, run scripts, write the workbook and commentary |
 | Forbidden actions | Change an approved assumption without logging it; type numbers into calculation cells; move payment dates to improve the picture; contact banks, customers, or suppliers |
 | Human approval | Elaine Park approves assumptions marked yellow and the downside definition; Marcus Webb confirms contract items |
-| Escalation | Month-end balance within $500,000 of the $1.5M covenant minimum → CFO the same day. Tie-out failure → stop. |
+| Escalation | Operating-account month end at or below $2,000,000 (eligible_cash <= 2,000,000): CFO the same day, labeled "shortfall" below the $1.5M minimum and "warning" between; covenant figure from all accounts "not available" until the controller computes it, never "met". Tie-out failure → stop. |
 | Data tier | Tier 2 (confidential) |
 | Evidence produced | drivers file with sources, workbook audit JSON, backtest metrics by month |
 | Success metrics | Backtest: week-13 ending balance within 10% of actual; weekly receipts and payments MAPE under 15%; bias reported |

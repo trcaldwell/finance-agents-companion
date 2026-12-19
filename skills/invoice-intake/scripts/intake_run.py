@@ -58,6 +58,7 @@ reg_n = q_n = 0
 if fresh:
     work = tempfile.mkdtemp(); batch = os.path.join(work, "batch"); os.makedirs(batch)
     shutil.copy(os.path.join(x.data, "vendor_master.csv"), work)
+    if os.path.exists(os.path.join(x.data, "fx_rates_2026.json")): shutil.copy(os.path.join(x.data, "fx_rates_2026.json"), work)   # booking rates for the approval threshold on invoices in pounds
     for it in fresh: shutil.copy(it["path"], os.path.join(batch, it["file"]))
     out = os.path.join(work, "extracted.csv")
     subprocess.run([sys.executable, EXTRACT, batch, out, "--version", "v2"], check=True, capture_output=True)

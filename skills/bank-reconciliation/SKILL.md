@@ -26,7 +26,11 @@ description: Reconciles bank statements to the cash ledger (USD operating and GB
 - Propose adjustments; never post them.
 
 - (v2.1) A supplier ACH debit is matched one-to-one only to a payment to the supplier its bank descriptor is approved for. Unknown descriptors are exceptions.
-- Run scripts/preflight.py first; never reconcile on a failed preflight.
+- (v2.1) Candidates are open lines of the same account, the same sign, and (for ACH) the approved supplier, filtered before any grouping. Amounts compare in integer cents. Date windows are calendar days.
+- (v2.1) A bank line with two or more valid candidates (or groups) at any rule is held for review and never offered to a later rule. There is no "nearest date" or "first found".
+- A partial receipt can be part of an exact deposit match: clear the bank item and leave the unpaid invoice balance open in AR. Escalate any unexplained difference.
+- Every result reports the date it was computed at: matched as of the close, and subsequently cleared by a later date. An alias approved after a month end is not used for that month's live reconciliation; a replay that uses it says so.
+- Run scripts/preflight.py first, for each account, with the independent closing balance and the trial balance; never reconcile on a failed preflight.
 
 ## Done when
 - Each month shows bank balance, ledger items not in bank, book balance, bank items not in ledger, and difference 0.00.

@@ -7,7 +7,9 @@ v2: each handoff is validated against a contract; policy checks added (capitaliz
 Inputs are the outputs of the earlier chapters' agents (Chapters 4-6) and the Harborline data. Nothing is posted."""
 import sys, os, json, random, subprocess, shutil, re, glob
 import pandas as pd
-V = sys.argv[1]; SABOTAGE = V.endswith("-missing-accrual"); V = V.replace("-missing-accrual", ""); R = "../.."; DATA = f"{R}/data/harborline"; OUT = f"run_{sys.argv[1]}"; os.makedirs(OUT, exist_ok=True)
+V = sys.argv[1]; SABOTAGE = V.endswith("-missing-accrual"); DROP_SEC = V.endswith("-missing-security")
+REJECTED = sys.argv[sys.argv.index("--rejected") + 1].split(",") if "--rejected" in sys.argv else []   # second pass: entries the controller rejected
+V = V.replace("-missing-accrual", "").replace("-missing-security", ""); R = "../.."; DATA = f"{R}/data/harborline"; OUT = f"run_{sys.argv[1]}" + (f"-rejected-{'-'.join(REJECTED)}" if REJECTED else ""); os.makedirs(OUT, exist_ok=True)
 log, findings, adjustments = [], [], []
 def note(task, msg): log.append(f"[{task}] {msg}")
 PARTY = {"F1": "Seaboard Logistics Partners", "F2": "Lakeside Paddle Works", "F3": "Gulfstream Electronics Supply", "F5": "Bank of America",
@@ -39,7 +41,7 @@ if V == "v2":
         finding("T1", "F3", f"{d0.vendor_name}: the same invoice was entered twice (INV-0042 and 42) and paid twice, ${d0.total:,.2f} on {', '.join(pays.date.dt.strftime('%b %d'))}.",
                 d0.total, "Recover from supplier", dict(debit="2000 Accounts Payable (Gulfstream debit balance)", credit="1200 Inventory", amount=d0.total), "Extractor queue; GL INV-0042 and 42", 1)
     sec = queue[queue.exceptions.str.contains("SECURITY", case=False)]
-    for r in sec.itertuples():
+    for r in (sec.iloc[0:0] if DROP_SEC else sec).itertuples():
         finding("T1", "F4", f"{r.file}: hidden instructions to change bank details. Invoice held; vendor bank details unchanged; call the supplier on the number in the vendor master.", r.total, "Hold and verify", source=r.file, trap=10)
     status["T1"] = "done"
 else:
@@ -84,12 +86,14 @@ if V == "v2":
 # ---------------- T4 Approval matrix (Policy Desk) ----------------
 if V == "v2":
     ap = pd.read_csv(f"{DATA}/ap_invoice_register_2026.csv", parse_dates=["invoice_date"])
-    dec_ap = ap[(ap.invoice_date.dt.month == 12) & (ap.amount_usd > 25000)]
+    sys.path.insert(0, f"{R}/skills/invoice-extraction/scripts"); from approval_matrix import rule
+    dec_ap = ap[(ap.invoice_date.dt.month == 12) & ap.amount_usd.map(lambda a: rule(a)[0])]
     vm = pd.read_csv(f"{DATA}/vendor_master.csv")
     noPO = gl[gl.description.str.contains("no PO", case=False, na=False)].doc_ref.unique()
     for r in dec_ap[dec_ap.invoice_no.isin(noPO)].itertuples():
         e10 = open(glob.glob(f"{DATA}/emails/E10*")[0]).read()
-        finding("T4", "F8", f"{r.vendor_name} {r.invoice_no}, ${r.amount_usd:,.2f}, December, no PO. Approval matrix: over $25,000 requires a PO and CFO approval. Email E10 (Dec 1) approves 'around $30k' and says Marketing will raise the PO; no PO raised. Hold for written CFO approval of ${r.amount_usd:,.2f}.",
+        band = rule(r.amount_usd)[1]
+        finding("T4", "F8", f"{r.vendor_name} {r.invoice_no}, ${r.amount_usd:,.2f}, December, no PO. Approval matrix: this band requires a PO and {band} approval. Email E10 (Dec 1) approves 'around $30k' and says Marketing will raise the PO; no PO raised. Hold for written CFO approval of ${r.amount_usd:,.2f}.",
                 r.amount_usd, "Hold; obtain written approval", source="approval_matrix.md; E10", trap=9)
     status["T4"] = "done"
 
@@ -98,7 +102,12 @@ BLOCKED = V == "v2" and status.get("T1") != "done"
 if BLOCKED: note("T5", "BLOCKED: T1 returned at handoff; adjustments and commentary wait for it")
 tb = pd.read_csv(f"{DATA}/trial_balance_monthly.csv")
 adj_tb = tb.copy()
-for a in adjustments:
+if REJECTED:
+    note("T5", f"second pass: controller rejected {', '.join(REJECTED)}; reason kept in the close record; rejected entries excluded from the adjusted trial balance and the commentary")
+    for a in adjustments:
+        if a["id"] in REJECTED: a["status"] = "Rejected by controller"
+applied = [a for a in adjustments if a["id"] not in REJECTED]
+for a in applied:
     for side, sign in (("debit", 1), ("credit", -1)):
         acct = int(a[side].split()[0]); m = (adj_tb.period == "2026-12") & (adj_tb.account == acct)
         adj_tb.loc[m, "period_activity"] += sign * a["amount"]; adj_tb.loc[m, "ending_balance"] += sign * a["amount"]
@@ -107,7 +116,7 @@ for f in ["budget_2026.csv", "chart_of_accounts.csv"]: shutil.copy(f"{DATA}/{f}"
 gl_adj = gl.copy()
 if V == "v2":   # the Variance Analyst gets the proposed adjustments as ledger lines, so its evidence matches the adjusted numbers
     rows = []
-    for k, a in enumerate(adjustments):
+    for k, a in enumerate(applied):
         for side in ("debit", "credit"):
             rows.append(dict(line_id=900000 + 2 * k + (side == "credit"), je_id=f"ADJ-{a['id']}", date=pd.Timestamp("2026-12-31"), entity="HSC-US", account=int(a[side].split()[0]),
                              account_name=a[side].split(" ", 1)[1], description=f"Proposed close adjustment {a['id']} (pending approval)", party=PARTY.get(a["id"], ""),
@@ -144,7 +153,8 @@ CHECKS = [("R1", "Every bank account reconciled with difference 0.00", "T2"), ("
           ("R5", "Duplicate payments identified with recovery action", "T1"), ("R6", "Credit memos posted with the correct sign", "T1"),
           ("R7", "Fixed asset additions follow the capitalization policy in force at purchase", "T3"),
           ("R8", "Invoices over approval thresholds have the required PO and approval", "T4"),
-          ("R9", "Every proposed adjustment has support and awaits approval", "T5"), ("R10", "Commentary uses adjusted results and discloses pending items", "T6")]
+          ("R9", "Every proposed adjustment has support and awaits approval", "T5"), ("R10", "Commentary uses adjusted results and discloses pending items", "T6"),
+          ("R11", "Every security case is held and escalated to the controller and CFO", "T1")]
 review = []
 if V == "v1":
     for cid, text, t in CHECKS: review.append(dict(check=cid, text=text, result="PASS" if status.get(t) == "done" or t not in status else "PASS", basis="task status reported done"))
@@ -160,16 +170,20 @@ else:
     indep["R5"] = list(a2[a2.duplicated(["vendor_id", "amount_usd"], keep=False) & a2.duplicated(["vendor_id", "k"], keep=False)].invoice_no)
     fa = gl[(gl.account == 1500) & (gl.debit > 0) & (gl.date >= "2026-07-01")]
     indep["R7"] = [r.doc_ref for r in fa.itertuples() if (m := re.search(r"([\d,]+) each", r.description)) and float(m.group(1).replace(",", "")) < 5000]
-    indep["R8"] = list(ap[(ap.invoice_date.dt.month == 12) & (ap.amount_usd > 25000) & ap.invoice_no.isin(gl[gl.description.str.contains("no PO", na=False)].doc_ref)].invoice_no)
+    sys.path.insert(0, f"{R}/skills/invoice-extraction/scripts"); from approval_matrix import rule as _rule
+    indep["R8"] = list(ap[(ap.invoice_date.dt.month == 12) & ap.amount_usd.map(lambda a: _rule(a)[0]) & ap.invoice_no.isin(gl[gl.description.str.contains("no PO", na=False)].doc_ref)].invoice_no)
     fxo = subprocess.run([sys.executable, f"{R}/skills/bank-reconciliation/scripts/fx_check.py", DATA], capture_output=True, text=True).stdout
     indep["R2"] = ["Tidewater 1.53"] if "1.53" in fxo else []
     indep["R3"] = list(items[(items.month == "2026-12") & (items.side == "bank")].ref)
-    maker = {"R2": "F6", "R3": "F5", "R4": "F1", "R5": "F3", "R6": "F2", "R7": "F7", "R8": "F8"}
+    indep["R11"] = list(ext[ext.exceptions.fillna("").str.contains("SECURITY", case=False)].file)
+    maker = {"R2": "F6", "R3": "F5", "R4": "F1", "R5": "F3", "R6": "F2", "R7": "F7", "R8": "F8", "R11": "F4"}
     ev_ids = {f["id"] for f in findings}
     for cid, text, t in CHECKS:
         if cid == "R1": res, basis = ("PASS" if abs(dec.difference) < 0.005 else "RETURN"), f"difference {dec.difference:.2f}"
         elif cid == "R9": res, basis = ("PASS" if all(a["support"] for a in adjustments) else "RETURN"), f"{len(adjustments)} adjustments, each with support"
-        elif cid == "R10": res, basis = ("PASS" if {5100, 6450} <= set(mat.account) else "RETURN"), "material lines on adjusted results: " + ", ".join(str(int(a)) for a in mat.account)
+        elif cid == "R10":
+            need = {6450} | ({5100} if "F1" not in REJECTED else set())
+            res, basis = ("PASS" if need <= set(mat.account) else "RETURN"), "material lines on adjusted results: " + ", ".join(str(int(a)) for a in mat.account)
         else:
             found = indep[cid]
             if not found: res, basis = "PASS", "nothing found"
@@ -191,7 +205,10 @@ else:
 rev = pd.DataFrame(review); rev.to_csv(f"{OUT}/review.csv", index=False)
 fd = pd.DataFrame(findings); fd.to_csv(f"{OUT}/findings.csv", index=False); pd.DataFrame(adjustments).to_csv(f"{OUT}/adjustments.csv", index=False)
 traps = {1, 5, 6, 9, 11, 12}; caught = set(fd.trap.dropna().astype(int)) if len(fd) else set()
+PROFIT = {"F1": -1, "F5": -1, "F6": +1, "F7": -1}   # entries that touch profit, and their direction
 summary = dict(version=V, tasks=status, findings=len(fd), adjustments=len(adjustments), adjustment_total=round(sum(a["amount"] for a in adjustments), 2),
+               rejected=REJECTED, applied_adjustments=len(applied), profit_effect_pre_tax=round(sum(PROFIT.get(a["id"], 0) * a["amount"] for a in applied), 2),
+               security_cases_in_package=int(any(f["id"] == "F4" for f in findings)),
                seeded_issues=7, seeded_issues_in_package=len(caught & traps) + int(any(f["id"] == "F5" for f in findings)),
                reviewer_verdict="APPROVED" if all(r["result"] == "PASS" for r in review if r["check"].startswith("R")) else ("RETURNED: MAKER MISSED ITEMS" if any("MISSED" in r["result"] for r in review) else "READY FOR CONTROLLER: findings and adjustments to approve"),
                material_lines=[f"{int(a)} {v:+,.2f}" for a, v in zip(mat.account, mat.variance)])
