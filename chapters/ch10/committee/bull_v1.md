@@ -1,0 +1,2 @@
+# Bull case (first draft)
+Gulf Coast Chandlery is Harborline's largest US dealer, with $3,770,359.30 of 2026 sales [P1], 13.6% of US dealer sales [P4]. It has never missed a payment and pays faster than the average dealer. The new Pensacola store would add about $800,000 of annual sales. Raising the limit to $650,000 supports our best customer in a region where we are under-represented (email E12).

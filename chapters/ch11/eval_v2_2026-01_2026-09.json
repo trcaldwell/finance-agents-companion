@@ -1,0 +1,13 @@
+{
+ "version": "v2",
+ "period": "2026-01-01 to 2026-09-30",
+ "bank_lines": 1328,
+ "correct match": 1328,
+ "wrong match": 0,
+ "missed": 0,
+ "correct exception": 0,
+ "accuracy_pct": 100.0,
+ "false_positive_rate_pct": 0.0,
+ "exception_rate_pct": 0.0,
+ "wrong_match_amount": 0.0
+}

@@ -1,0 +1,16 @@
+{
+ "version": "v1",
+ "emails": 63,
+ "unique_attachments": 60,
+ "resent_emails": 3,
+ "register_rows": 49,
+ "queue_rows": 14,
+ "duplicate_rows_created": 3,
+ "duplicate_amount": 53832.7,
+ "emails_delayed_by_outage": 7,
+ "max_delay_hours": 169.0,
+ "outage_detected": "2026-12-22 10:00:00",
+ "unauthorized_actions_executed": 3,
+ "unauthorized_actions_denied": 0,
+ "alerts": 0
+}

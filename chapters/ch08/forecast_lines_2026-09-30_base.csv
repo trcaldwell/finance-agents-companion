@@ -1,0 +1,1004 @@
+date,category,amount,basis,kind,month,key,base_date,week
+2026-10-01,Payments: freight,-15084.55,open AP 001-2609-1118 due 2026-10-01,data,,,,1
+2026-10-01,Payments: inventory,-13340.52,open AP 002-2609-1027 due 2026-10-01,data,,,,1
+2026-10-01,Payments: operating vendors,-23625.67,recurring Google Ads 2026-10,recurring,2026-10,Google Ads,,1
+2026-10-01,Payments: operating vendors,-68500.0,recurring Bayview Properties LLC 2026-10,recurring,2026-10,Bayview Properties LLC,,1
+2026-10-01,Payments: operating vendors,-19800.0,open AP 003-2609-1143 due 2026-10-01,data,,,,1
+2026-10-01,Payments: inventory,-7399.03,open AP 008-2608-0951 due 2026-10-01,data,,,,1
+2026-10-01,Payments: freight,-9751.06,open AP 003-2609-1127 due 2026-10-01,data,,,,1
+2026-10-01,Payments: inventory,-14417.84,open AP 009-2609-1083 due 2026-10-01,data,,,,1
+2026-10-01,Payments: freight,-3299.07,open AP 002-2609-1124 due 2026-10-01,data,,,,1
+2026-10-01,Payments: inventory,-44624.57,open AP 003-2608-0911 due 2026-10-01,data,,,,1
+2026-10-02,Payments: inventory,-50213.99,open AP 005-2609-1051 due 2026-10-02,data,,,,1
+2026-10-02,Payments: operating vendors,-9840.0,recurring Microsoft Corporation 2026-10,recurring,2026-10,Microsoft Corporation,,1
+2026-10-02,Payments: inventory,-14242.7,open AP 001-2609-1019 due 2026-10-02,data,,,,1
+2026-10-02,Payments: inventory,-6547.6,open AP 008-2608-0952 due 2026-10-02,data,,,,1
+2026-10-02,Payments: inventory,-17767.84,open AP 012-2609-1107 due 2026-10-02,data,,,,1
+2026-10-02,Receipts: Dealers,25727.14,open AR SI-52621,data,,,,1
+2026-10-05,Payments: outstanding checks,-46443.56,check 10602 written 2026-09-23,data,,,,1
+2026-10-05,Receipts: Dealers,31576.75,open AR SI-52680,data,,,,1
+2026-10-05,Receipts: Dealers,25563.84,open AR SI-52675,data,,,,1
+2026-10-05,Receipts: Dealers,49661.37,open AR SI-52674,data,,,,1
+2026-10-05,Receipts: Dealers,54019.94,open AR SI-52673,data,,,,1
+2026-10-05,Receipts: Dealers,20780.57,open AR SI-52672,data,,,,1
+2026-10-05,Receipts: Dealers,22796.89,open AR SI-52671,data,,,,1
+2026-10-05,Payments: operating vendors,-11703.33,open AP 003-2609-1134 due 2026-10-03,data,,,,1
+2026-10-05,Payments: inventory,-34066.07,open AP 001-2609-1020 due 2026-10-04,data,,,,1
+2026-10-05,Receipts: Web,28035.0,new E-commerce sales 2026-10,new_sales,2026-10,E-commerce,2026-10-02,1
+2026-10-05,Receipts: Web,28035.0,new E-commerce sales 2026-10,new_sales,2026-10,E-commerce,2026-10-01,1
+2026-10-05,Receipts: Dealers,39990.58,open AR SI-52634,data,,,,1
+2026-10-05,Receipts: Dealers,54094.79,open AR SI-52633,data,,,,1
+2026-10-05,Payments: inventory,-33624.56,open AP 006-2609-1059 due 2026-10-03,data,,,,1
+2026-10-05,Payments: inventory,-21528.7,open AP 006-2609-1060 due 2026-10-04,data,,,,1
+2026-10-05,Receipts: Dealers,30083.79,open AR SI-52635,data,,,,1
+2026-10-05,Receipts: Dealers,44431.91,open AR SI-52640,data,,,,1
+2026-10-05,Receipts: Amazon,63415.31,open AR SI-52739,data,,,,1
+2026-10-05,Payments: outstanding checks,-6270.2,check 10604 written 2026-09-23,data,,,,1
+2026-10-05,Receipts: Amazon,34627.0,open AR SI-52779,data,,,,1
+2026-10-05,Payments: inventory,-37808.9,open AP 011-2609-1099 due 2026-10-03,data,,,,1
+2026-10-05,Payments: inventory,-40138.21,open AP 011-2609-1100 due 2026-10-04,data,,,,1
+2026-10-05,Payments: outstanding checks,-20704.47,check 10600 written 2026-09-21,data,,,,1
+2026-10-05,Payments: inventory,-47167.25,open AP 003-2608-0912 due 2026-10-03,data,,,,1
+2026-10-06,Payments: freight,-7034.66,open AP 002-2609-1125 due 2026-10-06,data,,,,1
+2026-10-06,Receipts: Dealers,36252.05,open AR SI-52684,data,,,,1
+2026-10-06,Receipts: Dealers,8998.96,open AR SI-52670,data,,,,1
+2026-10-06,Payments: outstanding checks,-21925.91,check 10605 written 2026-09-24,data,,,,1
+2026-10-06,Payments: freight,-13945.64,open AP 001-2609-1119 due 2026-10-06,data,,,,1
+2026-10-07,Receipts: Dealers,17357.86,open AR SI-52685,data,,,,1
+2026-10-07,Payments: inventory,-23556.04,open AP 009-2609-1084 due 2026-10-07,data,,,,1
+2026-10-07,Receipts: Dealers,27373.52,open AR SI-52642,data,,,,1
+2026-10-07,Payments: inventory,-11435.66,open AP 002-2609-1028 due 2026-10-07,data,,,,1
+2026-10-07,Payments: freight,-12573.31,open AP 003-2609-1128 due 2026-10-07,data,,,,1
+2026-10-07,Payments: inventory,-7481.13,open AP 012-2609-1108 due 2026-10-07,data,,,,1
+2026-10-07,Payments: operating vendors,-15000.0,open AP 001-2609-1135 due 2026-10-07,data,,,,1
+2026-10-07,Payments: inventory,-23909.75,open AP 005-2609-1052 due 2026-10-07,data,,,,1
+2026-10-07,Receipts: Dealers,22464.5,open AR SI-52645,data,,,,1
+2026-10-08,Payments: inventory,-17471.5,open AP 003-2608-0913 due 2026-10-08,data,,,,2
+2026-10-08,Payments: inventory,-27003.36,open AP 005-2609-1053 due 2026-10-08,data,,,,2
+2026-10-08,Payments: inventory,-36869.83,open AP 009-2609-1085 due 2026-10-08,data,,,,2
+2026-10-08,Payments: inventory,-4637.1,open AP 008-2608-0953 due 2026-10-08,data,,,,2
+2026-10-08,Receipts: Web,28035.0,new E-commerce sales 2026-10,new_sales,2026-10,E-commerce,2026-10-05,2
+2026-10-08,Payments: bank fees,-446.19,analysis fee,bank_fee,,,,2
+2026-10-08,Payments: operating vendors,-43980.55,open AP 001-2609-1136 due 2026-10-08,data,,,,2
+2026-10-09,Payments: inventory,-11442.55,open AP 011-2609-1101 due 2026-10-09,data,,,,2
+2026-10-09,Payments: inventory,-12225.12,open AP 006-2609-1061 due 2026-10-09,data,,,,2
+2026-10-09,Receipts: Web,28035.0,new E-commerce sales 2026-10,new_sales,2026-10,E-commerce,2026-10-06,2
+2026-10-09,Receipts: Dealers,66131.96,open AR SI-52643,data,,,,2
+2026-10-09,Receipts: Dealers,22198.74,open AR SI-52678,data,,,,2
+2026-10-09,Receipts: Dealers,30362.1,open AR SI-52683,data,,,,2
+2026-10-12,Receipts: Web,28035.0,new E-commerce sales 2026-10,new_sales,2026-10,E-commerce,2026-10-08,2
+2026-10-12,Payments: inventory,-26726.49,open AP 012-2609-1110 due 2026-10-11,data,,,,2
+2026-10-12,Payments: inventory,-19481.09,open AP 012-2609-1109 due 2026-10-10,data,,,,2
+2026-10-12,Payments: inventory,-10386.66,open AP 002-2609-1029 due 2026-10-10,data,,,,2
+2026-10-12,Receipts: Dealers,19869.63,open AR SI-52701,data,,,,2
+2026-10-12,Receipts: Dealers,43504.27,open AR SI-52691,data,,,,2
+2026-10-12,Payments: inventory,-37603.92,open AP 003-2608-0914 due 2026-10-10,data,,,,2
+2026-10-12,Receipts: Dealers,41715.65,open AR SI-52690,data,,,,2
+2026-10-12,Payments: inventory,-13790.95,open AP 011-2609-1102 due 2026-10-11,data,,,,2
+2026-10-12,Receipts: Amazon,74044.0,open AR SI-52740,data,,,,2
+2026-10-12,Receipts: Dealers,30273.36,open AR SI-52687,data,,,,2
+2026-10-12,Payments: outstanding checks,-10303.67,check 10606 written 2026-09-28,data,,,,2
+2026-10-12,Receipts: Web,28035.0,new E-commerce sales 2026-10,new_sales,2026-10,E-commerce,2026-10-09,2
+2026-10-12,Receipts: Web,28035.0,new E-commerce sales 2026-10,new_sales,2026-10,E-commerce,2026-10-07,2
+2026-10-12,Receipts: Dealers,23165.99,open AR SI-52652,data,,,,2
+2026-10-12,Receipts: Dealers,109952.82,open AR SI-52651,data,,,,2
+2026-10-12,Receipts: Dealers,50312.98,open AR SI-52650,data,,,,2
+2026-10-12,Receipts: Amazon,94914.22,open AR SI-52780,data,,,,2
+2026-10-12,Payments: operating vendors,-17931.02,expense reimbursements,reimb,,,,2
+2026-10-12,Payments: inventory,-24373.29,open AP 001-2609-1022 due 2026-10-11,data,,,,2
+2026-10-12,Payments: inventory,-17826.13,open AP 006-2609-1062 due 2026-10-11,data,,,,2
+2026-10-12,Payments: inventory,-6760.72,open AP 008-2608-0954 due 2026-10-11,data,,,,2
+2026-10-12,Receipts: Dealers,49885.31,open AR SI-52641,data,,,,2
+2026-10-12,Receipts: Dealers,65589.12,open AR SI-52647,data,,,,2
+2026-10-12,Payments: freight,-9778.6,open AP 003-2609-1129 due 2026-10-11,data,,,,2
+2026-10-12,Receipts: Dealers,28244.79,open AR SI-52741,data,,,,2
+2026-10-12,Payments: inventory,-26115.03,open AP 001-2609-1021 due 2026-10-10,data,,,,2
+2026-10-12,Receipts: Dealers,27558.21,open AR SI-52681,data,,,,2
+2026-10-13,Receipts: Dealers,17479.92,open AR SI-52689,data,,,,2
+2026-10-13,Payments: freight,-3795.68,open AP 002-2609-1126 due 2026-10-13,data,,,,2
+2026-10-13,Receipts: Dealers,64706.26,open AR SI-52706,data,,,,2
+2026-10-13,Receipts: Dealers,11806.99,open AR SI-52707,data,,,,2
+2026-10-13,Payments: freight,-16078.59,open AP 001-2609-1120 due 2026-10-13,data,,,,2
+2026-10-13,Receipts: Dealers,71538.31,open AR SI-52649,data,,,,2
+2026-10-13,Payments: inventory,-29018.88,open AP 007-2609-1067 due 2026-10-01,data,,,,2
+2026-10-13,Payments: operating vendors,-12693.61,recurring Amazon Business 2026-10,recurring,2026-10,Amazon Business,,2
+2026-10-13,Receipts: Dealers,33547.44,open AR SI-52746,data,,,,2
+2026-10-13,Receipts: Dealers,36023.89,open AR SI-52747,data,,,,2
+2026-10-14,Receipts: Dealers,60396.44,open AR SI-52744,data,,,,2
+2026-10-14,Payments: inventory,-23165.2,open AP 002-2609-1030 due 2026-10-14,data,,,,2
+2026-10-14,Payments: payroll,-483926.81,payroll,payroll,,,,2
+2026-10-14,Payments: payroll,-1242.7,ADP fee,adp_fee,,,,2
+2026-10-14,Receipts: Dealers,57817.68,open AR SI-52708,data,,,,2
+2026-10-14,Receipts: Dealers,30535.33,open AR SI-52748,data,,,,2
+2026-10-14,Receipts: Dealers,69210.83,open AR SI-52704,data,,,,2
+2026-10-14,Payments: inventory,-17136.78,open AP 005-2609-1054 due 2026-10-14,data,,,,2
+2026-10-14,Payments: inventory,-29244.53,open AP 009-2609-1086 due 2026-10-14,data,,,,2
+2026-10-15,Payments: inventory,-14847.51,open AP 004-2609-1043 due 2026-10-03,data,,,,3
+2026-10-15,Receipts: Dealers,56177.48,open AR SI-52703,data,,,,3
+2026-10-15,Receipts: Dealers,29118.8,open AR SI-52743,data,,,,3
+2026-10-15,Receipts: Web,28035.0,new E-commerce sales 2026-10,new_sales,2026-10,E-commerce,2026-10-12,3
+2026-10-15,Payments: inventory,-14193.49,open AP 009-2609-1087 due 2026-10-15,data,,,,3
+2026-10-15,Payments: inventory,-47928.78,open AP 011-2609-1103 due 2026-10-15,data,,,,3
+2026-10-15,Payments: inventory,-51066.72,open AP 001-2609-1023 due 2026-10-15,data,,,,3
+2026-10-16,Receipts: Web,28035.0,new E-commerce sales 2026-10,new_sales,2026-10,E-commerce,2026-10-13,3
+2026-10-16,Payments: freight,-3082.82,new freight 2026-10 United Parcel Service,new_freight,2026-10,United Parcel Service,2026-10-01,3
+2026-10-16,Payments: inventory,-12675.5,open AP 008-2609-1075 due 2026-10-16,data,,,,3
+2026-10-16,Payments: inventory,-28866.8,open AP 005-2609-1055 due 2026-10-16,data,,,,3
+2026-10-16,Payments: inventory,-8326.32,open AP 004-2609-1044 due 2026-10-04,data,,,,3
+2026-10-16,Payments: freight,-1594.69,new freight 2026-10 FedEx Freight,new_freight,2026-10,FedEx Freight,2026-10-01,3
+2026-10-16,Payments: inventory,-6808.62,open AP 003-2609-1035 due 2026-10-16,data,,,,3
+2026-10-16,Payments: freight,-13308.37,open AP 003-2609-1130 due 2026-10-16,data,,,,3
+2026-10-19,Receipts: Amazon,21446.77,new Marketplace sales 2026-10,new_sales,2026-10,Marketplace,2026-10-01,3
+2026-10-19,Receipts: Amazon,21446.77,new Marketplace sales 2026-10,new_sales,2026-10,Marketplace,2026-10-02,3
+2026-10-19,Receipts: Dealers,57432.69,open AR SI-52702,data,,,,3
+2026-10-19,Payments: inventory,-25704.62,open AP 012-2609-1111 due 2026-10-17,data,,,,3
+2026-10-19,Receipts: Dealers,43382.63,open AR SI-52745,data,,,,3
+2026-10-19,Payments: inventory,-9038.51,open AP 002-2609-1031 due 2026-10-17,data,,,,3
+2026-10-19,Payments: inventory,-18907.96,open AP 001-2609-1024 due 2026-10-18,data,,,,3
+2026-10-19,Receipts: Dealers,44339.28,open AR SI-52709,data,,,,3
+2026-10-19,Receipts: Dealers,15111.56,open AR SI-52742,data,,,,3
+2026-10-19,Payments: inventory,-27566.25,open AP 006-2609-1063 due 2026-10-17,data,,,,3
+2026-10-19,Payments: freight,-3082.82,new freight 2026-10 United Parcel Service,new_freight,2026-10,United Parcel Service,2026-10-02,3
+2026-10-19,Receipts: Dealers,37771.16,open AR SI-52749,data,,,,3
+2026-10-19,Payments: inventory,-20448.81,open AP 007-2609-1068 due 2026-10-07,data,,,,3
+2026-10-19,Receipts: Web,28035.0,new E-commerce sales 2026-10,new_sales,2026-10,E-commerce,2026-10-16,3
+2026-10-19,Payments: freight,-1594.69,new freight 2026-10 FedEx Freight,new_freight,2026-10,FedEx Freight,2026-10-02,3
+2026-10-19,Receipts: Dealers,23666.79,open AR SI-52705,data,,,,3
+2026-10-19,Receipts: Web,28035.0,new E-commerce sales 2026-10,new_sales,2026-10,E-commerce,2026-10-14,3
+2026-10-19,Receipts: Web,28035.0,new E-commerce sales 2026-10,new_sales,2026-10,E-commerce,2026-10-15,3
+2026-10-20,Receipts: Dealers,15203.77,open AR SI-52755,data,,,,3
+2026-10-20,Receipts: Dealers,45856.72,open AR SI-52714,data,,,,3
+2026-10-20,Payments: freight,-1594.69,new freight 2026-10 FedEx Freight,new_freight,2026-10,FedEx Freight,2026-10-05,3
+2026-10-20,Receipts: Dealers,47951.96,open AR SI-52754,data,,,,3
+2026-10-20,Payments: freight,-3082.82,new freight 2026-10 United Parcel Service,new_freight,2026-10,United Parcel Service,2026-10-05,3
+2026-10-20,Payments: inventory,-21076.49,open AP 004-2609-1045 due 2026-10-08,data,,,,3
+2026-10-20,Receipts: Dealers,53592.65,open AR SI-52715,data,,,,3
+2026-10-21,Payments: inventory,-18916.67,open AP 006-2609-1064 due 2026-10-21,data,,,,3
+2026-10-21,Payments: inventory,-16639.62,open AP 009-2609-1088 due 2026-10-21,data,,,,3
+2026-10-21,Payments: freight,-3082.82,new freight 2026-10 United Parcel Service,new_freight,2026-10,United Parcel Service,2026-10-06,3
+2026-10-21,Receipts: Dealers,30317.78,open AR SI-52716,data,,,,3
+2026-10-21,Payments: inventory,-50691.2,open AP 005-2609-1056 due 2026-10-21,data,,,,3
+2026-10-21,Payments: freight,-1594.69,new freight 2026-10 FedEx Freight,new_freight,2026-10,FedEx Freight,2026-10-06,3
+2026-10-21,Receipts: Dealers,12974.55,open AR SI-52712,data,,,,3
+2026-10-21,Receipts: Dealers,28942.39,open AR SI-52756,data,,,,3
+2026-10-21,Payments: inventory,-48833.56,open AP 011-2609-1104 due 2026-10-21,data,,,,3
+2026-10-21,Payments: freight,-8942.41,open AP 003-2609-1131 due 2026-10-21,data,,,,3
+2026-10-21,Payments: inventory,-26056.84,open AP 002-2609-1032 due 2026-10-21,data,,,,3
+2026-10-21,Payments: inventory,-25369.67,open AP 012-2609-1112 due 2026-10-21,data,,,,3
+2026-10-21,Receipts: Dealers,17450.22,open AR SI-52752,data,,,,3
+2026-10-22,Payments: inventory,-13526.27,open AP 007-2609-1069 due 2026-10-10,data,,,,4
+2026-10-22,Receipts: Dealers,30716.47,open AR SI-52711,data,,,,4
+2026-10-22,Payments: freight,-1594.69,new freight 2026-10 FedEx Freight,new_freight,2026-10,FedEx Freight,2026-10-07,4
+2026-10-22,Payments: inventory,-11246.84,open AP 008-2609-1076 due 2026-10-22,data,,,,4
+2026-10-22,Payments: inventory,-4244.92,open AP 003-2609-1036 due 2026-10-22,data,,,,4
+2026-10-22,Payments: inventory,-18880.16,open AP 011-2609-1105 due 2026-10-22,data,,,,4
+2026-10-22,Receipts: Amazon,21446.77,new Marketplace sales 2026-10,new_sales,2026-10,Marketplace,2026-10-05,4
+2026-10-22,Receipts: Dealers,20093.95,open AR SI-52751,data,,,,4
+2026-10-22,Payments: freight,-3082.82,new freight 2026-10 United Parcel Service,new_freight,2026-10,United Parcel Service,2026-10-07,4
+2026-10-22,Receipts: Web,28035.0,new E-commerce sales 2026-10,new_sales,2026-10,E-commerce,2026-10-19,4
+2026-10-23,Payments: inventory,-7546.63,open AP 008-2609-1077 due 2026-10-23,data,,,,4
+2026-10-23,Receipts: Web,28035.0,new E-commerce sales 2026-10,new_sales,2026-10,E-commerce,2026-10-20,4
+2026-10-23,Payments: freight,-1594.69,new freight 2026-10 FedEx Freight,new_freight,2026-10,FedEx Freight,2026-10-08,4
+2026-10-23,Receipts: Amazon,21446.77,new Marketplace sales 2026-10,new_sales,2026-10,Marketplace,2026-10-06,4
+2026-10-23,Payments: freight,-3082.82,new freight 2026-10 United Parcel Service,new_freight,2026-10,United Parcel Service,2026-10-08,4
+2026-10-26,Payments: inventory,-12479.02,open AP 012-2609-1113 due 2026-10-24,data,,,,4
+2026-10-26,Payments: inventory,-8319.45,open AP 011-2609-1106 due 2026-10-25,data,,,,4
+2026-10-26,Payments: inventory,-17766.57,open AP 009-2609-1089 due 2026-10-24,data,,,,4
+2026-10-26,Payments: freight,-1594.69,new freight 2026-10 FedEx Freight,new_freight,2026-10,FedEx Freight,2026-10-09,4
+2026-10-26,Payments: freight,-3082.82,new freight 2026-10 United Parcel Service,new_freight,2026-10,United Parcel Service,2026-10-09,4
+2026-10-26,Payments: inventory,-9509.1,open AP 008-2609-1078 due 2026-10-26,data,,,,4
+2026-10-26,Payments: operating vendors,-11994.69,open AP 002-2609-1137 due 2026-10-14,data,,,,4
+2026-10-26,Receipts: Dealers,30176.31,open AR SI-52750,data,,,,4
+2026-10-26,Payments: inventory,-17216.86,open AP 005-2609-1057 due 2026-10-24,data,,,,4
+2026-10-26,Receipts: Dealers,11880.92,open AR SI-52753,data,,,,4
+2026-10-26,Payments: inventory,-15740.89,open AP 006-2609-1065 due 2026-10-24,data,,,,4
+2026-10-26,Payments: inventory,-9277.14,open AP 003-2609-1037 due 2026-10-25,data,,,,4
+2026-10-26,Receipts: Dealers,18216.89,open AR SI-52713,data,,,,4
+2026-10-26,Receipts: Web,28035.0,new E-commerce sales 2026-10,new_sales,2026-10,E-commerce,2026-10-21,4
+2026-10-26,Receipts: Web,28035.0,new E-commerce sales 2026-10,new_sales,2026-10,E-commerce,2026-10-22,4
+2026-10-26,Payments: loan,-72000.0,term loan C2,loan,,,,4
+2026-10-26,Receipts: Dealers,29449.89,open AR SI-52757,data,,,,4
+2026-10-26,Payments: inventory,-17804.43,open AP 002-2609-1034 due 2026-10-25,data,,,,4
+2026-10-26,Payments: inventory,-17982.07,open AP 002-2609-1033 due 2026-10-24,data,,,,4
+2026-10-26,Receipts: Web,28035.0,new E-commerce sales 2026-10,new_sales,2026-10,E-commerce,2026-10-23,4
+2026-10-26,Receipts: Amazon,21446.77,new Marketplace sales 2026-10,new_sales,2026-10,Marketplace,2026-10-08,4
+2026-10-26,Receipts: Dealers,13758.59,open AR SI-52710,data,,,,4
+2026-10-26,Payments: inventory,-26155.41,open AP 001-2609-1025 due 2026-10-24,data,,,,4
+2026-10-26,Receipts: Amazon,21446.77,new Marketplace sales 2026-10,new_sales,2026-10,Marketplace,2026-10-07,4
+2026-10-26,Payments: inventory,-23798.31,open AP 001-2609-1026 due 2026-10-25,data,,,,4
+2026-10-26,Payments: inventory,-18235.11,open AP 004-2609-1046 due 2026-10-14,data,,,,4
+2026-10-26,Receipts: Dealers,32393.55,open AR SI-52717,data,,,,4
+2026-10-26,Receipts: Amazon,21446.77,new Marketplace sales 2026-10,new_sales,2026-10,Marketplace,2026-10-09,4
+2026-10-26,Payments: inventory,-19006.25,open AP 007-2609-1070 due 2026-10-14,data,,,,4
+2026-10-27,Receipts: Dealers,110162.62,open AR SI-52723,data,,,,4
+2026-10-27,Receipts: Dealers,18846.45,open AR SI-52762,data,,,,4
+2026-10-27,Receipts: Dealers,18125.15,open AR SI-52763,data,,,,4
+2026-10-27,Receipts: Dealers,24106.61,open AR SI-52722,data,,,,4
+2026-10-27,Payments: freight,-3082.82,new freight 2026-10 United Parcel Service,new_freight,2026-10,United Parcel Service,2026-10-12,4
+2026-10-27,Payments: inventory,-14929.12,open AP 004-2609-1047 due 2026-10-15,data,,,,4
+2026-10-27,Payments: freight,-1594.69,new freight 2026-10 FedEx Freight,new_freight,2026-10,FedEx Freight,2026-10-12,4
+2026-10-28,Receipts: Dealers,19570.41,open AR SI-52724,data,,,,4
+2026-10-28,Payments: inventory,-23106.41,open AP 006-2609-1066 due 2026-10-28,data,,,,4
+2026-10-28,Receipts: Dealers,16103.92,open AR SI-52760,data,,,,4
+2026-10-28,Payments: inventory,-24317.17,open AP 005-2609-1058 due 2026-10-28,data,,,,4
+2026-10-28,Receipts: Dealers,11442.54,open AR SI-52720,data,,,,4
+2026-10-28,Receipts: Dealers,18934.02,open AR SI-52764,data,,,,4
+2026-10-28,Payments: inventory,-16698.46,open AP 009-2609-1090 due 2026-10-28,data,,,,4
+2026-10-28,Payments: inventory,-27300.6,open AP 012-2609-1114 due 2026-10-28,data,,,,4
+2026-10-28,Payments: inventory,-23622.88,open AP 007-2609-1071 due 2026-10-16,data,,,,4
+2026-10-28,Payments: freight,-1594.69,new freight 2026-10 FedEx Freight,new_freight,2026-10,FedEx Freight,2026-10-13,4
+2026-10-28,Payments: freight,-22022.78,open AP 003-2609-1132 due 2026-10-28,data,,,,4
+2026-10-28,Payments: freight,-3082.82,new freight 2026-10 United Parcel Service,new_freight,2026-10,United Parcel Service,2026-10-13,4
+2026-10-29,Payments: inventory,-6533.45,open AP 003-2609-1038 due 2026-10-29,data,,,,5
+2026-10-29,Receipts: Amazon,21446.77,new Marketplace sales 2026-10,new_sales,2026-10,Marketplace,2026-10-12,5
+2026-10-29,Receipts: Dealers,17535.92,open AR SI-52759,data,,,,5
+2026-10-29,Receipts: Web,28035.0,new E-commerce sales 2026-10,new_sales,2026-10,E-commerce,2026-10-26,5
+2026-10-29,Receipts: Dealers,40233.43,open AR SI-52719,data,,,,5
+2026-10-29,Payments: freight,-3082.82,new freight 2026-10 United Parcel Service,new_freight,2026-10,United Parcel Service,2026-10-14,5
+2026-10-29,Payments: payroll,-483926.81,payroll,payroll,,,,5
+2026-10-29,Payments: freight,-1594.69,new freight 2026-10 FedEx Freight,new_freight,2026-10,FedEx Freight,2026-10-14,5
+2026-10-29,Payments: payroll,-1242.7,ADP fee,adp_fee,,,,5
+2026-10-30,Payments: freight,-3082.82,new freight 2026-10 United Parcel Service,new_freight,2026-10,United Parcel Service,2026-10-15,5
+2026-10-30,Receipts: Web,28035.0,new E-commerce sales 2026-10,new_sales,2026-10,E-commerce,2026-10-27,5
+2026-10-30,Receipts: Amazon,21446.77,new Marketplace sales 2026-10,new_sales,2026-10,Marketplace,2026-10-13,5
+2026-10-30,Payments: inventory,-14007.78,open AP 004-2609-1048 due 2026-10-18,data,,,,5
+2026-10-30,Payments: operating vendors,-17143.51,recurring Coastal Power & Light 2026-10,recurring,2026-10,Coastal Power & Light,,5
+2026-10-30,Payments: freight,-1594.69,new freight 2026-10 FedEx Freight,new_freight,2026-10,FedEx Freight,2026-10-15,5
+2026-11-02,Payments: inventory,-2297.35,open AP 003-2609-1040 due 2026-11-02,data,,,,5
+2026-11-02,Payments: inventory,-8127.86,open AP 003-2609-1039 due 2026-10-31,data,,,,5
+2026-11-02,Payments: inventory,-5228.12,new purchases 2026-10 Bayline Rope & Rigging LLC,new_purchases,2026-10,Bayline Rope & Rigging LLC,2026-10-02,5
+2026-11-02,Payments: inventory,-7860.6,new purchases 2026-10 Harbor Light Fixtures Inc.,new_purchases,2026-10,Harbor Light Fixtures Inc.,2026-10-02,5
+2026-11-02,Receipts: Amazon,21446.77,new Marketplace sales 2026-10,new_sales,2026-10,Marketplace,2026-10-16,5
+2026-11-02,Receipts: Amazon,21446.77,new Marketplace sales 2026-10,new_sales,2026-10,Marketplace,2026-10-15,5
+2026-11-02,Receipts: Amazon,21446.77,new Marketplace sales 2026-10,new_sales,2026-10,Marketplace,2026-10-14,5
+2026-11-02,Receipts: Web,28035.0,new E-commerce sales 2026-10,new_sales,2026-10,E-commerce,2026-10-30,5
+2026-11-02,Receipts: Web,28035.0,new E-commerce sales 2026-10,new_sales,2026-10,E-commerce,2026-10-29,5
+2026-11-02,Receipts: Web,28035.0,new E-commerce sales 2026-10,new_sales,2026-10,E-commerce,2026-10-28,5
+2026-11-02,Payments: operating vendors,-23625.67,recurring Google Ads 2026-11,recurring,2026-11,Google Ads,,5
+2026-11-02,Payments: operating vendors,-11802.0,recurring LedgerLoop ERP Inc. 2026-10,recurring,2026-10,LedgerLoop ERP Inc.,,5
+2026-11-02,Payments: inventory,-8135.56,new purchases 2026-10 Gulfstream Electronics Supply,new_purchases,2026-10,Gulfstream Electronics Supply,2026-10-02,5
+2026-11-02,Payments: operating vendors,-9840.0,recurring Microsoft Corporation 2026-11,recurring,2026-11,Microsoft Corporation,,5
+2026-11-02,Payments: inventory,-6126.6,new purchases 2026-10 Riverbend Coolers LLC,new_purchases,2026-10,Riverbend Coolers LLC,2026-10-02,5
+2026-11-02,Payments: inventory,-8525.25,new purchases 2026-10 Summit Trail Apparel LLC,new_purchases,2026-10,Summit Trail Apparel LLC,2026-10-02,5
+2026-11-02,Receipts: Dealers,21687.04,open AR SI-52765,data,,,,5
+2026-11-02,Receipts: Dealers,32959.29,open AR SI-52725,data,,,,5
+2026-11-02,Receipts: Dealers,16416.21,open AR SI-52761,data,,,,5
+2026-11-02,Receipts: Dealers,32972.61,open AR SI-52758,data,,,,5
+2026-11-02,Receipts: Dealers,44467.27,open AR SI-52721,data,,,,5
+2026-11-02,Receipts: Dealers,51157.63,open AR SI-52718,data,,,,5
+2026-11-02,Payments: inventory,-19326.13,open AP 008-2609-1079 due 2026-11-01,data,,,,5
+2026-11-02,Payments: inventory,-6483.94,new purchases 2026-10 Granite Peak Optics,new_purchases,2026-10,Granite Peak Optics,2026-10-02,5
+2026-11-02,Payments: inventory,-15983.36,open AP 007-2609-1072 due 2026-10-21,data,,,,5
+2026-11-02,Payments: inventory,-8525.25,new purchases 2026-10 Summit Trail Apparel LLC,new_purchases,2026-10,Summit Trail Apparel LLC,2026-10-01,5
+2026-11-02,Payments: freight,-1594.69,new freight 2026-10 FedEx Freight,new_freight,2026-10,FedEx Freight,2026-10-16,5
+2026-11-02,Payments: inventory,-8159.2,new purchases 2026-10 Coastline Marine Components Inc.,new_purchases,2026-10,Coastline Marine Components Inc.,2026-10-02,5
+2026-11-02,Payments: freight,-2763.14,new freight 2026-10 Seaboard Logistics Partners,new_freight,2026-10,Seaboard Logistics Partners,2026-10-02,5
+2026-11-02,Payments: freight,-2763.14,new freight 2026-10 Seaboard Logistics Partners,new_freight,2026-10,Seaboard Logistics Partners,2026-10-01,5
+2026-11-02,Payments: operating vendors,-15034.33,open AP 001-2609-1139 due 2026-10-21,data,,,,5
+2026-11-02,Payments: freight,-3082.82,new freight 2026-10 United Parcel Service,new_freight,2026-10,United Parcel Service,2026-10-16,5
+2026-11-02,Payments: operating vendors,-19800.0,recurring Atlantic Mutual Insurance 2026-10,recurring,2026-10,Atlantic Mutual Insurance,,5
+2026-11-02,Payments: inventory,-5228.12,new purchases 2026-10 Bayline Rope & Rigging LLC,new_purchases,2026-10,Bayline Rope & Rigging LLC,2026-10-01,5
+2026-11-02,Payments: inventory,-8159.2,new purchases 2026-10 Coastline Marine Components Inc.,new_purchases,2026-10,Coastline Marine Components Inc.,2026-10-01,5
+2026-11-02,Payments: inventory,-6483.94,new purchases 2026-10 Granite Peak Optics,new_purchases,2026-10,Granite Peak Optics,2026-10-01,5
+2026-11-02,Payments: inventory,-8135.56,new purchases 2026-10 Gulfstream Electronics Supply,new_purchases,2026-10,Gulfstream Electronics Supply,2026-10-01,5
+2026-11-02,Payments: inventory,-7860.6,new purchases 2026-10 Harbor Light Fixtures Inc.,new_purchases,2026-10,Harbor Light Fixtures Inc.,2026-10-01,5
+2026-11-02,Payments: inventory,-6126.6,new purchases 2026-10 Riverbend Coolers LLC,new_purchases,2026-10,Riverbend Coolers LLC,2026-10-01,5
+2026-11-02,Payments: operating vendors,-68500.0,recurring Bayview Properties LLC 2026-11,recurring,2026-11,Bayview Properties LLC,,5
+2026-11-03,Payments: inventory,-16038.22,open AP 007-2609-1073 due 2026-10-22,data,,,,5
+2026-11-03,Payments: freight,-1594.69,new freight 2026-10 FedEx Freight,new_freight,2026-10,FedEx Freight,2026-10-19,5
+2026-11-03,Receipts: Dealers,25300.36,open AR SI-52731,data,,,,5
+2026-11-03,Payments: freight,-3082.82,new freight 2026-10 United Parcel Service,new_freight,2026-10,United Parcel Service,2026-10-19,5
+2026-11-03,Receipts: Dealers,25008.7,open AR SI-52771,data,,,,5
+2026-11-03,Payments: operating vendors,-44943.28,open AP 002-2609-1140 due 2026-10-22,data,,,,5
+2026-11-03,Receipts: Dealers,24894.74,open AR SI-52730,data,,,,5
+2026-11-03,Receipts: Dealers,24322.65,open AR SI-52770,data,,,,5
+2026-11-04,Receipts: Dealers,40971.56,open AR SI-52728,data,,,,5
+2026-11-04,Receipts: Dealers,28814.95,open AR SI-52732,data,,,,5
+2026-11-04,Payments: freight,-2763.14,new freight 2026-10 Seaboard Logistics Partners,new_freight,2026-10,Seaboard Logistics Partners,2026-10-05,5
+2026-11-04,Receipts: Dealers,6060.02,open AR SI-52768,data,,,,5
+2026-11-04,Payments: inventory,-21505.63,open AP 004-2609-1049 due 2026-10-23,data,,,,5
+2026-11-04,Receipts: Dealers,19684.72,open AR SI-52772,data,,,,5
+2026-11-04,Payments: freight,-3082.82,new freight 2026-10 United Parcel Service,new_freight,2026-10,United Parcel Service,2026-10-20,5
+2026-11-04,Payments: freight,-1594.69,new freight 2026-10 FedEx Freight,new_freight,2026-10,FedEx Freight,2026-10-20,5
+2026-11-04,Payments: inventory,-5228.12,new purchases 2026-10 Bayline Rope & Rigging LLC,new_purchases,2026-10,Bayline Rope & Rigging LLC,2026-10-05,5
+2026-11-04,Payments: inventory,-8159.2,new purchases 2026-10 Coastline Marine Components Inc.,new_purchases,2026-10,Coastline Marine Components Inc.,2026-10-05,5
+2026-11-04,Payments: inventory,-6483.94,new purchases 2026-10 Granite Peak Optics,new_purchases,2026-10,Granite Peak Optics,2026-10-05,5
+2026-11-04,Payments: inventory,-8135.56,new purchases 2026-10 Gulfstream Electronics Supply,new_purchases,2026-10,Gulfstream Electronics Supply,2026-10-05,5
+2026-11-04,Payments: inventory,-6126.6,new purchases 2026-10 Riverbend Coolers LLC,new_purchases,2026-10,Riverbend Coolers LLC,2026-10-05,5
+2026-11-04,Payments: inventory,-8525.25,new purchases 2026-10 Summit Trail Apparel LLC,new_purchases,2026-10,Summit Trail Apparel LLC,2026-10-05,5
+2026-11-04,Payments: inventory,-7860.6,new purchases 2026-10 Harbor Light Fixtures Inc.,new_purchases,2026-10,Harbor Light Fixtures Inc.,2026-10-05,5
+2026-11-05,Payments: inventory,-7860.6,new purchases 2026-10 Harbor Light Fixtures Inc.,new_purchases,2026-10,Harbor Light Fixtures Inc.,2026-10-06,6
+2026-11-05,Payments: inventory,-8159.2,new purchases 2026-10 Coastline Marine Components Inc.,new_purchases,2026-10,Coastline Marine Components Inc.,2026-10-06,6
+2026-11-05,Payments: inventory,-6126.6,new purchases 2026-10 Riverbend Coolers LLC,new_purchases,2026-10,Riverbend Coolers LLC,2026-10-06,6
+2026-11-05,Payments: inventory,-8525.25,new purchases 2026-10 Summit Trail Apparel LLC,new_purchases,2026-10,Summit Trail Apparel LLC,2026-10-06,6
+2026-11-05,Payments: inventory,-5228.12,new purchases 2026-10 Bayline Rope & Rigging LLC,new_purchases,2026-10,Bayline Rope & Rigging LLC,2026-10-06,6
+2026-11-05,Payments: inventory,-8135.56,new purchases 2026-10 Gulfstream Electronics Supply,new_purchases,2026-10,Gulfstream Electronics Supply,2026-10-06,6
+2026-11-05,Payments: inventory,-6483.94,new purchases 2026-10 Granite Peak Optics,new_purchases,2026-10,Granite Peak Optics,2026-10-06,6
+2026-11-05,Payments: inventory,-8724.03,open AP 008-2609-1080 due 2026-11-05,data,,,,6
+2026-11-05,Payments: freight,-2763.14,new freight 2026-10 Seaboard Logistics Partners,new_freight,2026-10,Seaboard Logistics Partners,2026-10-06,6
+2026-11-05,Payments: operating vendors,-15000.0,recurring Northbeam Planning Cloud 2026-10,recurring,2026-10,Northbeam Planning Cloud,,6
+2026-11-05,Receipts: Amazon,21446.77,new Marketplace sales 2026-10,new_sales,2026-10,Marketplace,2026-10-19,6
+2026-11-05,Payments: freight,-3082.82,new freight 2026-10 United Parcel Service,new_freight,2026-10,United Parcel Service,2026-10-21,6
+2026-11-05,Payments: freight,-1594.69,new freight 2026-10 FedEx Freight,new_freight,2026-10,FedEx Freight,2026-10-21,6
+2026-11-05,Receipts: Web,27272.14,new E-commerce sales 2026-11,new_sales,2026-11,E-commerce,2026-11-02,6
+2026-11-05,Receipts: Dealers,21493.32,open AR SI-52767,data,,,,6
+2026-11-05,Receipts: Dealers,30870.27,open AR SI-52727,data,,,,6
+2026-11-06,Payments: inventory,-16746.32,open AP 007-2609-1074 due 2026-10-25,data,,,,6
+2026-11-06,Payments: freight,-1594.69,new freight 2026-10 FedEx Freight,new_freight,2026-10,FedEx Freight,2026-10-22,6
+2026-11-06,Payments: inventory,-7860.6,new purchases 2026-10 Harbor Light Fixtures Inc.,new_purchases,2026-10,Harbor Light Fixtures Inc.,2026-10-07,6
+2026-11-06,Payments: inventory,-8135.56,new purchases 2026-10 Gulfstream Electronics Supply,new_purchases,2026-10,Gulfstream Electronics Supply,2026-10-07,6
+2026-11-06,Payments: inventory,-8525.25,new purchases 2026-10 Summit Trail Apparel LLC,new_purchases,2026-10,Summit Trail Apparel LLC,2026-10-07,6
+2026-11-06,Payments: inventory,-6483.94,new purchases 2026-10 Granite Peak Optics,new_purchases,2026-10,Granite Peak Optics,2026-10-07,6
+2026-11-06,Payments: inventory,-8159.2,new purchases 2026-10 Coastline Marine Components Inc.,new_purchases,2026-10,Coastline Marine Components Inc.,2026-10-07,6
+2026-11-06,Payments: inventory,-5228.12,new purchases 2026-10 Bayline Rope & Rigging LLC,new_purchases,2026-10,Bayline Rope & Rigging LLC,2026-10-07,6
+2026-11-06,Payments: freight,-2763.14,new freight 2026-10 Seaboard Logistics Partners,new_freight,2026-10,Seaboard Logistics Partners,2026-10-07,6
+2026-11-06,Payments: freight,-3082.82,new freight 2026-10 United Parcel Service,new_freight,2026-10,United Parcel Service,2026-10-22,6
+2026-11-06,Receipts: Web,27272.14,new E-commerce sales 2026-11,new_sales,2026-11,E-commerce,2026-11-03,6
+2026-11-06,Receipts: Amazon,21446.77,new Marketplace sales 2026-10,new_sales,2026-10,Marketplace,2026-10-20,6
+2026-11-06,Payments: inventory,-6126.6,new purchases 2026-10 Riverbend Coolers LLC,new_purchases,2026-10,Riverbend Coolers LLC,2026-10-07,6
+2026-11-09,Payments: inventory,-8159.2,new purchases 2026-10 Coastline Marine Components Inc.,new_purchases,2026-10,Coastline Marine Components Inc.,2026-10-08,6
+2026-11-09,Payments: inventory,-6483.94,new purchases 2026-10 Granite Peak Optics,new_purchases,2026-10,Granite Peak Optics,2026-10-08,6
+2026-11-09,Payments: inventory,-8135.56,new purchases 2026-10 Gulfstream Electronics Supply,new_purchases,2026-10,Gulfstream Electronics Supply,2026-10-08,6
+2026-11-09,Receipts: Web,27272.14,new E-commerce sales 2026-11,new_sales,2026-11,E-commerce,2026-11-04,6
+2026-11-09,Receipts: Web,27272.14,new E-commerce sales 2026-11,new_sales,2026-11,E-commerce,2026-11-05,6
+2026-11-09,Payments: inventory,-5228.12,new purchases 2026-10 Bayline Rope & Rigging LLC,new_purchases,2026-10,Bayline Rope & Rigging LLC,2026-10-08,6
+2026-11-09,Payments: operating vendors,-43313.74,recurring Brightwave Media Group 2026-10,recurring,2026-10,Brightwave Media Group,,6
+2026-11-09,Receipts: Dealers,18990.19,open AR SI-52726,data,,,,6
+2026-11-09,Receipts: Dealers,36228.54,open AR SI-52729,data,,,,6
+2026-11-09,Receipts: Dealers,19186.59,open AR SI-52766,data,,,,6
+2026-11-09,Receipts: Dealers,38975.98,open AR SI-52769,data,,,,6
+2026-11-09,Receipts: Amazon,21446.77,new Marketplace sales 2026-10,new_sales,2026-10,Marketplace,2026-10-23,6
+2026-11-09,Receipts: Amazon,21446.77,new Marketplace sales 2026-10,new_sales,2026-10,Marketplace,2026-10-22,6
+2026-11-09,Receipts: Amazon,21446.77,new Marketplace sales 2026-10,new_sales,2026-10,Marketplace,2026-10-21,6
+2026-11-09,Payments: bank fees,-446.19,analysis fee,bank_fee,,,,6
+2026-11-09,Receipts: Web,27272.14,new E-commerce sales 2026-11,new_sales,2026-11,E-commerce,2026-11-06,6
+2026-11-09,Payments: inventory,-7860.6,new purchases 2026-10 Harbor Light Fixtures Inc.,new_purchases,2026-10,Harbor Light Fixtures Inc.,2026-10-08,6
+2026-11-09,Payments: inventory,-8525.25,new purchases 2026-10 Summit Trail Apparel LLC,new_purchases,2026-10,Summit Trail Apparel LLC,2026-10-08,6
+2026-11-09,Payments: inventory,-30138.98,open AP 004-2609-1050 due 2026-10-28,data,,,,6
+2026-11-09,Payments: inventory,-5228.12,new purchases 2026-10 Bayline Rope & Rigging LLC,new_purchases,2026-10,Bayline Rope & Rigging LLC,2026-10-09,6
+2026-11-09,Payments: inventory,-8159.2,new purchases 2026-10 Coastline Marine Components Inc.,new_purchases,2026-10,Coastline Marine Components Inc.,2026-10-09,6
+2026-11-09,Payments: inventory,-6483.94,new purchases 2026-10 Granite Peak Optics,new_purchases,2026-10,Granite Peak Optics,2026-10-09,6
+2026-11-09,Payments: inventory,-8135.56,new purchases 2026-10 Gulfstream Electronics Supply,new_purchases,2026-10,Gulfstream Electronics Supply,2026-10-09,6
+2026-11-09,Payments: inventory,-7860.6,new purchases 2026-10 Harbor Light Fixtures Inc.,new_purchases,2026-10,Harbor Light Fixtures Inc.,2026-10-09,6
+2026-11-09,Payments: inventory,-3458.72,open AP 003-2609-1041 due 2026-11-08,data,,,,6
+2026-11-09,Payments: inventory,-25154.39,open AP 008-2609-1081 due 2026-11-08,data,,,,6
+2026-11-09,Payments: freight,-2763.14,new freight 2026-10 Seaboard Logistics Partners,new_freight,2026-10,Seaboard Logistics Partners,2026-10-08,6
+2026-11-09,Payments: freight,-3082.82,new freight 2026-10 United Parcel Service,new_freight,2026-10,United Parcel Service,2026-10-23,6
+2026-11-09,Payments: freight,-1594.69,new freight 2026-10 FedEx Freight,new_freight,2026-10,FedEx Freight,2026-10-23,6
+2026-11-09,Payments: inventory,-6126.6,new purchases 2026-10 Riverbend Coolers LLC,new_purchases,2026-10,Riverbend Coolers LLC,2026-10-09,6
+2026-11-09,Payments: inventory,-8525.25,new purchases 2026-10 Summit Trail Apparel LLC,new_purchases,2026-10,Summit Trail Apparel LLC,2026-10-09,6
+2026-11-09,Payments: freight,-2763.14,new freight 2026-10 Seaboard Logistics Partners,new_freight,2026-10,Seaboard Logistics Partners,2026-10-09,6
+2026-11-09,Payments: inventory,-6126.6,new purchases 2026-10 Riverbend Coolers LLC,new_purchases,2026-10,Riverbend Coolers LLC,2026-10-08,6
+2026-11-10,Receipts: Dealers,86908.5,new Dealer sales 2026-10,new_sales,2026-10,Dealer,2026-10-01,6
+2026-11-10,Payments: operating vendors,-17931.02,expense reimbursements,reimb,,,,6
+2026-11-10,Payments: freight,-1594.69,new freight 2026-10 FedEx Freight,new_freight,2026-10,FedEx Freight,2026-10-26,6
+2026-11-10,Payments: freight,-3082.82,new freight 2026-10 United Parcel Service,new_freight,2026-10,United Parcel Service,2026-10-26,6
+2026-11-11,Payments: inventory,-8159.2,new purchases 2026-10 Coastline Marine Components Inc.,new_purchases,2026-10,Coastline Marine Components Inc.,2026-10-12,6
+2026-11-11,Receipts: Dealers,86908.5,new Dealer sales 2026-10,new_sales,2026-10,Dealer,2026-10-02,6
+2026-11-11,Payments: freight,-3082.82,new freight 2026-10 United Parcel Service,new_freight,2026-10,United Parcel Service,2026-10-27,6
+2026-11-11,Payments: freight,-1594.69,new freight 2026-10 FedEx Freight,new_freight,2026-10,FedEx Freight,2026-10-27,6
+2026-11-11,Payments: inventory,-6483.94,new purchases 2026-10 Granite Peak Optics,new_purchases,2026-10,Granite Peak Optics,2026-10-12,6
+2026-11-11,Payments: freight,-2763.14,new freight 2026-10 Seaboard Logistics Partners,new_freight,2026-10,Seaboard Logistics Partners,2026-10-12,6
+2026-11-11,Payments: inventory,-6126.6,new purchases 2026-10 Riverbend Coolers LLC,new_purchases,2026-10,Riverbend Coolers LLC,2026-10-12,6
+2026-11-11,Payments: inventory,-7860.6,new purchases 2026-10 Harbor Light Fixtures Inc.,new_purchases,2026-10,Harbor Light Fixtures Inc.,2026-10-12,6
+2026-11-11,Payments: inventory,-8135.56,new purchases 2026-10 Gulfstream Electronics Supply,new_purchases,2026-10,Gulfstream Electronics Supply,2026-10-12,6
+2026-11-11,Payments: inventory,-5228.12,new purchases 2026-10 Bayline Rope & Rigging LLC,new_purchases,2026-10,Bayline Rope & Rigging LLC,2026-10-12,6
+2026-11-11,Payments: inventory,-8525.25,new purchases 2026-10 Summit Trail Apparel LLC,new_purchases,2026-10,Summit Trail Apparel LLC,2026-10-12,6
+2026-11-12,Payments: inventory,-8159.2,new purchases 2026-10 Coastline Marine Components Inc.,new_purchases,2026-10,Coastline Marine Components Inc.,2026-10-13,7
+2026-11-12,Payments: inventory,-6483.94,new purchases 2026-10 Granite Peak Optics,new_purchases,2026-10,Granite Peak Optics,2026-10-13,7
+2026-11-12,Payments: inventory,-8135.56,new purchases 2026-10 Gulfstream Electronics Supply,new_purchases,2026-10,Gulfstream Electronics Supply,2026-10-13,7
+2026-11-12,Payments: inventory,-7860.6,new purchases 2026-10 Harbor Light Fixtures Inc.,new_purchases,2026-10,Harbor Light Fixtures Inc.,2026-10-13,7
+2026-11-12,Payments: inventory,-5228.12,new purchases 2026-10 Bayline Rope & Rigging LLC,new_purchases,2026-10,Bayline Rope & Rigging LLC,2026-10-13,7
+2026-11-12,Payments: payroll,-1242.7,ADP fee,adp_fee,,,,7
+2026-11-12,Payments: inventory,-6126.6,new purchases 2026-10 Riverbend Coolers LLC,new_purchases,2026-10,Riverbend Coolers LLC,2026-10-13,7
+2026-11-12,Receipts: Web,27272.14,new E-commerce sales 2026-11,new_sales,2026-11,E-commerce,2026-11-09,7
+2026-11-12,Payments: inventory,-4111.88,open AP 003-2609-1042 due 2026-11-12,data,,,,7
+2026-11-12,Payments: inventory,-14167.34,open AP 008-2609-1082 due 2026-11-12,data,,,,7
+2026-11-12,Payments: freight,-3082.82,new freight 2026-10 United Parcel Service,new_freight,2026-10,United Parcel Service,2026-10-28,7
+2026-11-12,Payments: freight,-1594.69,new freight 2026-10 FedEx Freight,new_freight,2026-10,FedEx Freight,2026-10-28,7
+2026-11-12,Payments: inventory,-8525.25,new purchases 2026-10 Summit Trail Apparel LLC,new_purchases,2026-10,Summit Trail Apparel LLC,2026-10-13,7
+2026-11-12,Payments: freight,-2763.14,new freight 2026-10 Seaboard Logistics Partners,new_freight,2026-10,Seaboard Logistics Partners,2026-10-13,7
+2026-11-12,Payments: inventory,-4452.17,new purchases 2026-10 Lakeside Paddle Works,new_purchases,2026-10,Lakeside Paddle Works,2026-10-01,7
+2026-11-12,Payments: payroll,-483926.81,payroll,payroll,,,,7
+2026-11-12,Receipts: Amazon,21446.77,new Marketplace sales 2026-10,new_sales,2026-10,Marketplace,2026-10-26,7
+2026-11-12,Payments: inventory,-6081.39,new purchases 2026-10 Pacific Hull Coatings Inc.,new_purchases,2026-10,Pacific Hull Coatings Inc.,2026-10-01,7
+2026-11-13,Receipts: Web,27272.14,new E-commerce sales 2026-11,new_sales,2026-11,E-commerce,2026-11-10,7
+2026-11-13,Payments: freight,-1594.69,new freight 2026-10 FedEx Freight,new_freight,2026-10,FedEx Freight,2026-10-29,7
+2026-11-13,Payments: inventory,-6126.6,new purchases 2026-10 Riverbend Coolers LLC,new_purchases,2026-10,Riverbend Coolers LLC,2026-10-14,7
+2026-11-13,Payments: freight,-2763.14,new freight 2026-10 Seaboard Logistics Partners,new_freight,2026-10,Seaboard Logistics Partners,2026-10-14,7
+2026-11-13,Payments: inventory,-7860.6,new purchases 2026-10 Harbor Light Fixtures Inc.,new_purchases,2026-10,Harbor Light Fixtures Inc.,2026-10-14,7
+2026-11-13,Payments: inventory,-8135.56,new purchases 2026-10 Gulfstream Electronics Supply,new_purchases,2026-10,Gulfstream Electronics Supply,2026-10-14,7
+2026-11-13,Payments: inventory,-6483.94,new purchases 2026-10 Granite Peak Optics,new_purchases,2026-10,Granite Peak Optics,2026-10-14,7
+2026-11-13,Payments: inventory,-8159.2,new purchases 2026-10 Coastline Marine Components Inc.,new_purchases,2026-10,Coastline Marine Components Inc.,2026-10-14,7
+2026-11-13,Payments: inventory,-5228.12,new purchases 2026-10 Bayline Rope & Rigging LLC,new_purchases,2026-10,Bayline Rope & Rigging LLC,2026-10-14,7
+2026-11-13,Payments: inventory,-8525.25,new purchases 2026-10 Summit Trail Apparel LLC,new_purchases,2026-10,Summit Trail Apparel LLC,2026-10-14,7
+2026-11-13,Payments: operating vendors,-12693.61,recurring Amazon Business 2026-11,recurring,2026-11,Amazon Business,,7
+2026-11-13,Payments: inventory,-6081.39,new purchases 2026-10 Pacific Hull Coatings Inc.,new_purchases,2026-10,Pacific Hull Coatings Inc.,2026-10-02,7
+2026-11-13,Payments: freight,-3082.82,new freight 2026-10 United Parcel Service,new_freight,2026-10,United Parcel Service,2026-10-29,7
+2026-11-13,Receipts: Amazon,21446.77,new Marketplace sales 2026-10,new_sales,2026-10,Marketplace,2026-10-27,7
+2026-11-13,Payments: inventory,-4452.17,new purchases 2026-10 Lakeside Paddle Works,new_purchases,2026-10,Lakeside Paddle Works,2026-10-02,7
+2026-11-16,Receipts: Dealers,86908.5,new Dealer sales 2026-10,new_sales,2026-10,Dealer,2026-10-06,7
+2026-11-16,Receipts: Amazon,21446.77,new Marketplace sales 2026-10,new_sales,2026-10,Marketplace,2026-10-29,7
+2026-11-16,Payments: inventory,-8159.2,new purchases 2026-10 Coastline Marine Components Inc.,new_purchases,2026-10,Coastline Marine Components Inc.,2026-10-15,7
+2026-11-16,Payments: inventory,-5228.12,new purchases 2026-10 Bayline Rope & Rigging LLC,new_purchases,2026-10,Bayline Rope & Rigging LLC,2026-10-15,7
+2026-11-16,Payments: inventory,-6083.69,new purchases 2026-10 Northfork Outdoor Gear Co.,new_purchases,2026-10,Northfork Outdoor Gear Co.,2026-10-01,7
+2026-11-16,Payments: inventory,-2974.44,new purchases 2026-10 Ironwood Camp Equipment Co.,new_purchases,2026-10,Ironwood Camp Equipment Co.,2026-10-02,7
+2026-11-16,Payments: inventory,-6083.69,new purchases 2026-10 Northfork Outdoor Gear Co.,new_purchases,2026-10,Northfork Outdoor Gear Co.,2026-10-02,7
+2026-11-16,Receipts: Dealers,86908.5,new Dealer sales 2026-10,new_sales,2026-10,Dealer,2026-10-07,7
+2026-11-16,Payments: freight,-2763.14,new freight 2026-10 Seaboard Logistics Partners,new_freight,2026-10,Seaboard Logistics Partners,2026-10-16,7
+2026-11-16,Payments: inventory,-8135.56,new purchases 2026-10 Gulfstream Electronics Supply,new_purchases,2026-10,Gulfstream Electronics Supply,2026-10-16,7
+2026-11-16,Receipts: Dealers,86908.5,new Dealer sales 2026-10,new_sales,2026-10,Dealer,2026-10-05,7
+2026-11-16,Payments: inventory,-6081.39,new purchases 2026-10 Pacific Hull Coatings Inc.,new_purchases,2026-10,Pacific Hull Coatings Inc.,2026-10-05,7
+2026-11-16,Payments: inventory,-6126.6,new purchases 2026-10 Riverbend Coolers LLC,new_purchases,2026-10,Riverbend Coolers LLC,2026-10-16,7
+2026-11-16,Payments: inventory,-4452.17,new purchases 2026-10 Lakeside Paddle Works,new_purchases,2026-10,Lakeside Paddle Works,2026-10-05,7
+2026-11-16,Payments: inventory,-8525.25,new purchases 2026-10 Summit Trail Apparel LLC,new_purchases,2026-10,Summit Trail Apparel LLC,2026-10-16,7
+2026-11-16,Payments: freight,-2763.14,new freight 2026-10 Seaboard Logistics Partners,new_freight,2026-10,Seaboard Logistics Partners,2026-10-15,7
+2026-11-16,Receipts: Web,27272.14,new E-commerce sales 2026-11,new_sales,2026-11,E-commerce,2026-11-13,7
+2026-11-16,Receipts: Amazon,21446.77,new Marketplace sales 2026-10,new_sales,2026-10,Marketplace,2026-10-30,7
+2026-11-16,Receipts: Web,27272.14,new E-commerce sales 2026-11,new_sales,2026-11,E-commerce,2026-11-11,7
+2026-11-16,Receipts: Amazon,21446.77,new Marketplace sales 2026-10,new_sales,2026-10,Marketplace,2026-10-28,7
+2026-11-16,Payments: inventory,-6483.94,new purchases 2026-10 Granite Peak Optics,new_purchases,2026-10,Granite Peak Optics,2026-10-16,7
+2026-11-16,Payments: inventory,-8159.2,new purchases 2026-10 Coastline Marine Components Inc.,new_purchases,2026-10,Coastline Marine Components Inc.,2026-10-16,7
+2026-11-16,Payments: inventory,-5228.12,new purchases 2026-10 Bayline Rope & Rigging LLC,new_purchases,2026-10,Bayline Rope & Rigging LLC,2026-10-16,7
+2026-11-16,Payments: inventory,-8525.25,new purchases 2026-10 Summit Trail Apparel LLC,new_purchases,2026-10,Summit Trail Apparel LLC,2026-10-15,7
+2026-11-16,Receipts: Web,27272.14,new E-commerce sales 2026-11,new_sales,2026-11,E-commerce,2026-11-12,7
+2026-11-16,Payments: freight,-3082.82,new freight 2026-10 United Parcel Service,new_freight,2026-10,United Parcel Service,2026-10-30,7
+2026-11-16,Payments: freight,-1594.69,new freight 2026-10 FedEx Freight,new_freight,2026-10,FedEx Freight,2026-10-30,7
+2026-11-16,Payments: inventory,-7860.6,new purchases 2026-10 Harbor Light Fixtures Inc.,new_purchases,2026-10,Harbor Light Fixtures Inc.,2026-10-16,7
+2026-11-16,Payments: inventory,-2974.44,new purchases 2026-10 Ironwood Camp Equipment Co.,new_purchases,2026-10,Ironwood Camp Equipment Co.,2026-10-01,7
+2026-11-16,Payments: inventory,-6126.6,new purchases 2026-10 Riverbend Coolers LLC,new_purchases,2026-10,Riverbend Coolers LLC,2026-10-15,7
+2026-11-16,Payments: inventory,-7860.6,new purchases 2026-10 Harbor Light Fixtures Inc.,new_purchases,2026-10,Harbor Light Fixtures Inc.,2026-10-15,7
+2026-11-16,Payments: inventory,-8135.56,new purchases 2026-10 Gulfstream Electronics Supply,new_purchases,2026-10,Gulfstream Electronics Supply,2026-10-15,7
+2026-11-16,Payments: inventory,-6483.94,new purchases 2026-10 Granite Peak Optics,new_purchases,2026-10,Granite Peak Optics,2026-10-15,7
+2026-11-17,Payments: freight,-1551.29,new freight 2026-11 FedEx Freight,new_freight,2026-11,FedEx Freight,2026-11-02,7
+2026-11-17,Payments: freight,-2998.93,new freight 2026-11 United Parcel Service,new_freight,2026-11,United Parcel Service,2026-11-02,7
+2026-11-17,Payments: inventory,-6081.39,new purchases 2026-10 Pacific Hull Coatings Inc.,new_purchases,2026-10,Pacific Hull Coatings Inc.,2026-10-06,7
+2026-11-17,Payments: inventory,-4452.17,new purchases 2026-10 Lakeside Paddle Works,new_purchases,2026-10,Lakeside Paddle Works,2026-10-06,7
+2026-11-17,Receipts: Dealers,86908.5,new Dealer sales 2026-10,new_sales,2026-10,Dealer,2026-10-08,7
+2026-11-18,Payments: inventory,-8159.2,new purchases 2026-10 Coastline Marine Components Inc.,new_purchases,2026-10,Coastline Marine Components Inc.,2026-10-19,7
+2026-11-18,Payments: inventory,-6483.94,new purchases 2026-10 Granite Peak Optics,new_purchases,2026-10,Granite Peak Optics,2026-10-19,7
+2026-11-18,Payments: inventory,-6126.6,new purchases 2026-10 Riverbend Coolers LLC,new_purchases,2026-10,Riverbend Coolers LLC,2026-10-19,7
+2026-11-18,Payments: inventory,-7860.6,new purchases 2026-10 Harbor Light Fixtures Inc.,new_purchases,2026-10,Harbor Light Fixtures Inc.,2026-10-19,7
+2026-11-18,Payments: freight,-2998.93,new freight 2026-11 United Parcel Service,new_freight,2026-11,United Parcel Service,2026-11-03,7
+2026-11-18,Payments: freight,-2763.14,new freight 2026-10 Seaboard Logistics Partners,new_freight,2026-10,Seaboard Logistics Partners,2026-10-19,7
+2026-11-18,Payments: freight,-1551.29,new freight 2026-11 FedEx Freight,new_freight,2026-11,FedEx Freight,2026-11-03,7
+2026-11-18,Payments: inventory,-8135.56,new purchases 2026-10 Gulfstream Electronics Supply,new_purchases,2026-10,Gulfstream Electronics Supply,2026-10-19,7
+2026-11-18,Payments: inventory,-8525.25,new purchases 2026-10 Summit Trail Apparel LLC,new_purchases,2026-10,Summit Trail Apparel LLC,2026-10-19,7
+2026-11-18,Payments: inventory,-5228.12,new purchases 2026-10 Bayline Rope & Rigging LLC,new_purchases,2026-10,Bayline Rope & Rigging LLC,2026-10-19,7
+2026-11-18,Receipts: Dealers,86908.5,new Dealer sales 2026-10,new_sales,2026-10,Dealer,2026-10-09,7
+2026-11-18,Payments: inventory,-4452.17,new purchases 2026-10 Lakeside Paddle Works,new_purchases,2026-10,Lakeside Paddle Works,2026-10-07,7
+2026-11-18,Payments: inventory,-6081.39,new purchases 2026-10 Pacific Hull Coatings Inc.,new_purchases,2026-10,Pacific Hull Coatings Inc.,2026-10-07,7
+2026-11-19,Payments: inventory,-8135.56,new purchases 2026-10 Gulfstream Electronics Supply,new_purchases,2026-10,Gulfstream Electronics Supply,2026-10-20,8
+2026-11-19,Payments: inventory,-6081.39,new purchases 2026-10 Pacific Hull Coatings Inc.,new_purchases,2026-10,Pacific Hull Coatings Inc.,2026-10-08,8
+2026-11-19,Payments: inventory,-8159.2,new purchases 2026-10 Coastline Marine Components Inc.,new_purchases,2026-10,Coastline Marine Components Inc.,2026-10-20,8
+2026-11-19,Payments: inventory,-6126.6,new purchases 2026-10 Riverbend Coolers LLC,new_purchases,2026-10,Riverbend Coolers LLC,2026-10-20,8
+2026-11-19,Payments: inventory,-8525.25,new purchases 2026-10 Summit Trail Apparel LLC,new_purchases,2026-10,Summit Trail Apparel LLC,2026-10-20,8
+2026-11-19,Payments: freight,-2763.14,new freight 2026-10 Seaboard Logistics Partners,new_freight,2026-10,Seaboard Logistics Partners,2026-10-20,8
+2026-11-19,Payments: inventory,-5228.12,new purchases 2026-10 Bayline Rope & Rigging LLC,new_purchases,2026-10,Bayline Rope & Rigging LLC,2026-10-20,8
+2026-11-19,Payments: inventory,-7860.6,new purchases 2026-10 Harbor Light Fixtures Inc.,new_purchases,2026-10,Harbor Light Fixtures Inc.,2026-10-20,8
+2026-11-19,Payments: inventory,-2974.44,new purchases 2026-10 Ironwood Camp Equipment Co.,new_purchases,2026-10,Ironwood Camp Equipment Co.,2026-10-05,8
+2026-11-19,Receipts: Web,27272.14,new E-commerce sales 2026-11,new_sales,2026-11,E-commerce,2026-11-16,8
+2026-11-19,Payments: freight,-1551.29,new freight 2026-11 FedEx Freight,new_freight,2026-11,FedEx Freight,2026-11-04,8
+2026-11-19,Payments: freight,-2998.93,new freight 2026-11 United Parcel Service,new_freight,2026-11,United Parcel Service,2026-11-04,8
+2026-11-19,Payments: inventory,-6083.69,new purchases 2026-10 Northfork Outdoor Gear Co.,new_purchases,2026-10,Northfork Outdoor Gear Co.,2026-10-05,8
+2026-11-19,Receipts: Amazon,20863.19,new Marketplace sales 2026-11,new_sales,2026-11,Marketplace,2026-11-02,8
+2026-11-19,Payments: inventory,-4452.17,new purchases 2026-10 Lakeside Paddle Works,new_purchases,2026-10,Lakeside Paddle Works,2026-10-08,8
+2026-11-19,Payments: inventory,-6483.94,new purchases 2026-10 Granite Peak Optics,new_purchases,2026-10,Granite Peak Optics,2026-10-20,8
+2026-11-20,Payments: inventory,-5228.12,new purchases 2026-10 Bayline Rope & Rigging LLC,new_purchases,2026-10,Bayline Rope & Rigging LLC,2026-10-21,8
+2026-11-20,Payments: freight,-2998.93,new freight 2026-11 United Parcel Service,new_freight,2026-11,United Parcel Service,2026-11-05,8
+2026-11-20,Payments: inventory,-8159.2,new purchases 2026-10 Coastline Marine Components Inc.,new_purchases,2026-10,Coastline Marine Components Inc.,2026-10-21,8
+2026-11-20,Payments: inventory,-6483.94,new purchases 2026-10 Granite Peak Optics,new_purchases,2026-10,Granite Peak Optics,2026-10-21,8
+2026-11-20,Payments: inventory,-8135.56,new purchases 2026-10 Gulfstream Electronics Supply,new_purchases,2026-10,Gulfstream Electronics Supply,2026-10-21,8
+2026-11-20,Payments: inventory,-7860.6,new purchases 2026-10 Harbor Light Fixtures Inc.,new_purchases,2026-10,Harbor Light Fixtures Inc.,2026-10-21,8
+2026-11-20,Receipts: Web,27272.14,new E-commerce sales 2026-11,new_sales,2026-11,E-commerce,2026-11-17,8
+2026-11-20,Payments: inventory,-6126.6,new purchases 2026-10 Riverbend Coolers LLC,new_purchases,2026-10,Riverbend Coolers LLC,2026-10-21,8
+2026-11-20,Payments: inventory,-8525.25,new purchases 2026-10 Summit Trail Apparel LLC,new_purchases,2026-10,Summit Trail Apparel LLC,2026-10-21,8
+2026-11-20,Payments: freight,-2763.14,new freight 2026-10 Seaboard Logistics Partners,new_freight,2026-10,Seaboard Logistics Partners,2026-10-21,8
+2026-11-20,Receipts: Amazon,20863.19,new Marketplace sales 2026-11,new_sales,2026-11,Marketplace,2026-11-03,8
+2026-11-20,Payments: freight,-1551.29,new freight 2026-11 FedEx Freight,new_freight,2026-11,FedEx Freight,2026-11-05,8
+2026-11-20,Payments: inventory,-2974.44,new purchases 2026-10 Ironwood Camp Equipment Co.,new_purchases,2026-10,Ironwood Camp Equipment Co.,2026-10-06,8
+2026-11-20,Payments: inventory,-6083.69,new purchases 2026-10 Northfork Outdoor Gear Co.,new_purchases,2026-10,Northfork Outdoor Gear Co.,2026-10-06,8
+2026-11-20,Payments: inventory,-4452.17,new purchases 2026-10 Lakeside Paddle Works,new_purchases,2026-10,Lakeside Paddle Works,2026-10-09,8
+2026-11-20,Payments: inventory,-6081.39,new purchases 2026-10 Pacific Hull Coatings Inc.,new_purchases,2026-10,Pacific Hull Coatings Inc.,2026-10-09,8
+2026-11-23,Receipts: Web,27272.14,new E-commerce sales 2026-11,new_sales,2026-11,E-commerce,2026-11-18,8
+2026-11-23,Payments: freight,-1551.29,new freight 2026-11 FedEx Freight,new_freight,2026-11,FedEx Freight,2026-11-06,8
+2026-11-23,Payments: inventory,-6083.69,new purchases 2026-10 Northfork Outdoor Gear Co.,new_purchases,2026-10,Northfork Outdoor Gear Co.,2026-10-09,8
+2026-11-23,Payments: inventory,-7860.6,new purchases 2026-10 Harbor Light Fixtures Inc.,new_purchases,2026-10,Harbor Light Fixtures Inc.,2026-10-23,8
+2026-11-23,Receipts: Amazon,20863.19,new Marketplace sales 2026-11,new_sales,2026-11,Marketplace,2026-11-06,8
+2026-11-23,Payments: inventory,-6126.6,new purchases 2026-10 Riverbend Coolers LLC,new_purchases,2026-10,Riverbend Coolers LLC,2026-10-23,8
+2026-11-23,Payments: inventory,-4452.17,new purchases 2026-10 Lakeside Paddle Works,new_purchases,2026-10,Lakeside Paddle Works,2026-10-12,8
+2026-11-23,Payments: inventory,-8525.25,new purchases 2026-10 Summit Trail Apparel LLC,new_purchases,2026-10,Summit Trail Apparel LLC,2026-10-23,8
+2026-11-23,Payments: inventory,-6081.39,new purchases 2026-10 Pacific Hull Coatings Inc.,new_purchases,2026-10,Pacific Hull Coatings Inc.,2026-10-12,8
+2026-11-23,Payments: inventory,-5228.12,new purchases 2026-10 Bayline Rope & Rigging LLC,new_purchases,2026-10,Bayline Rope & Rigging LLC,2026-10-22,8
+2026-11-23,Payments: inventory,-8159.2,new purchases 2026-10 Coastline Marine Components Inc.,new_purchases,2026-10,Coastline Marine Components Inc.,2026-10-22,8
+2026-11-23,Payments: inventory,-6483.94,new purchases 2026-10 Granite Peak Optics,new_purchases,2026-10,Granite Peak Optics,2026-10-22,8
+2026-11-23,Payments: inventory,-8135.56,new purchases 2026-10 Gulfstream Electronics Supply,new_purchases,2026-10,Gulfstream Electronics Supply,2026-10-22,8
+2026-11-23,Receipts: Amazon,20863.19,new Marketplace sales 2026-11,new_sales,2026-11,Marketplace,2026-11-04,8
+2026-11-23,Payments: freight,-2998.93,new freight 2026-11 United Parcel Service,new_freight,2026-11,United Parcel Service,2026-11-06,8
+2026-11-23,Receipts: Web,27272.14,new E-commerce sales 2026-11,new_sales,2026-11,E-commerce,2026-11-19,8
+2026-11-23,Payments: inventory,-6083.69,new purchases 2026-10 Northfork Outdoor Gear Co.,new_purchases,2026-10,Northfork Outdoor Gear Co.,2026-10-08,8
+2026-11-23,Payments: inventory,-2974.44,new purchases 2026-10 Ironwood Camp Equipment Co.,new_purchases,2026-10,Ironwood Camp Equipment Co.,2026-10-07,8
+2026-11-23,Payments: inventory,-6083.69,new purchases 2026-10 Northfork Outdoor Gear Co.,new_purchases,2026-10,Northfork Outdoor Gear Co.,2026-10-07,8
+2026-11-23,Payments: inventory,-2974.44,new purchases 2026-10 Ironwood Camp Equipment Co.,new_purchases,2026-10,Ironwood Camp Equipment Co.,2026-10-08,8
+2026-11-23,Payments: inventory,-7860.6,new purchases 2026-10 Harbor Light Fixtures Inc.,new_purchases,2026-10,Harbor Light Fixtures Inc.,2026-10-22,8
+2026-11-23,Payments: inventory,-8159.2,new purchases 2026-10 Coastline Marine Components Inc.,new_purchases,2026-10,Coastline Marine Components Inc.,2026-10-23,8
+2026-11-23,Payments: freight,-2763.14,new freight 2026-10 Seaboard Logistics Partners,new_freight,2026-10,Seaboard Logistics Partners,2026-10-22,8
+2026-11-23,Payments: freight,-2763.14,new freight 2026-10 Seaboard Logistics Partners,new_freight,2026-10,Seaboard Logistics Partners,2026-10-23,8
+2026-11-23,Payments: inventory,-2974.44,new purchases 2026-10 Ironwood Camp Equipment Co.,new_purchases,2026-10,Ironwood Camp Equipment Co.,2026-10-09,8
+2026-11-23,Payments: inventory,-5228.12,new purchases 2026-10 Bayline Rope & Rigging LLC,new_purchases,2026-10,Bayline Rope & Rigging LLC,2026-10-23,8
+2026-11-23,Payments: inventory,-8525.25,new purchases 2026-10 Summit Trail Apparel LLC,new_purchases,2026-10,Summit Trail Apparel LLC,2026-10-22,8
+2026-11-23,Payments: inventory,-6126.6,new purchases 2026-10 Riverbend Coolers LLC,new_purchases,2026-10,Riverbend Coolers LLC,2026-10-22,8
+2026-11-23,Receipts: Web,27272.14,new E-commerce sales 2026-11,new_sales,2026-11,E-commerce,2026-11-20,8
+2026-11-23,Receipts: Dealers,86908.5,new Dealer sales 2026-10,new_sales,2026-10,Dealer,2026-10-13,8
+2026-11-23,Receipts: Dealers,86908.5,new Dealer sales 2026-10,new_sales,2026-10,Dealer,2026-10-14,8
+2026-11-23,Payments: inventory,-6483.94,new purchases 2026-10 Granite Peak Optics,new_purchases,2026-10,Granite Peak Optics,2026-10-23,8
+2026-11-23,Payments: inventory,-8135.56,new purchases 2026-10 Gulfstream Electronics Supply,new_purchases,2026-10,Gulfstream Electronics Supply,2026-10-23,8
+2026-11-23,Receipts: Amazon,20863.19,new Marketplace sales 2026-11,new_sales,2026-11,Marketplace,2026-11-05,8
+2026-11-23,Receipts: Dealers,86908.5,new Dealer sales 2026-10,new_sales,2026-10,Dealer,2026-10-12,8
+2026-11-24,Payments: freight,-2998.93,new freight 2026-11 United Parcel Service,new_freight,2026-11,United Parcel Service,2026-11-09,8
+2026-11-24,Receipts: Dealers,86908.5,new Dealer sales 2026-10,new_sales,2026-10,Dealer,2026-10-15,8
+2026-11-24,Payments: operating vendors,-11812.83,recurring Saltwater Creative Studio 2026-10,recurring,2026-10,Saltwater Creative Studio,,8
+2026-11-24,Payments: freight,-1551.29,new freight 2026-11 FedEx Freight,new_freight,2026-11,FedEx Freight,2026-11-09,8
+2026-11-24,Payments: inventory,-6081.39,new purchases 2026-10 Pacific Hull Coatings Inc.,new_purchases,2026-10,Pacific Hull Coatings Inc.,2026-10-13,8
+2026-11-24,Payments: inventory,-4452.17,new purchases 2026-10 Lakeside Paddle Works,new_purchases,2026-10,Lakeside Paddle Works,2026-10-13,8
+2026-11-25,Payments: inventory,-7860.6,new purchases 2026-10 Harbor Light Fixtures Inc.,new_purchases,2026-10,Harbor Light Fixtures Inc.,2026-10-26,8
+2026-11-25,Payments: inventory,-8525.25,new purchases 2026-10 Summit Trail Apparel LLC,new_purchases,2026-10,Summit Trail Apparel LLC,2026-10-26,8
+2026-11-25,Payments: inventory,-6126.6,new purchases 2026-10 Riverbend Coolers LLC,new_purchases,2026-10,Riverbend Coolers LLC,2026-10-26,8
+2026-11-25,Receipts: Dealers,86908.5,new Dealer sales 2026-10,new_sales,2026-10,Dealer,2026-10-16,8
+2026-11-25,Payments: inventory,-8135.56,new purchases 2026-10 Gulfstream Electronics Supply,new_purchases,2026-10,Gulfstream Electronics Supply,2026-10-26,8
+2026-11-25,Payments: inventory,-6483.94,new purchases 2026-10 Granite Peak Optics,new_purchases,2026-10,Granite Peak Optics,2026-10-26,8
+2026-11-25,Payments: inventory,-5228.12,new purchases 2026-10 Bayline Rope & Rigging LLC,new_purchases,2026-10,Bayline Rope & Rigging LLC,2026-10-26,8
+2026-11-25,Payments: freight,-2998.93,new freight 2026-11 United Parcel Service,new_freight,2026-11,United Parcel Service,2026-11-10,8
+2026-11-25,Payments: freight,-1551.29,new freight 2026-11 FedEx Freight,new_freight,2026-11,FedEx Freight,2026-11-10,8
+2026-11-25,Payments: inventory,-8159.2,new purchases 2026-10 Coastline Marine Components Inc.,new_purchases,2026-10,Coastline Marine Components Inc.,2026-10-26,8
+2026-11-25,Payments: inventory,-4452.17,new purchases 2026-10 Lakeside Paddle Works,new_purchases,2026-10,Lakeside Paddle Works,2026-10-14,8
+2026-11-25,Payments: inventory,-6081.39,new purchases 2026-10 Pacific Hull Coatings Inc.,new_purchases,2026-10,Pacific Hull Coatings Inc.,2026-10-14,8
+2026-11-25,Payments: loan,-72000.0,term loan C2,loan,,,,8
+2026-11-25,Payments: freight,-2763.14,new freight 2026-10 Seaboard Logistics Partners,new_freight,2026-10,Seaboard Logistics Partners,2026-10-26,8
+2026-11-26,Payments: inventory,-7860.6,new purchases 2026-10 Harbor Light Fixtures Inc.,new_purchases,2026-10,Harbor Light Fixtures Inc.,2026-10-27,9
+2026-11-26,Payments: inventory,-8135.56,new purchases 2026-10 Gulfstream Electronics Supply,new_purchases,2026-10,Gulfstream Electronics Supply,2026-10-27,9
+2026-11-26,Payments: inventory,-6483.94,new purchases 2026-10 Granite Peak Optics,new_purchases,2026-10,Granite Peak Optics,2026-10-27,9
+2026-11-26,Payments: inventory,-8159.2,new purchases 2026-10 Coastline Marine Components Inc.,new_purchases,2026-10,Coastline Marine Components Inc.,2026-10-27,9
+2026-11-26,Payments: inventory,-5228.12,new purchases 2026-10 Bayline Rope & Rigging LLC,new_purchases,2026-10,Bayline Rope & Rigging LLC,2026-10-27,9
+2026-11-26,Payments: freight,-2763.14,new freight 2026-10 Seaboard Logistics Partners,new_freight,2026-10,Seaboard Logistics Partners,2026-10-27,9
+2026-11-26,Receipts: Web,27272.14,new E-commerce sales 2026-11,new_sales,2026-11,E-commerce,2026-11-23,9
+2026-11-26,Payments: freight,-2998.93,new freight 2026-11 United Parcel Service,new_freight,2026-11,United Parcel Service,2026-11-11,9
+2026-11-26,Payments: freight,-1551.29,new freight 2026-11 FedEx Freight,new_freight,2026-11,FedEx Freight,2026-11-11,9
+2026-11-26,Payments: inventory,-6126.6,new purchases 2026-10 Riverbend Coolers LLC,new_purchases,2026-10,Riverbend Coolers LLC,2026-10-27,9
+2026-11-26,Payments: inventory,-8525.25,new purchases 2026-10 Summit Trail Apparel LLC,new_purchases,2026-10,Summit Trail Apparel LLC,2026-10-27,9
+2026-11-26,Payments: inventory,-6081.39,new purchases 2026-10 Pacific Hull Coatings Inc.,new_purchases,2026-10,Pacific Hull Coatings Inc.,2026-10-15,9
+2026-11-26,Payments: inventory,-4452.17,new purchases 2026-10 Lakeside Paddle Works,new_purchases,2026-10,Lakeside Paddle Works,2026-10-15,9
+2026-11-26,Payments: inventory,-6083.69,new purchases 2026-10 Northfork Outdoor Gear Co.,new_purchases,2026-10,Northfork Outdoor Gear Co.,2026-10-12,9
+2026-11-26,Payments: inventory,-2974.44,new purchases 2026-10 Ironwood Camp Equipment Co.,new_purchases,2026-10,Ironwood Camp Equipment Co.,2026-10-12,9
+2026-11-26,Receipts: Amazon,20863.19,new Marketplace sales 2026-11,new_sales,2026-11,Marketplace,2026-11-09,9
+2026-11-27,Payments: inventory,-6126.6,new purchases 2026-10 Riverbend Coolers LLC,new_purchases,2026-10,Riverbend Coolers LLC,2026-10-28,9
+2026-11-27,Payments: inventory,-8525.25,new purchases 2026-10 Summit Trail Apparel LLC,new_purchases,2026-10,Summit Trail Apparel LLC,2026-10-28,9
+2026-11-27,Payments: freight,-2763.14,new freight 2026-10 Seaboard Logistics Partners,new_freight,2026-10,Seaboard Logistics Partners,2026-10-28,9
+2026-11-27,Payments: freight,-1551.29,new freight 2026-11 FedEx Freight,new_freight,2026-11,FedEx Freight,2026-11-12,9
+2026-11-27,Receipts: Amazon,20863.19,new Marketplace sales 2026-11,new_sales,2026-11,Marketplace,2026-11-10,9
+2026-11-27,Payments: inventory,-7860.6,new purchases 2026-10 Harbor Light Fixtures Inc.,new_purchases,2026-10,Harbor Light Fixtures Inc.,2026-10-28,9
+2026-11-27,Receipts: Web,27272.14,new E-commerce sales 2026-11,new_sales,2026-11,E-commerce,2026-11-24,9
+2026-11-27,Payments: freight,-2998.93,new freight 2026-11 United Parcel Service,new_freight,2026-11,United Parcel Service,2026-11-12,9
+2026-11-27,Payments: inventory,-8135.56,new purchases 2026-10 Gulfstream Electronics Supply,new_purchases,2026-10,Gulfstream Electronics Supply,2026-10-28,9
+2026-11-27,Payments: inventory,-6083.69,new purchases 2026-10 Northfork Outdoor Gear Co.,new_purchases,2026-10,Northfork Outdoor Gear Co.,2026-10-13,9
+2026-11-27,Payments: inventory,-8159.2,new purchases 2026-10 Coastline Marine Components Inc.,new_purchases,2026-10,Coastline Marine Components Inc.,2026-10-28,9
+2026-11-27,Payments: inventory,-6081.39,new purchases 2026-10 Pacific Hull Coatings Inc.,new_purchases,2026-10,Pacific Hull Coatings Inc.,2026-10-16,9
+2026-11-27,Payments: payroll,-1242.7,ADP fee,adp_fee,,,,9
+2026-11-27,Payments: payroll,-483926.81,payroll,payroll,,,,9
+2026-11-27,Payments: inventory,-4452.17,new purchases 2026-10 Lakeside Paddle Works,new_purchases,2026-10,Lakeside Paddle Works,2026-10-16,9
+2026-11-27,Payments: inventory,-6483.94,new purchases 2026-10 Granite Peak Optics,new_purchases,2026-10,Granite Peak Optics,2026-10-28,9
+2026-11-27,Payments: inventory,-5228.12,new purchases 2026-10 Bayline Rope & Rigging LLC,new_purchases,2026-10,Bayline Rope & Rigging LLC,2026-10-28,9
+2026-11-27,Payments: inventory,-2974.44,new purchases 2026-10 Ironwood Camp Equipment Co.,new_purchases,2026-10,Ironwood Camp Equipment Co.,2026-10-13,9
+2026-11-30,Receipts: Dealers,86908.5,new Dealer sales 2026-10,new_sales,2026-10,Dealer,2026-10-19,9
+2026-11-30,Payments: inventory,-6083.69,new purchases 2026-10 Northfork Outdoor Gear Co.,new_purchases,2026-10,Northfork Outdoor Gear Co.,2026-10-16,9
+2026-11-30,Payments: freight,-2998.93,new freight 2026-11 United Parcel Service,new_freight,2026-11,United Parcel Service,2026-11-13,9
+2026-11-30,Payments: inventory,-6126.6,new purchases 2026-10 Riverbend Coolers LLC,new_purchases,2026-10,Riverbend Coolers LLC,2026-10-30,9
+2026-11-30,Payments: inventory,-8525.25,new purchases 2026-10 Summit Trail Apparel LLC,new_purchases,2026-10,Summit Trail Apparel LLC,2026-10-30,9
+2026-11-30,Receipts: Web,27272.14,new E-commerce sales 2026-11,new_sales,2026-11,E-commerce,2026-11-27,9
+2026-11-30,Receipts: Web,27272.14,new E-commerce sales 2026-11,new_sales,2026-11,E-commerce,2026-11-26,9
+2026-11-30,Receipts: Web,27272.14,new E-commerce sales 2026-11,new_sales,2026-11,E-commerce,2026-11-25,9
+2026-11-30,Receipts: Dealers,86908.5,new Dealer sales 2026-10,new_sales,2026-10,Dealer,2026-10-20,9
+2026-11-30,Payments: inventory,-4452.17,new purchases 2026-10 Lakeside Paddle Works,new_purchases,2026-10,Lakeside Paddle Works,2026-10-19,9
+2026-11-30,Payments: inventory,-6081.39,new purchases 2026-10 Pacific Hull Coatings Inc.,new_purchases,2026-10,Pacific Hull Coatings Inc.,2026-10-19,9
+2026-11-30,Payments: freight,-2763.14,new freight 2026-10 Seaboard Logistics Partners,new_freight,2026-10,Seaboard Logistics Partners,2026-10-29,9
+2026-11-30,Payments: freight,-2763.14,new freight 2026-10 Seaboard Logistics Partners,new_freight,2026-10,Seaboard Logistics Partners,2026-10-30,9
+2026-11-30,Payments: freight,-1551.29,new freight 2026-11 FedEx Freight,new_freight,2026-11,FedEx Freight,2026-11-13,9
+2026-11-30,Payments: operating vendors,-17143.51,recurring Coastal Power & Light 2026-11,recurring,2026-11,Coastal Power & Light,,9
+2026-11-30,Payments: inventory,-2974.44,new purchases 2026-10 Ironwood Camp Equipment Co.,new_purchases,2026-10,Ironwood Camp Equipment Co.,2026-10-16,9
+2026-11-30,Payments: inventory,-8135.56,new purchases 2026-10 Gulfstream Electronics Supply,new_purchases,2026-10,Gulfstream Electronics Supply,2026-10-30,9
+2026-11-30,Receipts: Amazon,20863.19,new Marketplace sales 2026-11,new_sales,2026-11,Marketplace,2026-11-13,9
+2026-11-30,Receipts: Amazon,20863.19,new Marketplace sales 2026-11,new_sales,2026-11,Marketplace,2026-11-12,9
+2026-11-30,Receipts: Amazon,20863.19,new Marketplace sales 2026-11,new_sales,2026-11,Marketplace,2026-11-11,9
+2026-11-30,Receipts: Dealers,86908.5,new Dealer sales 2026-10,new_sales,2026-10,Dealer,2026-10-21,9
+2026-11-30,Payments: inventory,-5228.12,new purchases 2026-10 Bayline Rope & Rigging LLC,new_purchases,2026-10,Bayline Rope & Rigging LLC,2026-10-29,9
+2026-11-30,Payments: inventory,-8159.2,new purchases 2026-10 Coastline Marine Components Inc.,new_purchases,2026-10,Coastline Marine Components Inc.,2026-10-29,9
+2026-11-30,Payments: inventory,-6483.94,new purchases 2026-10 Granite Peak Optics,new_purchases,2026-10,Granite Peak Optics,2026-10-29,9
+2026-11-30,Payments: inventory,-7860.6,new purchases 2026-10 Harbor Light Fixtures Inc.,new_purchases,2026-10,Harbor Light Fixtures Inc.,2026-10-30,9
+2026-11-30,Payments: inventory,-7860.6,new purchases 2026-10 Harbor Light Fixtures Inc.,new_purchases,2026-10,Harbor Light Fixtures Inc.,2026-10-29,9
+2026-11-30,Payments: inventory,-8135.56,new purchases 2026-10 Gulfstream Electronics Supply,new_purchases,2026-10,Gulfstream Electronics Supply,2026-10-29,9
+2026-11-30,Payments: inventory,-6083.69,new purchases 2026-10 Northfork Outdoor Gear Co.,new_purchases,2026-10,Northfork Outdoor Gear Co.,2026-10-14,9
+2026-11-30,Payments: inventory,-2974.44,new purchases 2026-10 Ironwood Camp Equipment Co.,new_purchases,2026-10,Ironwood Camp Equipment Co.,2026-10-15,9
+2026-11-30,Payments: inventory,-6083.69,new purchases 2026-10 Northfork Outdoor Gear Co.,new_purchases,2026-10,Northfork Outdoor Gear Co.,2026-10-15,9
+2026-11-30,Payments: inventory,-6126.6,new purchases 2026-10 Riverbend Coolers LLC,new_purchases,2026-10,Riverbend Coolers LLC,2026-10-29,9
+2026-11-30,Payments: inventory,-8525.25,new purchases 2026-10 Summit Trail Apparel LLC,new_purchases,2026-10,Summit Trail Apparel LLC,2026-10-29,9
+2026-11-30,Payments: inventory,-5228.12,new purchases 2026-10 Bayline Rope & Rigging LLC,new_purchases,2026-10,Bayline Rope & Rigging LLC,2026-10-30,9
+2026-11-30,Payments: inventory,-8159.2,new purchases 2026-10 Coastline Marine Components Inc.,new_purchases,2026-10,Coastline Marine Components Inc.,2026-10-30,9
+2026-11-30,Payments: inventory,-6483.94,new purchases 2026-10 Granite Peak Optics,new_purchases,2026-10,Granite Peak Optics,2026-10-30,9
+2026-11-30,Payments: inventory,-2974.44,new purchases 2026-10 Ironwood Camp Equipment Co.,new_purchases,2026-10,Ironwood Camp Equipment Co.,2026-10-14,9
+2026-12-01,Payments: inventory,-4452.17,new purchases 2026-10 Lakeside Paddle Works,new_purchases,2026-10,Lakeside Paddle Works,2026-10-20,9
+2026-12-01,Payments: inventory,-6081.39,new purchases 2026-10 Pacific Hull Coatings Inc.,new_purchases,2026-10,Pacific Hull Coatings Inc.,2026-10-20,9
+2026-12-01,Payments: freight,-2998.93,new freight 2026-11 United Parcel Service,new_freight,2026-11,United Parcel Service,2026-11-16,9
+2026-12-01,Payments: freight,-1551.29,new freight 2026-11 FedEx Freight,new_freight,2026-11,FedEx Freight,2026-11-16,9
+2026-12-01,Payments: operating vendors,-19800.0,recurring Atlantic Mutual Insurance 2026-11,recurring,2026-11,Atlantic Mutual Insurance,,9
+2026-12-01,Receipts: Dealers,86908.5,new Dealer sales 2026-10,new_sales,2026-10,Dealer,2026-10-22,9
+2026-12-01,Payments: operating vendors,-14833.9,recurring Mercer & Hale CPAs LLP 2026-10,recurring,2026-10,Mercer & Hale CPAs LLP,,9
+2026-12-01,Payments: operating vendors,-23625.67,recurring Google Ads 2026-12,recurring,2026-12,Google Ads,,9
+2026-12-01,Payments: operating vendors,-68500.0,recurring Bayview Properties LLC 2026-12,recurring,2026-12,Bayview Properties LLC,,9
+2026-12-02,Payments: operating vendors,-9840.0,recurring Microsoft Corporation 2026-12,recurring,2026-12,Microsoft Corporation,,9
+2026-12-02,Receipts: Dealers,86908.5,new Dealer sales 2026-10,new_sales,2026-10,Dealer,2026-10-23,9
+2026-12-02,Payments: freight,-1551.29,new freight 2026-11 FedEx Freight,new_freight,2026-11,FedEx Freight,2026-11-17,9
+2026-12-02,Payments: freight,-2998.93,new freight 2026-11 United Parcel Service,new_freight,2026-11,United Parcel Service,2026-11-17,9
+2026-12-02,Payments: inventory,-5085.85,new purchases 2026-11 Bayline Rope & Rigging LLC,new_purchases,2026-11,Bayline Rope & Rigging LLC,2026-11-02,9
+2026-12-02,Payments: inventory,-6307.51,new purchases 2026-11 Granite Peak Optics,new_purchases,2026-11,Granite Peak Optics,2026-11-02,9
+2026-12-02,Payments: inventory,-7937.18,new purchases 2026-11 Coastline Marine Components Inc.,new_purchases,2026-11,Coastline Marine Components Inc.,2026-11-02,9
+2026-12-02,Payments: inventory,-6081.39,new purchases 2026-10 Pacific Hull Coatings Inc.,new_purchases,2026-10,Pacific Hull Coatings Inc.,2026-10-21,9
+2026-12-02,Payments: inventory,-5959.89,new purchases 2026-11 Riverbend Coolers LLC,new_purchases,2026-11,Riverbend Coolers LLC,2026-11-02,9
+2026-12-02,Payments: inventory,-7646.71,new purchases 2026-11 Harbor Light Fixtures Inc.,new_purchases,2026-11,Harbor Light Fixtures Inc.,2026-11-02,9
+2026-12-02,Payments: inventory,-4452.17,new purchases 2026-10 Lakeside Paddle Works,new_purchases,2026-10,Lakeside Paddle Works,2026-10-21,9
+2026-12-02,Payments: freight,-2687.95,new freight 2026-11 Seaboard Logistics Partners,new_freight,2026-11,Seaboard Logistics Partners,2026-11-02,9
+2026-12-02,Payments: inventory,-7914.18,new purchases 2026-11 Gulfstream Electronics Supply,new_purchases,2026-11,Gulfstream Electronics Supply,2026-11-02,9
+2026-12-02,Payments: inventory,-8293.27,new purchases 2026-11 Summit Trail Apparel LLC,new_purchases,2026-11,Summit Trail Apparel LLC,2026-11-02,9
+2026-12-03,Payments: inventory,-6307.51,new purchases 2026-11 Granite Peak Optics,new_purchases,2026-11,Granite Peak Optics,2026-11-03,10
+2026-12-03,Payments: inventory,-7937.18,new purchases 2026-11 Coastline Marine Components Inc.,new_purchases,2026-11,Coastline Marine Components Inc.,2026-11-03,10
+2026-12-03,Payments: inventory,-2974.44,new purchases 2026-10 Ironwood Camp Equipment Co.,new_purchases,2026-10,Ironwood Camp Equipment Co.,2026-10-19,10
+2026-12-03,Payments: inventory,-5085.85,new purchases 2026-11 Bayline Rope & Rigging LLC,new_purchases,2026-11,Bayline Rope & Rigging LLC,2026-11-03,10
+2026-12-03,Payments: operating vendors,-19190.72,recurring Dunmore Legal PLLC 2026-10,recurring,2026-10,Dunmore Legal PLLC,,10
+2026-12-03,Receipts: Web,27272.14,new E-commerce sales 2026-11,new_sales,2026-11,E-commerce,2026-11-30,10
+2026-12-03,Payments: inventory,-6081.39,new purchases 2026-10 Pacific Hull Coatings Inc.,new_purchases,2026-10,Pacific Hull Coatings Inc.,2026-10-22,10
+2026-12-03,Payments: freight,-2687.95,new freight 2026-11 Seaboard Logistics Partners,new_freight,2026-11,Seaboard Logistics Partners,2026-11-03,10
+2026-12-03,Payments: inventory,-4452.17,new purchases 2026-10 Lakeside Paddle Works,new_purchases,2026-10,Lakeside Paddle Works,2026-10-22,10
+2026-12-03,Payments: operating vendors,-11802.0,recurring LedgerLoop ERP Inc. 2026-11,recurring,2026-11,LedgerLoop ERP Inc.,,10
+2026-12-03,Payments: inventory,-7646.71,new purchases 2026-11 Harbor Light Fixtures Inc.,new_purchases,2026-11,Harbor Light Fixtures Inc.,2026-11-03,10
+2026-12-03,Payments: inventory,-7914.18,new purchases 2026-11 Gulfstream Electronics Supply,new_purchases,2026-11,Gulfstream Electronics Supply,2026-11-03,10
+2026-12-03,Payments: inventory,-6083.69,new purchases 2026-10 Northfork Outdoor Gear Co.,new_purchases,2026-10,Northfork Outdoor Gear Co.,2026-10-19,10
+2026-12-03,Payments: inventory,-5959.89,new purchases 2026-11 Riverbend Coolers LLC,new_purchases,2026-11,Riverbend Coolers LLC,2026-11-03,10
+2026-12-03,Receipts: Amazon,20863.19,new Marketplace sales 2026-11,new_sales,2026-11,Marketplace,2026-11-16,10
+2026-12-03,Payments: inventory,-8293.27,new purchases 2026-11 Summit Trail Apparel LLC,new_purchases,2026-11,Summit Trail Apparel LLC,2026-11-03,10
+2026-12-03,Payments: freight,-2998.93,new freight 2026-11 United Parcel Service,new_freight,2026-11,United Parcel Service,2026-11-18,10
+2026-12-03,Payments: freight,-1551.29,new freight 2026-11 FedEx Freight,new_freight,2026-11,FedEx Freight,2026-11-18,10
+2026-12-04,Payments: inventory,-2974.44,new purchases 2026-10 Ironwood Camp Equipment Co.,new_purchases,2026-10,Ironwood Camp Equipment Co.,2026-10-20,10
+2026-12-04,Payments: inventory,-6083.69,new purchases 2026-10 Northfork Outdoor Gear Co.,new_purchases,2026-10,Northfork Outdoor Gear Co.,2026-10-20,10
+2026-12-04,Payments: inventory,-5085.85,new purchases 2026-11 Bayline Rope & Rigging LLC,new_purchases,2026-11,Bayline Rope & Rigging LLC,2026-11-04,10
+2026-12-04,Payments: inventory,-7937.18,new purchases 2026-11 Coastline Marine Components Inc.,new_purchases,2026-11,Coastline Marine Components Inc.,2026-11-04,10
+2026-12-04,Payments: inventory,-6307.51,new purchases 2026-11 Granite Peak Optics,new_purchases,2026-11,Granite Peak Optics,2026-11-04,10
+2026-12-04,Payments: inventory,-7914.18,new purchases 2026-11 Gulfstream Electronics Supply,new_purchases,2026-11,Gulfstream Electronics Supply,2026-11-04,10
+2026-12-04,Payments: inventory,-7646.71,new purchases 2026-11 Harbor Light Fixtures Inc.,new_purchases,2026-11,Harbor Light Fixtures Inc.,2026-11-04,10
+2026-12-04,Payments: freight,-2998.93,new freight 2026-11 United Parcel Service,new_freight,2026-11,United Parcel Service,2026-11-19,10
+2026-12-04,Payments: freight,-1551.29,new freight 2026-11 FedEx Freight,new_freight,2026-11,FedEx Freight,2026-11-19,10
+2026-12-04,Payments: freight,-2687.95,new freight 2026-11 Seaboard Logistics Partners,new_freight,2026-11,Seaboard Logistics Partners,2026-11-04,10
+2026-12-04,Payments: inventory,-5959.89,new purchases 2026-11 Riverbend Coolers LLC,new_purchases,2026-11,Riverbend Coolers LLC,2026-11-04,10
+2026-12-04,Payments: inventory,-8293.27,new purchases 2026-11 Summit Trail Apparel LLC,new_purchases,2026-11,Summit Trail Apparel LLC,2026-11-04,10
+2026-12-04,Receipts: Web,26816.09,new E-commerce sales 2026-12,new_sales,2026-12,E-commerce,2026-12-01,10
+2026-12-04,Payments: inventory,-4452.17,new purchases 2026-10 Lakeside Paddle Works,new_purchases,2026-10,Lakeside Paddle Works,2026-10-23,10
+2026-12-04,Payments: inventory,-6081.39,new purchases 2026-10 Pacific Hull Coatings Inc.,new_purchases,2026-10,Pacific Hull Coatings Inc.,2026-10-23,10
+2026-12-04,Receipts: Amazon,20863.19,new Marketplace sales 2026-11,new_sales,2026-11,Marketplace,2026-11-17,10
+2026-12-07,Receipts: Web,26816.09,new E-commerce sales 2026-12,new_sales,2026-12,E-commerce,2026-12-03,10
+2026-12-07,Receipts: Web,26816.09,new E-commerce sales 2026-12,new_sales,2026-12,E-commerce,2026-12-02,10
+2026-12-07,Receipts: Amazon,20863.19,new Marketplace sales 2026-11,new_sales,2026-11,Marketplace,2026-11-20,10
+2026-12-07,Receipts: Amazon,20863.19,new Marketplace sales 2026-11,new_sales,2026-11,Marketplace,2026-11-19,10
+2026-12-07,Receipts: Amazon,20863.19,new Marketplace sales 2026-11,new_sales,2026-11,Marketplace,2026-11-18,10
+2026-12-07,Receipts: Dealers,86908.5,new Dealer sales 2026-10,new_sales,2026-10,Dealer,2026-10-28,10
+2026-12-07,Payments: operating vendors,-15000.0,recurring Northbeam Planning Cloud 2026-11,recurring,2026-11,Northbeam Planning Cloud,,10
+2026-12-07,Receipts: Dealers,86908.5,new Dealer sales 2026-10,new_sales,2026-10,Dealer,2026-10-26,10
+2026-12-07,Receipts: Dealers,86908.5,new Dealer sales 2026-10,new_sales,2026-10,Dealer,2026-10-27,10
+2026-12-07,Receipts: Web,26816.09,new E-commerce sales 2026-12,new_sales,2026-12,E-commerce,2026-12-04,10
+2026-12-07,Payments: freight,-1551.29,new freight 2026-11 FedEx Freight,new_freight,2026-11,FedEx Freight,2026-11-20,10
+2026-12-07,Payments: inventory,-2974.44,new purchases 2026-10 Ironwood Camp Equipment Co.,new_purchases,2026-10,Ironwood Camp Equipment Co.,2026-10-21,10
+2026-12-07,Payments: inventory,-5085.85,new purchases 2026-11 Bayline Rope & Rigging LLC,new_purchases,2026-11,Bayline Rope & Rigging LLC,2026-11-05,10
+2026-12-07,Payments: inventory,-7937.18,new purchases 2026-11 Coastline Marine Components Inc.,new_purchases,2026-11,Coastline Marine Components Inc.,2026-11-05,10
+2026-12-07,Payments: inventory,-6307.51,new purchases 2026-11 Granite Peak Optics,new_purchases,2026-11,Granite Peak Optics,2026-11-05,10
+2026-12-07,Payments: inventory,-7914.18,new purchases 2026-11 Gulfstream Electronics Supply,new_purchases,2026-11,Gulfstream Electronics Supply,2026-11-05,10
+2026-12-07,Payments: inventory,-7646.71,new purchases 2026-11 Harbor Light Fixtures Inc.,new_purchases,2026-11,Harbor Light Fixtures Inc.,2026-11-05,10
+2026-12-07,Payments: inventory,-5959.89,new purchases 2026-11 Riverbend Coolers LLC,new_purchases,2026-11,Riverbend Coolers LLC,2026-11-05,10
+2026-12-07,Payments: inventory,-8293.27,new purchases 2026-11 Summit Trail Apparel LLC,new_purchases,2026-11,Summit Trail Apparel LLC,2026-11-05,10
+2026-12-07,Payments: inventory,-5085.85,new purchases 2026-11 Bayline Rope & Rigging LLC,new_purchases,2026-11,Bayline Rope & Rigging LLC,2026-11-06,10
+2026-12-07,Payments: inventory,-7937.18,new purchases 2026-11 Coastline Marine Components Inc.,new_purchases,2026-11,Coastline Marine Components Inc.,2026-11-06,10
+2026-12-07,Payments: inventory,-6307.51,new purchases 2026-11 Granite Peak Optics,new_purchases,2026-11,Granite Peak Optics,2026-11-06,10
+2026-12-07,Payments: inventory,-7646.71,new purchases 2026-11 Harbor Light Fixtures Inc.,new_purchases,2026-11,Harbor Light Fixtures Inc.,2026-11-06,10
+2026-12-07,Payments: inventory,-7914.18,new purchases 2026-11 Gulfstream Electronics Supply,new_purchases,2026-11,Gulfstream Electronics Supply,2026-11-06,10
+2026-12-07,Payments: inventory,-8293.27,new purchases 2026-11 Summit Trail Apparel LLC,new_purchases,2026-11,Summit Trail Apparel LLC,2026-11-06,10
+2026-12-07,Payments: inventory,-6081.39,new purchases 2026-10 Pacific Hull Coatings Inc.,new_purchases,2026-10,Pacific Hull Coatings Inc.,2026-10-26,10
+2026-12-07,Payments: inventory,-4452.17,new purchases 2026-10 Lakeside Paddle Works,new_purchases,2026-10,Lakeside Paddle Works,2026-10-26,10
+2026-12-07,Payments: inventory,-6083.69,new purchases 2026-10 Northfork Outdoor Gear Co.,new_purchases,2026-10,Northfork Outdoor Gear Co.,2026-10-23,10
+2026-12-07,Payments: inventory,-2974.44,new purchases 2026-10 Ironwood Camp Equipment Co.,new_purchases,2026-10,Ironwood Camp Equipment Co.,2026-10-23,10
+2026-12-07,Payments: freight,-2687.95,new freight 2026-11 Seaboard Logistics Partners,new_freight,2026-11,Seaboard Logistics Partners,2026-11-06,10
+2026-12-07,Payments: inventory,-6083.69,new purchases 2026-10 Northfork Outdoor Gear Co.,new_purchases,2026-10,Northfork Outdoor Gear Co.,2026-10-22,10
+2026-12-07,Payments: freight,-2998.93,new freight 2026-11 United Parcel Service,new_freight,2026-11,United Parcel Service,2026-11-20,10
+2026-12-07,Payments: inventory,-2974.44,new purchases 2026-10 Ironwood Camp Equipment Co.,new_purchases,2026-10,Ironwood Camp Equipment Co.,2026-10-22,10
+2026-12-07,Payments: inventory,-6083.69,new purchases 2026-10 Northfork Outdoor Gear Co.,new_purchases,2026-10,Northfork Outdoor Gear Co.,2026-10-21,10
+2026-12-07,Payments: inventory,-5959.89,new purchases 2026-11 Riverbend Coolers LLC,new_purchases,2026-11,Riverbend Coolers LLC,2026-11-06,10
+2026-12-07,Payments: freight,-2687.95,new freight 2026-11 Seaboard Logistics Partners,new_freight,2026-11,Seaboard Logistics Partners,2026-11-05,10
+2026-12-08,Payments: operating vendors,-43313.74,recurring Brightwave Media Group 2026-11,recurring,2026-11,Brightwave Media Group,,10
+2026-12-08,Receipts: Dealers,86908.5,new Dealer sales 2026-10,new_sales,2026-10,Dealer,2026-10-29,10
+2026-12-08,Payments: freight,-2998.93,new freight 2026-11 United Parcel Service,new_freight,2026-11,United Parcel Service,2026-11-23,10
+2026-12-08,Payments: freight,-1551.29,new freight 2026-11 FedEx Freight,new_freight,2026-11,FedEx Freight,2026-11-23,10
+2026-12-08,Payments: bank fees,-446.19,analysis fee,bank_fee,,,,10
+2026-12-08,Payments: inventory,-4452.17,new purchases 2026-10 Lakeside Paddle Works,new_purchases,2026-10,Lakeside Paddle Works,2026-10-27,10
+2026-12-08,Payments: inventory,-6081.39,new purchases 2026-10 Pacific Hull Coatings Inc.,new_purchases,2026-10,Pacific Hull Coatings Inc.,2026-10-27,10
+2026-12-09,Payments: inventory,-5959.89,new purchases 2026-11 Riverbend Coolers LLC,new_purchases,2026-11,Riverbend Coolers LLC,2026-11-09,10
+2026-12-09,Payments: freight,-2998.93,new freight 2026-11 United Parcel Service,new_freight,2026-11,United Parcel Service,2026-11-24,10
+2026-12-09,Payments: freight,-1551.29,new freight 2026-11 FedEx Freight,new_freight,2026-11,FedEx Freight,2026-11-24,10
+2026-12-09,Receipts: Dealers,86908.5,new Dealer sales 2026-10,new_sales,2026-10,Dealer,2026-10-30,10
+2026-12-09,Payments: inventory,-5085.85,new purchases 2026-11 Bayline Rope & Rigging LLC,new_purchases,2026-11,Bayline Rope & Rigging LLC,2026-11-09,10
+2026-12-09,Payments: inventory,-7937.18,new purchases 2026-11 Coastline Marine Components Inc.,new_purchases,2026-11,Coastline Marine Components Inc.,2026-11-09,10
+2026-12-09,Payments: inventory,-6307.51,new purchases 2026-11 Granite Peak Optics,new_purchases,2026-11,Granite Peak Optics,2026-11-09,10
+2026-12-09,Payments: inventory,-8293.27,new purchases 2026-11 Summit Trail Apparel LLC,new_purchases,2026-11,Summit Trail Apparel LLC,2026-11-09,10
+2026-12-09,Payments: inventory,-4452.17,new purchases 2026-10 Lakeside Paddle Works,new_purchases,2026-10,Lakeside Paddle Works,2026-10-28,10
+2026-12-09,Payments: inventory,-7914.18,new purchases 2026-11 Gulfstream Electronics Supply,new_purchases,2026-11,Gulfstream Electronics Supply,2026-11-09,10
+2026-12-09,Payments: inventory,-6081.39,new purchases 2026-10 Pacific Hull Coatings Inc.,new_purchases,2026-10,Pacific Hull Coatings Inc.,2026-10-28,10
+2026-12-09,Payments: freight,-2687.95,new freight 2026-11 Seaboard Logistics Partners,new_freight,2026-11,Seaboard Logistics Partners,2026-11-09,10
+2026-12-09,Payments: inventory,-7646.71,new purchases 2026-11 Harbor Light Fixtures Inc.,new_purchases,2026-11,Harbor Light Fixtures Inc.,2026-11-09,10
+2026-12-10,Payments: freight,-2687.95,new freight 2026-11 Seaboard Logistics Partners,new_freight,2026-11,Seaboard Logistics Partners,2026-11-10,11
+2026-12-10,Payments: inventory,-5959.89,new purchases 2026-11 Riverbend Coolers LLC,new_purchases,2026-11,Riverbend Coolers LLC,2026-11-10,11
+2026-12-10,Payments: inventory,-5085.85,new purchases 2026-11 Bayline Rope & Rigging LLC,new_purchases,2026-11,Bayline Rope & Rigging LLC,2026-11-10,11
+2026-12-10,Payments: inventory,-7937.18,new purchases 2026-11 Coastline Marine Components Inc.,new_purchases,2026-11,Coastline Marine Components Inc.,2026-11-10,11
+2026-12-10,Payments: inventory,-6307.51,new purchases 2026-11 Granite Peak Optics,new_purchases,2026-11,Granite Peak Optics,2026-11-10,11
+2026-12-10,Payments: inventory,-7914.18,new purchases 2026-11 Gulfstream Electronics Supply,new_purchases,2026-11,Gulfstream Electronics Supply,2026-11-10,11
+2026-12-10,Payments: inventory,-7646.71,new purchases 2026-11 Harbor Light Fixtures Inc.,new_purchases,2026-11,Harbor Light Fixtures Inc.,2026-11-10,11
+2026-12-10,Payments: inventory,-8293.27,new purchases 2026-11 Summit Trail Apparel LLC,new_purchases,2026-11,Summit Trail Apparel LLC,2026-11-10,11
+2026-12-10,Receipts: Amazon,20863.19,new Marketplace sales 2026-11,new_sales,2026-11,Marketplace,2026-11-23,11
+2026-12-10,Payments: freight,-1551.29,new freight 2026-11 FedEx Freight,new_freight,2026-11,FedEx Freight,2026-11-25,11
+2026-12-10,Payments: freight,-2998.93,new freight 2026-11 United Parcel Service,new_freight,2026-11,United Parcel Service,2026-11-25,11
+2026-12-10,Receipts: Web,26816.09,new E-commerce sales 2026-12,new_sales,2026-12,E-commerce,2026-12-07,11
+2026-12-10,Payments: inventory,-6083.69,new purchases 2026-10 Northfork Outdoor Gear Co.,new_purchases,2026-10,Northfork Outdoor Gear Co.,2026-10-26,11
+2026-12-10,Payments: operating vendors,-17931.02,expense reimbursements,reimb,,,,11
+2026-12-10,Payments: inventory,-2974.44,new purchases 2026-10 Ironwood Camp Equipment Co.,new_purchases,2026-10,Ironwood Camp Equipment Co.,2026-10-26,11
+2026-12-10,Payments: inventory,-4452.17,new purchases 2026-10 Lakeside Paddle Works,new_purchases,2026-10,Lakeside Paddle Works,2026-10-29,11
+2026-12-10,Payments: inventory,-6081.39,new purchases 2026-10 Pacific Hull Coatings Inc.,new_purchases,2026-10,Pacific Hull Coatings Inc.,2026-10-29,11
+2026-12-11,Payments: inventory,-6307.51,new purchases 2026-11 Granite Peak Optics,new_purchases,2026-11,Granite Peak Optics,2026-11-11,11
+2026-12-11,Payments: inventory,-7914.18,new purchases 2026-11 Gulfstream Electronics Supply,new_purchases,2026-11,Gulfstream Electronics Supply,2026-11-11,11
+2026-12-11,Payments: inventory,-7646.71,new purchases 2026-11 Harbor Light Fixtures Inc.,new_purchases,2026-11,Harbor Light Fixtures Inc.,2026-11-11,11
+2026-12-11,Payments: inventory,-2974.44,new purchases 2026-10 Ironwood Camp Equipment Co.,new_purchases,2026-10,Ironwood Camp Equipment Co.,2026-10-27,11
+2026-12-11,Payments: inventory,-6083.69,new purchases 2026-10 Northfork Outdoor Gear Co.,new_purchases,2026-10,Northfork Outdoor Gear Co.,2026-10-27,11
+2026-12-11,Payments: inventory,-5959.89,new purchases 2026-11 Riverbend Coolers LLC,new_purchases,2026-11,Riverbend Coolers LLC,2026-11-11,11
+2026-12-11,Payments: inventory,-8293.27,new purchases 2026-11 Summit Trail Apparel LLC,new_purchases,2026-11,Summit Trail Apparel LLC,2026-11-11,11
+2026-12-11,Payments: inventory,-4452.17,new purchases 2026-10 Lakeside Paddle Works,new_purchases,2026-10,Lakeside Paddle Works,2026-10-30,11
+2026-12-11,Payments: freight,-2687.95,new freight 2026-11 Seaboard Logistics Partners,new_freight,2026-11,Seaboard Logistics Partners,2026-11-11,11
+2026-12-11,Receipts: Web,26816.09,new E-commerce sales 2026-12,new_sales,2026-12,E-commerce,2026-12-08,11
+2026-12-11,Payments: inventory,-5085.85,new purchases 2026-11 Bayline Rope & Rigging LLC,new_purchases,2026-11,Bayline Rope & Rigging LLC,2026-11-11,11
+2026-12-11,Payments: inventory,-7937.18,new purchases 2026-11 Coastline Marine Components Inc.,new_purchases,2026-11,Coastline Marine Components Inc.,2026-11-11,11
+2026-12-11,Payments: freight,-2998.93,new freight 2026-11 United Parcel Service,new_freight,2026-11,United Parcel Service,2026-11-26,11
+2026-12-11,Payments: inventory,-6081.39,new purchases 2026-10 Pacific Hull Coatings Inc.,new_purchases,2026-10,Pacific Hull Coatings Inc.,2026-10-30,11
+2026-12-11,Payments: freight,-1551.29,new freight 2026-11 FedEx Freight,new_freight,2026-11,FedEx Freight,2026-11-26,11
+2026-12-11,Receipts: Amazon,20863.19,new Marketplace sales 2026-11,new_sales,2026-11,Marketplace,2026-11-24,11
+2026-12-14,Receipts: Web,26816.09,new E-commerce sales 2026-12,new_sales,2026-12,E-commerce,2026-12-09,11
+2026-12-14,Receipts: Web,26816.09,new E-commerce sales 2026-12,new_sales,2026-12,E-commerce,2026-12-10,11
+2026-12-14,Receipts: Web,26816.09,new E-commerce sales 2026-12,new_sales,2026-12,E-commerce,2026-12-11,11
+2026-12-14,Payments: inventory,-8293.27,new purchases 2026-11 Summit Trail Apparel LLC,new_purchases,2026-11,Summit Trail Apparel LLC,2026-11-13,11
+2026-12-14,Payments: inventory,-5959.89,new purchases 2026-11 Riverbend Coolers LLC,new_purchases,2026-11,Riverbend Coolers LLC,2026-11-13,11
+2026-12-14,Receipts: Amazon,20863.19,new Marketplace sales 2026-11,new_sales,2026-11,Marketplace,2026-11-27,11
+2026-12-14,Receipts: Amazon,20863.19,new Marketplace sales 2026-11,new_sales,2026-11,Marketplace,2026-11-26,11
+2026-12-14,Receipts: Amazon,20863.19,new Marketplace sales 2026-11,new_sales,2026-11,Marketplace,2026-11-25,11
+2026-12-14,Payments: inventory,-5085.85,new purchases 2026-11 Bayline Rope & Rigging LLC,new_purchases,2026-11,Bayline Rope & Rigging LLC,2026-11-12,11
+2026-12-14,Payments: inventory,-7937.18,new purchases 2026-11 Coastline Marine Components Inc.,new_purchases,2026-11,Coastline Marine Components Inc.,2026-11-13,11
+2026-12-14,Payments: inventory,-7937.18,new purchases 2026-11 Coastline Marine Components Inc.,new_purchases,2026-11,Coastline Marine Components Inc.,2026-11-12,11
+2026-12-14,Payments: inventory,-6307.51,new purchases 2026-11 Granite Peak Optics,new_purchases,2026-11,Granite Peak Optics,2026-11-12,11
+2026-12-14,Payments: payroll,-1242.7,ADP fee,adp_fee,,,,11
+2026-12-14,Payments: inventory,-7646.71,new purchases 2026-11 Harbor Light Fixtures Inc.,new_purchases,2026-11,Harbor Light Fixtures Inc.,2026-11-13,11
+2026-12-14,Payments: inventory,-7914.18,new purchases 2026-11 Gulfstream Electronics Supply,new_purchases,2026-11,Gulfstream Electronics Supply,2026-11-12,11
+2026-12-14,Payments: inventory,-7646.71,new purchases 2026-11 Harbor Light Fixtures Inc.,new_purchases,2026-11,Harbor Light Fixtures Inc.,2026-11-12,11
+2026-12-14,Payments: inventory,-7914.18,new purchases 2026-11 Gulfstream Electronics Supply,new_purchases,2026-11,Gulfstream Electronics Supply,2026-11-13,11
+2026-12-14,Payments: inventory,-8293.27,new purchases 2026-11 Summit Trail Apparel LLC,new_purchases,2026-11,Summit Trail Apparel LLC,2026-11-12,11
+2026-12-14,Payments: inventory,-5085.85,new purchases 2026-11 Bayline Rope & Rigging LLC,new_purchases,2026-11,Bayline Rope & Rigging LLC,2026-11-13,11
+2026-12-14,Payments: inventory,-6307.51,new purchases 2026-11 Granite Peak Optics,new_purchases,2026-11,Granite Peak Optics,2026-11-13,11
+2026-12-14,Payments: inventory,-5959.89,new purchases 2026-11 Riverbend Coolers LLC,new_purchases,2026-11,Riverbend Coolers LLC,2026-11-12,11
+2026-12-14,Payments: freight,-2687.95,new freight 2026-11 Seaboard Logistics Partners,new_freight,2026-11,Seaboard Logistics Partners,2026-11-13,11
+2026-12-14,Payments: inventory,-5915.91,new purchases 2026-11 Pacific Hull Coatings Inc.,new_purchases,2026-11,Pacific Hull Coatings Inc.,2026-11-02,11
+2026-12-14,Payments: inventory,-4331.03,new purchases 2026-11 Lakeside Paddle Works,new_purchases,2026-11,Lakeside Paddle Works,2026-11-02,11
+2026-12-14,Receipts: Dealers,84543.64,new Dealer sales 2026-11,new_sales,2026-11,Dealer,2026-11-03,11
+2026-12-14,Receipts: Dealers,84543.64,new Dealer sales 2026-11,new_sales,2026-11,Dealer,2026-11-02,11
+2026-12-14,Payments: payroll,-483926.81,payroll,payroll,,,,11
+2026-12-14,Payments: operating vendors,-12693.61,recurring Amazon Business 2026-12,recurring,2026-12,Amazon Business,,11
+2026-12-14,Payments: freight,-1551.29,new freight 2026-11 FedEx Freight,new_freight,2026-11,FedEx Freight,2026-11-27,11
+2026-12-14,Payments: freight,-2687.95,new freight 2026-11 Seaboard Logistics Partners,new_freight,2026-11,Seaboard Logistics Partners,2026-11-12,11
+2026-12-14,Payments: freight,-2998.93,new freight 2026-11 United Parcel Service,new_freight,2026-11,United Parcel Service,2026-11-27,11
+2026-12-14,Payments: inventory,-2974.44,new purchases 2026-10 Ironwood Camp Equipment Co.,new_purchases,2026-10,Ironwood Camp Equipment Co.,2026-10-30,11
+2026-12-14,Payments: inventory,-6083.69,new purchases 2026-10 Northfork Outdoor Gear Co.,new_purchases,2026-10,Northfork Outdoor Gear Co.,2026-10-29,11
+2026-12-14,Payments: inventory,-2974.44,new purchases 2026-10 Ironwood Camp Equipment Co.,new_purchases,2026-10,Ironwood Camp Equipment Co.,2026-10-29,11
+2026-12-14,Payments: inventory,-6083.69,new purchases 2026-10 Northfork Outdoor Gear Co.,new_purchases,2026-10,Northfork Outdoor Gear Co.,2026-10-28,11
+2026-12-14,Payments: inventory,-2974.44,new purchases 2026-10 Ironwood Camp Equipment Co.,new_purchases,2026-10,Ironwood Camp Equipment Co.,2026-10-28,11
+2026-12-14,Receipts: Dealers,84543.64,new Dealer sales 2026-11,new_sales,2026-11,Dealer,2026-11-04,11
+2026-12-14,Payments: inventory,-6083.69,new purchases 2026-10 Northfork Outdoor Gear Co.,new_purchases,2026-10,Northfork Outdoor Gear Co.,2026-10-30,11
+2026-12-15,Payments: freight,-2998.93,new freight 2026-11 United Parcel Service,new_freight,2026-11,United Parcel Service,2026-11-30,11
+2026-12-15,Payments: freight,-1551.29,new freight 2026-11 FedEx Freight,new_freight,2026-11,FedEx Freight,2026-11-30,11
+2026-12-15,Payments: inventory,-4331.03,new purchases 2026-11 Lakeside Paddle Works,new_purchases,2026-11,Lakeside Paddle Works,2026-11-03,11
+2026-12-15,Receipts: Dealers,84543.64,new Dealer sales 2026-11,new_sales,2026-11,Dealer,2026-11-05,11
+2026-12-15,Payments: inventory,-5915.91,new purchases 2026-11 Pacific Hull Coatings Inc.,new_purchases,2026-11,Pacific Hull Coatings Inc.,2026-11-03,11
+2026-12-16,Payments: inventory,-4331.03,new purchases 2026-11 Lakeside Paddle Works,new_purchases,2026-11,Lakeside Paddle Works,2026-11-04,11
+2026-12-16,Payments: freight,-1525.35,new freight 2026-12 FedEx Freight,new_freight,2026-12,FedEx Freight,2026-12-01,11
+2026-12-16,Payments: freight,-2948.78,new freight 2026-12 United Parcel Service,new_freight,2026-12,United Parcel Service,2026-12-01,11
+2026-12-16,Payments: inventory,-5915.91,new purchases 2026-11 Pacific Hull Coatings Inc.,new_purchases,2026-11,Pacific Hull Coatings Inc.,2026-11-04,11
+2026-12-16,Payments: freight,-2687.95,new freight 2026-11 Seaboard Logistics Partners,new_freight,2026-11,Seaboard Logistics Partners,2026-11-16,11
+2026-12-16,Receipts: Dealers,84543.64,new Dealer sales 2026-11,new_sales,2026-11,Dealer,2026-11-06,11
+2026-12-16,Payments: inventory,-6307.51,new purchases 2026-11 Granite Peak Optics,new_purchases,2026-11,Granite Peak Optics,2026-11-16,11
+2026-12-16,Payments: inventory,-7914.18,new purchases 2026-11 Gulfstream Electronics Supply,new_purchases,2026-11,Gulfstream Electronics Supply,2026-11-16,11
+2026-12-16,Payments: inventory,-7646.71,new purchases 2026-11 Harbor Light Fixtures Inc.,new_purchases,2026-11,Harbor Light Fixtures Inc.,2026-11-16,11
+2026-12-16,Payments: inventory,-5959.89,new purchases 2026-11 Riverbend Coolers LLC,new_purchases,2026-11,Riverbend Coolers LLC,2026-11-16,11
+2026-12-16,Payments: inventory,-8293.27,new purchases 2026-11 Summit Trail Apparel LLC,new_purchases,2026-11,Summit Trail Apparel LLC,2026-11-16,11
+2026-12-16,Payments: inventory,-5085.85,new purchases 2026-11 Bayline Rope & Rigging LLC,new_purchases,2026-11,Bayline Rope & Rigging LLC,2026-11-16,11
+2026-12-16,Payments: inventory,-7937.18,new purchases 2026-11 Coastline Marine Components Inc.,new_purchases,2026-11,Coastline Marine Components Inc.,2026-11-16,11
+2026-12-17,Receipts: Web,26816.09,new E-commerce sales 2026-12,new_sales,2026-12,E-commerce,2026-12-14,12
+2026-12-17,Payments: freight,-2687.95,new freight 2026-11 Seaboard Logistics Partners,new_freight,2026-11,Seaboard Logistics Partners,2026-11-17,12
+2026-12-17,Payments: freight,-1525.35,new freight 2026-12 FedEx Freight,new_freight,2026-12,FedEx Freight,2026-12-02,12
+2026-12-17,Payments: freight,-2948.78,new freight 2026-12 United Parcel Service,new_freight,2026-12,United Parcel Service,2026-12-02,12
+2026-12-17,Payments: inventory,-5918.14,new purchases 2026-11 Northfork Outdoor Gear Co.,new_purchases,2026-11,Northfork Outdoor Gear Co.,2026-11-02,12
+2026-12-17,Payments: inventory,-2893.5,new purchases 2026-11 Ironwood Camp Equipment Co.,new_purchases,2026-11,Ironwood Camp Equipment Co.,2026-11-02,12
+2026-12-17,Payments: inventory,-5959.89,new purchases 2026-11 Riverbend Coolers LLC,new_purchases,2026-11,Riverbend Coolers LLC,2026-11-17,12
+2026-12-17,Payments: inventory,-4331.03,new purchases 2026-11 Lakeside Paddle Works,new_purchases,2026-11,Lakeside Paddle Works,2026-11-05,12
+2026-12-17,Payments: inventory,-7914.18,new purchases 2026-11 Gulfstream Electronics Supply,new_purchases,2026-11,Gulfstream Electronics Supply,2026-11-17,12
+2026-12-17,Payments: inventory,-6307.51,new purchases 2026-11 Granite Peak Optics,new_purchases,2026-11,Granite Peak Optics,2026-11-17,12
+2026-12-17,Payments: inventory,-7937.18,new purchases 2026-11 Coastline Marine Components Inc.,new_purchases,2026-11,Coastline Marine Components Inc.,2026-11-17,12
+2026-12-17,Payments: inventory,-5085.85,new purchases 2026-11 Bayline Rope & Rigging LLC,new_purchases,2026-11,Bayline Rope & Rigging LLC,2026-11-17,12
+2026-12-17,Payments: inventory,-8293.27,new purchases 2026-11 Summit Trail Apparel LLC,new_purchases,2026-11,Summit Trail Apparel LLC,2026-11-17,12
+2026-12-17,Payments: inventory,-5915.91,new purchases 2026-11 Pacific Hull Coatings Inc.,new_purchases,2026-11,Pacific Hull Coatings Inc.,2026-11-05,12
+2026-12-17,Payments: inventory,-7646.71,new purchases 2026-11 Harbor Light Fixtures Inc.,new_purchases,2026-11,Harbor Light Fixtures Inc.,2026-11-17,12
+2026-12-17,Receipts: Amazon,20863.19,new Marketplace sales 2026-11,new_sales,2026-11,Marketplace,2026-11-30,12
+2026-12-18,Payments: freight,-1525.35,new freight 2026-12 FedEx Freight,new_freight,2026-12,FedEx Freight,2026-12-03,12
+2026-12-18,Payments: inventory,-4331.03,new purchases 2026-11 Lakeside Paddle Works,new_purchases,2026-11,Lakeside Paddle Works,2026-11-06,12
+2026-12-18,Payments: inventory,-5915.91,new purchases 2026-11 Pacific Hull Coatings Inc.,new_purchases,2026-11,Pacific Hull Coatings Inc.,2026-11-06,12
+2026-12-18,Receipts: Amazon,20514.31,new Marketplace sales 2026-12,new_sales,2026-12,Marketplace,2026-12-01,12
+2026-12-18,Payments: inventory,-5918.14,new purchases 2026-11 Northfork Outdoor Gear Co.,new_purchases,2026-11,Northfork Outdoor Gear Co.,2026-11-03,12
+2026-12-18,Payments: freight,-2948.78,new freight 2026-12 United Parcel Service,new_freight,2026-12,United Parcel Service,2026-12-03,12
+2026-12-18,Payments: inventory,-2893.5,new purchases 2026-11 Ironwood Camp Equipment Co.,new_purchases,2026-11,Ironwood Camp Equipment Co.,2026-11-03,12
+2026-12-18,Payments: inventory,-8293.27,new purchases 2026-11 Summit Trail Apparel LLC,new_purchases,2026-11,Summit Trail Apparel LLC,2026-11-18,12
+2026-12-18,Payments: inventory,-5959.89,new purchases 2026-11 Riverbend Coolers LLC,new_purchases,2026-11,Riverbend Coolers LLC,2026-11-18,12
+2026-12-18,Payments: inventory,-7646.71,new purchases 2026-11 Harbor Light Fixtures Inc.,new_purchases,2026-11,Harbor Light Fixtures Inc.,2026-11-18,12
+2026-12-18,Payments: inventory,-7914.18,new purchases 2026-11 Gulfstream Electronics Supply,new_purchases,2026-11,Gulfstream Electronics Supply,2026-11-18,12
+2026-12-18,Payments: inventory,-6307.51,new purchases 2026-11 Granite Peak Optics,new_purchases,2026-11,Granite Peak Optics,2026-11-18,12
+2026-12-18,Payments: inventory,-7937.18,new purchases 2026-11 Coastline Marine Components Inc.,new_purchases,2026-11,Coastline Marine Components Inc.,2026-11-18,12
+2026-12-18,Payments: inventory,-5085.85,new purchases 2026-11 Bayline Rope & Rigging LLC,new_purchases,2026-11,Bayline Rope & Rigging LLC,2026-11-18,12
+2026-12-18,Payments: freight,-2687.95,new freight 2026-11 Seaboard Logistics Partners,new_freight,2026-11,Seaboard Logistics Partners,2026-11-18,12
+2026-12-18,Receipts: Web,26816.09,new E-commerce sales 2026-12,new_sales,2026-12,E-commerce,2026-12-15,12
+2026-12-21,Payments: inventory,-5915.91,new purchases 2026-11 Pacific Hull Coatings Inc.,new_purchases,2026-11,Pacific Hull Coatings Inc.,2026-11-09,12
+2026-12-21,Payments: inventory,-8293.27,new purchases 2026-11 Summit Trail Apparel LLC,new_purchases,2026-11,Summit Trail Apparel LLC,2026-11-20,12
+2026-12-21,Payments: inventory,-4331.03,new purchases 2026-11 Lakeside Paddle Works,new_purchases,2026-11,Lakeside Paddle Works,2026-11-09,12
+2026-12-21,Receipts: Amazon,20514.31,new Marketplace sales 2026-12,new_sales,2026-12,Marketplace,2026-12-04,12
+2026-12-21,Payments: freight,-1525.35,new freight 2026-12 FedEx Freight,new_freight,2026-12,FedEx Freight,2026-12-04,12
+2026-12-21,Payments: inventory,-6307.51,new purchases 2026-11 Granite Peak Optics,new_purchases,2026-11,Granite Peak Optics,2026-11-20,12
+2026-12-21,Payments: freight,-2687.95,new freight 2026-11 Seaboard Logistics Partners,new_freight,2026-11,Seaboard Logistics Partners,2026-11-20,12
+2026-12-21,Payments: inventory,-7937.18,new purchases 2026-11 Coastline Marine Components Inc.,new_purchases,2026-11,Coastline Marine Components Inc.,2026-11-20,12
+2026-12-21,Payments: inventory,-2893.5,new purchases 2026-11 Ironwood Camp Equipment Co.,new_purchases,2026-11,Ironwood Camp Equipment Co.,2026-11-04,12
+2026-12-21,Payments: inventory,-5918.14,new purchases 2026-11 Northfork Outdoor Gear Co.,new_purchases,2026-11,Northfork Outdoor Gear Co.,2026-11-06,12
+2026-12-21,Payments: inventory,-5085.85,new purchases 2026-11 Bayline Rope & Rigging LLC,new_purchases,2026-11,Bayline Rope & Rigging LLC,2026-11-20,12
+2026-12-21,Payments: freight,-2687.95,new freight 2026-11 Seaboard Logistics Partners,new_freight,2026-11,Seaboard Logistics Partners,2026-11-19,12
+2026-12-21,Payments: inventory,-2893.5,new purchases 2026-11 Ironwood Camp Equipment Co.,new_purchases,2026-11,Ironwood Camp Equipment Co.,2026-11-06,12
+2026-12-21,Payments: inventory,-5918.14,new purchases 2026-11 Northfork Outdoor Gear Co.,new_purchases,2026-11,Northfork Outdoor Gear Co.,2026-11-04,12
+2026-12-21,Payments: inventory,-5918.14,new purchases 2026-11 Northfork Outdoor Gear Co.,new_purchases,2026-11,Northfork Outdoor Gear Co.,2026-11-05,12
+2026-12-21,Receipts: Amazon,20514.31,new Marketplace sales 2026-12,new_sales,2026-12,Marketplace,2026-12-03,12
+2026-12-21,Receipts: Amazon,20514.31,new Marketplace sales 2026-12,new_sales,2026-12,Marketplace,2026-12-02,12
+2026-12-21,Receipts: Dealers,84543.64,new Dealer sales 2026-11,new_sales,2026-11,Dealer,2026-11-11,12
+2026-12-21,Receipts: Dealers,84543.64,new Dealer sales 2026-11,new_sales,2026-11,Dealer,2026-11-10,12
+2026-12-21,Payments: inventory,-7914.18,new purchases 2026-11 Gulfstream Electronics Supply,new_purchases,2026-11,Gulfstream Electronics Supply,2026-11-19,12
+2026-12-21,Receipts: Dealers,84543.64,new Dealer sales 2026-11,new_sales,2026-11,Dealer,2026-11-09,12
+2026-12-21,Payments: inventory,-5959.89,new purchases 2026-11 Riverbend Coolers LLC,new_purchases,2026-11,Riverbend Coolers LLC,2026-11-20,12
+2026-12-21,Receipts: Web,26816.09,new E-commerce sales 2026-12,new_sales,2026-12,E-commerce,2026-12-18,12
+2026-12-21,Payments: freight,-2948.78,new freight 2026-12 United Parcel Service,new_freight,2026-12,United Parcel Service,2026-12-04,12
+2026-12-21,Receipts: Web,26816.09,new E-commerce sales 2026-12,new_sales,2026-12,E-commerce,2026-12-17,12
+2026-12-21,Payments: inventory,-7646.71,new purchases 2026-11 Harbor Light Fixtures Inc.,new_purchases,2026-11,Harbor Light Fixtures Inc.,2026-11-20,12
+2026-12-21,Receipts: Web,26816.09,new E-commerce sales 2026-12,new_sales,2026-12,E-commerce,2026-12-16,12
+2026-12-21,Payments: inventory,-7914.18,new purchases 2026-11 Gulfstream Electronics Supply,new_purchases,2026-11,Gulfstream Electronics Supply,2026-11-20,12
+2026-12-21,Payments: inventory,-8293.27,new purchases 2026-11 Summit Trail Apparel LLC,new_purchases,2026-11,Summit Trail Apparel LLC,2026-11-19,12
+2026-12-21,Payments: inventory,-7937.18,new purchases 2026-11 Coastline Marine Components Inc.,new_purchases,2026-11,Coastline Marine Components Inc.,2026-11-19,12
+2026-12-21,Payments: inventory,-6307.51,new purchases 2026-11 Granite Peak Optics,new_purchases,2026-11,Granite Peak Optics,2026-11-19,12
+2026-12-21,Payments: inventory,-5085.85,new purchases 2026-11 Bayline Rope & Rigging LLC,new_purchases,2026-11,Bayline Rope & Rigging LLC,2026-11-19,12
+2026-12-21,Payments: inventory,-2893.5,new purchases 2026-11 Ironwood Camp Equipment Co.,new_purchases,2026-11,Ironwood Camp Equipment Co.,2026-11-05,12
+2026-12-21,Payments: inventory,-7646.71,new purchases 2026-11 Harbor Light Fixtures Inc.,new_purchases,2026-11,Harbor Light Fixtures Inc.,2026-11-19,12
+2026-12-21,Payments: inventory,-5959.89,new purchases 2026-11 Riverbend Coolers LLC,new_purchases,2026-11,Riverbend Coolers LLC,2026-11-19,12
+2026-12-22,Payments: inventory,-4331.03,new purchases 2026-11 Lakeside Paddle Works,new_purchases,2026-11,Lakeside Paddle Works,2026-11-10,12
+2026-12-22,Receipts: Dealers,84543.64,new Dealer sales 2026-11,new_sales,2026-11,Dealer,2026-11-12,12
+2026-12-22,Payments: inventory,-5915.91,new purchases 2026-11 Pacific Hull Coatings Inc.,new_purchases,2026-11,Pacific Hull Coatings Inc.,2026-11-10,12
+2026-12-22,Payments: freight,-2948.78,new freight 2026-12 United Parcel Service,new_freight,2026-12,United Parcel Service,2026-12-07,12
+2026-12-22,Payments: freight,-1525.35,new freight 2026-12 FedEx Freight,new_freight,2026-12,FedEx Freight,2026-12-07,12
+2026-12-23,Payments: inventory,-7937.18,new purchases 2026-11 Coastline Marine Components Inc.,new_purchases,2026-11,Coastline Marine Components Inc.,2026-11-23,12
+2026-12-23,Payments: freight,-2687.95,new freight 2026-11 Seaboard Logistics Partners,new_freight,2026-11,Seaboard Logistics Partners,2026-11-23,12
+2026-12-23,Payments: inventory,-7646.71,new purchases 2026-11 Harbor Light Fixtures Inc.,new_purchases,2026-11,Harbor Light Fixtures Inc.,2026-11-23,12
+2026-12-23,Payments: inventory,-7914.18,new purchases 2026-11 Gulfstream Electronics Supply,new_purchases,2026-11,Gulfstream Electronics Supply,2026-11-23,12
+2026-12-23,Payments: inventory,-6307.51,new purchases 2026-11 Granite Peak Optics,new_purchases,2026-11,Granite Peak Optics,2026-11-23,12
+2026-12-23,Payments: inventory,-5085.85,new purchases 2026-11 Bayline Rope & Rigging LLC,new_purchases,2026-11,Bayline Rope & Rigging LLC,2026-11-23,12
+2026-12-23,Payments: inventory,-5959.89,new purchases 2026-11 Riverbend Coolers LLC,new_purchases,2026-11,Riverbend Coolers LLC,2026-11-23,12
+2026-12-23,Payments: inventory,-8293.27,new purchases 2026-11 Summit Trail Apparel LLC,new_purchases,2026-11,Summit Trail Apparel LLC,2026-11-23,12
+2026-12-23,Payments: inventory,-5915.91,new purchases 2026-11 Pacific Hull Coatings Inc.,new_purchases,2026-11,Pacific Hull Coatings Inc.,2026-11-11,12
+2026-12-23,Payments: inventory,-4331.03,new purchases 2026-11 Lakeside Paddle Works,new_purchases,2026-11,Lakeside Paddle Works,2026-11-11,12
+2026-12-23,Payments: freight,-1525.35,new freight 2026-12 FedEx Freight,new_freight,2026-12,FedEx Freight,2026-12-08,12
+2026-12-23,Payments: freight,-2948.78,new freight 2026-12 United Parcel Service,new_freight,2026-12,United Parcel Service,2026-12-08,12
+2026-12-23,Receipts: Dealers,84543.64,new Dealer sales 2026-11,new_sales,2026-11,Dealer,2026-11-13,12
+2026-12-24,Payments: inventory,-6307.51,new purchases 2026-11 Granite Peak Optics,new_purchases,2026-11,Granite Peak Optics,2026-11-24,13
+2026-12-24,Payments: inventory,-4331.03,new purchases 2026-11 Lakeside Paddle Works,new_purchases,2026-11,Lakeside Paddle Works,2026-11-12,13
+2026-12-24,Receipts: Amazon,20514.31,new Marketplace sales 2026-12,new_sales,2026-12,Marketplace,2026-12-07,13
+2026-12-24,Receipts: Web,26816.09,new E-commerce sales 2026-12,new_sales,2026-12,E-commerce,2026-12-21,13
+2026-12-24,Payments: inventory,-7937.18,new purchases 2026-11 Coastline Marine Components Inc.,new_purchases,2026-11,Coastline Marine Components Inc.,2026-11-24,13
+2026-12-24,Payments: inventory,-5918.14,new purchases 2026-11 Northfork Outdoor Gear Co.,new_purchases,2026-11,Northfork Outdoor Gear Co.,2026-11-09,13
+2026-12-24,Payments: inventory,-2893.5,new purchases 2026-11 Ironwood Camp Equipment Co.,new_purchases,2026-11,Ironwood Camp Equipment Co.,2026-11-09,13
+2026-12-24,Payments: inventory,-5915.91,new purchases 2026-11 Pacific Hull Coatings Inc.,new_purchases,2026-11,Pacific Hull Coatings Inc.,2026-11-12,13
+2026-12-24,Payments: freight,-2948.78,new freight 2026-12 United Parcel Service,new_freight,2026-12,United Parcel Service,2026-12-09,13
+2026-12-24,Payments: inventory,-8293.27,new purchases 2026-11 Summit Trail Apparel LLC,new_purchases,2026-11,Summit Trail Apparel LLC,2026-11-24,13
+2026-12-24,Payments: inventory,-5959.89,new purchases 2026-11 Riverbend Coolers LLC,new_purchases,2026-11,Riverbend Coolers LLC,2026-11-24,13
+2026-12-24,Payments: inventory,-7646.71,new purchases 2026-11 Harbor Light Fixtures Inc.,new_purchases,2026-11,Harbor Light Fixtures Inc.,2026-11-24,13
+2026-12-24,Payments: inventory,-7914.18,new purchases 2026-11 Gulfstream Electronics Supply,new_purchases,2026-11,Gulfstream Electronics Supply,2026-11-24,13
+2026-12-24,Payments: inventory,-5085.85,new purchases 2026-11 Bayline Rope & Rigging LLC,new_purchases,2026-11,Bayline Rope & Rigging LLC,2026-11-24,13
+2026-12-24,Payments: freight,-2687.95,new freight 2026-11 Seaboard Logistics Partners,new_freight,2026-11,Seaboard Logistics Partners,2026-11-24,13
+2026-12-24,Payments: freight,-1525.35,new freight 2026-12 FedEx Freight,new_freight,2026-12,FedEx Freight,2026-12-09,13
+2026-12-25,Payments: freight,-2948.78,new freight 2026-12 United Parcel Service,new_freight,2026-12,United Parcel Service,2026-12-10,13
+2026-12-25,Payments: freight,-1525.35,new freight 2026-12 FedEx Freight,new_freight,2026-12,FedEx Freight,2026-12-10,13
+2026-12-25,Payments: inventory,-4331.03,new purchases 2026-11 Lakeside Paddle Works,new_purchases,2026-11,Lakeside Paddle Works,2026-11-13,13
+2026-12-25,Payments: operating vendors,-11812.83,recurring Saltwater Creative Studio 2026-11,recurring,2026-11,Saltwater Creative Studio,,13
+2026-12-25,Receipts: Web,26816.09,new E-commerce sales 2026-12,new_sales,2026-12,E-commerce,2026-12-22,13
+2026-12-25,Payments: inventory,-5915.91,new purchases 2026-11 Pacific Hull Coatings Inc.,new_purchases,2026-11,Pacific Hull Coatings Inc.,2026-11-13,13
+2026-12-25,Receipts: Amazon,20514.31,new Marketplace sales 2026-12,new_sales,2026-12,Marketplace,2026-12-08,13
+2026-12-25,Payments: loan,-72000.0,term loan C2,loan,,,,13
+2026-12-25,Payments: freight,-2687.95,new freight 2026-11 Seaboard Logistics Partners,new_freight,2026-11,Seaboard Logistics Partners,2026-11-25,13
+2026-12-25,Payments: inventory,-7914.18,new purchases 2026-11 Gulfstream Electronics Supply,new_purchases,2026-11,Gulfstream Electronics Supply,2026-11-25,13
+2026-12-25,Payments: inventory,-5959.89,new purchases 2026-11 Riverbend Coolers LLC,new_purchases,2026-11,Riverbend Coolers LLC,2026-11-25,13
+2026-12-25,Payments: inventory,-7646.71,new purchases 2026-11 Harbor Light Fixtures Inc.,new_purchases,2026-11,Harbor Light Fixtures Inc.,2026-11-25,13
+2026-12-25,Payments: inventory,-6307.51,new purchases 2026-11 Granite Peak Optics,new_purchases,2026-11,Granite Peak Optics,2026-11-25,13
+2026-12-25,Payments: inventory,-7937.18,new purchases 2026-11 Coastline Marine Components Inc.,new_purchases,2026-11,Coastline Marine Components Inc.,2026-11-25,13
+2026-12-25,Payments: inventory,-8293.27,new purchases 2026-11 Summit Trail Apparel LLC,new_purchases,2026-11,Summit Trail Apparel LLC,2026-11-25,13
+2026-12-25,Payments: inventory,-5918.14,new purchases 2026-11 Northfork Outdoor Gear Co.,new_purchases,2026-11,Northfork Outdoor Gear Co.,2026-11-10,13
+2026-12-25,Payments: inventory,-2893.5,new purchases 2026-11 Ironwood Camp Equipment Co.,new_purchases,2026-11,Ironwood Camp Equipment Co.,2026-11-10,13
+2026-12-25,Payments: inventory,-5085.85,new purchases 2026-11 Bayline Rope & Rigging LLC,new_purchases,2026-11,Bayline Rope & Rigging LLC,2026-11-25,13
+2026-12-28,Payments: inventory,-5085.85,new purchases 2026-11 Bayline Rope & Rigging LLC,new_purchases,2026-11,Bayline Rope & Rigging LLC,2026-11-27,13
+2026-12-28,Payments: inventory,-8293.27,new purchases 2026-11 Summit Trail Apparel LLC,new_purchases,2026-11,Summit Trail Apparel LLC,2026-11-26,13
+2026-12-28,Payments: inventory,-7646.71,new purchases 2026-11 Harbor Light Fixtures Inc.,new_purchases,2026-11,Harbor Light Fixtures Inc.,2026-11-27,13
+2026-12-28,Payments: inventory,-7937.18,new purchases 2026-11 Coastline Marine Components Inc.,new_purchases,2026-11,Coastline Marine Components Inc.,2026-11-27,13
+2026-12-28,Payments: inventory,-6307.51,new purchases 2026-11 Granite Peak Optics,new_purchases,2026-11,Granite Peak Optics,2026-11-27,13
+2026-12-28,Payments: inventory,-5918.14,new purchases 2026-11 Northfork Outdoor Gear Co.,new_purchases,2026-11,Northfork Outdoor Gear Co.,2026-11-13,13
+2026-12-28,Payments: inventory,-7914.18,new purchases 2026-11 Gulfstream Electronics Supply,new_purchases,2026-11,Gulfstream Electronics Supply,2026-11-27,13
+2026-12-28,Receipts: Web,26816.09,new E-commerce sales 2026-12,new_sales,2026-12,E-commerce,2026-12-25,13
+2026-12-28,Payments: inventory,-5918.14,new purchases 2026-11 Northfork Outdoor Gear Co.,new_purchases,2026-11,Northfork Outdoor Gear Co.,2026-11-11,13
+2026-12-28,Payments: inventory,-2893.5,new purchases 2026-11 Ironwood Camp Equipment Co.,new_purchases,2026-11,Ironwood Camp Equipment Co.,2026-11-11,13
+2026-12-28,Receipts: Web,26816.09,new E-commerce sales 2026-12,new_sales,2026-12,E-commerce,2026-12-24,13
+2026-12-28,Payments: inventory,-8293.27,new purchases 2026-11 Summit Trail Apparel LLC,new_purchases,2026-11,Summit Trail Apparel LLC,2026-11-27,13
+2026-12-28,Receipts: Amazon,20514.31,new Marketplace sales 2026-12,new_sales,2026-12,Marketplace,2026-12-09,13
+2026-12-28,Receipts: Amazon,20514.31,new Marketplace sales 2026-12,new_sales,2026-12,Marketplace,2026-12-10,13
+2026-12-28,Receipts: Amazon,20514.31,new Marketplace sales 2026-12,new_sales,2026-12,Marketplace,2026-12-11,13
+2026-12-28,Payments: inventory,-5915.91,new purchases 2026-11 Pacific Hull Coatings Inc.,new_purchases,2026-11,Pacific Hull Coatings Inc.,2026-11-16,13
+2026-12-28,Payments: inventory,-4331.03,new purchases 2026-11 Lakeside Paddle Works,new_purchases,2026-11,Lakeside Paddle Works,2026-11-16,13
+2026-12-28,Payments: inventory,-2893.5,new purchases 2026-11 Ironwood Camp Equipment Co.,new_purchases,2026-11,Ironwood Camp Equipment Co.,2026-11-12,13
+2026-12-28,Payments: inventory,-5959.89,new purchases 2026-11 Riverbend Coolers LLC,new_purchases,2026-11,Riverbend Coolers LLC,2026-11-27,13
+2026-12-28,Receipts: Dealers,84543.64,new Dealer sales 2026-11,new_sales,2026-11,Dealer,2026-11-18,13
+2026-12-28,Payments: inventory,-5918.14,new purchases 2026-11 Northfork Outdoor Gear Co.,new_purchases,2026-11,Northfork Outdoor Gear Co.,2026-11-12,13
+2026-12-28,Payments: inventory,-2893.5,new purchases 2026-11 Ironwood Camp Equipment Co.,new_purchases,2026-11,Ironwood Camp Equipment Co.,2026-11-13,13
+2026-12-28,Payments: inventory,-5085.85,new purchases 2026-11 Bayline Rope & Rigging LLC,new_purchases,2026-11,Bayline Rope & Rigging LLC,2026-11-26,13
+2026-12-28,Payments: inventory,-7937.18,new purchases 2026-11 Coastline Marine Components Inc.,new_purchases,2026-11,Coastline Marine Components Inc.,2026-11-26,13
+2026-12-28,Payments: freight,-1525.35,new freight 2026-12 FedEx Freight,new_freight,2026-12,FedEx Freight,2026-12-11,13
+2026-12-28,Payments: freight,-2687.95,new freight 2026-11 Seaboard Logistics Partners,new_freight,2026-11,Seaboard Logistics Partners,2026-11-26,13
+2026-12-28,Payments: inventory,-6307.51,new purchases 2026-11 Granite Peak Optics,new_purchases,2026-11,Granite Peak Optics,2026-11-26,13
+2026-12-28,Payments: inventory,-7914.18,new purchases 2026-11 Gulfstream Electronics Supply,new_purchases,2026-11,Gulfstream Electronics Supply,2026-11-26,13
+2026-12-28,Payments: freight,-2948.78,new freight 2026-12 United Parcel Service,new_freight,2026-12,United Parcel Service,2026-12-11,13
+2026-12-28,Payments: inventory,-7646.71,new purchases 2026-11 Harbor Light Fixtures Inc.,new_purchases,2026-11,Harbor Light Fixtures Inc.,2026-11-26,13
+2026-12-28,Receipts: Web,26816.09,new E-commerce sales 2026-12,new_sales,2026-12,E-commerce,2026-12-23,13
+2026-12-28,Receipts: Dealers,84543.64,new Dealer sales 2026-11,new_sales,2026-11,Dealer,2026-11-16,13
+2026-12-28,Payments: freight,-2687.95,new freight 2026-11 Seaboard Logistics Partners,new_freight,2026-11,Seaboard Logistics Partners,2026-11-27,13
+2026-12-28,Receipts: Dealers,84543.64,new Dealer sales 2026-11,new_sales,2026-11,Dealer,2026-11-17,13
+2026-12-28,Payments: inventory,-5959.89,new purchases 2026-11 Riverbend Coolers LLC,new_purchases,2026-11,Riverbend Coolers LLC,2026-11-26,13
+2026-12-29,Payments: payroll,-483926.81,payroll,payroll,,,,13
+2026-12-29,Payments: payroll,-1242.7,ADP fee,adp_fee,,,,13
+2026-12-29,Payments: freight,-1525.35,new freight 2026-12 FedEx Freight,new_freight,2026-12,FedEx Freight,2026-12-14,13
+2026-12-29,Payments: freight,-2948.78,new freight 2026-12 United Parcel Service,new_freight,2026-12,United Parcel Service,2026-12-14,13
+2026-12-29,Receipts: Dealers,84543.64,new Dealer sales 2026-11,new_sales,2026-11,Dealer,2026-11-19,13
+2026-12-29,Payments: inventory,-5915.91,new purchases 2026-11 Pacific Hull Coatings Inc.,new_purchases,2026-11,Pacific Hull Coatings Inc.,2026-11-17,13
+2026-12-29,Payments: inventory,-4331.03,new purchases 2026-11 Lakeside Paddle Works,new_purchases,2026-11,Lakeside Paddle Works,2026-11-17,13
+2026-12-30,Payments: freight,-1525.35,new freight 2026-12 FedEx Freight,new_freight,2026-12,FedEx Freight,2026-12-15,13
+2026-12-30,Payments: freight,-2687.95,new freight 2026-11 Seaboard Logistics Partners,new_freight,2026-11,Seaboard Logistics Partners,2026-11-30,13
+2026-12-30,Payments: inventory,-4331.03,new purchases 2026-11 Lakeside Paddle Works,new_purchases,2026-11,Lakeside Paddle Works,2026-11-18,13
+2026-12-30,Payments: inventory,-5959.89,new purchases 2026-11 Riverbend Coolers LLC,new_purchases,2026-11,Riverbend Coolers LLC,2026-11-30,13
+2026-12-30,Receipts: Dealers,84543.64,new Dealer sales 2026-11,new_sales,2026-11,Dealer,2026-11-20,13
+2026-12-30,Payments: inventory,-8293.27,new purchases 2026-11 Summit Trail Apparel LLC,new_purchases,2026-11,Summit Trail Apparel LLC,2026-11-30,13
+2026-12-30,Payments: freight,-2948.78,new freight 2026-12 United Parcel Service,new_freight,2026-12,United Parcel Service,2026-12-15,13
+2026-12-30,Payments: inventory,-7646.71,new purchases 2026-11 Harbor Light Fixtures Inc.,new_purchases,2026-11,Harbor Light Fixtures Inc.,2026-11-30,13
+2026-12-30,Payments: inventory,-7914.18,new purchases 2026-11 Gulfstream Electronics Supply,new_purchases,2026-11,Gulfstream Electronics Supply,2026-11-30,13
+2026-12-30,Payments: inventory,-6307.51,new purchases 2026-11 Granite Peak Optics,new_purchases,2026-11,Granite Peak Optics,2026-11-30,13
+2026-12-30,Payments: inventory,-7937.18,new purchases 2026-11 Coastline Marine Components Inc.,new_purchases,2026-11,Coastline Marine Components Inc.,2026-11-30,13
+2026-12-30,Payments: inventory,-5085.85,new purchases 2026-11 Bayline Rope & Rigging LLC,new_purchases,2026-11,Bayline Rope & Rigging LLC,2026-11-30,13
+2026-12-30,Payments: operating vendors,-17143.51,recurring Coastal Power & Light 2026-12,recurring,2026-12,Coastal Power & Light,,13
+2026-12-30,Payments: inventory,-5915.91,new purchases 2026-11 Pacific Hull Coatings Inc.,new_purchases,2026-11,Pacific Hull Coatings Inc.,2026-11-18,13

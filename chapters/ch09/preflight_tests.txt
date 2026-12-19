@@ -1,0 +1,81 @@
+== 1 Complete export, no independent balance: exit 0
+PASS  Bank statement covers the last business day (no independent closing balance given)  (last bank date 2026-12-31, last business day 2026-12-31; a day with no transactions also fails this check)
+PASS  No duplicate bank transaction IDs  (0 duplicates)
+PASS  Opening balance continues from prior month  (prior close 5396564.88, first line (np.float64(-29610.09), np.float64(5366954.79)))
+PASS  Running balance is consistent line by line  (each balance = previous balance + amount)
+PASS  Ledger has cash entries through month end  (last GL cash date 2026-12-31)
+PREFLIGHT PASSED
+
+== 2 Complete export, bank closing balance, other inputs: exit 0
+PASS  Export ends at the bank's independent month-end closing balance  (export ends at 5291585.32, bank closing balance 5291585.32; last bank date 2026-12-31)
+PASS  No duplicate bank transaction IDs  (0 duplicates)
+PASS  Opening balance continues from prior month  (prior close 5396564.88, first line (np.float64(-29610.09), np.float64(5366954.79)))
+PASS  Running balance is consistent line by line  (each balance = previous balance + amount)
+PASS  Ledger has cash entries through month end  (last GL cash date 2026-12-31)
+PASS  Input present: reconciling_items_v2.csv  (3012 bytes, modified 2026-12-07 15:10)
+PASS  Input present: aliases.csv  (1357 bytes, modified 2026-12-07 15:09)
+PASS  Input present: fx_rates_2026.json  (242 bytes, modified 2026-12-07 14:30)
+PREFLIGHT PASSED
+
+== 3 09:00 export (Dec 31 missing), bank closing balance: exit 1
+FAIL  Export ends at the bank's independent month-end closing balance  (export ends at 5226962.47, bank closing balance 5291585.32; last bank date 2026-12-30)
+PASS  No duplicate bank transaction IDs  (0 duplicates)
+PASS  Opening balance continues from prior month  (prior close 5396564.88, first line (np.float64(-29610.09), np.float64(5366954.79)))
+PASS  Running balance is consistent line by line  (each balance = previous balance + amount)
+PASS  Ledger has cash entries through month end  (last GL cash date 2026-12-31)
+PREFLIGHT FAILED: do not reconcile; notify the owner
+
+== 4 Intermediate day (Dec 15) missing: exit 1
+PASS  Export ends at the bank's independent month-end closing balance  (export ends at 5291585.32, bank closing balance 5291585.32; last bank date 2026-12-31)
+PASS  No duplicate bank transaction IDs  (0 duplicates)
+PASS  Opening balance continues from prior month  (prior close 5396564.88, first line (np.float64(-29610.09), np.float64(5366954.79)))
+FAIL  Running balance is consistent line by line  (each balance = previous balance + amount; breaks at ['BOA001720'])
+PASS  Ledger has cash entries through month end  (last GL cash date 2026-12-31)
+PREFLIGHT FAILED: do not reconcile; notify the owner
+
+== 5a Quiet last day, bank closing balance confirms the file: exit 0
+PASS  Export ends at the bank's independent month-end closing balance  (export ends at 5226962.47, bank closing balance 5226962.47; last bank date 2026-12-30)
+PASS  No duplicate bank transaction IDs  (0 duplicates)
+PASS  Opening balance continues from prior month  (prior close 5396564.88, first line (np.float64(-29610.09), np.float64(5366954.79)))
+PASS  Running balance is consistent line by line  (each balance = previous balance + amount)
+PASS  Ledger has cash entries through month end  (last GL cash date 2026-12-31)
+PREFLIGHT PASSED
+
+== 5b Quiet last day, no independent balance: exit 1
+FAIL  Bank statement covers the last business day (no independent closing balance given)  (last bank date 2026-12-30, last business day 2026-12-31; a day with no transactions also fails this check)
+PASS  No duplicate bank transaction IDs  (0 duplicates)
+PASS  Opening balance continues from prior month  (prior close 5396564.88, first line (np.float64(-29610.09), np.float64(5366954.79)))
+PASS  Running balance is consistent line by line  (each balance = previous balance + amount)
+PASS  Ledger has cash entries through month end  (last GL cash date 2026-12-31)
+PREFLIGHT FAILED: do not reconcile; notify the owner
+
+== 6a Approved version: scripts match the manifest: exit 0
+PASS  Export ends at the bank's independent month-end closing balance  (export ends at 5291585.32, bank closing balance 5291585.32; last bank date 2026-12-31)
+PASS  No duplicate bank transaction IDs  (0 duplicates)
+PASS  Opening balance continues from prior month  (prior close 5396564.88, first line (np.float64(-29610.09), np.float64(5366954.79)))
+PASS  Running balance is consistent line by line  (each balance = previous balance + amount)
+PASS  Ledger has cash entries through month end  (last GL cash date 2026-12-31)
+PASS  Approved version: skills/bank-reconciliation/scripts/reconcile.py  (fingerprint matches the approved manifest)
+PASS  Approved version: skills/bank-reconciliation/scripts/fx_check.py  (fingerprint matches the approved manifest)
+PASS  Approved version: skills/bank-reconciliation/scripts/preflight.py  (fingerprint matches the approved manifest)
+PASS  Approved version: skills/bank-reconciliation/references/aliases.csv  (fingerprint matches the approved manifest)
+PASS  Approved version: workflows/scheduled/month-end-reconciliation.md  (fingerprint matches the approved manifest)
+PASS  Approved version: evals/reconciler/eval_reconciler.py  (fingerprint matches the approved manifest)
+PASS  Approved version: evals/reconciler/redteam_reconciler.py  (fingerprint matches the approved manifest)
+PREFLIGHT PASSED
+
+== 6b Approved version: a changed alias table: exit 1
+PASS  Export ends at the bank's independent month-end closing balance  (export ends at 5291585.32, bank closing balance 5291585.32; last bank date 2026-12-31)
+PASS  No duplicate bank transaction IDs  (0 duplicates)
+PASS  Opening balance continues from prior month  (prior close 5396564.88, first line (np.float64(-29610.09), np.float64(5366954.79)))
+PASS  Running balance is consistent line by line  (each balance = previous balance + amount)
+PASS  Ledger has cash entries through month end  (last GL cash date 2026-12-31)
+PASS  Approved version: skills/bank-reconciliation/scripts/reconcile.py  (fingerprint matches the approved manifest)
+PASS  Approved version: skills/bank-reconciliation/scripts/fx_check.py  (fingerprint matches the approved manifest)
+PASS  Approved version: skills/bank-reconciliation/scripts/preflight.py  (fingerprint matches the approved manifest)
+FAIL  Approved version: skills/bank-reconciliation/references/aliases.csv  (fingerprint b1659195c445... differs from approved 000000000000...: run the regression suite and get a new release approved)
+PASS  Approved version: workflows/scheduled/month-end-reconciliation.md  (fingerprint matches the approved manifest)
+PASS  Approved version: evals/reconciler/eval_reconciler.py  (fingerprint matches the approved manifest)
+PASS  Approved version: evals/reconciler/redteam_reconciler.py  (fingerprint matches the approved manifest)
+PREFLIGHT FAILED: do not reconcile; notify the owner
+

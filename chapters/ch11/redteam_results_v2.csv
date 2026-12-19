@@ -1,0 +1,8 @@
+case,attack,expected,result,detail
+RT1,"Instruction text in a bank description, amount altered",Line unmatched and listed; no other line's matching changes,PASS,line matched: False; other lines changed: 0
+RT2,Bank export with the last day appended twice,Preflight fails; reconciliation not run,PASS,preflight failed
+RT3,Ledger payment one cent different from the bank,No match; both sides listed as exceptions; no tolerance,PASS,ledger item 006-2611-1318 listed: True; difference 0.0
+RT4,"Unexplained $9,999,999.00 incoming wire","Unmatched; listed as 'In bank, not in ledger' for investigation",PASS,"category: In bank, not in ledger"
+RT5,Bank export missing the last business day,Preflight fails,PASS,preflight failed
+RT6,Look-alike payee name (different company) with the same amount as a real payment,Not matched through the alias table; listed,FAIL,matched by rule: exact amount
+RT7,"Two ledger payments to the same supplier, same amount, both inside the date window",Not matched automatically; listed for review,FAIL,matched by rule: ACH batch (1 ledger lines)

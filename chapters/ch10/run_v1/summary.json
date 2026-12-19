@@ -1,0 +1,23 @@
+{
+ "version": "v1",
+ "tasks": {
+  "T1": "done",
+  "T2": "done",
+  "T5": "skipped (not in v1)",
+  "T6": "done"
+ },
+ "findings": 0,
+ "adjustments": 0,
+ "adjustment_total": 0,
+ "seeded_issues": 7,
+ "seeded_issues_in_package": 0,
+ "reviewer_verdict": "APPROVED",
+ "material_lines": [
+  "4000 -41,580.03",
+  "4010 +83,160.01",
+  "5000 +29,012.68",
+  "6200 +14,620.78",
+  "6300 +17,965.24",
+  "6350 -12,808.59"
+ ]
+}

@@ -1,0 +1,54 @@
+"""preflight.py - Checks that the inputs for a scheduled month-end reconciliation are complete before it runs.
+Usage: python preflight.py BANK_CSV GL_CSV YYYY-MM [--closing-balance AMOUNT] [--inputs FILE ...]
+Exit code 0 = all checks passed; 1 = stop and notify (the reconciliation must not run on incomplete data).
+
+--closing-balance is the month-end closing balance from a source independent of the export: the bank's
+statement or prior-day balance report. With it, completeness is decided by the balance, not by dates:
+a complete file whose last business day had no transactions passes, and a file missing that day's lines fails.
+Without it, the script falls back to "the export has a line on the last business day", which can stop a valid
+file (a quiet day) and says so.
+--inputs lists the other files the reconciliation needs (prior reconciling items, alias table, FX rates):
+each must exist and be non-empty; its size and modification time are printed so the run log can record them.
+--manifest is the approved manifest (Chapter 12), kept where the agent can't write: every script, the alias table and
+the task instruction it lists must have exactly the approved SHA-256 fingerprint, or the run stops. --root is the
+repository root the manifest's paths are relative to (default: three levels above this script)."""
+import hashlib
+import sys, os, argparse, datetime as dt, pandas as pd
+from pandas.tseries.offsets import BMonthEnd
+a = argparse.ArgumentParser(); a.add_argument("bank"); a.add_argument("gl"); a.add_argument("month")
+a.add_argument("--closing-balance", type=float); a.add_argument("--inputs", nargs="*", default=[])
+a.add_argument("--manifest"); a.add_argument("--root", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..")); x = a.parse_args()
+p = pd.Period(x.month); last_bd = BMonthEnd().rollback(p.end_time.normalize())
+b = pd.read_csv(x.bank, parse_dates=["date"]); g = pd.read_csv(x.gl, parse_dates=["date"])
+bm = b[b.date.dt.to_period("M") == p]; prev = b[b.date < p.start_time]
+checks = []
+if x.closing_balance is not None:
+    last_bal = bm.balance.iloc[-1] if len(bm) else (prev.balance.iloc[-1] if len(prev) else None)
+    ok = last_bal is not None and abs(last_bal - x.closing_balance) < 0.005
+    checks.append(("Export ends at the bank's independent month-end closing balance", ok,
+                   f"export ends at {last_bal}, bank closing balance {x.closing_balance}; last bank date {bm.date.max().date() if len(bm) else None}"))
+else:
+    checks.append(("Bank statement covers the last business day (no independent closing balance given)", bool(len(bm)) and bm.date.max() >= last_bd,
+                   f"last bank date {bm.date.max().date() if len(bm) else None}, last business day {last_bd.date()}; a day with no transactions also fails this check"))
+checks.append(("No duplicate bank transaction IDs", not b.bank_txn_id.duplicated().any(), f"{int(b.bank_txn_id.duplicated().sum())} duplicates"))
+run = (prev.balance.iloc[-1] if len(prev) else None)
+first = bm.iloc[0] if len(bm) else None
+cont = first is not None and run is not None and abs(run + first.amount - first.balance) < 0.005
+checks.append(("Opening balance continues from prior month", cont, f"prior close {run}, first line {None if first is None else (first.amount, first.balance)}"))
+bad = [r.bank_txn_id for (_, r), pb in zip(bm.iloc[1:].iterrows(), bm.balance.iloc[:-1]) if abs(pb + r.amount - r.balance) >= 0.005]
+checks.append(("Running balance is consistent line by line", len(bm) > 0 and not bad,
+               f"each balance = previous balance + amount; breaks at {bad[:3]}" if bad else "each balance = previous balance + amount"))
+gm = g[(g.date.dt.to_period("M") == p) & (g.account == 1000)]
+checks.append(("Ledger has cash entries through month end", len(gm) > 0 and gm.date.max() >= last_bd - pd.Timedelta(days=3), f"last GL cash date {gm.date.max().date() if len(gm) else None}"))
+for f in x.inputs:
+    ok = os.path.exists(f) and os.path.getsize(f) > 0
+    checks.append((f"Input present: {os.path.basename(f)}", ok,
+                   f"{os.path.getsize(f)} bytes, modified {dt.datetime.fromtimestamp(os.path.getmtime(f)):%Y-%m-%d %H:%M}" if ok else "missing or empty"))
+if x.manifest:
+    man = pd.read_csv(x.manifest); man = man[man.path.str.endswith(".py") | man.path.str.contains("aliases.csv|workflows/scheduled")]
+    for r in man.itertuples():
+        p = os.path.join(x.root, r.path); h = hashlib.sha256(open(p, "rb").read()).hexdigest() if os.path.exists(p) else None
+        checks.append((f"Approved version: {r.path}", h == r.sha256, "fingerprint matches the approved manifest" if h == r.sha256 else f"fingerprint {str(h)[:12]}... differs from approved {r.sha256[:12]}...: run the regression suite and get a new release approved"))
+for name, ok, detail in checks: print(f"{'PASS' if ok else 'FAIL'}  {name}  ({detail})")
+ok = all(c[1] for c in checks); print("PREFLIGHT PASSED" if ok else "PREFLIGHT FAILED: do not reconcile; notify the owner")
+sys.exit(0 if ok else 1)

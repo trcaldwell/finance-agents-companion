@@ -1,0 +1,31 @@
+---
+name: cash-forecast
+description: Builds and updates Harborline's driver-based 13-week cash forecast for the operating account, as a Python engine plus an Excel model with live formulas, with scenarios, contract items, a covenant test, and a backtest against the bank statement. Use when asked for a cash forecast, a 13-week forecast, cash runway, covenant headroom, or to update or explain the forecast.
+---
+# Cash forecast (v2.0)
+
+## Sources of truth
+- Opening balance: the bank statement balance on the as-of date (not the ledger).
+- Receipts: open invoices from the ledger (AR), each with the customer's own history of days to pay; new sales from the approved revenue plan.
+- Payments: open supplier invoices from the AP register at their due dates; new purchases from the purchase ratio; payroll, loan, and fees from the bank statement and contracts.
+- Contracts: the clause, not a summary of it. Every contract item records the clause and how the date was derived.
+
+## Procedure
+1. Run scripts/forecast_engine.py for the as-of date. Read drivers_<asof>.csv: every driver has a value and a source.
+2. Tie out before forecasting: open AR in the forecast = AR aging (US entity, Amazon at net); open AP = AP aging excluding GBP vendors. Stop if either differs.
+3. Read the contracts for items in the 13 weeks; write them in scripts/contract_items.py with clause and date rule. List items checked that fall outside the window.
+4. Build the workbook with scripts/build_workbook.py; recalculate; run scripts/audit_workbook.py. All four checks must pass.
+5. Scenarios: Downside changes revenue only. New sales receipts and new purchases move with it; invoices already issued and contractual payments don't. Late dealers moves every dealer receipt, open invoices and new sales, 10 days later and changes nothing else. Run the move test on every scenario.
+   Rounding: drivers keep full precision; each cash movement is rounded to the cent, in the engine and in the workbook (ROUND), so both give the same totals.
+6. Commentary for the CFO: ending balance, lowest balance and its week, month-end headroom on the operating account (a screen: the covenant figure is the controller's, from all accounts, on the agreement's definition), the three largest items, and every assumption awaiting approval. Estimates (for example a landlord's estimated CAM shortfall) are labeled and replaced when the document arrives.
+7. Each month: backtest the forecast made 13 weeks earlier (scripts/backtest.py); log MAPE and bias by week and the category differences.
+
+## Rules
+- No hard-coded numbers in calculation cells. Inputs live on Inputs, data rows on Schedule carry their document reference.
+- A payment counts once: purchases invoiced before the as-of date are in open AP; the purchase ratio applies only to invoices dated after it, and each new purchase is paid at its supplier's terms, not on the day it's bought.
+- Dates follow how the bank sees cash: ADP debits one business day before payday; checks clear about 12 days after they are written; pay contract items on the last business day on or before the due date.
+- AR older than 90 days is excluded and listed for review, never forecast silently.
+- Never change an approved assumption without logging it in the Assumption Log.
+
+## Done when
+Tie-outs pass, audit passes (formulas, identity, move test, trace), assumptions listed with owners, commentary written.

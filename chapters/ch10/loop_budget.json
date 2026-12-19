@@ -1,0 +1,50 @@
+{
+ "contexts": {
+  "summaries (findings, review, variances)": 2513,
+  "December ledger and AP register, reread each turn": 39386
+ },
+ "results": {
+  "summaries (findings, review, variances) | no limits (25 rounds = 50 turns, platform cap)": {
+   "rounds": 25,
+   "input_tokens": 1085650,
+   "output_tokens": 40000,
+   "cost_usd": 3.86,
+   "ended": "round limit reached"
+  },
+  "summaries (findings, review, variances) | 2 rounds per item, then escalate": {
+   "rounds": 2,
+   "input_tokens": 13252,
+   "output_tokens": 3200,
+   "cost_usd": 0.09,
+   "ended": "round limit reached"
+  },
+  "summaries (findings, review, variances) | close budget 300,000 tokens": {
+   "rounds": 12,
+   "input_tokens": 271512,
+   "output_tokens": 19200,
+   "cost_usd": 1.1,
+   "ended": "stopped by budget"
+  },
+  "December ledger and AP register, reread each turn | no limits (25 rounds = 50 turns, platform cap)": {
+   "rounds": 25,
+   "input_tokens": 2929300,
+   "output_tokens": 40000,
+   "cost_usd": 9.39,
+   "ended": "round limit reached"
+  },
+  "December ledger and AP register, reread each turn | 2 rounds per item, then escalate": {
+   "rounds": 2,
+   "input_tokens": 160744,
+   "output_tokens": 3200,
+   "cost_usd": 0.53,
+   "ended": "round limit reached"
+  },
+  "December ledger and AP register, reread each turn | close budget 300,000 tokens": {
+   "rounds": 3,
+   "input_tokens": 245916,
+   "output_tokens": 4800,
+   "cost_usd": 0.81,
+   "ended": "stopped by budget"
+  }
+ }
+}

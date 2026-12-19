@@ -1,0 +1,33 @@
+{
+ "customer": "Gulf Coast Chandlery",
+ "P1 2026 invoiced sales (USD)": 3770359.3,
+ "P2 invoices issued": 104,
+ "P3 rank among 8 US dealers by 2026 sales": 1,
+ "P4 share of US dealer sales": 13.6,
+ "P5 median days to pay, invoices paid in full": 41.0,
+ "P6 median days to pay, all dealers": 41.0,
+ "P7 median days to pay, invoices issued Jan-Jun": 41.0,
+ "P8 median days to pay, invoices issued Jul-Dec": 45.0,
+ "P9 invoices paid after 50 days": 28,
+ "P10 short payments": [
+  {
+   "invoice": "SI-52787",
+   "invoiced": 78669.05,
+   "received": 47201.43,
+   "received_on": "2026-11-02"
+  }
+ ],
+ "P11 open AR at 2026-12-31 (USD)": 436451.17,
+ "P12 open AR by bucket": {
+  "31-60": 128895.66,
+  "61-90": 31467.62,
+  "Current": 276087.89
+ },
+ "P13 oldest open invoice": [
+  {
+   "invoice": "SI-52787",
+   "days_outstanding": 90,
+   "open_amount": 31467.62
+  }
+ ]
+}

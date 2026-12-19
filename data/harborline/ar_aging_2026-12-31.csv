@@ -1,0 +1,98 @@
+invoice,invoice_date,customer,channel,open_amount,days_outstanding,bucket
+SI-52787,2026-10-02,Gulf Coast Chandlery,Dealer,31467.62,90,61-90
+SI-52898,2026-11-20,Tidewater Boat Center,Dealer,65481.67,41,31-60
+SI-52900,2026-11-20,Keel & Compass Dealers,Dealer,15985.74,41,31-60
+SI-52902,2026-11-20,Ridgeline Sports Co-op,Dealer,67902.14,41,31-60
+SI-52903,2026-11-20,Gulf Coast Chandlery,Dealer,55170.31,41,31-60
+SI-52905,2026-11-27,Anchor Bay Marine Supply,Dealer,6569.18,34,31-60
+SI-52906,2026-11-27,Tidewater Boat Center,Dealer,12624.66,34,31-60
+SI-52907,2026-11-27,Northshore Outfitters,Dealer,40079.2,34,31-60
+SI-52909,2026-11-27,Blue Heron Marina Store,Dealer,26471.03,34,31-60
+SI-52911,2026-11-27,Gulf Coast Chandlery,Dealer,18915.45,34,31-60
+SI-52912,2026-11-27,Lakes Region Outdoor,Dealer,21344.29,34,31-60
+SI-52924,2026-11-06,Keel & Compass Dealers,Dealer,10057.36,55,31-60
+SI-52930,2026-11-13,Tidewater Boat Center,Dealer,26332.36,48,31-60
+SI-52931,2026-11-13,Northshore Outfitters,Dealer,17183.26,48,31-60
+SI-52933,2026-11-13,Blue Heron Marina Store,Dealer,35084.58,48,31-60
+SI-52934,2026-11-13,Ridgeline Sports Co-op,Dealer,12891.89,48,31-60
+SI-52935,2026-11-13,Gulf Coast Chandlery,Dealer,42292.22,48,31-60
+SI-52937,2026-11-20,Anchor Bay Marine Supply,Dealer,10469.43,41,31-60
+SI-52938,2026-11-20,Tidewater Boat Center,Dealer,24310.8,41,31-60
+SI-52942,2026-11-20,Ridgeline Sports Co-op,Dealer,6083.15,41,31-60
+SI-52943,2026-11-20,Gulf Coast Chandlery,Dealer,12517.68,41,31-60
+SI-52945,2026-11-27,Anchor Bay Marine Supply,Dealer,42930.21,34,31-60
+SI-52946,2026-11-27,Tidewater Boat Center,Dealer,43771.9,34,31-60
+SI-52947,2026-11-27,Northshore Outfitters,Dealer,48891.48,34,31-60
+SI-52948,2026-11-27,Keel & Compass Dealers,Dealer,57969.21,34,31-60
+SI-52950,2026-11-27,Ridgeline Sports Co-op,Dealer,31678.91,34,31-60
+SI-52952,2026-11-27,Lakes Region Outdoor,Dealer,45028.9,34,31-60
+SI-52961,2026-12-04,Anchor Bay Marine Supply,Dealer,37523.61,27,Current
+SI-52962,2026-12-04,Tidewater Boat Center,Dealer,26112.49,27,Current
+SI-52963,2026-12-04,Northshore Outfitters,Dealer,31312.48,27,Current
+SI-52964,2026-12-04,Keel & Compass Dealers,Dealer,26593.48,27,Current
+SI-52965,2026-12-04,Blue Heron Marina Store,Dealer,58809.31,27,Current
+SI-52966,2026-12-04,Ridgeline Sports Co-op,Dealer,29059.94,27,Current
+SI-52967,2026-12-04,Gulf Coast Chandlery,Dealer,29142.87,27,Current
+SI-52968,2026-12-04,Lakes Region Outdoor,Dealer,16163.18,27,Current
+SI-52969,2026-12-11,Anchor Bay Marine Supply,Dealer,24710.55,20,Current
+SI-52970,2026-12-11,Tidewater Boat Center,Dealer,24589.79,20,Current
+SI-52971,2026-12-11,Northshore Outfitters,Dealer,21902.93,20,Current
+SI-52972,2026-12-11,Keel & Compass Dealers,Dealer,47995.01,20,Current
+SI-52973,2026-12-11,Blue Heron Marina Store,Dealer,21814.86,20,Current
+SI-52974,2026-12-11,Ridgeline Sports Co-op,Dealer,17528.83,20,Current
+SI-52975,2026-12-11,Gulf Coast Chandlery,Dealer,28952.87,20,Current
+SI-52976,2026-12-11,Lakes Region Outdoor,Dealer,9500.37,20,Current
+SI-52977,2026-12-18,Anchor Bay Marine Supply,Dealer,25392.33,13,Current
+SI-52978,2026-12-18,Tidewater Boat Center,Dealer,14011.12,13,Current
+SI-52979,2026-12-18,Northshore Outfitters,Dealer,46847.22,13,Current
+SI-52980,2026-12-18,Keel & Compass Dealers,Dealer,25950.69,13,Current
+SI-52981,2026-12-18,Blue Heron Marina Store,Dealer,52469.47,13,Current
+SI-52982,2026-12-18,Ridgeline Sports Co-op,Dealer,20794.75,13,Current
+SI-52983,2026-12-18,Gulf Coast Chandlery,Dealer,17463.69,13,Current
+SI-52984,2026-12-18,Lakes Region Outdoor,Dealer,53888.95,13,Current
+SI-52985,2026-12-25,Anchor Bay Marine Supply,Dealer,64693.37,6,Current
+SI-52986,2026-12-25,Tidewater Boat Center,Dealer,97412.27,6,Current
+SI-52987,2026-12-25,Northshore Outfitters,Dealer,27169.87,6,Current
+SI-52988,2026-12-25,Keel & Compass Dealers,Dealer,25651.36,6,Current
+SI-52989,2026-12-25,Blue Heron Marina Store,Dealer,18828.62,6,Current
+SI-52990,2026-12-25,Ridgeline Sports Co-op,Dealer,35701.1,6,Current
+SI-52991,2026-12-25,Gulf Coast Chandlery,Dealer,112955.98,6,Current
+SI-52992,2026-12-25,Lakes Region Outdoor,Dealer,60198.92,6,Current
+SI-52999,2026-12-18,Amazon Marketplace,Marketplace,140642.11,13,Current
+SI-53000,2026-12-25,Amazon Marketplace,Marketplace,79507.59,6,Current
+SI-53001,2026-12-04,Anchor Bay Marine Supply,Dealer,34584.1,27,Current
+SI-53002,2026-12-04,Tidewater Boat Center,Dealer,41427.73,27,Current
+SI-53003,2026-12-04,Northshore Outfitters,Dealer,30559.18,27,Current
+SI-53004,2026-12-04,Keel & Compass Dealers,Dealer,29849.94,27,Current
+SI-53005,2026-12-04,Blue Heron Marina Store,Dealer,51318.8,27,Current
+SI-53006,2026-12-04,Ridgeline Sports Co-op,Dealer,34534.71,27,Current
+SI-53007,2026-12-04,Gulf Coast Chandlery,Dealer,14044.92,27,Current
+SI-53008,2026-12-04,Lakes Region Outdoor,Dealer,18155.84,27,Current
+SI-53009,2026-12-11,Anchor Bay Marine Supply,Dealer,19116.68,20,Current
+SI-53010,2026-12-11,Tidewater Boat Center,Dealer,10740.52,20,Current
+SI-53011,2026-12-11,Northshore Outfitters,Dealer,1487.31,20,Current
+SI-53012,2026-12-11,Keel & Compass Dealers,Dealer,5943.61,20,Current
+SI-53013,2026-12-11,Blue Heron Marina Store,Dealer,6925.67,20,Current
+SI-53014,2026-12-11,Ridgeline Sports Co-op,Dealer,8503.12,20,Current
+SI-53015,2026-12-11,Gulf Coast Chandlery,Dealer,7972.03,20,Current
+SI-53016,2026-12-11,Lakes Region Outdoor,Dealer,2845.25,20,Current
+SI-53017,2026-12-18,Anchor Bay Marine Supply,Dealer,60506.5,13,Current
+SI-53018,2026-12-18,Tidewater Boat Center,Dealer,56357.93,13,Current
+SI-53019,2026-12-18,Northshore Outfitters,Dealer,14254.62,13,Current
+SI-53020,2026-12-18,Keel & Compass Dealers,Dealer,51768.4,13,Current
+SI-53021,2026-12-18,Blue Heron Marina Store,Dealer,52685.63,13,Current
+SI-53022,2026-12-18,Ridgeline Sports Co-op,Dealer,31798.71,13,Current
+SI-53023,2026-12-18,Gulf Coast Chandlery,Dealer,52249.93,13,Current
+SI-53024,2026-12-18,Lakes Region Outdoor,Dealer,56191.86,13,Current
+SI-53025,2026-12-25,Anchor Bay Marine Supply,Dealer,12767.83,6,Current
+SI-53026,2026-12-25,Tidewater Boat Center,Dealer,22080.53,6,Current
+SI-53027,2026-12-25,Northshore Outfitters,Dealer,21479.26,6,Current
+SI-53028,2026-12-25,Keel & Compass Dealers,Dealer,13571.29,6,Current
+SI-53029,2026-12-25,Blue Heron Marina Store,Dealer,8013.2,6,Current
+SI-53030,2026-12-25,Ridgeline Sports Co-op,Dealer,15873.34,6,Current
+SI-53031,2026-12-25,Gulf Coast Chandlery,Dealer,13305.6,6,Current
+SI-53032,2026-12-25,Lakes Region Outdoor,Dealer,29161.36,6,Current
+SI-53039,2026-12-18,Amazon Marketplace,Marketplace,99037.98,13,Current
+SI-53040,2026-12-25,Amazon Marketplace,Marketplace,49819.42,6,Current
+UK-12-4000,2026-12-15,UK dealers (various),UK,112058.1,16,Current
+UK-12-4010,2026-12-15,UK dealers (various),UK,80803.81,16,Current

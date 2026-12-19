@@ -1,0 +1,5 @@
+metric,unit,current,prior_quarter,qoq_change,qoq_pct,year_ago,yoy_change,yoy_pct,source
+revenues,USD m,11213.0,10972,241.0,2.2,11720,-507.0,-4.3,NKE 10-Q Q1 FY2027 (0000320187-26-000193)
+net_income,USD m,712.0,1069,-357.0,-33.4,727,-15.0,-2.1,NKE 10-Q Q1 FY2027 (0000320187-26-000193)
+diluted_eps,USD,0.48,0.72,-0.24,-33.3,0.49,-0.01,-2.0,NKE 10-Q Q1 FY2027 (0000320187-26-000193)
+gross_profit,USD m,4798.0,,,,4943,-145.0,-2.9,NKE 10-Q Q1 FY2027 (0000320187-26-000193)

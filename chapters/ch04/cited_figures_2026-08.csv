@@ -1,0 +1,10 @@
+figure,source,used_in
+57.50,evidence_2026-08.txt,5000 driver: budgeted cost ratio
+59486.65,evidence_2026-08.txt,5000 driver: volume effect
+202.79,evidence_2026-08.txt,5000 driver: rate effect
+0.50,evidence_2026-08.txt,5000 driver: budget-file rounding
+1850,contracts/C4_seaboard_logistics_services.pdf,5100 driver: rerouting surcharge per container
+95246.22,evidence_2026-08.txt,5100 driver: Seaboard this month
+66599.63,evidence_2026-08.txt,5100 driver: Seaboard prior 3-month average
+15000,emails/E03_2026-06-18_planning-platform-budget.md,6200 and 6300 drivers: monthly reclass
+3794.86,calc: 18794.86 - 15000,6300 driver: remainder after reclass

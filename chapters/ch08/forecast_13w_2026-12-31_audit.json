@@ -1,0 +1,39 @@
+{
+ "forecast_cells": 242,
+ "forecast_formulas": 242,
+ "forecast_typed_numbers": 0,
+ "schedule_driver_rows": 788,
+ "schedule_driver_amounts_typed": 0,
+ "schedule_dates_typed_where_lag_applies": 0,
+ "identity_checks": "13/13 OK",
+ "week13_ending": 4057985.22,
+ "week13_ending_downside": 3736586.87,
+ "week13_ending_late_dealers": 3403757.86,
+ "move_test": "PASS: output moved in the expected direction in every scenario",
+ "trace": {
+  "Forecast!N19": [
+   "Forecast!N4",
+   "Forecast!M19",
+   "Forecast!M4",
+   "Forecast!L19",
+   "Forecast!M18",
+   "Forecast!M16",
+   "Forecast!M17",
+   "Forecast!N18"
+  ],
+  "Schedule!I24": [
+   "Inputs!B21",
+   "Inputs!B10",
+   "Inputs!B12",
+   "Inputs!B22",
+   "Inputs!B7",
+   "Inputs!B5",
+   "Inputs!B6"
+  ],
+  "Schedule!G24": [
+   "Schedule!E24",
+   "Schedule!F24",
+   "Inputs!B16"
+  ]
+ }
+}

@@ -1,0 +1,13 @@
+month,side,date,description,party,ref,amount,category,cleared_later
+2026-12,ledger,2026-12-03,ACH vendor payment,Gulfstream Electronics Supply,006-2611-1315,-6016.36,Payment in transit,False
+2026-12,ledger,2026-12-17,Check #10656,Lakeside Paddle Works,007-2611-1327,-17645.98,Outstanding check,False
+2026-12,ledger,2026-12-21,Check #10657,Pacific Hull Coatings Inc.,004-2611-1304,-14388.8,Outstanding check,False
+2026-12,ledger,2026-12-23,Check #10661,Dunmore Legal PLLC,002-2611-1396,-6689.15,Outstanding check,False
+2026-12,ledger,2026-12-28,Check #10663,Pacific Hull Coatings Inc.,004-2611-1306,-15101.46,Outstanding check,False
+2026-12,ledger,2026-12-28,Check #10664,Lakeside Paddle Works,007-2611-1330,-40561.23,Outstanding check,False
+2026-12,ledger,2026-12-31,Customer receipt,Northshore Outfitters,SI-52939,8977.16,Deposit in transit,False
+2026-12,ledger,2026-12-31,Check #10665,Pacific Hull Coatings Inc.,004-2612-1427,-40374.13,Outstanding check,False
+2026-12,ledger,2026-12-31,ACH vendor payment,Ironwood Camp Equipment Co.,008-2611-1335,-12319.9,Payment in transit,False
+2026-12,ledger,2026-12-31,ACH vendor payment,Riverbend Coolers LLC,012-2612-1491,-11791.56,Payment in transit,False
+2026-12,bank,2026-12-03,ACCOUNT ANALYSIS FEE,,BOA001656,-454.63,Bank fee not yet recorded,False
+2026-12,bank,2026-12-04,ACH DEBIT GULFSTREAM HOLDINGS LLC,,BOA001666,-6016.36,"In bank, not in ledger",False

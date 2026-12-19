@@ -1,0 +1,57 @@
+{
+  "name": "Harborline - Workflow error alert (Chapter 9)",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "511f7326-f3ff-5748-a648-d559a2096826",
+      "name": "On workflow error",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "ap-automation@harborline.example",
+        "toEmail": "priya.nair@harborline.example, marcus.webb@harborline.example",
+        "subject": "=n8n workflow failed: {{ $json.workflow.name }}",
+        "emailFormat": "text",
+        "text": "=Execution {{ $json.execution.id }} failed at node {{ $json.execution.lastNodeExecuted }}.\nError: {{ $json.execution.error.message }}\nEmails it was processing are marked read: reprocess them by hand.",
+        "options": {}
+      },
+      "id": "9da5e4c8-9279-5fe9-95bb-4aced192694f",
+      "name": "Alert: workflow failed",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        240,
+        200
+      ],
+      "credentials": {
+        "smtp": {
+          "id": "SMTP_CRED",
+          "name": "Harborline SMTP (send only)"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "On workflow error": {
+      "main": [
+        [
+          {
+            "node": "Alert: workflow failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

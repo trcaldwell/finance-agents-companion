@@ -1,0 +1,2 @@
+time,message
+2026-12-14 08:30:00,"HEARTBEAT FAILED 2026-12-14 08:30:00: 1 run(s) today, but the canary sent at 06:45 was not seen. The mailbox connection may be failing without an error. Check the connector and reprocess unread emails."

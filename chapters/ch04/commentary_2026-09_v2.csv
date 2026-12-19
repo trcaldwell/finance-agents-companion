@@ -1,0 +1,9 @@
+account,account_name,budget,actual,variance,variance_pct,driver_type,driver,evidence
+4000,Revenue - Marine,2227500.0,2093849.99,-133650.01,-6.0,NOT_EVIDENCED,Driver not evidenced. Ask Sales.,GL by party
+5000,Cost of Goods Sold,2134688.0,2066270.99,-68417.01,-3.2,VOLUME,"Volume, partly offset by rate. Volume effect -$85,387.51 (revenue below budget at the 57.50% budget ratio); rate effect +$16,971.00 (COGS at 57.98% of revenue). The $0.50 difference to the variance is the budget file's whole-dollar rounding. Rate driver not evidenced; ask Purchasing.",computed ratio
+5100,Freight & Shipping,148500.0,185684.4,37184.4,25.0,EVIDENCED,Seaboard Charleston reroute continues (Aug–Oct).,emails/E05; contracts/C4; GL Seaboard
+6200,Software & Subscriptions,22000.0,36543.33,14543.33,66.1,EVIDENCED,"Northbeam, funded by reclass from Marketing.",emails/E03
+6300,Marketing,95000.0,79964.63,-15035.37,-15.8,EVIDENCED,"Reclass of $15,000/month to Software.",emails/E03
+6350,Marketplace Fees,100238.0,118780.28,18542.28,18.5,NOT_EVIDENCED,Driver not evidenced. Timing hypothesis as in August. Ask AR.,—
+6500,Professional Fees,21000.0,59977.61,38977.61,185.6,EVIDENCED,"Legal fees for the Pacific Hull Coatings quality dispute (Dunmore Legal invoice $44,943.28, Sep 22). CFO: one-off.",emails/E06; GL Dunmore
+OTHER,"Other, net (profit impact)",,,-4356.56,,,,

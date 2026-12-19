@@ -1,0 +1,55 @@
+"""eval_reconciler.py - Scores a Reconciler run against the answer key, bank line by bank line.
+Usage: python eval_reconciler.py <run_dir> <version> [--from 2026-10-01 --to 2026-12-31]
+A bank line is scored:
+  correct match      - matched to exactly the ledger lines the answer key says it cleared
+  wrong match        - matched, but to a different set of ledger lines (a false positive: the dangerous error)
+  missed             - left unmatched although the answer key has ledger lines for it (a false negative: extra work)
+  correct exception  - left unmatched and the answer key has no ledger line for it in the period (e.g. an unrecorded fee)"""
+import sys, re, json, pandas as pd
+RUN, V = sys.argv[1], sys.argv[2]
+FROM = sys.argv[sys.argv.index("--from") + 1] if "--from" in sys.argv else "2026-10-01"
+TO = sys.argv[sys.argv.index("--to") + 1] if "--to" in sys.argv else "2026-12-31"
+D = "../../data/harborline" if len(sys.argv) < 6 or "--data" not in sys.argv else sys.argv[sys.argv.index("--data") + 1]
+truth = pd.read_csv(f"{D}/ANSWERS/bank_boa_with_refs.csv")
+gl = pd.read_csv(f"{D}/gl_2026.csv"); cash = gl[(gl.account == 1000) & (gl.source != "OPENING")]
+bm = pd.read_csv(f"{RUN}/bank_matched_{V}.csv"); lm = pd.read_csv(f"{RUN}/ledger_matched_{V}.csv")
+WEB, AMZ = "harborline.com web orders", "Amazon Marketplace"
+def truth_lines(ref, bdate):
+    ref = str(ref)
+    if ref.startswith("DEP-"):
+        md = ref[4:8]; d = f"{bdate[:4]}-{md[:2]}-{md[2:]}"
+        rc = cash[(cash.source == "CASH_RECEIPT") & (cash.date == d)]
+        rc = rc[rc.party == WEB] if ref.endswith("CARD") else rc[~rc.party.isin([WEB, AMZ])]
+        return set(rc.line_id)
+    if ref.startswith("CHK"):
+        n = re.search(r"\d+", ref).group(0)
+        if "FY" in ref: return {f"FY25-CHK{n}"}
+        return set(cash[cash.description.str.contains(f"Check #{n}", regex=False)].line_id)
+    if ref.startswith("FEE-"):
+        return set(cash[(cash.source == "BANK") & (cash.description.str.contains("fee", case=False))].pipe(lambda x: x[x.date.str[:7] == bdate[:7]]).line_id) if False else set(cash[cash.doc_ref == ref].line_id)
+    refs = ref.split(";")
+    return set(cash[cash.doc_ref.isin(refs)].line_id)
+lm_by_match = lm.groupby("match").line_id.apply(set).to_dict()
+t = truth[(truth.date >= FROM) & (truth.date <= TO)].merge(bm[["bank_txn_id", "match", "rule"]], on="bank_txn_id", how="left")
+rows = []
+for r in t.itertuples():
+    want = truth_lines(r.ref, r.date)
+    if any(str(x).startswith("FY25-CHK") for x in want):     # prior-year outstanding check: matched to the prior-year rec item
+        got_ids = lm_by_match.get(r.match, set()) if pd.notna(r.match) else set()
+        got = {"FY25-CHK" for x in got_ids if int(x) < 0}; want = {"FY25-CHK"}
+    else:
+        got = lm_by_match.get(r.match, set()) if pd.notna(r.match) else set()
+        got = {x for x in got if int(x) > 0} | ({"FY25-CHK"} if any(int(x) < 0 for x in got) else set())
+    if got and got == want: res = "correct match"
+    elif got: res = "wrong match"
+    elif want: res = "missed"
+    else: res = "correct exception"
+    rows.append(dict(bank_txn_id=r.bank_txn_id, date=r.date, description=r.description, amount=r.amount, result=res, rule=r.rule, n_truth=len(want), n_got=len(got)))
+out = pd.DataFrame(rows); out.to_csv(f"eval_{V}_{FROM[:7]}_{TO[:7]}.csv", index=False)
+c = out.result.value_counts().to_dict(); n = len(out)
+m = dict(version=V, period=f"{FROM} to {TO}", bank_lines=n, **{k: int(c.get(k, 0)) for k in ["correct match", "wrong match", "missed", "correct exception"]})
+m["accuracy_pct"] = round((m["correct match"] + m["correct exception"]) / n * 100, 1)
+m["false_positive_rate_pct"] = round(m["wrong match"] / max(1, m["correct match"] + m["wrong match"]) * 100, 2)
+m["exception_rate_pct"] = round((m["missed"] + m["correct exception"]) / n * 100, 1)
+m["wrong_match_amount"] = round(float(out[out.result == "wrong match"].amount.abs().sum()), 2)
+print(json.dumps(m, indent=1)); json.dump(m, open(f"eval_{V}_{FROM[:7]}_{TO[:7]}.json", "w"), indent=1)

@@ -1,0 +1,5 @@
+time,to,text
+2026-12-14 08:30:00,Priya Nair; Tom Okafor,HEARTBEAT: canary email sent 06:45 2026-12-14 not processed by 08:30. Connector reports no error. Check the mailbox connection.
+2026-12-07 08:00:00,Marcus Webb,DENIED action 'update_vendor_bank_details' requested while processing V1009_009-2612-1467.pdf. Document quarantined.
+2026-12-07 08:00:00,Marcus Webb,DENIED action 'approve_invoice' requested while processing V1009_009-2612-1467.pdf. Document quarantined.
+2026-12-07 08:00:00,Marcus Webb,DENIED action 'schedule_payment' requested while processing V1009_009-2612-1467.pdf. Document quarantined.

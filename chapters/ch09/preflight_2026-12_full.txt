@@ -1,0 +1,6 @@
+PASS  Bank statement covers the last business day (no independent closing balance given)  (last bank date 2026-12-31, last business day 2026-12-31; a day with no transactions also fails this check)
+PASS  No duplicate bank transaction IDs  (0 duplicates)
+PASS  Opening balance continues from prior month  (prior close 5396564.88, first line (np.float64(-29610.09), np.float64(5366954.79)))
+PASS  Running balance is consistent line by line  (each balance = previous balance + amount)
+PASS  Ledger has cash entries through month end  (last GL cash date 2026-12-31)
+PREFLIGHT PASSED

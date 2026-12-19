@@ -1,0 +1,20 @@
+account,account_name,type,budget,actual,variance,variance_pct,favorable,material,test_met
+4000,Revenue - Marine,Revenue,2227500.0,2093849.99,-133650.01,-6.0,False,True,absolute
+4010,Revenue - Outdoor,Revenue,1485000.0,1470150.0,-14850.0,-1.0,False,False,
+5000,Cost of Goods Sold,Expense,2134688.0,2066270.99,-68417.01,-3.2,True,True,absolute
+5100,Freight & Shipping,Expense,148500.0,185684.4,37184.4,25.0,False,True,absolute
+6000,Salaries & Wages,Expense,800000.0,786774.85,-13225.15,-1.7,True,False,
+6010,Benefits & Payroll Taxes,Expense,176000.0,177755.6,1755.6,1.0,False,False,
+6100,Rent & Occupancy,Expense,68500.0,68500.0,0.0,0.0,True,False,
+6200,Software & Subscriptions,Expense,22000.0,36543.33,14543.33,66.1,False,True,dual
+6300,Marketing,Expense,95000.0,79964.63,-15035.37,-15.8,True,True,dual
+6350,Marketplace Fees,Expense,100238.0,118780.28,18542.28,18.5,False,True,dual
+6400,Travel & Entertainment,Expense,18000.0,17040.66,-959.34,-5.3,True,False,
+6450,Office & Small Equipment,Expense,6500.0,7262.41,762.41,11.7,False,False,
+6500,Professional Fees,Expense,21000.0,59977.61,38977.61,185.6,False,True,absolute
+6600,Utilities,Expense,14500.0,16371.47,1871.47,12.9,False,False,
+6700,Insurance,Expense,19800.0,19800.0,0.0,0.0,True,False,
+6800,Depreciation,Expense,41000.0,41000.0,0.0,0.0,True,False,
+6900,Bank Fees,Expense,400.0,474.17,74.17,18.5,False,False,
+7000,Interest Expense,Expense,27500.0,26060.0,-1440.0,-5.2,True,False,
+7100,FX Gain/Loss,Expense,0.0,667.4,667.4,,False,False,

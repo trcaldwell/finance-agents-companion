@@ -1,0 +1,255 @@
+"""forecast_engine.py - Driver-based 13-week cash forecast for Harborline's operating account (Bank of America).
+Every driver is derived from data available on the as-of date and written to drivers_<asof>.csv with its source.
+Usage: python forecast_engine.py DATA_DIR AS_OF [--variant base|double_count] [--scenario base|downside|late_dealers|downside_inconsistent]
+Scenarios: downside = new sales and new purchases 15% lower; late_dealers = every dealer receipt, open or new, 10 days later (LATE_DEALER_DAYS).
+Outputs: forecast_lines_<asof>.csv (one row per expected cash movement), forecast_weekly_<asof>.csv, drivers_<asof>.csv"""
+import sys, argparse, numpy as np, pandas as pd
+from pandas.tseries.offsets import BDay
+
+CHECK_VENDORS = ["Pacific Hull Coatings Inc.", "Lakeside Paddle Works", "Saltwater Creative Studio", "Mercer & Hale CPAs LLP", "Dunmore Legal PLLC"]
+FREIGHT = ["United Parcel Service", "FedEx Freight", "Seaboard Logistics Partners"]
+LATE_DEALER_DAYS = 10              # late_dealers scenario: extra collection days for dealers
+# Business days are weekdays: bank holidays are not applied (none of the dated items in the Dec 31 window falls on one).
+
+def biz(d):                       # next business day if weekend
+    d = pd.Timestamp(d)
+    return d if d.weekday() < 5 else d + BDay(1)
+
+def prev_biz(d):
+    d = pd.Timestamp(d)
+    return d if d.weekday() < 5 else d - BDay(1)
+
+def load(data):
+    g = pd.read_csv(f"{data}/gl_2026.csv", parse_dates=["date"])
+    ap = pd.read_csv(f"{data}/ap_invoice_register_2026.csv", parse_dates=["invoice_date", "due_date"])
+    bank = pd.read_csv(f"{data}/bank_boa_operating_2026.csv", parse_dates=["date"])
+    bud = pd.read_csv(f"{data}/budget_2026.csv")
+    sales = pd.read_csv(f"{data}/sales_by_region_channel_2026.csv")
+    return g, ap, bank, bud, sales
+
+def build(data, asof, variant="base", scenario="base", horizon_weeks=13, revenue_override=None, extra_lines=None, inv_ratio_override=None, end_recurring=None, rec_items=None):
+    A = pd.Timestamp(asof); end = A + pd.Timedelta(days=7 * horizon_weeks)
+    g, ap, bank, bud, sales = load(data)
+    g = g[g.entity == "HSC-US"]
+    drivers, lines = [], []
+    def D(name, value, source): drivers.append(dict(driver=name, value=value, source=source))
+    def L(date, cat, amount, basis, kind="data", month=None, key=None, base_date=None):
+        date = pd.Timestamp(date).normalize()
+        if A < date <= end:
+            lines.append(dict(date=date, category=cat, amount=round(amount, 2), basis=basis,
+                              kind=kind, month=month, key=key, base_date=base_date))
+
+    known = g[g.date <= A]
+    # ---------- revenue forecast (USD, US entity) ----------
+    bud["m"] = bud.period
+    months = pd.period_range(A + pd.Timedelta(days=1), end, freq="M").astype(str)
+    s = sales[sales.period <= A.strftime("%Y-%m")]
+    us_share = 1 - s[s.region == "UK"].revenue_usd.sum() / s.revenue_usd.sum()
+    mix = s[s.region != "UK"].groupby("channel").revenue_usd.sum(); mix = mix / mix.sum()
+    D("US share of revenue (YTD)", round(us_share, 4), "sales_by_region_channel_2026.csv, Jan to as-of month")
+    for ch, v in mix.items(): D(f"Channel mix: {ch}", round(v, 4), "sales_by_region_channel_2026.csv, US regions, YTD")
+    scen = {"base": 1.0, "downside": 0.85, "late_dealers": 1.0, "downside_inconsistent": 0.85}[scenario]
+    late = LATE_DEALER_DAYS if scenario == "late_dealers" else 0
+    if late: D("Late dealers: extra collection days", late, f"scenario = {scenario}")
+    D("Scenario revenue factor", scen, f"scenario = {scenario}")
+    rev = {}
+    for m in months:
+        if revenue_override is not None and m in revenue_override: total = revenue_override[m]
+        else: total = bud[(bud.m == m) & bud.account.isin([4000, 4010])].budget_usd.sum()
+        if total == 0:   # beyond the budget year: same month last year as fallback (flagged)
+            ly = f"{int(m[:4]) - 1}{m[4:]}"; total = sales[sales.period == ly].revenue_usd.sum()
+            D(f"Revenue {m} (no budget; same month prior year)", round(total, 2), "sales_by_region_channel_2026.csv")
+        else: D(f"Revenue {m} (budget, consolidated)", round(total, 2), "budget_2026.csv accounts 4000+4010")
+        rev[m] = {ch: total * us_share * mix[ch] * scen for ch in mix.index}
+
+    # ---------- receipts ----------
+    ar = known[(known.source == "AR") & (known.account == 1100)][["date", "party", "doc_ref", "debit"]]
+    cr = known[(known.source == "CASH_RECEIPT") & (known.account == 1100)][["date", "doc_ref", "credit"]]
+    # Amazon settlements carry their own reference (AMZ-MMDD): match them to invoices by amount
+    amz_i = ar[ar.party == "Amazon Marketplace"].copy(); amz_r = known[(known.source == "CASH_RECEIPT") & (known.account == 1100) & (known.party == "Amazon Marketplace")]
+    used = set(); rows = []
+    for r in amz_r.sort_values("date").itertuples():
+        cand = amz_i[(amz_i.date <= r.date) & ~amz_i.doc_ref.isin(used)]
+        hit = cand[abs(cand.debit - r.credit) < 0.01]
+        if len(hit): docs = [hit.doc_ref.iloc[0]]
+        else:   # one settlement can pay two weekly invoices (marine + outdoor)
+            docs = next(([x.doc_ref, y.doc_ref] for x in cand.itertuples() for y in cand.itertuples()
+                         if x.doc_ref < y.doc_ref and abs(x.debit + y.debit - r.credit) < 0.01), [])
+        for dref in docs:
+            used.add(dref); rows.append(dict(date=r.date, doc_ref=dref, credit=float(amz_i[amz_i.doc_ref == dref].debit.iloc[0])))
+    cr = pd.concat([cr[~cr.index.isin(amz_r.index)], pd.DataFrame(rows, columns=["date", "doc_ref", "credit"])])
+    paid = cr.groupby("doc_ref").agg(rdate=("date", "max"), received=("credit", "sum"))
+    hist = ar.merge(paid, left_on="doc_ref", right_index=True)
+    hist = hist[hist.date > A - pd.Timedelta(days=180)]
+    lag = (hist.rdate - hist.date).dt.days.groupby(hist.party).median()
+    net_rate = known[(known.source == "CASH_RECEIPT") & (known.account == 1000) & (known.party == "Amazon Marketplace")].debit.sum() / \
+               known[(known.source == "CASH_RECEIPT") & (known.account == 1100) & (known.party == "Amazon Marketplace")].credit.sum()
+    D("Amazon net settlement rate", round(net_rate, 4), "GL cash receipts, Amazon, YTD (net of marketplace fees)")
+    for p, v in lag.items(): D(f"Collection days: {p}", float(v), "GL invoice date to receipt date, median, last 180 days")
+    openar = ar.merge(paid, left_on="doc_ref", right_index=True, how="left").fillna({"received": 0})
+    openar["open"] = openar.debit - openar.received
+    openar = openar[openar.open > 0.01]
+    lags_all = (hist.rdate - hist.date).dt.days
+    for r in openar.itertuples():
+        age = (A - r.date).days
+        if age > 90:                       # rule: AR older than 90 days is not forecast; listed for review
+            D(f"Excluded from forecast (over 90 days): {r.doc_ref}", round(r.open, 2), f"{r.party}, invoice {r.date.date()}"); continue
+        if "naive_overdue" in variant:     # first draft: median lag, anything past it lands a week after the as-of date
+            exp = r.date + pd.Timedelta(days=float(lag.get(r.party, 42)))
+            overdue = exp <= A
+            if overdue: exp = A + pd.Timedelta(days=7)
+        else:                              # conditional: median of this customer's past lags longer than the invoice's age
+            cl = lags_all[(hist.party == r.party) & (lags_all > age)]
+            overdue = len(cl) == 0
+            exp = r.date + pd.Timedelta(days=float(cl.median())) if not overdue else A + pd.Timedelta(days=14)
+        amt = r.open * (net_rate if r.party == "Amazon Marketplace" else 1)
+        if scenario == "downside_inconsistent": amt *= scen          # error: scales cash from invoices already issued
+        dealer = r.party != "Amazon Marketplace" and "web" not in r.party
+        pd_ = biz(biz(exp).normalize() + pd.Timedelta(days=late)) if dealer and late else biz(exp)
+        L(pd_, "Receipts: " + ("Amazon" if r.party == "Amazon Marketplace" else "Web" if "web" in r.party else "Dealers"),
+          amt, f"open AR {r.doc_ref}" + (" (overdue: assumed +7 days)" if overdue else ""))
+    dealer_lag = float(np.average(lag.drop([x for x in lag.index if x in ("Amazon Marketplace", "harborline.com web orders")], errors="ignore")))
+    D("Collection days: new dealer invoices (average of dealers)", round(dealer_lag, 1), "derived from dealer medians")
+    chan_lag = {"Dealer": dealer_lag, "E-commerce": float(lag.get("harborline.com web orders", 3)), "Marketplace": float(lag.get("Amazon Marketplace", 17))}
+    for m in months:
+        days = pd.bdate_range(pd.Period(m).start_time, pd.Period(m).end_time); days = days[days > A]
+        alld = pd.bdate_range(pd.Period(m).start_time, pd.Period(m).end_time)
+        for ch, total in rev[m].items():
+            per = total / len(alld)
+            for d in days:
+                amt = per * (net_rate if ch == "Marketplace" else 1)
+                L(biz(d + pd.Timedelta(days=chan_lag[ch] + (late if ch == "Dealer" else 0))), "Receipts: " + {"Dealer": "Dealers", "E-commerce": "Web", "Marketplace": "Amazon"}[ch], amt, f"new {ch} sales {m}",
+                  kind="new_sales", month=m, key=ch, base_date=d)
+
+    # ---------- disbursements: open AP ----------
+    pay = known[(known.source == "AP_PAYMENT") & (known.account == 2000)][["date", "doc_ref", "debit"]]
+    paid_ap = pay.groupby("doc_ref").debit.sum()
+    apk = ap[ap.invoice_date <= A].copy()
+    apk["paid"] = apk.invoice_no.map(paid_ap).fillna(0)
+    apk["open"] = apk.amount_usd - apk.paid
+    apk = apk[(apk.open > 0.01) & (apk.currency == "USD")]
+    # check clearing lag from bank vs GL check payments
+    ck = g[(g.source == "AP_PAYMENT") & (g.account == 1000) & g.description.str.contains("Check")][["date", "description", "credit"]]
+    ck["no"] = ck.description.str.extract(r"(\d+)")[0]
+    bk = bank[bank.description.str.startswith("CHECK")].copy(); bk["no"] = bk.description.str.extract(r"(\d+)")[0]
+    m_ = ck.merge(bk[["no", "date"]], on="no", suffixes=("_gl", "_bank"))
+    m_ = m_[m_.date_bank <= A]
+    clear = float((m_.date_bank - m_.date_gl).dt.days.median())
+    D("Check clearing days (median)", clear, "GL check date to bank clearing date, checks cleared by as-of date")
+    if rec_items is not None:   # the Reconciler's month-end list: everything in the books that the bank hasn't seen yet
+        ri = pd.read_csv(rec_items, parse_dates=["date"]); ri = ri[(ri.month == A.strftime("%Y-%m")) & (ri.side == "ledger")]
+        D("Reconciling items carried in", len(ri), f"{rec_items.rsplit('/', 1)[-1]}, {A.strftime('%Y-%m')}, ledger side")
+        for r in ri.itertuples():
+            if r.category == "Outstanding check":
+                L(biz(max(r.date + pd.Timedelta(days=clear), A + pd.Timedelta(days=1))), "Payments: outstanding checks", r.amount, f"{r.description} written {r.date.date()} (reconciliation)")
+            else:
+                L(biz(A + pd.Timedelta(days=1)), "Receipts: Dealers" if r.amount > 0 else "Payments: in transit", r.amount, f"{r.category}: {r.party} {r.ref} (reconciliation)")
+    else:                       # no reconciliation supplied: derive outstanding checks from the ledger and the bank
+        outst = ck[(ck.date <= A) & ~ck.no.isin(bk[bk.date <= A].no)]
+        for r in outst.itertuples(): L(biz(max(r.date + pd.Timedelta(days=clear), A + pd.Timedelta(days=1))), "Payments: outstanding checks", -r.credit, f"check {r.no} written {r.date.date()}")
+    for r in apk.itertuples():
+        d = max(r.due_date, A + pd.Timedelta(days=1))
+        if r.vendor_name in CHECK_VENDORS: d = d + pd.Timedelta(days=clear)
+        cat = "Payments: inventory" if r.gl_account == 1200 else "Payments: freight" if r.vendor_name in FREIGHT else "Payments: operating vendors"
+        L(biz(d), cat, -r.open, f"open AP {r.invoice_no} due {r.due_date.date()}")
+
+    # ---------- new purchases (invoices dated after as-of) ----------
+    t3 = ap[(ap.invoice_date > A - pd.DateOffset(months=3)) & (ap.invoice_date <= A) & (ap.currency == "USD")]
+    rev3 = sales[(sales.period > (A - pd.DateOffset(months=3)).strftime("%Y-%m")) & (sales.period <= A.strftime("%Y-%m")) & (sales.region != "UK")].revenue_usd.sum()
+    inv = t3[t3.gl_account == 1200]; fr = t3[t3.vendor_name.isin(FREIGHT)]
+    inv_ratio = inv.amount_usd.sum() / rev3; fr_ratio = fr.amount_usd.sum() / rev3
+    if inv_ratio_override is not None: inv_ratio = inv_ratio_override
+    D("Inventory purchases / US revenue (last 3 months)", round(inv_ratio, 4), "AP register, inventory account 1200, USD vendors")
+    D("Freight invoices / US revenue (last 3 months)", round(fr_ratio, 4), "AP register, UPS, FedEx, Seaboard")
+    apA = ap[ap.invoice_date <= A]   # only invoices known on the as-of date
+    terms = ((apA.due_date - apA.invoice_date).dt.days).groupby(apA.vendor_name).median()
+    def spread(group, ratio, cat, label, rev_scale=True):
+        share = group.groupby("vendor_name").amount_usd.sum(); share = share / share.sum()
+        for m in months:
+            mrev = sum(rev[m].values()) if not (scenario == "downside_inconsistent") else sum(rev[m].values()) / scen  # error: purchases not cut
+            days = pd.bdate_range(pd.Period(m).start_time, pd.Period(m).end_time)
+            for d in days:
+                if d <= A: continue
+                for v, sh in share.items():
+                    amt = mrev * ratio * sh / len(days)
+                    if "double_count" in variant: pdate = d                      # error: paid when bought, on top of open AP
+                    else:
+                        pdate = d + pd.Timedelta(days=float(terms[v]))
+                        if v in CHECK_VENDORS: pdate += pd.Timedelta(days=clear)
+                    L(biz(pdate), cat, -amt, f"{label} {m} {v}", kind=label.replace(" ", "_"), month=m, key=v, base_date=d)
+    spread(inv, inv_ratio, "Payments: inventory", "new purchases")
+    spread(fr, fr_ratio, "Payments: freight", "new freight")
+
+    # ---------- recurring operating vendors ----------
+    other = t3[(t3.gl_account != 1200) & ~t3.vendor_name.isin(FREIGHT)]
+    for v, grp in other.groupby("vendor_name"):
+        monthly = grp.amount_usd.sum() / 3; dom = int(grp.invoice_date.dt.day.median())
+        D(f"Recurring vendor: {v} (monthly)", round(monthly, 2), "AP register, average of last 3 months")
+        for m in months:
+            idate = pd.Period(m).start_time + pd.Timedelta(days=dom - 1)
+            if idate <= A: continue
+            if end_recurring and v in end_recurring and idate > pd.Timestamp(end_recurring[v]): continue   # contract replaces the monthly fee
+            pdate = idate + pd.Timedelta(days=float(terms[v])) + (pd.Timedelta(days=clear) if v in CHECK_VENDORS else pd.Timedelta(0))
+            L(biz(pdate), "Payments: operating vendors", -monthly, f"recurring {v} {m}", kind="recurring", month=m, key=v)
+    if extra_lines is not None:
+        for e in extra_lines: L(e["date"], e["category"], e["amount"], e["basis"], kind="contract", key=e["basis"])
+
+    # ---------- payroll, loan, reimbursements, bank fees ----------
+    pr = bank[(bank.date <= A) & bank.description.str.startswith("ADP WAGE")].tail(6).amount.mean()
+    pf = bank[(bank.date <= A) & bank.description.str.startswith("ADP PAYROLL FEES")].tail(6).amount.mean()
+    ex = bank[(bank.date <= A) & bank.description.str.contains("EXP REIMB")].tail(3).amount.mean()
+    fee = bank[(bank.date <= A) & bank.description.str.contains("ANALYSIS FEE")].tail(3).amount.mean()
+    D("Payroll per run (avg last 6)", round(pr, 2), "bank statement, ADP WAGE PAY; debited one business day before payday (15th and 30th)"); D("ADP fee per run", round(pf, 2), "bank statement")
+    D("Expense reimbursements per month", round(ex, 2), "bank statement, last 3"); D("Bank analysis fee per month", round(fee, 2), "bank statement, last 3")
+    D("Term loan payment", -72000.0, "C2 term loan, s.2.4: $72,000 on the 25th or next business day")
+    for m in pd.period_range(A, end, freq="M"):
+        st = m.start_time
+        for day in (15, m.days_in_month if m.days_in_month < 31 else 30):
+            d = prev_biz(st + pd.Timedelta(days=day - 1))
+            if "payday_timing" not in variant: d = d - BDay(1)     # ADP debits the account one business day before payday
+            L(d, "Payments: payroll", pr, "payroll", kind="payroll"); L(d, "Payments: payroll", pf, "ADP fee", kind="adp_fee")
+        L(biz(st + pd.Timedelta(days=24)), "Payments: loan", -72000.0, "term loan C2", kind="loan")
+        L(biz(st + pd.Timedelta(days=9)), "Payments: operating vendors", ex, "expense reimbursements", kind="reimb")
+        L(biz(st + pd.Timedelta(days=7)), "Payments: bank fees", fee, "analysis fee", kind="bank_fee")
+
+    params = dict(rev=rev, rev_total={m: sum(v.values()) / scen / us_share for m, v in rev.items()}, us_share=us_share, mix=mix.to_dict(), net_rate=net_rate, chan_lag=chan_lag,
+                  inv_ratio=inv_ratio, fr_ratio=fr_ratio, inv_share=(inv.groupby("vendor_name").amount_usd.sum() / inv.amount_usd.sum()).to_dict(),
+                  fr_share=(fr.groupby("vendor_name").amount_usd.sum() / fr.amount_usd.sum()).to_dict(), terms=terms.to_dict(), clear=clear,
+                  payroll=pr, adp_fee=pf, reimb=ex, bank_fee=fee, scenario=scenario, scen=scen, late=late)
+    build.params = params
+    lines_df = pd.DataFrame(lines).sort_values("date")
+    lines_df["week"] = ((lines_df.date - A).dt.days - 1) // 7 + 1
+    opening = bank[bank.date <= A].balance.iloc[-1]
+    D("Opening bank balance", opening, f"bank statement balance at {A.date()}")
+    return lines_df, pd.DataFrame(drivers), opening
+
+def weekly(lines_df, opening, A, horizon_weeks=13):
+    A = pd.Timestamp(A)
+    w = lines_df.pivot_table(index="week", columns="category", values="amount", aggfunc="sum").reindex(range(1, horizon_weeks + 1)).fillna(0)
+    w.insert(0, "week_start", [(A + pd.Timedelta(days=7 * (i - 1) + 1)).date() for i in w.index])
+    rc = [c for c in w.columns if str(c).startswith("Receipts")]; pc = [c for c in w.columns if str(c).startswith("Payments")]
+    w["Total receipts"] = w[rc].sum(axis=1); w["Total payments"] = w[pc].sum(axis=1)
+    w["Net cash flow"] = w["Total receipts"] + w["Total payments"]
+    w["Ending balance"] = opening + w["Net cash flow"].cumsum()
+    return w.round(2)
+
+def actual_weekly(data, A, horizon_weeks=13):
+    A = pd.Timestamp(A); end = A + pd.Timedelta(days=7 * horizon_weeks)
+    b = pd.read_csv(f"{data}/bank_boa_operating_2026.csv", parse_dates=["date"])
+    opening = b[b.date <= A].balance.iloc[-1]
+    b = b[(b.date > A) & (b.date <= end)].copy()
+    b["week"] = ((b.date - A).dt.days - 1) // 7 + 1
+    w = pd.DataFrame(index=range(1, horizon_weeks + 1))
+    w["Total receipts"] = b[b.amount > 0].groupby("week").amount.sum(); w["Total payments"] = b[b.amount < 0].groupby("week").amount.sum()
+    w = w.fillna(0); w["Net cash flow"] = w.sum(axis=1); w["Ending balance"] = opening + w["Net cash flow"].cumsum()
+    return w.round(2), opening
+
+if __name__ == "__main__":
+    ap_ = argparse.ArgumentParser(); ap_.add_argument("data"); ap_.add_argument("asof")
+    ap_.add_argument("--variant", default="base"); ap_.add_argument("--scenario", default="base")
+    a = ap_.parse_args()
+    lines, drivers, opening = build(a.data, a.asof, a.variant, a.scenario)
+    tag = f"{a.asof}_{a.variant}_{a.scenario}"
+    lines.to_csv(f"forecast_lines_{tag}.csv", index=False); drivers.to_csv(f"drivers_{a.asof}.csv", index=False)
+    w = weekly(lines, opening, a.asof); w.to_csv(f"forecast_weekly_{tag}.csv")
+    print(w[["week_start", "Total receipts", "Total payments", "Net cash flow", "Ending balance"]].to_string())

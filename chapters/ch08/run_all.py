@@ -1,0 +1,63 @@
+"""Reproduces every Chapter 8 number. Run from /chapters/ch08: python run_all.py"""
+import sys, json, pandas as pd
+sys.path.insert(0, "../../skills/cash-forecast/scripts"); import forecast_engine as fe, backtest as bt, contract_items as ci
+D = "../../data/harborline"; R = {}; REC = "../ch06/reconciling_items_v2.csv"
+# 1. Backtest as of 2026-09-30: first draft, timing fixes, double counting
+for v in ["naive_overdue,payday_timing", "payday_timing", "base", "double_count"]:
+    l, d, o = fe.build(D, "2026-09-30", variant=v); f = f"forecast_lines_2026-09-30_{v.replace(',', '+')}.csv"; l.to_csv(f, index=False)
+    out, m, cats = bt.run(D, "2026-09-30", f, quiet=True); out.to_csv(f"backtest_{v.replace(',', '+')}.csv"); R[f"backtest_{v}"] = m
+    if v == "base": d.to_csv("drivers_2026-09-30.csv", index=False); cats.to_csv("backtest_categories_base.csv")
+# 1b. A second backtest window that played no part in diagnosing or fixing the engine: as of 2026-06-30
+l, d, o = fe.build(D, "2026-06-30"); l.to_csv("forecast_lines_2026-06-30_holdout.csv", index=False)
+out, m, cats = bt.run(D, "2026-06-30", "forecast_lines_2026-06-30_holdout.csv", quiet=True); out.to_csv("backtest_holdout_2026-06-30.csv"); cats.to_csv("backtest_categories_holdout_2026-06-30.csv")
+R["backtest_holdout_2026-06-30"] = m; R["holdout_inventory_ratio"] = float(d[d.driver.str.startswith("Inventory purchases")].value.iloc[0])
+# dollar error measures for the September 30 backtest
+bb = pd.read_csv("backtest_base.csv")
+R["backtest_base_dollars"] = {k: float(v) for k, v in dict(receipts_mean_abs=(bb.fc_receipts - bb.act_receipts).abs().mean(), receipts_max_abs=(bb.fc_receipts - bb.act_receipts).abs().max(),
+    payments_mean_abs=(bb.fc_payments - bb.act_payments).abs().mean(), payments_max_abs=(bb.fc_payments - bb.act_payments).abs().max(),
+    receipts_min_actual=bb.act_receipts.min(), payments_min_actual_abs=bb.act_payments.abs().min()).items()}
+# 2. Scenarios on the backtest date
+for sc in ["base", "downside", "downside_inconsistent"]:
+    l, d, o = fe.build(D, "2026-09-30", scenario=sc); w = fe.weekly(l, o, "2026-09-30"); w.to_csv(f"forecast_weekly_2026-09-30_{sc}.csv")
+    R[f"scenario_{sc}"] = dict(receipts=w["Total receipts"].sum(), payments=w["Total payments"].sum(), week13=w["Ending balance"].iloc[-1], minimum=w["Ending balance"].min())
+# 3. Forward forecast as of 2026-12-31, with contract items
+def month_ends(l, o, ends):
+    return {e: o + l[l.date <= pd.Timestamp(e)].amount.sum() for e in ends}
+ENDS = ["2027-01-31", "2027-02-28", "2027-03-31"]
+l, d, o = fe.build(D, "2026-12-31", extra_lines=ci.lines(), end_recurring=ci.END_RECURRING, rec_items=REC)
+l.to_csv("forecast_lines_2026-12-31.csv", index=False); d.to_csv("drivers_2026-12-31.csv", index=False)
+w = fe.weekly(l, o, "2026-12-31"); w.to_csv("forecast_weekly_2026-12-31.csv")
+R["forward"] = dict(opening=o, week13=w["Ending balance"].iloc[-1], minimum=w["Ending balance"].min(), min_week=int(w["Ending balance"].idxmin()),
+                    month_ends=month_ends(l, o, ENDS), week3_payments=w.loc[3, "Total payments"])
+ld, _, _ = fe.build(D, "2026-12-31", scenario="downside", extra_lines=ci.lines(), end_recurring=ci.END_RECURRING, rec_items=REC); wd = fe.weekly(ld, o, "2026-12-31")
+R["forward_downside"] = dict(week13=wd["Ending balance"].iloc[-1], minimum=wd["Ending balance"].min(), month_ends=month_ends(ld, o, ENDS))
+ll, _, _ = fe.build(D, "2026-12-31", scenario="late_dealers", extra_lines=ci.lines(), end_recurring=ci.END_RECURRING, rec_items=REC); wl = fe.weekly(ll, o, "2026-12-31")
+wl.to_csv("forecast_weekly_2026-12-31_late_dealers.csv")
+R["forward_late_dealers"] = dict(week13=wl["Ending balance"].iloc[-1], minimum=wl["Ending balance"].min(), min_week=int(wl["Ending balance"].idxmin()), month_ends=month_ends(ll, o, ENDS),
+    receipts=wl["Total receipts"].sum(), receipts_base=w["Total receipts"].sum(), lowest_week_gap=float((wl["Ending balance"] - w["Ending balance"]).min()),
+    dealer_receipts_past_horizon=float(ll[ll.category == "Receipts: Dealers"].amount.sum() - l[l.category == "Receipts: Dealers"].amount.sum()))
+R["forward_month_end_weekdays"] = {e: pd.Timestamp(e).day_name() for e in ENDS}
+# 4. Contract misreadings, one at a time
+def variant(lines, end_rec):
+    l2, _, _ = fe.build(D, "2026-12-31", extra_lines=lines, end_recurring=end_rec, rec_items=REC); w2 = fe.weekly(l2, o, "2026-12-31")
+    return dict(week13=w2["Ending balance"].iloc[-1], week3=w2.loc[3, "Ending balance"], week5=w2.loc[5, "Ending balance"], week7=w2.loc[7, "Ending balance"])
+base_lines = ci.lines(); R["contract_correct"] = variant(base_lines, ci.END_RECURRING)
+nb_monthly = [x for x in base_lines if "Northbeam" not in x["basis"]] + [dict(date=fe.biz(pd.Timestamp(f"2027-{m:02d}-01") + pd.Timedelta(days=30)), category="Payments: operating vendors", amount=-13500.0, basis="Northbeam read as monthly") for m in (1, 2, 3)]
+R["misread_northbeam_monthly"] = variant(nb_monthly, ci.END_RECURRING)
+R["misread_northbeam_kept_monthly_fee"] = variant(base_lines, None)
+R["misread_rebate_missed"] = variant([x for x in base_lines if "Keel" not in x["basis"]], ci.END_RECURRING)
+esc = base_lines + [dict(date=fe.biz(pd.Timestamp(f"2027-{m:02d}-01")), category="Payments: operating vendors", amount=-2055.0, basis="escalation applied early") for m in (1, 2, 3)]
+R["misread_escalation_early"] = variant(esc, ci.END_RECURRING)
+R["no_contract_reading"] = variant([], None)
+l_norec, _, _ = fe.build(D, "2026-12-31", extra_lines=ci.lines(), end_recurring=ci.END_RECURRING)
+R["forward_without_rec_items"] = dict(week13=fe.weekly(l_norec, o, "2026-12-31")["Ending balance"].iloc[-1],
+    outstanding_checks_derived=l_norec[l_norec.category == "Payments: outstanding checks"].amount.sum(),
+    rec_items_total=l[l.basis.str.contains("reconciliation")].amount.sum())
+# 5. Tie-outs: forecast schedules vs agings at 2026-12-31
+ar = pd.read_csv(f"{D}/ar_aging_2026-12-31.csv"); ap = pd.read_csv(f"{D}/ap_aging_2026-12-31.csv")
+oar = l[l.basis.str.startswith("open AR")]; oap = l[l.basis.str.startswith("open AP")]
+amz = ar[ar.customer.str.contains("Amazon")].open_amount.sum(); uk = ar[ar.customer.str.contains("UK")].open_amount.sum()
+R["tieout"] = dict(ar_aging=ar.open_amount.sum(), ar_uk=uk, ar_us=ar.open_amount.sum() - uk, engine_ar_net=oar.amount.sum(), amazon_fee=amz * (1 - fe.build.params["net_rate"]) if False else None,
+                   ap_aging=ap.open_amount_usd.sum(), ap_gbp_vendor=ap[ap.vendor.str.contains("Tidewater")].open_amount_usd.sum(), engine_ap=-oap.amount.sum())
+json.dump(R, open("results.json", "w"), indent=1, default=float)
+for k, v in R.items(): print(k, {a: (round(b, 2) if isinstance(b, float) else b) for a, b in v.items()} if isinstance(v, dict) else v)

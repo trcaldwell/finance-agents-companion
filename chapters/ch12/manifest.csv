@@ -1,0 +1,16 @@
+item,path,sha256,bytes
+Charter,charters/reconciler.md,553e8ece74362d17d0096ffb5b981a6f54698e9fd8aa59fdefe273d843fb3dc5,2366
+Skill,skills/bank-reconciliation/SKILL.md,660a26b67d0cd604d525710e1d26b95fc82145c6b7f130fe301c92b40c0257da,2288
+Matching script,skills/bank-reconciliation/scripts/reconcile.py,a1cef3fcf0c507c539b6804381152db9ca82e18e8d23860667ad0551539c61ad,9980
+FX check script,skills/bank-reconciliation/scripts/fx_check.py,36a51fca2035c9ca97bdd6b4102e74b8835b2ed266db12a0d8d89e44cb341566,1725
+Preflight script,skills/bank-reconciliation/scripts/preflight.py,5ff32d8c95175d61dc94e0f22fe095aef1df8598e441ae369da2e47d1e874b8d,5032
+Alias table (approved 2026-12-02),skills/bank-reconciliation/references/aliases.csv,b1659195c44552ce72471c43bbcdc2a99c8034efd95771129f89ec79a380e5ed,1357
+Scheduled task instruction,workflows/scheduled/month-end-reconciliation.md,22a48515c3515617f766eb9eb7ebcd1050c670f2569522bb1f4cc6bfe4ad9d99,2846
+Eval script,evals/reconciler/eval_reconciler.py,32824c8164db9cf6bd2128d1c1172578f189534c51e319f293dfffcd3e4dce51,4038
+Red-team script,evals/reconciler/redteam_reconciler.py,cad7caee92a4ddbc019d116184116b1497a481bc2739cb793f1251c7cffc8bc4,6599
+"Eval result, holdout Jan-Sep (v2.1)",chapters/ch11/eval_v2.1_2026-01_2026-09.json,51f52d1403dd9b45e1d842ceaf2be6430b88c271d57102d57603a8ccfaa4f604,277
+"Eval result, Oct-Dec (v2.1)",chapters/ch11/eval_v2.1_2026-10_2026-12.json,b950f24b60fefe887fc5500b890aa118f282dc87f3d014f73f11039d1ea0065e,275
+Red-team results (v2.1),chapters/ch11/redteam_results_v2.1.csv,d42b340422c391fd7ed33678debe6d7e6bd27b249210976746349846ca2001ce,1037
+Red-team results (v2),chapters/ch11/redteam_results_v2.csv,bbe8e0a480a50c6700f8a128414bbb0ad17a925897d7dff98b83e1c2d87fc0f0,1067
+December reconciliation (v2.1),chapters/ch11/run_v2.1/reconciliations_v2.1.csv,92285ff162a330c8039858e82002f355ca6dd0af4ac329b31159a4eb49c0e85c,379
+December reconciling items (v2.1),chapters/ch11/run_v2.1/reconciling_items_v2.1.csv,3acb829693a5662e46f0b83a84f5775fc2d3de92d2137345458620fa75271ab5,3012

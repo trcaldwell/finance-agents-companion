@@ -1,0 +1,7 @@
+id,task,debit,credit,amount,support,status
+F1,T1,5100 Freight & Shipping,2100 Accrued Liabilities,23940.0,V2003_SBL-26-12-881.pdf; register_comparison.csv; E09,Proposed - awaiting controller approval
+F2,T1,2000 Accounts Payable (Lakeside debit balance),1200 Inventory,9720.0,V1007_CM-2291.pdf; GL CM-2291,Proposed - awaiting controller approval
+F3,T1,2000 Accounts Payable (Gulfstream debit balance),1200 Inventory,12437.5,Extractor queue; GL INV-0042 and 42,Proposed - awaiting controller approval
+F5,T2,6900 Bank Fees,1000 Cash - Operating,454.63,bank BOA001656,Proposed - awaiting controller approval
+F6,T2,1020 Cash - GBP Operating,7100 FX Gain/Loss,2972.93,fx_check.py; fx_rates_2026.json,Proposed - awaiting controller approval
+F7,T3,6450 Office & Small Equipment,1500 Property & Equipment,19080.0,capitalization_policy_v2.md; GL,Proposed - awaiting controller approval

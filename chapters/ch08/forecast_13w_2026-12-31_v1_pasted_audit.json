@@ -1,0 +1,18 @@
+{
+ "forecast_cells": 242,
+ "forecast_formulas": 0,
+ "forecast_typed_numbers": 212,
+ "schedule_driver_rows": 788,
+ "schedule_driver_amounts_typed": 788,
+ "schedule_dates_typed_where_lag_applies": 736,
+ "identity_checks": "13/13 OK",
+ "week13_ending": 4057985.22,
+ "week13_ending_downside": 4057985.22,
+ "week13_ending_late_dealers": 4057985.22,
+ "move_test": "FAIL: output did not move when the scenario changed",
+ "trace": {
+  "Forecast!N19": [],
+  "Schedule!I24": [],
+  "Schedule!G24": []
+ }
+}

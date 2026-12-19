@@ -1,0 +1,2 @@
+case_id,input_reference,period,expected_output,acceptance_rule,source_of_answer,difficulty,tags,added_on,added_by
+GS-001,"bank line BOA001666",2026-12,"ledger doc 006-2611-1318","exact set of ledger lines","signed Dec reconciliation, Tom Okafor",normal,"ACH batch",2027-01-08,Tom Okafor

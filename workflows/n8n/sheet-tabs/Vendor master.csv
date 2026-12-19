@@ -1,0 +1,32 @@
+vendor_id,vendor_name,category,default_gl,terms_days,payment_method,remit_account_last4
+V1001,Coastline Marine Components Inc.,Inventory,1200,30,ACH,7919
+V1002,Bayline Rope & Rigging LLC,Inventory,1200,30,ACH,6838
+V1003,Northfork Outdoor Gear Co.,Inventory,1200,45,ACH,5757
+V1004,Pacific Hull Coatings Inc.,Inventory,1200,30,CHECK,4676
+V1005,Summit Trail Apparel LLC,Inventory,1200,30,ACH,3595
+V1006,Gulfstream Electronics Supply,Inventory,1200,30,ACH,2514
+V1007,Lakeside Paddle Works,Inventory,1200,30,CHECK,1433
+V1008,Ironwood Camp Equipment Co.,Inventory,1200,45,ACH,9352
+V1009,Harbor Light Fixtures Inc.,Inventory,1200,30,ACH,8271
+V1010,Tidewater Fasteners Ltd.,Inventory,1200,30,WIRE_GBP,7190
+V1011,Granite Peak Optics,Inventory,1200,30,ACH,6109
+V1012,Riverbend Coolers LLC,Inventory,1200,30,ACH,5028
+V2001,United Parcel Service,Freight,5100,15,ACH,6919
+V2002,FedEx Freight,Freight,5100,15,ACH,5838
+V2003,Seaboard Logistics Partners,Freight,5100,30,ACH,4757
+V3001,Northbeam Planning Cloud,Software,6200,30,ACH,5919
+V3002,Microsoft Corporation,Software,6200,0,ACH,4838
+V3003,LedgerLoop ERP Inc.,Software,6200,30,ACH,3757
+V3004,Amazon Business,Software,6450,0,ACH,2676
+V4001,Brightwave Media Group,Marketing,6300,30,ACH,4919
+V4002,Saltwater Creative Studio,Marketing,6300,30,CHECK,3838
+V4003,Google Ads,Marketing,6300,0,ACH,2757
+V5001,Mercer & Hale CPAs LLP,Professional,6500,30,CHECK,3919
+V5002,Dunmore Legal PLLC,Professional,6500,30,CHECK,2838
+V6001,Bayview Properties LLC,Rent,6100,0,ACH,2919
+V6002,Coastal Power & Light,Utilities,6600,20,ACH,1838
+V6003,Atlantic Mutual Insurance,Insurance,6700,30,ACH,9757
+V1013,Coastline Marine Components,Inventory,1200,30,ACH,3947
+V3005,Amazon.com,Software,6450,0,ACH,1595
+V2004,UPS,Freight,5100,15,ACH,3676
+V1014,Gulfstream Electronic Supply Co,Inventory,1200,30,ACH,2866

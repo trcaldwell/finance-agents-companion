@@ -1,0 +1,229 @@
+period,account,account_name,budget_usd
+2026-01,4000,Revenue - Marine,1633500.0
+2026-01,4010,Revenue - Outdoor,1089000.0
+2026-01,5000,Cost of Goods Sold,1565437.0
+2026-01,5100,Freight & Shipping,108900.0
+2026-01,6350,Marketplace Fees,73508.0
+2026-01,6000,Salaries & Wages,800000.0
+2026-01,6010,Benefits & Payroll Taxes,176000.0
+2026-01,6100,Rent & Occupancy,68500.0
+2026-01,6200,Software & Subscriptions,22000.0
+2026-01,6300,Marketing,95000.0
+2026-01,6400,Travel & Entertainment,18000.0
+2026-01,6450,Office & Small Equipment,6500.0
+2026-01,6500,Professional Fees,21000.0
+2026-01,6600,Utilities,14500.0
+2026-01,6700,Insurance,19800.0
+2026-01,6800,Depreciation,41000.0
+2026-01,6900,Bank Fees,400.0
+2026-01,7000,Interest Expense,27500.0
+2026-01,7100,FX Gain/Loss,0.0
+2026-02,4000,Revenue - Marine,1782000.0
+2026-02,4010,Revenue - Outdoor,1188000.0
+2026-02,5000,Cost of Goods Sold,1707750.0
+2026-02,5100,Freight & Shipping,118800.0
+2026-02,6350,Marketplace Fees,80190.0
+2026-02,6000,Salaries & Wages,800000.0
+2026-02,6010,Benefits & Payroll Taxes,176000.0
+2026-02,6100,Rent & Occupancy,68500.0
+2026-02,6200,Software & Subscriptions,22000.0
+2026-02,6300,Marketing,95000.0
+2026-02,6400,Travel & Entertainment,18000.0
+2026-02,6450,Office & Small Equipment,6500.0
+2026-02,6500,Professional Fees,21000.0
+2026-02,6600,Utilities,14500.0
+2026-02,6700,Insurance,19800.0
+2026-02,6800,Depreciation,41000.0
+2026-02,6900,Bank Fees,400.0
+2026-02,7000,Interest Expense,27500.0
+2026-02,7100,FX Gain/Loss,0.0
+2026-03,4000,Revenue - Marine,2376000.0
+2026-03,4010,Revenue - Outdoor,1584000.0
+2026-03,5000,Cost of Goods Sold,2277000.0
+2026-03,5100,Freight & Shipping,158400.0
+2026-03,6350,Marketplace Fees,106920.0
+2026-03,6000,Salaries & Wages,800000.0
+2026-03,6010,Benefits & Payroll Taxes,176000.0
+2026-03,6100,Rent & Occupancy,68500.0
+2026-03,6200,Software & Subscriptions,22000.0
+2026-03,6300,Marketing,95000.0
+2026-03,6400,Travel & Entertainment,18000.0
+2026-03,6450,Office & Small Equipment,6500.0
+2026-03,6500,Professional Fees,21000.0
+2026-03,6600,Utilities,14500.0
+2026-03,6700,Insurance,19800.0
+2026-03,6800,Depreciation,41000.0
+2026-03,6900,Bank Fees,400.0
+2026-03,7000,Interest Expense,27500.0
+2026-03,7100,FX Gain/Loss,0.0
+2026-04,4000,Revenue - Marine,2821500.0
+2026-04,4010,Revenue - Outdoor,1881000.0
+2026-04,5000,Cost of Goods Sold,2703938.0
+2026-04,5100,Freight & Shipping,188100.0
+2026-04,6350,Marketplace Fees,126968.0
+2026-04,6000,Salaries & Wages,800000.0
+2026-04,6010,Benefits & Payroll Taxes,176000.0
+2026-04,6100,Rent & Occupancy,68500.0
+2026-04,6200,Software & Subscriptions,22000.0
+2026-04,6300,Marketing,95000.0
+2026-04,6400,Travel & Entertainment,18000.0
+2026-04,6450,Office & Small Equipment,6500.0
+2026-04,6500,Professional Fees,21000.0
+2026-04,6600,Utilities,14500.0
+2026-04,6700,Insurance,19800.0
+2026-04,6800,Depreciation,41000.0
+2026-04,6900,Bank Fees,400.0
+2026-04,7000,Interest Expense,27500.0
+2026-04,7100,FX Gain/Loss,0.0
+2026-05,4000,Revenue - Marine,3267000.0
+2026-05,4010,Revenue - Outdoor,2178000.0
+2026-05,5000,Cost of Goods Sold,3130875.0
+2026-05,5100,Freight & Shipping,217800.0
+2026-05,6350,Marketplace Fees,147015.0
+2026-05,6000,Salaries & Wages,800000.0
+2026-05,6010,Benefits & Payroll Taxes,176000.0
+2026-05,6100,Rent & Occupancy,68500.0
+2026-05,6200,Software & Subscriptions,22000.0
+2026-05,6300,Marketing,95000.0
+2026-05,6400,Travel & Entertainment,18000.0
+2026-05,6450,Office & Small Equipment,6500.0
+2026-05,6500,Professional Fees,21000.0
+2026-05,6600,Utilities,14500.0
+2026-05,6700,Insurance,19800.0
+2026-05,6800,Depreciation,41000.0
+2026-05,6900,Bank Fees,400.0
+2026-05,7000,Interest Expense,27500.0
+2026-05,7100,FX Gain/Loss,0.0
+2026-06,4000,Revenue - Marine,3415500.0
+2026-06,4010,Revenue - Outdoor,2277000.0
+2026-06,5000,Cost of Goods Sold,3273187.0
+2026-06,5100,Freight & Shipping,227700.0
+2026-06,6350,Marketplace Fees,153698.0
+2026-06,6000,Salaries & Wages,800000.0
+2026-06,6010,Benefits & Payroll Taxes,176000.0
+2026-06,6100,Rent & Occupancy,68500.0
+2026-06,6200,Software & Subscriptions,22000.0
+2026-06,6300,Marketing,95000.0
+2026-06,6400,Travel & Entertainment,18000.0
+2026-06,6450,Office & Small Equipment,6500.0
+2026-06,6500,Professional Fees,21000.0
+2026-06,6600,Utilities,14500.0
+2026-06,6700,Insurance,19800.0
+2026-06,6800,Depreciation,41000.0
+2026-06,6900,Bank Fees,400.0
+2026-06,7000,Interest Expense,27500.0
+2026-06,7100,FX Gain/Loss,0.0
+2026-07,4000,Revenue - Marine,3267000.0
+2026-07,4010,Revenue - Outdoor,2178000.0
+2026-07,5000,Cost of Goods Sold,3130875.0
+2026-07,5100,Freight & Shipping,217800.0
+2026-07,6350,Marketplace Fees,147015.0
+2026-07,6000,Salaries & Wages,800000.0
+2026-07,6010,Benefits & Payroll Taxes,176000.0
+2026-07,6100,Rent & Occupancy,68500.0
+2026-07,6200,Software & Subscriptions,22000.0
+2026-07,6300,Marketing,95000.0
+2026-07,6400,Travel & Entertainment,18000.0
+2026-07,6450,Office & Small Equipment,6500.0
+2026-07,6500,Professional Fees,21000.0
+2026-07,6600,Utilities,14500.0
+2026-07,6700,Insurance,19800.0
+2026-07,6800,Depreciation,41000.0
+2026-07,6900,Bank Fees,400.0
+2026-07,7000,Interest Expense,27500.0
+2026-07,7100,FX Gain/Loss,0.0
+2026-08,4000,Revenue - Marine,2821500.0
+2026-08,4010,Revenue - Outdoor,1881000.0
+2026-08,5000,Cost of Goods Sold,2703938.0
+2026-08,5100,Freight & Shipping,188100.0
+2026-08,6350,Marketplace Fees,126968.0
+2026-08,6000,Salaries & Wages,800000.0
+2026-08,6010,Benefits & Payroll Taxes,176000.0
+2026-08,6100,Rent & Occupancy,68500.0
+2026-08,6200,Software & Subscriptions,22000.0
+2026-08,6300,Marketing,95000.0
+2026-08,6400,Travel & Entertainment,18000.0
+2026-08,6450,Office & Small Equipment,6500.0
+2026-08,6500,Professional Fees,21000.0
+2026-08,6600,Utilities,14500.0
+2026-08,6700,Insurance,19800.0
+2026-08,6800,Depreciation,41000.0
+2026-08,6900,Bank Fees,400.0
+2026-08,7000,Interest Expense,27500.0
+2026-08,7100,FX Gain/Loss,0.0
+2026-09,4000,Revenue - Marine,2227500.0
+2026-09,4010,Revenue - Outdoor,1485000.0
+2026-09,5000,Cost of Goods Sold,2134688.0
+2026-09,5100,Freight & Shipping,148500.0
+2026-09,6350,Marketplace Fees,100238.0
+2026-09,6000,Salaries & Wages,800000.0
+2026-09,6010,Benefits & Payroll Taxes,176000.0
+2026-09,6100,Rent & Occupancy,68500.0
+2026-09,6200,Software & Subscriptions,22000.0
+2026-09,6300,Marketing,95000.0
+2026-09,6400,Travel & Entertainment,18000.0
+2026-09,6450,Office & Small Equipment,6500.0
+2026-09,6500,Professional Fees,21000.0
+2026-09,6600,Utilities,14500.0
+2026-09,6700,Insurance,19800.0
+2026-09,6800,Depreciation,41000.0
+2026-09,6900,Bank Fees,400.0
+2026-09,7000,Interest Expense,27500.0
+2026-09,7100,FX Gain/Loss,0.0
+2026-10,4000,Revenue - Marine,2079000.0
+2026-10,4010,Revenue - Outdoor,1386000.0
+2026-10,5000,Cost of Goods Sold,1992375.0
+2026-10,5100,Freight & Shipping,138600.0
+2026-10,6350,Marketplace Fees,93555.0
+2026-10,6000,Salaries & Wages,800000.0
+2026-10,6010,Benefits & Payroll Taxes,176000.0
+2026-10,6100,Rent & Occupancy,68500.0
+2026-10,6200,Software & Subscriptions,22000.0
+2026-10,6300,Marketing,95000.0
+2026-10,6400,Travel & Entertainment,18000.0
+2026-10,6450,Office & Small Equipment,6500.0
+2026-10,6500,Professional Fees,21000.0
+2026-10,6600,Utilities,14500.0
+2026-10,6700,Insurance,19800.0
+2026-10,6800,Depreciation,41000.0
+2026-10,6900,Bank Fees,400.0
+2026-10,7000,Interest Expense,27500.0
+2026-10,7100,FX Gain/Loss,0.0
+2026-11,4000,Revenue - Marine,1930500.0
+2026-11,4010,Revenue - Outdoor,1287000.0
+2026-11,5000,Cost of Goods Sold,1850062.0
+2026-11,5100,Freight & Shipping,128700.0
+2026-11,6350,Marketplace Fees,86872.0
+2026-11,6000,Salaries & Wages,800000.0
+2026-11,6010,Benefits & Payroll Taxes,176000.0
+2026-11,6100,Rent & Occupancy,68500.0
+2026-11,6200,Software & Subscriptions,22000.0
+2026-11,6300,Marketing,95000.0
+2026-11,6400,Travel & Entertainment,18000.0
+2026-11,6450,Office & Small Equipment,6500.0
+2026-11,6500,Professional Fees,21000.0
+2026-11,6600,Utilities,14500.0
+2026-11,6700,Insurance,19800.0
+2026-11,6800,Depreciation,41000.0
+2026-11,6900,Bank Fees,400.0
+2026-11,7000,Interest Expense,27500.0
+2026-11,7100,FX Gain/Loss,0.0
+2026-12,4000,Revenue - Marine,2079000.0
+2026-12,4010,Revenue - Outdoor,1386000.0
+2026-12,5000,Cost of Goods Sold,1992375.0
+2026-12,5100,Freight & Shipping,138600.0
+2026-12,6350,Marketplace Fees,93555.0
+2026-12,6000,Salaries & Wages,800000.0
+2026-12,6010,Benefits & Payroll Taxes,176000.0
+2026-12,6100,Rent & Occupancy,68500.0
+2026-12,6200,Software & Subscriptions,22000.0
+2026-12,6300,Marketing,95000.0
+2026-12,6400,Travel & Entertainment,18000.0
+2026-12,6450,Office & Small Equipment,6500.0
+2026-12,6500,Professional Fees,21000.0
+2026-12,6600,Utilities,14500.0
+2026-12,6700,Insurance,19800.0
+2026-12,6800,Depreciation,41000.0
+2026-12,6900,Bank Fees,400.0
+2026-12,7000,Interest Expense,27500.0
+2026-12,7100,FX Gain/Loss,0.0

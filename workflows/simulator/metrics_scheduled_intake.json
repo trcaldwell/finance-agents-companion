@@ -1,0 +1,15 @@
+{
+ "emails": 63,
+ "register_rows": 47,
+ "queue_rows": 13,
+ "duplicates_logged": 3,
+ "duplicate_register_rows": 0,
+ "outage_detected": "2026-12-14 08:30:00",
+ "connector_fixed": "2026-12-14 10:30:00",
+ "delayed_by_outage": 0,
+ "median_delay_hours": 0.6,
+ "max_delay_hours_normal": 0.9,
+ "max_delay_hours_all": 0.9,
+ "alerts": 1,
+ "runs_logged": 133
+}

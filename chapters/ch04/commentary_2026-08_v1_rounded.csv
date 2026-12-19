@@ -1,0 +1,9 @@
+account,account_name,budget,actual,variance,variance_pct,driver_type,driver,evidence
+4000,Revenue - Marine,2821500.0,2680424.99,-141000.0,-5.0,NOT_EVIDENCED,"Driver not evidenced. Shortfall spread across dealer, web, and Amazon channels (largest declines vs. prior 3-month average: Ridgeline Sports Co-op, web orders, Amazon). Ask Sales.",GL by party
+4010,Revenue - Outdoor,1881000.0,1918619.97,38000.0,2.0,NOT_EVIDENCED,Driver not evidenced. Ask Sales.,—
+5000,Cost of Goods Sold,2703938.0,2644653.64,-59000.0,-2.2,VOLUME,"Volume. COGS at 57.50% of revenue, equal to the budget assumption; lower revenue explains the lower cost.",computed ratio
+5100,Freight & Shipping,188100.0,235471.1,47000.0,25.2,EVIDENCED,"Seaboard rerouted containers via Charleston (drayage plus $1,850/container surcharge, Aug–Oct). Fuel surcharges unchanged. Seaboard $95,246.22 vs. prior 3-month average $66,599.63.",emails/E05; contracts/C4; GL Seaboard
+6200,Software & Subscriptions,22000.0,36539.9,15000.0,66.1,EVIDENCED,"Northbeam planning platform ($15,000/month), funded by a $15,000/month reclass from Marketing approved by the CFO. Budget file not yet updated; variance shown against the official budget.",emails/E03
+6300,Marketing,95000.0,76205.14,-19000.0,-19.8,EVIDENCED,"$15,000 of the variance is the reclass to Software (see 6200). Remaining −$3,794.86 is below materiality.",emails/E03
+6350,Marketplace Fees,126968.0,146163.65,19000.0,15.1,NOT_EVIDENCED,"Driver not evidenced. Possible explanation, not confirmed: fees are recorded when Amazon pays out, while the budget assumes they track revenue. Ask AR (Tom Okafor).",—
+OTHER,"Other, net (profit impact)",,,1787.88,,,,

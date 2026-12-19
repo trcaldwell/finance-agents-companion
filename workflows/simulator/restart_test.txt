@@ -1,0 +1,6 @@
+Run 1: INTAKE RUN 2026-12-01 10:00:00: 3 emails, 3 PDFs, 0 duplicates, 3 to register, 0 to approval queue. Canary today: not seen.
+Run 2: INTAKE RUN 2026-12-01 12:00:00: 3 emails, 3 PDFs, 0 duplicates, 0 to register, 0 to approval queue. Canary today: not seen.
+       Recovered after an interrupted run: 3 file(s) already routed, not routed again.
+Register rows 3, queue rows 0, rows per document {'V1002_002-2612-1414.pdf': 1, 'V1004_004-2611-1306.pdf': 1, 'V1001_001-2611-1281.pdf': 1}; processed log: ['RECOVERED - already routed before an interrupted run', 'RECOVERED - already routed before an interrupted run', 'RECOVERED - already routed before an interrupted run']
+Run 3 (another run holds a fresh lock): INTAKE RUN 2026-12-01 13:00:00: SKIPPED - another run holds restart_state/run.lock (started 20:41). Nothing processed. exit 2
+RESTART TEST PASSED

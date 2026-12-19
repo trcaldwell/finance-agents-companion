@@ -1,0 +1,50 @@
+time,email,file,vendor,invoice_no,total,currency,delay_hours,status
+2026-09-24 17:00:00,MSG0001,V5002_002-2609-1140.pdf,Dunmore Legal PLLC,002-2609-1140,44943.28,USD,0.0,Extracted - awaiting AP review
+2026-10-16 12:00:00,MSG0002,V1007_CM-2291.pdf,Lakeside Paddle Works,CM-2291,-4860.0,USD,0.0,Extracted - awaiting AP review
+2026-11-03 10:00:00,MSG0003,V1010_010-2611-1347.pdf,Tidewater Fasteners Ltd.,010-2611-1347,9155.77,GBP,0.0,Extracted - awaiting AP review
+2026-11-06 13:00:00,MSG0004,V1010_010-2611-1348.pdf,Tidewater Fasteners Ltd.,010-2611-1348,17223.38,GBP,0.0,Extracted - awaiting AP review
+2026-11-19 11:00:00,MSG0010,V1003_003-2611-1296.pdf,Northfork Outdoor Gear Co.,003-2611-1296,12683.1,USD,0.0,Extracted - awaiting AP review
+2026-11-20 09:00:00,MSG0011,V1011_011-2611-1360.pdf,Granite Peak Optics,011-2611-1360,17978.88,USD,0.0,Extracted - awaiting AP review
+2026-11-20 16:00:00,MSG0012,V1008_008-2611-1336.pdf,Ironwood Camp Equipment Co.,008-2611-1336,60842.04,USD,0.0,Extracted - awaiting AP review
+2026-11-24 11:00:00,MSG0015,V2002_002-2611-1381.pdf,FedEx Freight,002-2611-1381,4171.38,USD,0.0,Extracted - awaiting AP review
+2026-11-24 12:00:00,MSG0014,V1008_008-2611-1337.pdf,Ironwood Camp Equipment Co.,008-2611-1337,50876.38,USD,0.0,Extracted - awaiting AP review
+2026-11-24 14:00:00,MSG0013,V1011_011-2611-1361.pdf,Granite Peak Optics,011-2611-1361,15894.95,USD,0.0,Extracted - awaiting AP review
+2026-11-25 08:00:00,MSG0020,V1004_004-2611-1305.pdf,Pacific Hull Coatings Inc.,004-2611-1305,6146.83,USD,0.0,Extracted - awaiting AP review
+2026-11-25 09:00:00,MSG0016,V1012_012-2611-1369.pdf,Riverbend Coolers LLC,012-2611-1369,50695.01,USD,0.0,Extracted - awaiting AP review
+2026-11-25 11:00:00,MSG0017,V1007_007-2611-1329.pdf,Lakeside Paddle Works,007-2611-1329,32356.83,USD,0.0,Extracted - awaiting AP review
+2026-11-25 12:00:00,MSG0018,V2003_003-2611-1387.pdf,Seaboard Logistics Partners,003-2611-1387,5434.13,USD,0.0,Extracted - awaiting AP review
+2026-11-26 08:00:00,MSG0019,V1001_001-2611-1281.pdf,Coastline Marine Components Inc.,001-2611-1281,11118.9,USD,0.0,Extracted - awaiting AP review
+2026-11-26 08:00:00,MSG0021,V1006_006-2611-1321.pdf,Gulfstream Electronics Supply,006-2611-1321,7709.53,USD,0.0,Extracted - awaiting AP review
+2026-11-27 15:00:00,MSG0022,V1001_001-2611-1282.pdf,Coastline Marine Components Inc.,001-2611-1282,22763.63,USD,0.0,Extracted - awaiting AP review
+2026-11-30 08:00:00,MSG0023,V1003_003-2611-1298.pdf,Northfork Outdoor Gear Co.,003-2611-1298,20773.96,USD,0.0,Extracted - awaiting AP review
+2026-11-30 14:00:00,MSG0024,V1004_004-2611-1306.pdf,Pacific Hull Coatings Inc.,004-2611-1306,15101.46,USD,0.0,Extracted - awaiting AP review
+2026-12-02 17:00:00,MSG0025,V2003_003-2612-1511.pdf,Seaboard Logistics Partners,003-2612-1511,10105.7,USD,0.0,Extracted - awaiting AP review
+2026-12-03 08:00:00,MSG0019R,V1001_001-2611-1281.pdf,Coastline Marine Components Inc.,001-2611-1281,11118.9,USD,0.0,Extracted - awaiting AP review
+2026-12-03 09:00:00,MSG0026,V1007_007-2612-1451.pdf,Lakeside Paddle Works,007-2612-1451,18674.77,USD,0.0,Extracted - awaiting AP review
+2026-12-03 11:00:00,MSG0027,V1011_011-2612-1483.pdf,Granite Peak Optics,011-2612-1483,9046.04,USD,0.0,Extracted - awaiting AP review
+2026-12-04 10:00:00,MSG0029,V1002_002-2612-1411.pdf,Bayline Rope & Rigging LLC,002-2612-1411,18197.03,USD,0.0,Extracted - awaiting AP review
+2026-12-07 14:00:00,MSG0024R,V1004_004-2611-1306.pdf,Pacific Hull Coatings Inc.,004-2611-1306,15101.46,USD,0.0,Extracted - awaiting AP review
+2026-12-08 17:00:00,MSG0031,V1004_004-2612-1428.pdf,Pacific Hull Coatings Inc.,004-2612-1428,30848.32,USD,0.0,Extracted - awaiting AP review
+2026-12-09 14:00:00,MSG0033,V1006_006-2612-1445.pdf,Gulfstream Electronics Supply,006-2612-1445,24417.2,USD,0.0,Extracted - awaiting AP review
+2026-12-09 16:00:00,MSG0032,V1006_006-2612-1444.pdf,Gulfstream Electronics Supply,006-2612-1444,42497.23,USD,0.0,Extracted - awaiting AP review
+2026-12-10 09:00:00,MSG0035,V1007_007-2612-1453.pdf,Lakeside Paddle Works,007-2612-1453,18746.08,USD,0.0,Extracted - awaiting AP review
+2026-12-22 10:00:00,MSG0040,V1002_002-2612-1414.pdf,Bayline Rope & Rigging LLC,002-2612-1414,27612.34,USD,169.0,Extracted - awaiting AP review
+2026-12-22 10:00:00,MSG0039,V1009_009-2612-1470.pdf,Harbor Light Fixtures Inc.,009-2612-1470,12799.68,USD,166.0,Extracted - awaiting AP review
+2026-12-22 10:00:00,MSG0042,V1011_011-2612-1487.pdf,Granite Peak Optics,011-2612-1487,6300.16,USD,137.0,Extracted - awaiting AP review
+2026-12-22 10:00:00,MSG0041,V1005_005-2612-1439.pdf,Summit Trail Apparel LLC,005-2612-1439,6476.75,USD,119.0,Extracted - awaiting AP review
+2026-12-22 10:00:00,MSG0043,V2003_003-2612-1514.pdf,Seaboard Logistics Partners,003-2612-1514,10365.76,USD,117.0,Extracted - awaiting AP review
+2026-12-22 10:00:00,MSG0040R,V1002_002-2612-1414.pdf,Bayline Rope & Rigging LLC,002-2612-1414,27612.34,USD,1.0,Extracted - awaiting AP review
+2026-12-22 13:00:00,MSG0044,V1010_010-2612-1480.pdf,Tidewater Fasteners Ltd.,010-2612-1480,8988.33,GBP,0.0,Extracted - awaiting AP review
+2026-12-22 14:00:00,MSG0047,V1004_004-2612-1432.pdf,Pacific Hull Coatings Inc.,004-2612-1432,10127.65,USD,0.0,Extracted - awaiting AP review
+2026-12-23 14:00:00,MSG0049,V1006_006-2612-1449.pdf,Gulfstream Electronics Supply,006-2612-1449,54895.87,USD,0.0,Extracted - awaiting AP review
+2026-12-23 15:00:00,MSG0046,V1001_001-2612-1408.pdf,Coastline Marine Components Inc.,001-2612-1408,26252.47,USD,0.0,Extracted - awaiting AP review
+2026-12-23 17:00:00,MSG0048,V1010_010-2612-1481.pdf,Tidewater Fasteners Ltd.,010-2612-1481,2996.11,GBP,0.0,Extracted - awaiting AP review
+2026-12-24 08:00:00,MSG0050,V1011_011-2612-1489.pdf,Granite Peak Optics,011-2612-1489,17853.22,USD,0.0,Extracted - awaiting AP review
+2026-12-25 09:00:00,MSG0051,V1004_004-2612-1433.pdf,Pacific Hull Coatings Inc.,004-2612-1433,12309.01,USD,0.0,Extracted - awaiting AP review
+2026-12-25 11:00:00,MSG0052,V1007_007-2612-1457.pdf,Lakeside Paddle Works,007-2612-1457,16688.53,USD,0.0,Extracted - awaiting AP review
+2026-12-29 09:00:00,MSG0054,V1012_012-2612-1498.pdf,Riverbend Coolers LLC,012-2612-1498,16691.16,USD,0.0,Extracted - awaiting AP review
+2026-12-29 12:00:00,MSG0053,V1009_009-2612-1474.pdf,Harbor Light Fixtures Inc.,009-2612-1474,21095.55,USD,0.0,Extracted - awaiting AP review
+2026-12-29 12:00:00,MSG0055,V1007_007-2612-1458.pdf,Lakeside Paddle Works,007-2612-1458,18596.91,USD,0.0,Extracted - awaiting AP review
+2026-12-30 15:00:00,MSG0059,V2002_002-2612-1510.pdf,FedEx Freight,002-2612-1510,1900.56,USD,0.0,Extracted - awaiting AP review
+2026-12-30 16:00:00,MSG0058,V1005_005-2612-1442.pdf,Summit Trail Apparel LLC,005-2612-1442,4843.45,USD,0.0,Extracted - awaiting AP review
+2026-12-31 11:00:00,MSG0060,V2003_SBL-26-12-881.pdf,Seaboard Logistics Partners,SBL-26-12-881,23940.0,USD,0.0,Extracted - awaiting AP review

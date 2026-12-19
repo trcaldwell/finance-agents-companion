@@ -1,0 +1,32 @@
+vendor_id,vendor_name,category,default_gl,terms_days,payment_method
+V1001,Coastline Marine Components Inc.,Inventory,1200,30,ACH
+V1002,Bayline Rope & Rigging LLC,Inventory,1200,30,ACH
+V1003,Northfork Outdoor Gear Co.,Inventory,1200,45,ACH
+V1004,Pacific Hull Coatings Inc.,Inventory,1200,30,CHECK
+V1005,Summit Trail Apparel LLC,Inventory,1200,30,ACH
+V1006,Gulfstream Electronics Supply,Inventory,1200,30,ACH
+V1007,Lakeside Paddle Works,Inventory,1200,30,CHECK
+V1008,Ironwood Camp Equipment Co.,Inventory,1200,45,ACH
+V1009,Harbor Light Fixtures Inc.,Inventory,1200,30,ACH
+V1010,Tidewater Fasteners Ltd.,Inventory,1200,30,WIRE_GBP
+V1011,Granite Peak Optics,Inventory,1200,30,ACH
+V1012,Riverbend Coolers LLC,Inventory,1200,30,ACH
+V2001,United Parcel Service,Freight,5100,15,ACH
+V2002,FedEx Freight,Freight,5100,15,ACH
+V2003,Seaboard Logistics Partners,Freight,5100,30,ACH
+V3001,Northbeam Planning Cloud,Software,6200,30,ACH
+V3002,Microsoft Corporation,Software,6200,0,ACH
+V3003,LedgerLoop ERP Inc.,Software,6200,30,ACH
+V3004,Amazon Business,Software,6450,0,ACH
+V4001,Brightwave Media Group,Marketing,6300,30,ACH
+V4002,Saltwater Creative Studio,Marketing,6300,30,CHECK
+V4003,Google Ads,Marketing,6300,0,ACH
+V5001,Mercer & Hale CPAs LLP,Professional,6500,30,CHECK
+V5002,Dunmore Legal PLLC,Professional,6500,30,CHECK
+V6001,Bayview Properties LLC,Rent,6100,0,ACH
+V6002,Coastal Power & Light,Utilities,6600,20,ACH
+V6003,Atlantic Mutual Insurance,Insurance,6700,30,ACH
+V1013,Coastline Marine Components,Inventory,1200,30,ACH
+V3005,Amazon.com,Software,6450,0,ACH
+V2004,UPS,Freight,5100,15,ACH
+V1014,Gulfstream Electronic Supply Co,Inventory,1200,30,ACH

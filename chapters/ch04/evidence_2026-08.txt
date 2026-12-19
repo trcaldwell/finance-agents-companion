@@ -1,0 +1,40 @@
+
+=== 4000 Revenue - Marine: variance -141,075.01 (-5.0%)
+  GL: Ridgeline Sports Co-op: -203,364.51 this month vs prior-3-month avg -336,314.24 (change 132,949.73)
+  GL: harborline.com web orders: -536,085.00 this month vs prior-3-month avg -652,410.00 (change 116,325.00)
+  GL: Amazon Marketplace: -482,476.49 this month vs prior-3-month avg -587,169.00 (change 104,692.51)
+  emails mentioning keywords: none
+
+=== 4010 Revenue - Outdoor: variance 37,619.97 (2.0%)
+  GL: Tidewater Boat Center: -116,472.72 this month vs prior-3-month avg -198,006.66 (change 81,533.94)
+  GL: harborline.com web orders: -383,724.00 this month vs prior-3-month avg -448,074.00 (change 64,350.00)
+  GL: Amazon Marketplace: -345,351.60 this month vs prior-3-month avg -403,266.60 (change 57,915.00)
+  emails mentioning keywords: none
+
+=== 5000 Cost of Goods Sold: variance -59,284.36 (-2.2%)
+  ratio: COGS / revenue this month = 57.50% (budget assumption 57.50%)
+  split: volume effect -59,486.65 (revenue vs budget x 57.50%); rate effect 202.79 (actual revenue x ratio difference); budget-file rounding -0.50
+  rule: rate effect under $1,000 -> VOLUME
+  emails mentioning keywords: none
+
+=== 5100 Freight & Shipping: variance 47,371.10 (25.2%)
+  GL: Seaboard Logistics Partners: 95,246.22 this month vs prior-3-month avg 66,599.63 (change 28,646.59)
+  GL: FedEx Freight: 46,565.33 this month vs prior-3-month avg 55,380.87 (change -8,815.54)
+  GL: United Parcel Service: 93,659.55 this month vs prior-3-month avg 99,721.20 (change -6,061.65)
+  emails mentioning keywords: E05_2026-08-04_freight-rerouting.md
+
+=== 6200 Software & Subscriptions: variance 14,539.90 (66.1%)
+  GL: Northbeam Planning Cloud: 15,000.00 this month vs prior-3-month avg 5,000.00 (change 10,000.00)
+  GL: LedgerLoop ERP Inc.: 11,699.90 this month vs prior-3-month avg 11,756.91 (change -57.01)
+  GL: Microsoft Corporation: 9,840.00 this month vs prior-3-month avg 9,840.00 (change 0.00)
+  emails mentioning keywords: E03_2026-06-18_planning-platform-budget.md
+
+=== 6300 Marketing: variance -18,794.86 (-19.8%)
+  GL: Brightwave Media Group: 41,912.83 this month vs prior-3-month avg 49,579.33 (change -7,666.50)
+  GL: Google Ads: 22,861.54 this month vs prior-3-month avg 27,043.27 (change -4,181.73)
+  GL: Saltwater Creative Studio: 11,430.77 this month vs prior-3-month avg 13,521.63 (change -2,090.86)
+  emails mentioning keywords: E03_2026-06-18_planning-platform-budget.md
+
+=== 6350 Marketplace Fees: variance 19,195.65 (15.1%)
+  GL: Amazon Marketplace: 146,163.65 this month vs prior-3-month avg 135,152.45 (change 11,011.20)
+  emails mentioning keywords: E06_2026-09-09_pacific-hull-dispute.md

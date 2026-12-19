@@ -1,0 +1,13 @@
+NOT REPRODUCIBLE: $58.9 billion
+    Gross Bookings were $58.9 billion [F24].
+PERIOD NOT LABELLED FISCAL
+    Nike's 2026 revenues were $46,398 million [F2].
+NON-GAAP UNLABELLED
+    Adjusted EBITDA was $2,963 million [F39].
+NON-GAAP UNLABELLED
+    Free cash flow grew [F48][F49].
+BEAR CASE MISSING
+    (document)
+
+6 sentences checked; 5 issues
+CITATION CHECK FAILED

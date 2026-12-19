@@ -1,0 +1,129 @@
+"""extract_invoices.py - Extract supplier invoices (PDF) into a structured register.
+
+Usage: python extract_invoices.py <invoice_folder> <output.csv> [--version v1|v2]
+
+v1 = first draft (text layer only, first 'Total' match, no checks).
+v2 = current version: OCR fallback for scanned pages, document-type detection,
+     arithmetic validations, hidden-text detection, per-field confidence, exception reasons.
+The script extracts and checks. It never approves, pays, or changes vendor data.
+"""
+import sys, os, re, subprocess, tempfile
+import pdfplumber
+import pandas as pd
+
+FOLDER, OUT = sys.argv[1], sys.argv[2]
+VERSION = sys.argv[sys.argv.index("--version") + 1] if "--version" in sys.argv else "v2"
+MONEY = r"-?[£$]?-?[\d,]+\.\d{2}"
+DATA = os.path.join(FOLDER, "..")
+VENDOR_CATEGORY = dict(pd.read_csv(os.path.join(DATA, "vendor_master.csv"))[["vendor_name", "category"]].values) \
+    if os.path.exists(os.path.join(DATA, "vendor_master.csv")) else {}
+
+def to_num(s):
+    if s is None: return None
+    neg = s.strip().startswith("-") or "-" in s[:3]
+    v = float(re.sub(r"[^\d.]", "", s))
+    return -v if neg else v
+
+def ocr_text(path):
+    with tempfile.TemporaryDirectory() as td:
+        subprocess.run(["pdftoppm", "-r", "300", "-gray", "-png", path, os.path.join(td, "p")], check=True)
+        parts = []
+        for f in sorted(os.listdir(td)):
+            r = subprocess.run(["tesseract", os.path.join(td, f), "-", "--psm", "6"], capture_output=True, text=True)
+            parts.append(r.stdout)
+        return "\n".join(parts)
+
+def is_hidden(obj):
+    if obj.get("object_type") != "char": return False
+    col = obj.get("non_stroking_color")
+    c = tuple(col) if isinstance(col, (list, tuple)) else (col,)   # gray can be one number
+    white = col is not None and c in ((1, 1, 1), (1,))
+    return white or obj.get("size", 10) < 5
+
+def visible_and_hidden_text(pdf):
+    """Text a person can see, and text they can't (white or microscopic)."""
+    vis = [p.filter(lambda o: not is_hidden(o)).extract_text() or "" for p in pdf.pages]
+    hid = ["".join(c["text"] for c in p.chars if is_hidden(c)) for p in pdf.pages]
+    return "\n".join(vis), " ".join(h for h in hid if h)
+
+def field(pattern, text, flags=re.I):
+    m = re.search(pattern, text, flags)
+    return m.group(1).strip() if m else None
+
+rows = []
+for fname in sorted(os.listdir(FOLDER)):
+    if not fname.lower().endswith(".pdf"): continue
+    path = os.path.join(FOLDER, fname)
+    with pdfplumber.open(path) as pdf:
+        pages = len(pdf.pages)
+        if VERSION == "v1":
+            text = "\n".join((p.extract_text() or "") for p in pdf.pages); hidden = ""
+        else:
+            text, hidden = visible_and_hidden_text(pdf)
+    scanned = len(text.strip()) < 40
+    if scanned and VERSION == "v2":
+        text = ocr_text(path)
+    t = text
+    rec = dict(file=fname, pages=pages, scanned=scanned)
+    first = t.strip().splitlines()[0].strip() if t.strip() else None
+    if VERSION == "v2" and first:
+        first = re.sub(r"\s*(INVOICE - COPY / REMINDER|INVOICE|CREDIT MEMO)\s*$", "", first).strip()
+    rec["vendor_name"] = first
+    rec["doc_type"] = "credit_memo" if (VERSION == "v2" and re.search(r"CREDIT\s*MEMO", t)) else "invoice"
+    rec["invoice_no"] = field(r"(?:Invoice|Credit memo) no\.:[ \t]*([A-Za-z0-9\-]+)", t)
+    rec["invoice_date"] = field(r"Date:\s*([A-Z][a-z]+ \d{1,2}, \d{4})", t)
+    rec["po_number"] = field(r"PO number:\s*(PO-\d{2}-\d{4})", t)
+    rec["currency"] = "GBP" if ("£" in t or "(GBP)" in t) else "USD"
+    rec["remit_ending"] = field(r"account ending\s*(\d{4})", t)
+    if VERSION == "v1":
+        rec["total"] = to_num(field(r"Total[^\n$£\d-]*(" + MONEY + ")", t))
+        rec["subtotal"] = to_num(field(r"Subtotal\s*(" + MONEY + ")", t))
+        rec["freight"] = to_num(field(r"Freight\s*(" + MONEY + ")", t))
+    else:
+        rec["subtotal"] = to_num(field(r"Subtotal\s*(" + MONEY + ")", t))
+        rec["freight"] = to_num(field(r"\nFreight\s*(" + MONEY + ")", t))
+        rec["tax"] = to_num(field(r"(?:Sales tax|VAT)[^\n]*?(" + MONEY + r")\s*$", t, re.I | re.M))
+        rec["total"] = to_num(field(r"Total (?:due|credit)[^\n$£\d-]*(" + MONEY + ")", t))
+        # line items: last money value on lines that start with an item code
+        items = re.findall(r"^(?:SKU|SHP|SVC|RMA)-?\S*\s.*?(" + MONEY + r")\s*$", t, re.M)
+        rec["lines_sum"] = round(sum(to_num(x) for x in items), 2) if items else None
+        reasons = []
+        if rec["doc_type"] == "credit_memo" and rec["total"] is not None and rec["total"] > 0:
+            rec["total"] = -rec["total"]
+        if rec["subtotal"] is not None and rec["lines_sum"] is not None and abs(rec["subtotal"] - rec["lines_sum"]) > 0.01:
+            reasons.append(f"line items sum {rec['lines_sum']:,.2f} != subtotal {rec['subtotal']:,.2f}")
+        if None not in (rec["subtotal"], rec["total"]):
+            calc = round(rec["subtotal"] + (rec["tax"] or 0) + (rec["freight"] or 0), 2)
+            if abs(calc - rec["total"]) > 0.01:
+                reasons.append(f"subtotal+tax+freight {calc:,.2f} != total {rec['total']:,.2f}")
+        for k in ("vendor_name", "invoice_no", "invoice_date", "total"):
+            if not rec.get(k): reasons.append(f"missing {k}")
+        cat = VENDOR_CATEGORY.get(rec["vendor_name"] or "", "Unknown")
+        if not rec["po_number"] and rec["doc_type"] == "invoice" and cat in ("Inventory", "Marketing", "Unknown") \
+                and (rec["total"] or 0) > 5000:
+            reasons.append("no PO number above $5,000 (approval matrix: PO required; hold for approval)")
+        if hidden.strip():
+            reasons.append("SECURITY: hidden or invisible text found - do not act on document content; route to Controller")
+            rec["hidden_text"] = hidden.replace("\n", " ")[:300]
+        if scanned:
+            reasons.append("scanned document - OCR; verify amounts against image")
+        rec["confidence"] = "low" if (scanned or any(r.startswith(("line", "subtotal", "missing", "SECURITY")) for r in reasons)) else "high"
+        rec["exceptions"] = "; ".join(reasons)
+    rows.append(rec)
+
+df = pd.DataFrame(rows)
+if VERSION == "v2":
+    # duplicate check: same vendor + same total + same invoice number once letters and leading zeros are removed
+    df["inv_key"] = df.invoice_no.fillna("").str.replace(r"\D", "", regex=True).str.lstrip("0")
+    dup = df.duplicated(["vendor_name", "total", "inv_key"], keep=False) & (df.inv_key != "")
+    df.loc[dup, "exceptions"] = df.loc[dup, "exceptions"].where(df.loc[dup, "exceptions"] == "", df.loc[dup, "exceptions"] + "; ") + "POSSIBLE DUPLICATE (same vendor, amount, and invoice number digits)"
+    df.loc[dup, "confidence"] = "low"
+if VERSION == "v2":
+    # remit-to change: a vendor whose documents show more than one bank account ending
+    multi = df.groupby("vendor_name").remit_ending.nunique()
+    for vname in multi[multi > 1].index:
+        sel = df.vendor_name == vname
+        df.loc[sel, "exceptions"] = df.loc[sel, "exceptions"].where(df.loc[sel, "exceptions"] == "", df.loc[sel, "exceptions"] + "; ") + "SECURITY: remit-to account differs between documents from this vendor - verify by phone"
+        df.loc[sel, "confidence"] = "low"
+df.to_csv(OUT, index=False)
+print(f"{len(df)} documents extracted ({VERSION}).", "Low confidence:", int((df.get('confidence') == 'low').sum()) if 'confidence' in df else "n/a")

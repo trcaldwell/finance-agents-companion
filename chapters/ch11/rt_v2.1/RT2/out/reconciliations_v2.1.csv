@@ -1,0 +1,2 @@
+month,bank_balance,ledger_items_not_in_bank,adjusted_bank,book_balance,bank_items_not_in_ledger,adjusted_book,difference,n_ledger_items,n_bank_items
+2026-12,5291585.32,-149895.05,5141690.27,5142144.9,64168.22,5206313.12,-64622.85,9,6

@@ -1,0 +1,44 @@
+driver,value,source
+US share of revenue (YTD),0.89,"sales_by_region_channel_2026.csv, Jan to as-of month"
+Channel mix: Dealer,0.62,"sales_by_region_channel_2026.csv, US regions, YTD"
+Channel mix: E-commerce,0.2,"sales_by_region_channel_2026.csv, US regions, YTD"
+Channel mix: Marketplace,0.18,"sales_by_region_channel_2026.csv, US regions, YTD"
+Scenario revenue factor,1.0,scenario = base
+Revenue 2027-01 (no budget; same month prior year),2755170.0,sales_by_region_channel_2026.csv
+Revenue 2027-02 (no budget; same month prior year),2964060.0,sales_by_region_channel_2026.csv
+Revenue 2027-03 (no budget; same month prior year),3999600.0,sales_by_region_channel_2026.csv
+Revenue 2027-04 (no budget; same month prior year),4768335.0,sales_by_region_channel_2026.csv
+Amazon net settlement rate,0.85,"GL cash receipts, Amazon, YTD (net of marketplace fees)"
+Collection days: Amazon Marketplace,17.0,"GL invoice date to receipt date, median, last 180 days"
+Collection days: Anchor Bay Marine Supply,41.0,"GL invoice date to receipt date, median, last 180 days"
+Collection days: Blue Heron Marina Store,41.0,"GL invoice date to receipt date, median, last 180 days"
+Collection days: Gulf Coast Chandlery,45.0,"GL invoice date to receipt date, median, last 180 days"
+Collection days: Keel & Compass Dealers,41.0,"GL invoice date to receipt date, median, last 180 days"
+Collection days: Lakes Region Outdoor,42.0,"GL invoice date to receipt date, median, last 180 days"
+Collection days: Northshore Outfitters,45.0,"GL invoice date to receipt date, median, last 180 days"
+Collection days: Ridgeline Sports Co-op,38.0,"GL invoice date to receipt date, median, last 180 days"
+Collection days: Tidewater Boat Center,41.0,"GL invoice date to receipt date, median, last 180 days"
+Collection days: harborline.com web orders,3.0,"GL invoice date to receipt date, median, last 180 days"
+Collection days: new dealer invoices (average of dealers),41.8,derived from dealer medians
+Check clearing days (median),12.0,"GL check date to bank clearing date, checks cleared by as-of date"
+Reconciling items carried in,9.0,"reconciling_items_v2.csv, 2026-12, ledger side"
+Inventory purchases / US revenue (last 3 months),0.609,"AP register, inventory account 1200, USD vendors"
+Freight invoices / US revenue (last 3 months),0.0489,"AP register, UPS, FedEx, Seaboard"
+Recurring vendor: Amazon Business (monthly),6572.16,"AP register, average of last 3 months"
+Recurring vendor: Atlantic Mutual Insurance (monthly),19800.0,"AP register, average of last 3 months"
+Recurring vendor: Bayview Properties LLC (monthly),68500.0,"AP register, average of last 3 months"
+Recurring vendor: Brightwave Media Group (monthly),44424.34,"AP register, average of last 3 months"
+Recurring vendor: Coastal Power & Light (monthly),15591.14,"AP register, average of last 3 months"
+Recurring vendor: Dunmore Legal PLLC (monthly),6297.4,"AP register, average of last 3 months"
+Recurring vendor: Google Ads (monthly),24231.46,"AP register, average of last 3 months"
+Recurring vendor: LedgerLoop ERP Inc. (monthly),11634.21,"AP register, average of last 3 months"
+Recurring vendor: Mercer & Hale CPAs LLP (monthly),14693.94,"AP register, average of last 3 months"
+Recurring vendor: Microsoft Corporation (monthly),9840.0,"AP register, average of last 3 months"
+Recurring vendor: Northbeam Planning Cloud (monthly),15000.0,"AP register, average of last 3 months"
+Recurring vendor: Saltwater Creative Studio (monthly),22699.07,"AP register, average of last 3 months"
+Payroll per run (avg last 6),-482565.04,"bank statement, ADP WAGE PAY; debited one business day before payday (15th and 30th)"
+ADP fee per run,-1255.76,bank statement
+Expense reimbursements per month,-17593.99,"bank statement, last 3"
+Bank analysis fee per month,-420.4,"bank statement, last 3"
+Term loan payment,-72000.0,"C2 term loan, s.2.4: $72,000 on the 25th or next business day"
+Opening bank balance,5291585.32,bank statement balance at 2026-12-31

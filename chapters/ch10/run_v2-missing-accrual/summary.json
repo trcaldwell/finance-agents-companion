@@ -1,0 +1,18 @@
+{
+ "version": "v2",
+ "tasks": {
+  "T1": "returned at handoff",
+  "T2": "done",
+  "T3": "done",
+  "T4": "done",
+  "T5": "blocked by T1",
+  "T6": "blocked by T5"
+ },
+ "findings": 7,
+ "adjustments": 5,
+ "adjustment_total": 44665.06,
+ "seeded_issues": 7,
+ "seeded_issues_in_package": 6,
+ "reviewer_verdict": "RETURNED: MAKER MISSED ITEMS",
+ "material_lines": []
+}

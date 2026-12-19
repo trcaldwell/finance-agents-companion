@@ -1,0 +1,117 @@
+month,side,date,description,party,ref,amount,category,cleared_later
+2026-01,ledger,2026-01-26,Check #10453,Pacific Hull Coatings Inc.,FY25-004-018,-225000.22,Outstanding check,True
+2026-01,ledger,2026-01-28,Check #10454,Lakeside Paddle Works,FY25-007-021,-113824.42,Outstanding check,True
+2026-01,ledger,2026-01-30,ACH vendor payment,Harbor Light Fixtures Inc.,FY25-009-023,-157916.77,Payment in transit,True
+2026-01,bank,2026-01-05,ACCOUNT ANALYSIS FEE,,BOA000005,-400.8,Bank fee not yet recorded,True
+2026-02,ledger,2026-02-18,Check #10466,Pacific Hull Coatings Inc.,004-2601-0030,-17858.61,Outstanding check,True
+2026-02,ledger,2026-02-23,Check #10469,Pacific Hull Coatings Inc.,004-2601-0031,-12725.32,Outstanding check,True
+2026-02,ledger,2026-02-23,Check #10470,Dunmore Legal PLLC,002-2601-0121,-6134.55,Outstanding check,True
+2026-02,ledger,2026-02-25,Check #10471,Pacific Hull Coatings Inc.,004-2601-0032,-14179.29,Outstanding check,True
+2026-02,ledger,2026-02-25,Check #10472,Lakeside Paddle Works,007-2601-0055,-43386.41,Outstanding check,True
+2026-02,ledger,2026-02-26,Check #10473,Lakeside Paddle Works,007-2601-0056,-28490.85,Outstanding check,True
+2026-02,bank,2026-02-03,ACCOUNT ANALYSIS FEE,,BOA000086,-389.3,Bank fee not yet recorded,True
+2026-03,ledger,2026-03-23,Check #10486,Lakeside Paddle Works,007-2602-0181,-21603.22,Outstanding check,True
+2026-03,ledger,2026-03-23,Check #10487,Mercer & Hale CPAs LLP,001-2602-0247,-14801.44,Outstanding check,True
+2026-03,ledger,2026-03-25,Check #10488,Dunmore Legal PLLC,002-2602-0248,-6343.48,Outstanding check,True
+2026-03,ledger,2026-03-26,Check #10489,Pacific Hull Coatings Inc.,004-2602-0158,-31883.07,Outstanding check,True
+2026-03,ledger,2026-03-26,Check #10490,Lakeside Paddle Works,007-2602-0182,-18814.59,Outstanding check,True
+2026-03,ledger,2026-03-27,Check #10491,Lakeside Paddle Works,007-2602-0183,-58093.2,Outstanding check,True
+2026-03,ledger,2026-03-30,Check #10492,Pacific Hull Coatings Inc.,004-2602-0159,-27111.96,Outstanding check,True
+2026-03,bank,2026-03-03,ACCOUNT ANALYSIS FEE,,BOA000219,-399.69,Bank fee not yet recorded,True
+2026-04,ledger,2026-04-20,Check #10504,Pacific Hull Coatings Inc.,004-2603-0284,-39365.67,Outstanding check,True
+2026-04,ledger,2026-04-22,Check #10508,Dunmore Legal PLLC,002-2603-0375,-5858.38,Outstanding check,True
+2026-04,ledger,2026-04-23,Check #10509,Lakeside Paddle Works,007-2603-0309,-13678.23,Outstanding check,True
+2026-04,ledger,2026-04-27,Check #10510,Pacific Hull Coatings Inc.,004-2603-0286,-39194.66,Outstanding check,True
+2026-04,ledger,2026-04-27,Check #10511,Lakeside Paddle Works,007-2603-0310,-15969.62,Outstanding check,True
+2026-04,ledger,2026-04-30,Amazon disbursement (net of fees),Amazon Marketplace,AMZ-0430,55248.68,Deposit in transit,True
+2026-04,ledger,2026-04-30,ACH vendor payment,Northfork Outdoor Gear Co.,003-2603-0275,-31983.93,Payment in transit,True
+2026-04,ledger,2026-04-30,ACH vendor payment,Ironwood Camp Equipment Co.,008-2603-0315,-38354.09,Payment in transit,True
+2026-04,bank,2026-04-03,ACCOUNT ANALYSIS FEE,,BOA000387,-425.38,Bank fee not yet recorded,True
+2026-05,ledger,2026-05-13,Check #10519,Lakeside Paddle Works,007-2604-0433,-5859.94,Outstanding check,True
+2026-05,ledger,2026-05-13,Check #10520,Saltwater Creative Studio,002-2604-0499,-14417.87,Outstanding check,True
+2026-05,ledger,2026-05-18,Check #10521,Pacific Hull Coatings Inc.,004-2604-0410,-23543.24,Outstanding check,True
+2026-05,ledger,2026-05-18,Check #10522,Lakeside Paddle Works,007-2604-0434,-13329.88,Outstanding check,True
+2026-05,ledger,2026-05-20,Check #10525,Mercer & Hale CPAs LLP,001-2604-0501,-15142.55,Outstanding check,True
+2026-05,ledger,2026-05-22,Check #10526,Dunmore Legal PLLC,002-2604-0502,-6489.66,Outstanding check,True
+2026-05,ledger,2026-05-25,Check #10527,Pacific Hull Coatings Inc.,004-2604-0412,-40755.25,Outstanding check,True
+2026-05,ledger,2026-05-25,Check #10528,Lakeside Paddle Works,007-2604-0436,-13504.67,Outstanding check,True
+2026-05,ledger,2026-05-27,Check #10529,Pacific Hull Coatings Inc.,004-2604-0413,-37515.71,Outstanding check,True
+2026-05,ledger,2026-05-27,Check #10530,Lakeside Paddle Works,007-2604-0437,-8685.35,Outstanding check,True
+2026-05,ledger,2026-05-29,Amazon disbursement (net of fees),Amazon Marketplace,AMZ-0529,121422.99,Deposit in transit,True
+2026-05,bank,2026-05-04,ACCOUNT ANALYSIS FEE,,BOA000541,-461.27,Bank fee not yet recorded,True
+2026-06,ledger,2026-06-17,Check #10541,Lakeside Paddle Works,007-2605-0561,-25916.65,Outstanding check,True
+2026-06,ledger,2026-06-19,Check #10543,Pacific Hull Coatings Inc.,004-2605-0538,-50782.02,Outstanding check,True
+2026-06,ledger,2026-06-22,Check #10545,Lakeside Paddle Works,007-2605-0563,-22546.03,Outstanding check,True
+2026-06,ledger,2026-06-22,Check #10546,Dunmore Legal PLLC,002-2605-0629,-5863.27,Outstanding check,True
+2026-06,ledger,2026-06-24,Check #10547,Pacific Hull Coatings Inc.,004-2605-0539,-27945.24,Outstanding check,True
+2026-06,ledger,2026-06-24,Check #10548,Lakeside Paddle Works,007-2605-0564,-58575.04,Outstanding check,True
+2026-06,ledger,2026-06-25,Check #10549,Pacific Hull Coatings Inc.,004-2605-0540,-27678.58,Outstanding check,True
+2026-06,bank,2026-06-03,ACCOUNT ANALYSIS FEE,,BOA000707,-420.15,Bank fee not yet recorded,True
+2026-07,ledger,2026-07-17,Check #10560,Pacific Hull Coatings Inc.,004-2606-0664,-65897.51,Outstanding check,True
+2026-07,ledger,2026-07-22,Check #10563,Pacific Hull Coatings Inc.,004-2606-0666,-50437.3,Outstanding check,True
+2026-07,ledger,2026-07-22,Check #10564,Mercer & Hale CPAs LLP,001-2606-0755,-13756.68,Outstanding check,True
+2026-07,ledger,2026-07-23,Check #10566,Lakeside Paddle Works,007-2606-0690,-38933.9,Outstanding check,True
+2026-07,ledger,2026-07-27,Check #10567,Pacific Hull Coatings Inc.,004-2606-0667,-34290.96,Outstanding check,True
+2026-07,ledger,2026-07-27,Check #10568,Lakeside Paddle Works,007-2606-0691,-19889.19,Outstanding check,True
+2026-07,ledger,2026-07-31,Customer receipt,Blue Heron Marina Store,SI-52445,47124.03,Deposit in transit,True
+2026-07,ledger,2026-07-31,Customer receipt,Tidewater Boat Center,SI-52450,28416.66,Deposit in transit,True
+2026-07,ledger,2026-07-31,Customer receipt,Anchor Bay Marine Supply,SI-52465,26304.92,Deposit in transit,True
+2026-07,ledger,2026-07-31,Customer receipt,Tidewater Boat Center,SI-52466,12862.73,Deposit in transit,True
+2026-07,ledger,2026-07-31,Customer receipt,Ridgeline Sports Co-op,SI-52502,28202.62,Deposit in transit,True
+2026-07,ledger,2026-07-31,Customer receipt,Anchor Bay Marine Supply,SI-52505,32550.45,Deposit in transit,True
+2026-07,ledger,2026-07-31,Customer receipt,Gulf Coast Chandlery,SI-52527,23883.18,Deposit in transit,True
+2026-07,ledger,2026-07-31,ACH vendor payment,Bayline Rope & Rigging LLC,002-2607-0771,-23777.8,Payment in transit,True
+2026-07,ledger,2026-07-31,ACH vendor payment,Northfork Outdoor Gear Co.,003-2606-0656,-43595.57,Payment in transit,True
+2026-07,ledger,2026-07-31,Check #10569,Pacific Hull Coatings Inc.,004-2607-0787,-20467.08,Outstanding check,True
+2026-07,ledger,2026-07-31,ACH vendor payment,Summit Trail Apparel LLC,005-2607-0795,-18453.3,Payment in transit,True
+2026-07,bank,2026-07-03,ACCOUNT ANALYSIS FEE,,BOA000859,-464.1,Bank fee not yet recorded,True
+2026-08,ledger,2026-08-17,Check #10579,Lakeside Paddle Works,007-2607-0815,-10173.72,Outstanding check,True
+2026-08,ledger,2026-08-19,Check #10581,Lakeside Paddle Works,007-2607-0816,-10885.04,Outstanding check,True
+2026-08,ledger,2026-08-21,Check #10583,Dunmore Legal PLLC,002-2607-0884,-6358.67,Outstanding check,True
+2026-08,ledger,2026-08-24,Check #10585,Lakeside Paddle Works,007-2607-0817,-9345.88,Outstanding check,True
+2026-08,ledger,2026-08-26,Check #10586,Pacific Hull Coatings Inc.,004-2607-0794,-28729.8,Outstanding check,True
+2026-08,ledger,2026-08-26,Check #10587,Lakeside Paddle Works,007-2607-0818,-18230.81,Outstanding check,True
+2026-08,ledger,2026-08-31,Amazon disbursement (net of fees),Amazon Marketplace,AMZ-0831,100150.0,Deposit in transit,True
+2026-08,ledger,2026-08-31,Customer receipt,Northshore Outfitters,SI-52531,37366.69,Deposit in transit,True
+2026-08,ledger,2026-08-31,Customer receipt,Gulf Coast Chandlery,SI-52543,50260.42,Deposit in transit,True
+2026-08,ledger,2026-08-31,Customer receipt,Lakes Region Outdoor,SI-52552,38904.64,Deposit in transit,True
+2026-08,ledger,2026-08-31,Customer receipt,Northshore Outfitters,SI-52581,35897.73,Deposit in transit,True
+2026-08,ledger,2026-08-31,Customer receipt,Blue Heron Marina Store,SI-52599,15334.25,Deposit in transit,True
+2026-08,ledger,2026-08-31,Customer receipt,Blue Heron Marina Store,SI-52607,10817.19,Deposit in transit,True
+2026-08,ledger,2026-08-31,Customer receipt,Lakes Region Outdoor,SI-52610,22003.71,Deposit in transit,True
+2026-08,ledger,2026-08-31,ACH vendor payment,Northfork Outdoor Gear Co.,003-2607-0783,-35878.52,Payment in transit,True
+2026-08,ledger,2026-08-31,ACH vendor payment,Ironwood Camp Equipment Co.,008-2607-0823,-11026.3,Payment in transit,True
+2026-08,bank,2026-08-03,ACCOUNT ANALYSIS FEE,,BOA001017,-436.82,Bank fee not yet recorded,True
+2026-09,ledger,2026-09-21,Check #10600,Lakeside Paddle Works,007-2608-0944,-20704.47,Outstanding check,True
+2026-09,ledger,2026-09-23,Check #10602,Pacific Hull Coatings Inc.,004-2608-0921,-46443.56,Outstanding check,True
+2026-09,ledger,2026-09-23,Check #10604,Dunmore Legal PLLC,002-2608-1012,-6270.2,Outstanding check,True
+2026-09,ledger,2026-09-24,Check #10605,Pacific Hull Coatings Inc.,004-2608-0922,-21925.91,Outstanding check,True
+2026-09,ledger,2026-09-28,Check #10606,Lakeside Paddle Works,007-2608-0946,-10303.67,Outstanding check,True
+2026-09,bank,2026-09-03,ACCOUNT ANALYSIS FEE,,BOA001186,-437.66,Bank fee not yet recorded,True
+2026-10,ledger,2026-10-14,Check #10614,Lakeside Paddle Works,007-2609-1070,-19006.25,Outstanding check,True
+2026-10,ledger,2026-10-16,Check #10617,Lakeside Paddle Works,007-2609-1071,-23622.88,Outstanding check,True
+2026-10,ledger,2026-10-19,Check #10618,Pacific Hull Coatings Inc.,004-2609-1048,-14007.78,Outstanding check,True
+2026-10,ledger,2026-10-22,Check #10622,Dunmore Legal PLLC,002-2609-1140,-44943.28,Outstanding check,True
+2026-10,ledger,2026-10-23,Check #10623,Pacific Hull Coatings Inc.,004-2609-1049,-21505.63,Outstanding check,True
+2026-10,ledger,2026-10-26,Check #10624,Lakeside Paddle Works,007-2609-1074,-16746.32,Outstanding check,True
+2026-10,ledger,2026-10-28,Check #10625,Pacific Hull Coatings Inc.,004-2609-1050,-30138.98,Outstanding check,True
+2026-10,ledger,2026-10-30,Customer receipt,Lakes Region Outdoor,SI-52708,57817.68,Deposit in transit,True
+2026-10,ledger,2026-10-30,Customer receipt,Tidewater Boat Center,SI-52782,75177.18,Deposit in transit,True
+2026-10,bank,2026-10-05,ACCOUNT ANALYSIS FEE,,BOA001347,-385.78,Bank fee not yet recorded,True
+2026-11,ledger,2026-11-16,Check #10636,Pacific Hull Coatings Inc.,004-2610-1175,-38318.2,Outstanding check,True
+2026-11,ledger,2026-11-18,Check #10638,Lakeside Paddle Works,007-2610-1200,-29610.09,Outstanding check,True
+2026-11,ledger,2026-11-23,Check #10642,Lakeside Paddle Works,007-2610-1201,-15057.84,Outstanding check,True
+2026-11,ledger,2026-11-25,Check #10645,Lakeside Paddle Works,007-2610-1202,-19169.27,Outstanding check,True
+2026-11,ledger,2026-11-30,Amazon disbursement (net of fees),Amazon Marketplace,AMZ-1130,105273.86,Deposit in transit,True
+2026-11,ledger,2026-11-30,Customer receipt,harborline.com web orders,SI-52956,65670.26,Deposit in transit,True
+2026-11,bank,2026-11-03,ACCOUNT ANALYSIS FEE,,BOA001498,-420.79,Bank fee not yet recorded,True
+2026-12,ledger,2026-12-17,Check #10656,Lakeside Paddle Works,007-2611-1327,-17645.98,Outstanding check,False
+2026-12,ledger,2026-12-21,Check #10657,Pacific Hull Coatings Inc.,004-2611-1304,-14388.8,Outstanding check,False
+2026-12,ledger,2026-12-23,Check #10661,Dunmore Legal PLLC,002-2611-1396,-6689.15,Outstanding check,False
+2026-12,ledger,2026-12-28,Check #10663,Pacific Hull Coatings Inc.,004-2611-1306,-15101.46,Outstanding check,False
+2026-12,ledger,2026-12-28,Check #10664,Lakeside Paddle Works,007-2611-1330,-40561.23,Outstanding check,False
+2026-12,ledger,2026-12-31,Customer receipt,Northshore Outfitters,SI-52939,8977.16,Deposit in transit,False
+2026-12,ledger,2026-12-31,Check #10665,Pacific Hull Coatings Inc.,004-2612-1427,-40374.13,Outstanding check,False
+2026-12,ledger,2026-12-31,ACH vendor payment,Ironwood Camp Equipment Co.,008-2611-1335,-12319.9,Payment in transit,False
+2026-12,ledger,2026-12-31,ACH vendor payment,Riverbend Coolers LLC,012-2612-1491,-11791.56,Payment in transit,False
+2026-12,bank,2026-12-03,ACCOUNT ANALYSIS FEE,,BOA001656,-454.63,Bank fee not yet recorded,False

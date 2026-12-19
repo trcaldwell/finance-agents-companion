@@ -1,0 +1,175 @@
+{
+ "backtest_naive_overdue,payday_timing": {
+  "receipts_mape": 16.666237264398966,
+  "payments_mape": 23.756761484505045,
+  "receipts_bias": 0.28012027819487634,
+  "payments_bias": -4.145870248519704,
+  "week13_ending_fc": 5656327.68,
+  "week13_ending_act": 5226962.47,
+  "week13_error": 429365.20999999996,
+  "week13_error_pct": 8.214430703574575,
+  "max_abs_ending_error": 550723.9199999999
+ },
+ "backtest_payday_timing": {
+  "receipts_mape": 9.576109475801545,
+  "payments_mape": 23.756761484505045,
+  "receipts_bias": 0.28012027819487634,
+  "payments_bias": -4.145870248519704,
+  "week13_ending_fc": 5656327.68,
+  "week13_ending_act": 5226962.47,
+  "week13_error": 429365.20999999996,
+  "week13_error_pct": 8.214430703574575,
+  "max_abs_ending_error": 550723.9199999999
+ },
+ "backtest_base": {
+  "receipts_mape": 9.576109475801545,
+  "payments_mape": 11.678043839070572,
+  "receipts_bias": 0.28012027819487634,
+  "payments_bias": -4.145870248519704,
+  "week13_ending_fc": 5656327.68,
+  "week13_ending_act": 5226962.47,
+  "week13_error": 429365.20999999996,
+  "week13_error_pct": 8.214430703574575,
+  "max_abs_ending_error": 429365.20999999996
+ },
+ "backtest_double_count": {
+  "receipts_mape": 9.576109475801545,
+  "payments_mape": 29.03253516861123,
+  "receipts_bias": 0.28012027819487634,
+  "payments_bias": 13.974146819756998,
+  "week13_ending_fc": 3894684.61,
+  "week13_ending_act": 5226962.47,
+  "week13_error": -1332277.8599999999,
+  "week13_error_pct": -25.48856755039988,
+  "max_abs_ending_error": 1867554.9299999997
+ },
+ "backtest_holdout_2026-06-30": {
+  "receipts_mape": 18.595527642937252,
+  "payments_mape": 12.820752872395069,
+  "receipts_bias": -2.0435269266928007,
+  "payments_bias": 9.30350104883462,
+  "week13_ending_fc": 4008568.31,
+  "week13_ending_act": 5378505.94,
+  "week13_error": -1369937.6300000004,
+  "week13_error_pct": -25.470598067239475,
+  "max_abs_ending_error": 1369937.6300000004
+ },
+ "holdout_inventory_ratio": 0.619,
+ "backtest_base_dollars": {
+  "receipts_mean_abs": 68897.87000000001,
+  "receipts_max_abs": 157149.58000000007,
+  "payments_mean_abs": 75324.18,
+  "payments_max_abs": 185526.40000000002,
+  "receipts_min_actual": 557243.23,
+  "payments_min_actual_abs": 435368.3
+ },
+ "scenario_base": {
+  "receipts": 9415220.69,
+  "payments": -9319017.9,
+  "week13": 5656327.68,
+  "minimum": 5470639.87
+ },
+ "scenario_downside": {
+  "receipts": 8519163.3,
+  "payments": -8844909.979999999,
+  "week13": 5234378.21,
+  "minimum": 5234378.21
+ },
+ "scenario_downside_inconsistent": {
+  "receipts": 8002937.780000001,
+  "payments": -9319017.9,
+  "week13": 4244044.77,
+  "minimum": 4244044.77
+ },
+ "forward": {
+  "opening": 5291585.32,
+  "week13": 4057985.22,
+  "minimum": 4057985.22,
+  "min_week": 13,
+  "month_ends": {
+   "2027-01-31": 4785063.8100000005,
+   "2027-02-28": 4344124.19,
+   "2027-03-31": 4110854.87
+  },
+  "week3_payments": -745574.16
+ },
+ "forward_downside": {
+  "week13": 3736586.87,
+  "minimum": 3736586.87,
+  "month_ends": {
+   "2027-01-31": 4706268.63,
+   "2027-02-28": 4194314.470000001,
+   "2027-03-31": 3795435.79
+  }
+ },
+ "forward_late_dealers": {
+  "week13": 3403757.86,
+  "minimum": 3403757.86,
+  "min_week": 13,
+  "month_ends": {
+   "2027-01-31": 4048750.02,
+   "2027-02-28": 3837356.6000000006,
+   "2027-03-31": 3456627.5100000002
+  },
+  "receipts": 7933412.77,
+  "receipts_base": 8587640.13,
+  "lowest_week_gap": -1163220.0299999998,
+  "dealer_receipts_past_horizon": -654227.3600000013
+ },
+ "forward_month_end_weekdays": {
+  "2027-01-31": "Sunday",
+  "2027-02-28": "Sunday",
+  "2027-03-31": "Wednesday"
+ },
+ "contract_correct": {
+  "week13": 4057985.22,
+  "week3": 5056823.74,
+  "week5": 4903321.39,
+  "week7": 4745183.23
+ },
+ "misread_northbeam_monthly": {
+  "week13": 4179485.22,
+  "week3": 5218823.74,
+  "week5": 5051821.39,
+  "week7": 4893683.23
+ },
+ "misread_northbeam_kept_monthly_fee": {
+  "week13": 4027985.22,
+  "week3": 5056823.74,
+  "week5": 4888321.39,
+  "week7": 4730183.23
+ },
+ "misread_rebate_missed": {
+  "week13": 4120240.47,
+  "week3": 5056823.74,
+  "week5": 4965576.64,
+  "week7": 4807438.48
+ },
+ "misread_escalation_early": {
+  "week13": 4051820.22,
+  "week3": 5054768.74,
+  "week5": 4899211.39,
+  "week7": 4741073.23
+ },
+ "no_contract_reading": {
+  "week13": 4270660.47,
+  "week3": 5218823.74,
+  "week5": 5112576.64,
+  "week7": 4972858.48
+ },
+ "forward_without_rec_items": {
+  "week13": 4073119.52,
+  "outstanding_checks_derived": -134760.75,
+  "rec_items_total": -149895.05
+ },
+ "tieout": {
+  "ar_aging": 3372591.32,
+  "ar_uk": 192861.91,
+  "ar_us": 3179729.4099999997,
+  "engine_ar_net": 3124378.3399999994,
+  "amazon_fee": null,
+  "ap_aging": 2344511.2499999995,
+  "ap_gbp_vendor": 114259.66,
+  "engine_ap": 2230251.59
+ }
+}

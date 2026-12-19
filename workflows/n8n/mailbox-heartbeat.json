@@ -1,0 +1,232 @@
+{
+  "name": "Harborline - Mailbox heartbeat (Chapter 9)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 7 * * 1-5"
+            }
+          ]
+        }
+      },
+      "id": "2c10b7a8-4221-5b58-aced-f70111c1b1cb",
+      "name": "Weekdays 07:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "ap-automation@harborline.example",
+        "toEmail": "ap@harborline.example",
+        "subject": "=HARBORLINE CANARY {{ $now.toFormat('yyyy-MM-dd') }}",
+        "emailFormat": "text",
+        "text": "Heartbeat test. No action needed.",
+        "options": {}
+      },
+      "id": "a005e114-3ec9-55d9-b6ef-152ad2f14780",
+      "name": "Send canary",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        220,
+        100
+      ],
+      "credentials": {
+        "smtp": {
+          "id": "SMTP_CRED",
+          "name": "Harborline SMTP (send only)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 8 * * 1-5"
+            }
+          ]
+        }
+      },
+      "id": "103b3ab7-dc96-5c26-b884-9a1c0189b3e5",
+      "name": "Weekdays 08:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        360
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "SHEET_ID"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Mailbox log"
+        },
+        "options": {}
+      },
+      "id": "2f6e44d2-7fa3-596e-bc92-1baeca67b5ee",
+      "name": "Read mailbox log",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        220,
+        360
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "GSHEETS_CRED",
+          "name": "Harborline AP sheets (no other access)"
+        }
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const today = 'HARBORLINE CANARY ' + $now.toFormat('yyyy-MM-dd');\nconst seen = $input.all().some(i => (i.json.subject || '') === today);\nreturn [{ json: { seen, today } }];"
+      },
+      "id": "e342af76-ce30-5820-9447-217dd6543ef0",
+      "name": "Canary seen today?",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        360
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "0d5c7f1d-a677-52e9-b372-e9a45e606a16",
+              "leftValue": "={{ $json.seen }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "22c9dee8-a787-57b0-9dd8-86ac001f031d",
+      "name": "Missing?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        660,
+        360
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "ap-automation@harborline.example",
+        "toEmail": "priya.nair@harborline.example, tom.okafor@harborline.example",
+        "subject": "HEARTBEAT FAILED: supplier mailbox not processed",
+        "emailFormat": "text",
+        "text": "={{ $json.today }} was sent at 07:00 and has not been processed by 08:00. The connector may report no error. Check the AP inbox credentials in n8n and reprocess unread emails.",
+        "options": {}
+      },
+      "id": "47a75cd3-e661-5270-9d8b-dd76aa785e1e",
+      "name": "Alert: mailbox silent",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        880,
+        300
+      ],
+      "credentials": {
+        "smtp": {
+          "id": "SMTP_CRED",
+          "name": "Harborline SMTP (send only)"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Weekdays 07:00": {
+      "main": [
+        [
+          {
+            "node": "Send canary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Weekdays 08:00": {
+      "main": [
+        [
+          {
+            "node": "Read mailbox log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read mailbox log": {
+      "main": [
+        [
+          {
+            "node": "Canary seen today?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Canary seen today?": {
+      "main": [
+        [
+          {
+            "node": "Missing?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Missing?": {
+      "main": [
+        [
+          {
+            "node": "Alert: mailbox silent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

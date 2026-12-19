@@ -1,0 +1,10 @@
+0 baseline: draft as produced: expected PASS, got PASS -> OK
+1 prose: freight $47,000 -> $74,000: expected FAIL, got FAIL -> OK
+    - narrative: '$74,000' does not trace to the calculation file or a cited source
+2 driver: surcharge $1,850 -> $1,580: expected FAIL, got FAIL -> OK
+    - driver 5100: '$1,580' does not trace to the calculation file or a cited source
+3 driver and cited list both say $1,580: expected FAIL, got FAIL -> OK
+    - cited figure 1580.0 not found in contracts/C4_seaboard_logistics_services.pdf
+    - driver 5100: '$1,580' does not trace to the calculation file or a cited source
+4 reviewer edit: marine 'about $141,000' -> 'about $140,000': expected FAIL, got FAIL -> OK
+    - narrative: '$140,000' does not trace to the calculation file or a cited source
