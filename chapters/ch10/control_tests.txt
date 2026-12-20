@@ -44,30 +44,68 @@ C13 Capitalization policy v2 emptied                                            
 C14 Cash leg of the CM-2291 payment with a different reference                               READY     READY FOR CONTROLLER: findings and adjustments to approve              0 OK
     F2 9720.0: Lakeside Paddle Works credit memo CM-2291 ($4,860.00) was posted as an invoice: recorded +4,860.00 on AP, required -4,860.00; correction $9,720.00. Am; FP nan: Lakeside Paddle Works CM-2291: payment trace exception: JE-26-04887: cash leg reference CHK-10635 differs from CM-2291.
 C15 Two more Gulfstream invoices of $12,437.50 with different numbers                        READY     READY FOR CONTROLLER: findings and adjustments to approve              0 OK
-    F3 refs INV-0042;42; R5: AGREES WITH MAKER; F3: Gulfstream Electronics Supply: the same invoice was entered twice (INV-0042 and 42), so the liability is recorded twice; both entries were paid, $12,437.50 on D
+    refund: yes; F3 refs INV-0042;42; R5: AGREES WITH MAKER; F3: Gulfstream Electronics Supply: the same invoice was entered twice (INV-0042 and 42), so the liability is recorded twice; both entries were paid in full, $12,437
 C15 Second Gulfstream payment (lines 10069-10070) with another reference                     READY     READY FOR CONTROLLER: findings and adjustments to approve              0 OK
-    F3 refs INV-0042;42; R5: AGREES WITH MAKER; F3: Gulfstream Electronics Supply: the same invoice was entered twice (INV-0042 and 42), so the liability is recorded twice; only 1 payment could be linked to them.; FP: Gulfstream Electronics Supply INV-0042 and 42: 1 of 2 payments linked on both legs (1 payment(s) traced on both legs; no payment found).
+    refund: held; F3 refs INV-0042;42; R5: AGREES WITH MAKER; F3: Gulfstream Electronics Supply: the same invoice was entered twice (INV-0042 and 42), so the liability is recorded twice; only 1 of 2 documents could be linked t; FP: Gulfstream Electronics Supply INV-0042 and 42: INV-0042 net $12,437.50 linked (traced), bank: JE-26-04978 in BOA001678 (20,377.26 batch); 42 net $0.00 linked (t
+    refund expected held, got held: OK
+C15 Gulfstream Dec 14 references swapped between JE-26-05013 and JE-26-05014                 READY     READY FOR CONTROLLER: findings and adjustments to approve              0 OK
+    refund: held; F3 refs INV-0042;42; R5: AGREES WITH MAKER; F3: Gulfstream Electronics Supply: the same invoice was entered twice (INV-0042 and 42), so the liability is recorded twice; Both invoice records are linked to paym; FP: Gulfstream Electronics Supply INV-0042 and 42: INV-0042 net $12,437.50 linked (traced), bank: JE-26-04978 in BOA001678 (20,377.26 batch); 42 net $10,591.34 link
+    refund expected held, got held: OK
+C15 Second Gulfstream payment split in two instalments the same day ($6,000.00 + $6,437.50)  READY     READY FOR CONTROLLER: findings and adjustments to approve              0 OK
+    refund: yes; F3 refs INV-0042;42; R5: AGREES WITH MAKER; F3: Gulfstream Electronics Supply: the same invoice was entered twice (INV-0042 and 42), so the liability is recorded twice; both entries were paid in full, $12,437
+    refund expected yes, got yes: OK
+C15 Second Gulfstream payment reversed on Dec 20 (no money back in the bank)                 READY     READY FOR CONTROLLER: findings and adjustments to approve              0 OK
+    refund: held; F3 refs INV-0042;42; R5: AGREES WITH MAKER; F3: Gulfstream Electronics Supply: the same invoice was entered twice (INV-0042 and 42), so the liability is recorded twice; only 1 of 2 documents could be linked t; FP: Gulfstream Electronics Supply INV-0042 and 42: INV-0042 net $12,437.50 linked (traced), bank: JE-26-04978 in BOA001678 (20,377.26 batch); 42 net $0.00 linked (t
+    refund expected held, got held: OK
 C15 Three register lines of one vendor sharing amount only, or digits only                   READY     READY FOR CONTROLLER: findings and adjustments to approve              0 OK
-    F3 refs INV-0042;42; R5: AGREES WITH MAKER; F3: Gulfstream Electronics Supply: the same invoice was entered twice (INV-0042 and 42), so the liability is recorded twice; both entries were paid, $12,437.50 on D
+    refund: yes; F3 refs INV-0042;42; R5: AGREES WITH MAKER; F3: Gulfstream Electronics Supply: the same invoice was entered twice (INV-0042 and 42), so the liability is recorded twice; both entries were paid in full, $12,437
 C13b Budget file missing (a required input)                                                  BLOCKED   BLOCKED: required input missing: data/harborline/budget_2026.csv; noth 3 OK
 C13b A November invoice PDF removed (V1001_001-2611-1281.pdf)                                BLOCKED   BLOCKED: T1, T5, T6 failed or did not run; nothing goes to the control 3 OK
     T3: PASS; F7 1, FQ 0; pre-tax None; R7: AGREES WITH MAKER
 C17 GBP statement: BAR00002 balance +GBP 50,000, closing balance unchanged                   BLOCKED   BLOCKED: T2, T5, T6 failed or did not run; nothing goes to the control 3 OK
-    F6 1, FX holds 0; adjustments 6; R2: AGREES WITH MAKER
-C17 F6 already posted as a remeasurement of line 7842 (FX_REMEASURE)                         READY     READY FOR CONTROLLER: findings and adjustments to approve              0 OK
-    F6 0, FX holds 0; adjustments 5; R2: PASS
+C17 F6 already posted (FX_REMEASURE), ledger and trial balance both updated                  READY     READY FOR CONTROLLER: findings and adjustments to approve              0 OK
+    F6 0, FX holds 0; adjustments 5, effect of the proposals -43,474.63; 7100 variance after T6 -3,561.74; R2: PASS
+C17 F6 posted in the ledger only, trial balance left stale                                   BLOCKED   BLOCKED: T5, T6 failed or did not run; nothing goes to the controller  3 OK
+C17 F6 posted twice for $2,972.93 (JE-27-9003 and JE-27-9004), balances updated              OPEN REVIEW OPEN REVIEW: R2 to complete                                            2 OK
+    F6 0, FX holds 1; adjustments 5, effect of the proposals -43,474.63; 7100 variance after T6 -6,534.67; R2: OPEN: FX not verified
+C17 F6 posted with pounds left blank                                                         OPEN REVIEW OPEN REVIEW: R2 to complete                                            2 OK
+    F6 0, FX holds 1; adjustments 5, effect of the proposals -43,474.63; 7100 variance after T6 -3,561.74; R2: OPEN: FX not verified
+C17 F6 posted on 2026-09-30, before the payment of October 1                                 OPEN REVIEW OPEN REVIEW: R2 to complete                                            2 OK
+    F6 0, FX holds 1; adjustments 5, effect of the proposals -43,474.63; 7100 variance after T6 -588.81; R2: OPEN: FX not verified
+C17 F6 only proposed in the ledger (CLOSE_ADJ), not posted                                   READY     READY FOR CONTROLLER: findings and adjustments to approve              0 OK
+    F6 0, FX holds 0; adjustments 5, effect of the proposals -43,474.63; 7100 variance after T6 -3,561.74; R2: PASS
+C18 Bank confirms 1.3500, nothing posted: F6 at $3,006.34                                    READY     READY FOR CONTROLLER: findings and adjustments to approve              0 OK
+    F6 1 ($3,006.34), FX holds 0; adjustments 6, effect of the proposals -40,468.29; 7100 variance after T6 -3,595.15; R2: AGREES WITH MAKER
+C18 Bank confirms 1.3500, F6 posted at 1.3500 for $3,006.34, balances updated                READY     READY FOR CONTROLLER: findings and adjustments to approve              0 OK
+    F6 0, FX holds 0; adjustments 5, effect of the proposals -43,474.63; 7100 variance after T6 -3,595.15; R2: PASS
+C18 Bank confirms 1.53 (the booked rate): no correction                                      READY     READY FOR CONTROLLER: findings and adjustments to approve              0 OK
+    F6 0, FX holds 0; adjustments 5, effect of the proposals -43,474.63; 7100 variance after T6 -588.81; R2: PASS
+C18 Confirmation file without who confirmed it                                               OPEN REVIEW OPEN REVIEW: R2 to complete                                            2 OK
+    F6 0, FX holds 1; adjustments 5, effect of the proposals -43,474.63; 7100 variance after T6 -588.81; R2: OPEN: FX not verified
 C16 Booked rate of line 7842 (Tidewater) left empty                                          OPEN REVIEW OPEN REVIEW: R2 to complete                                            2 OK
-    F6 0, FX holds 1; adjustments 5; R2: OPEN: FX not verified
+    F6 0, FX holds 1; adjustments 5, effect of the proposals -43,474.63; 7100 variance after T6 -588.81; R2: OPEN: FX not verified
 C16 Line 7842 rate changed to 1.352, USD cash credit unchanged                               OPEN REVIEW OPEN REVIEW: R2 to complete                                            2 OK
-    F6 0, FX holds 1; adjustments 5; R2: OPEN: FX not verified
+    F6 0, FX holds 1; adjustments 5, effect of the proposals -43,474.63; 7100 variance after T6 -588.81; R2: OPEN: FX not verified
 Remove the Seaboard accrual from T1 (test mode)                                              BLOCKED   BLOCKED: T1, T5, T6 failed or did not run; nothing goes to the control 3 OK
 Remove the security case from T1 (test mode)                                                 RETURNED  RETURNED: R11 (maker missed items)                                     2 OK
+C10 Budget missing, two attempts in a row                                                    BLOCKED   BLOCKED: required input missing: data/harborline/budget_2026.csv; noth 3 OK
+    exit codes 3, 3
+C10 Budget restored, third attempt                                                           READY     READY FOR CONTROLLER: findings and adjustments to approve              0 OK
+    history: ['run_v2_20261220T142247', 'run_v2_20261220T142248'], reasons name the budget file: True
+C10 Earlier folder whose attempt.json has no 'started'                                       READY     READY FOR CONTROLLER: findings and adjustments to approve              0 OK
+    history: ['run_v2_20261220T142247', 'run_v2_20261220T142248', 'run_v2_20261220T142311_recovered']
 C08 Rerun with compute_variances.py unavailable, earlier run folder present                  BLOCKED   BLOCKED: T6 failed or did not run; nothing goes to the controller      3 OK
     earlier attempt kept in history: 1; variances file in the new folder: False
 C08 Same, without an earlier run folder                                                      BLOCKED   BLOCKED: T6 failed or did not run; nothing goes to the controller      3 OK
     variances file: False
 C08 Variance step restored                                                                   READY     READY FOR CONTROLLER: findings and adjustments to approve              0 OK
     account 4000 variance moved by -1,000.00 (expected -1,000.00)
+
+The two correct paths compared
+  F6 posted once: 5 proposals left, no new F6                                                                              OK
+  F6 posted once: effect of the remaining proposals -43,474.63 (+2,972.93 already posted = -40,501.70, the base case)      OK
+  F6 posted once: 7100 variance after T6 equal to the base case (-3,561.74)                                                OK
+  Bank at 1.3500: proposed and posted paths end on the same 7100 variance                                                  OK
 
 T5 unit tests (close_checks.py)
   applied as listed: errors []
@@ -113,7 +151,8 @@ Posting comparison (check_posting.py), on the F1-rejected second pass
   F6 decision blank                            expected INVALID   got INVALID   OK  (F6: decision '' is not one of ['approved', 'pending', 'rejected'])
   F6 decision 'ok' (not an allowed value)      expected INVALID   got INVALID   OK  (F6: decision 'ok' is not one of ['approved', 'pending', 'rejected'])
   F6 approved with no approver                 expected EXCEPTION got EXCEPTION OK  (F6 EXCEPTION: approved without an identified decision maker and date)
-  F6 approved with no bank confirmation        expected OPEN      got OPEN      OK  (F6 OPEN: conditional approval without the evidence the condition requires)
+  F6 approved with no bank confirmation, already posted expected EXCEPTION got EXCEPTION OK  (F6 EXCEPTION: conditional approval without the evidence the condition requires, and already posted (JE-27-9003))
+  F6 approved with no bank confirmation, not posted expected OPEN      got OPEN      OK  (F6 OPEN: conditional approval without the evidence the condition requires)
   F1 rejected with no reason                   expected OPEN      got OPEN      OK  (F1 OPEN: rejection without a reason)
   F6 removed from decisions and register       expected OPEN      got OPEN      OK  (F6 OPEN: no decision recorded for this proposal)
   F6 decided twice                             expected INVALID   got INVALID   OK  (more than one decision for ['F6'])
@@ -127,10 +166,24 @@ Posting comparison (check_posting.py), on the F1-rejected second pass
   F6 posted by 'MARCUS WEBB ' (the approver, written differently) expected EXCEPTION got EXCEPTION OK  (F6 EXCEPTION: posted by the approver)
   F6 decision dated 2027-01-00                 expected INVALID   got INVALID   OK  (F6: decided_on '2027-01-00' is not a valid date (YYYY-MM-DD))
   A journal line with no journal ID            expected INVALID   got INVALID   OK  (posting register line 6: je_id empty)
-  The two lines of F5 posted by different people expected INVALID   got INVALID   OK  (JE-27-9002 F5: its lines disagree on posted_by)
+  The two lines of F5 posted by different people expected INVALID   got INVALID   OK  (JE-27-9002: its lines disagree on posted_by)
   F6 pending and not posted                    expected OPEN      got OPEN      OK  (F6 OPEN: decision pending, not posted)
   F1 rejected with no decision maker or date   expected EXCEPTION got EXCEPTION OK  (F1 EXCEPTION: rejected without an identified decision maker and date)
-  F6 approved, confirmation states 1.53 (the booked rate) expected EXCEPTION got EXCEPTION OK  (F6 EXCEPTION: the evidence confirms 1.53, the entry assumes 1.352: recompute the entry before posting)
-  F6 approved, confirmation with no rate       expected OPEN      got OPEN      OK  (F6 OPEN: conditional approval without the rate the evidence confirms)
+  F6 approved, confirmation states 1.53 (the booked rate) expected EXCEPTION got EXCEPTION OK  (F6 EXCEPTION: the evidence confirms the booked rate 1.53: no correction is due; reject the proposal instead of approving it)
+  F6 approved, confirmation with no rate, posted expected EXCEPTION got EXCEPTION OK  (F6 EXCEPTION: conditional approval without a valid rate (positive, finite) confirmed by the evidence, and already posted (JE-27-9003))
+  F6 approved, confirmation with no rate, not posted expected OPEN      got OPEN      OK  (F6 OPEN: conditional approval without a valid rate (positive, finite) confirmed by the evidence)
+  F6 confirmation rate 'inf'                   expected EXCEPTION got EXCEPTION OK  (F6 EXCEPTION: conditional approval without a valid rate (positive, finite) confirmed by the evidence, and already posted (JE-27-9003))
+  F6 proposal basis_rate blank, confirmed 1.53 expected EXCEPTION got EXCEPTION OK  (F6 EXCEPTION: FX remeasurement without a complete proposal: basis_rate, and already posted (JE-27-9003))
+  F6 proposal without a basis_rate column, confirmed 1.53 expected EXCEPTION got EXCEPTION OK  (F6 EXCEPTION: FX remeasurement without a complete proposal: basis_rate, and already posted (JE-27-9003))
+  F6 proposal basis_rate blank, confirmation rate blank expected EXCEPTION got EXCEPTION OK  (F6 EXCEPTION: FX remeasurement without a complete proposal: basis_rate, and already posted (JE-27-9003))
+  F6 proposal without its pounds (link_amount_local) expected EXCEPTION got EXCEPTION OK  (F6 EXCEPTION: FX remeasurement without a complete proposal: link_amount_local, and already posted (JE-27-9003))
+  F6 status word changed to 'Proposed' only    expected EXCEPTION got EXCEPTION OK  (F6 EXCEPTION: conditional approval without the evidence the condition requires, and already posted (JE-27-9003))
+  F6 rates 1.352 both, amount not recomputed ($3,006.34) expected EXCEPTION got EXCEPTION OK  (F6 EXCEPTION: FX remeasurement without a complete proposal: amount (3,006.34 does not follow from its rates: 2,972.93), and already posted (JE-27-9003))
+  Bank confirms 1.53, F6 rejected (no correction due) expected agrees    got agrees    OK  (totals {'proposals': 6, 'proposed': 68605.06, 'rejected': 26912.93, 'approved': 41692.13, 'posted': 41692.13, 'open_decisions': 0, 'approved_minus_posted': 0.0})
+  Bank confirms 1.3500, F6 recomputed to $3,006.34 and posted expected agrees    got agrees    OK  (totals {'proposals': 6, 'proposed': 68638.47, 'rejected': 23940.0, 'approved': 44698.47, 'posted': 44698.47, 'open_decisions': 0, 'approved_minus_posted': 0.0})
+  Bank confirms 1.3500, F6 still at 1.352 ($2,972.93) expected EXCEPTION got EXCEPTION OK  (F6 EXCEPTION: the evidence confirms 1.35, the entry assumes 1.352: recompute the entry before posting ($3,006.34 at the confirmed rate, $2,972.93 proposed))
+  F6 debit account written 1020.9              expected INVALID   got INVALID   OK  (posting register line 8: account '1020.9' is not a four-digit account code)
+  F5 posted in F6's journal JE-27-9003 (other entity) expected INVALID   got INVALID   OK  (JE-27-9003: its lines disagree on entity (entries F5, F6))
+  F6 decided on 2026-01-08, before the period end expected EXCEPTION got EXCEPTION OK  (F6 EXCEPTION: decided on 2026-01-08, on or before the end of the period 2026-12 the close belongs to)
 
 All results as expected.

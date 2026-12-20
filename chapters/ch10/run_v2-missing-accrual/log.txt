@@ -1,6 +1,6 @@
 [T1] Extractor: 60 documents, 15 in exception queue
 [T1] handoff check: FAIL: documents dated in the period neither registered nor accrued: ['SBL-26-12-881']. Returned to T1.; all 60 extracted documents on file
-[T2] BoA December: difference 0.00, statement 5,291,585.32, book 5,142,144.90 vs trial balance; Barclays GBP: 0 unmatched lines, 0 matched on amount only, closing difference 0.00, opening ASSUMED from the statement (no independent opening supplied); FX exceptions: 1 rate (0 new in 2026-12, 1 open from earlier), 0 data quality, 0 without benchmark
+[T2] BoA December: difference 0.00, statement 5,291,585.32, book 5,142,144.90 vs trial balance; Barclays GBP: 0 unmatched lines, 0 matched on amount only, closing difference 0.00, opening ASSUMED from the statement (no independent opening supplied); FX exceptions: 1 rate in the history (open: 0 new in 2026-12, 1 from earlier; 0 resolved, 0 proposed), 0 data quality, 0 without benchmark
 [T2] handoff check: PASS; items over 30 days: 0
 [T3] 1 additions to 1500 checked against the policy in force at purchase: 1 EXPENSE
 [T4] 118 December invoices at or above $5,000: 81 PO not verified, 27 PO on document, 8 PO exempt, 1 PO not readable on a scanned document, 1 no PO on document; approvals not tested

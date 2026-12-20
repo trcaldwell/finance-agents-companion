@@ -1,7 +1,7 @@
-id,type,task,debit,credit,amount,support,status,entity,currency,link_line,booked_rate,basis_rate
-F2,F2,T1,2000 Accounts Payable (supplier debit balance),1200 Inventory,9720.0,V1007_CM-2291.pdf; GL CM-2291,Proposed - awaiting controller approval,,,,,
-F1,F1,T1,5100 Freight & Shipping,2100 Accrued Liabilities,23940.0,V2003_SBL-26-12-881.pdf; register_comparison.csv; E09,Rejected by controller,,,,,
-F3,F3,T1,2000 Accounts Payable (supplier debit balance),1200 Inventory,12437.5,Extractor queue; GL INV-0042 and 42,Proposed - awaiting controller approval,,,,,
-F5,F5,T2,6900 Bank Fees,1000 Cash - Operating,454.63,bank BOA001656,Proposed - awaiting controller approval,,,,,
-F6,F6,T2,1020 Cash - GBP Operating,7100 FX Gain/Loss,2972.93,fx_rate_exceptions.csv line 7842; fx_rates_2026.json,Proposed - conditional on bank confirmation; awaiting controller approval,HSC-UK,GBP,7842.0,1.53,1.352
-F7,F7,T3,6450 Office & Small Equipment,1500 Property & Equipment,19080.0,capitalization_policy_v2.md; GL 004-2608-1531,Proposed - awaiting controller approval,,,,,
+id,type,task,debit,credit,amount,support,status,entity,currency,link_line,booked_rate,basis_rate,link_amount_local,link_direction
+F2,F2,T1,2000 Accounts Payable (supplier debit balance),1200 Inventory,9720.0,V1007_CM-2291.pdf; GL CM-2291,Proposed - awaiting controller approval,,,,,,,
+F1,F1,T1,5100 Freight & Shipping,2100 Accrued Liabilities,23940.0,V2003_SBL-26-12-881.pdf; register_comparison.csv; E09,Rejected by controller,,,,,,,
+F3,F3,T1,2000 Accounts Payable (supplier debit balance),1200 Inventory,12437.5,Extractor queue; GL INV-0042 and 42; t1_duplicate_payments.csv,Proposed - awaiting controller approval,,,,,,,
+F5,F5,T2,6900 Bank Fees,1000 Cash - Operating,454.63,bank BOA001656,Proposed - awaiting controller approval,,,,,,,
+F6,F6,T2,1020 Cash - GBP Operating,7100 FX Gain/Loss,2972.93,fx_rate_exceptions.csv line 7842; fx_rates_2026.json,Proposed - conditional on bank confirmation; awaiting controller approval,HSC-UK,GBP,7842.0,1.53,1.352,16701.84,payment
+F7,F7,T3,6450 Office & Small Equipment,1500 Property & Equipment,19080.0,capitalization_policy_v2.md; GL 004-2608-1531,Proposed - awaiting controller approval,,,,,,,

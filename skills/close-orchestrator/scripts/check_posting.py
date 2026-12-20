@@ -2,24 +2,33 @@
 Usage: python check_posting.py <proposals.csv> <decisions.csv> <posting_register.csv> [--period 2026-12] [--out comparison.csv]
 It starts from the frozen list of proposals (the run's adjustments.csv), not from the decisions, so an entry that
 disappears from both the decisions and the posting register is still on the list and still needs an answer.
-proposals.csv:  id, debit, credit, amount, status, entity (blank = HSC-US), basis_rate (for a conditional FX entry)
+proposals.csv:  id, debit, credit, amount, status, entity (blank = HSC-US); an FX remeasurement (recognized by its schema: a GBP
+                currency, a linked ledger line or the GBP cash account 1020, never by the word in its status) also carries
+                link_line, link_amount_local, booked_rate and basis_rate
 decisions.csv:  entry, decision, decided_by, decided_on, reason, evidence, confirmed_rate
                 decision is one of: approved, rejected, pending. Anything else makes the file invalid.
                 approved and rejected both need decided_by and a valid decided_on; rejected needs a reason (spaces alone are
-                no reason); a conditional proposal (F6) needs the evidence and the rate it confirms to be approved: a confirmed
-                rate different from the rate the entry assumes means the entry must be recomputed before posting.
+                no reason); a decision dated on or before the period's last day is an exception (the close that proposed it
+                ran after the period end). An FX remeasurement needs the evidence and the rate it confirms to be approved,
+                and is recomputed: amount = |pounds x booked rate - pounds x confirmed rate|, each rounded to the cent. A
+                proposal whose own amount doesn't follow from its rates, a confirmation different from the rate it assumes,
+                or a confirmation of the booked rate itself (no correction due: the proposal should be rejected) is an
+                exception. Missing proof leaves the entry open; if it is already posted, it is an exception.
                 pending is an open decision: it is listed, counted, and the exit code is not 0 while any remains.
 posting_register.csv: je_id, entry, account, debit, credit, posted_by, posted_on, period, entity
-                every line needs a journal ID, an entry, a person and a valid date; the lines of one journal and entry must
-                agree on person, date, period and entity. The detail key is (je_id, entry): one journal can hold several entries.
+                every line needs a journal ID, an entry, an account code of exactly four digits (1020.9 is refused, not read
+                as 1020), a person and a valid date. A journal ID is one journal header: all its lines, whatever entries it
+                holds, agree on person, date, period and entity. One journal can hold several entries of the same entity;
+                the detail key is (je_id, entry).
 Checks, entry by entry: one decision per proposal; nothing posted unless approved; each approved entry posted exactly
 once, on its two accounts, for its amount, in the accounting period and entity of the proposal, not on a day before
 the decision, by someone other than the approver. People are compared on a normalized name (case and spaces ignored);
-the register records days, not times, so the order is proven to the day only. A posting with no proposal is an exception.
-Then approved and posted totals. The file of decisions is a record of decisions, not their evidence: the bank
+the register records days, not times, so the order is proven to the day only, and the proposals carry no date of
+their own, so a decision is tested against the period end, not against the day the run proposed it. A posting with no proposal is an exception.
+Then approved (complete approvals only: one still missing its evidence or rate is open) and posted totals. The file of decisions is a record of decisions, not their evidence: the bank
 confirmation for F6 is inspected by Marcus; this script checks that it is referenced and what rate it states.
 Exit 0 every line agrees and no decision is open; 2 exceptions or open items; 3 input invalid."""
-import sys
+import math, re, sys
 from collections import defaultdict
 import pandas as pd
 
@@ -35,6 +44,23 @@ def day(x):
 def num(x):
     try: return float(x) if not blank(x) else None
     except (TypeError, ValueError): return None
+def rate(x):   # a usable rate or pounds amount: positive and finite, otherwise None
+    v = num(x); return v if v is not None and math.isfinite(v) and v > 0 else None
+def code(x):   # an account code exactly as written: four digits (an integer-valued number from a numeric column is the same code)
+    if isinstance(x, float): return int(x) if math.isfinite(x) and x.is_integer() and 1000 <= x <= 9999 else None
+    s = str(x).strip(); return int(s) if re.fullmatch(r"\d{4}", s) else None
+def fx_amount(local, booked, other): return abs(round(local * booked, 2) - round(local * other, 2))
+def is_fx(pr):   # by schema, not by the status word
+    return (str(getattr(pr, "currency", "") or "").strip().upper() == "GBP" or not blank(getattr(pr, "link_line", None))
+            or 1020 in (acct(pr.debit), acct(pr.credit)))
+def fx_schema(pr):
+    """The FX proposal's own fields, or what is missing."""
+    f = dict(line=num(getattr(pr, "link_line", None)), local=rate(getattr(pr, "link_amount_local", None)),
+             booked=rate(getattr(pr, "booked_rate", None)), basis=rate(getattr(pr, "basis_rate", None)))
+    miss = [k for k, v in (("link_line", f["line"]), ("link_amount_local", f["local"]), ("booked_rate", f["booked"]), ("basis_rate", f["basis"])) if v is None]
+    if not miss and cents(fx_amount(f["local"], f["booked"], f["basis"])) != cents(pr.amount):
+        miss.append(f"amount ({pr.amount:,.2f} does not follow from its rates: {fx_amount(f['local'], f['booked'], f['basis']):,.2f})")
+    return f, miss
 
 def validate(prop, dec, post):
     errs = []
@@ -48,18 +74,23 @@ def validate(prop, dec, post):
     unknown = sorted(set(d.entry) - set(prop.id))
     if unknown: errs.append(f"decisions for entries that are not proposals: {unknown}")
     for i, r in post.iterrows():   # every posting line identified; the row number is the line of the file
-        miss = [c for c in ("je_id", "entry", "posted_by", "posted_on", "period", "entity") if c not in post or blank(r[c])]
+        miss = [c for c in ("je_id", "entry", "account", "posted_by", "posted_on", "period", "entity") if c not in post or blank(r[c])]
         if miss: errs.append(f"posting register line {i + 2}: {', '.join(miss)} empty")
         elif day(r.posted_on) is None: errs.append(f"posting register line {i + 2}: posted_on '{r.posted_on}' is not a valid date")
+        elif code(r.account) is None: errs.append(f"posting register line {i + 2}: account '{r.account}' is not a four-digit account code")
+    for r in prop.itertuples():
+        for side in ("debit", "credit"):
+            if code(str(getattr(r, side)).split()[0] if not blank(getattr(r, side)) else "") is None: errs.append(f"proposal {r.id}: {side} account '{getattr(r, side)}' has no four-digit code")
     if not errs:
-        for (je, e), g in post.groupby(["je_id", "entry"]):
+        for je, g in post.groupby("je_id"):   # one journal header: every line, whatever entry, agrees
             for c, f in (("posted_by", person), ("posted_on", str), ("period", str), ("entity", str)):
-                if g[c].map(f).nunique() > 1: errs.append(f"{je} {e}: its lines disagree on {c}")
+                if g[c].map(f).nunique() > 1: errs.append(f"{je}: its lines disagree on {c}" + (f" (entries {', '.join(sorted(set(g.entry.astype(str))))})" if g.entry.nunique() > 1 else ""))
     return errs
 
 def compare(prop, dec, post, period="2026-12"):
     errs = validate(prop, dec, post)
     if errs: return None, None, errs
+    PERIOD_END = pd.Period(period, "M").end_time.normalize()
     rows, by_entry = [], defaultdict(list)
     for p in post.itertuples(): by_entry[str(p.entry)].append(p)
     D = dec.set_index("entry")
@@ -70,22 +101,33 @@ def compare(prop, dec, post, period="2026-12"):
             res = "OPEN: no decision recorded for this proposal" + (f"; posted ({', '.join(jes)})" if lines else ""); dcs = ""
         else:
             d = D.loc[pr.id]; dcs = str(d.decision).strip()
-            conditional = "conditional" in str(pr.status).lower()
-            basis, confirmed = num(getattr(pr, "basis_rate", None)), num(d.get("confirmed_rate"))
+            fx = is_fx(pr); f, miss = fx_schema(pr) if fx else ({}, [])
+            conditional = fx or "conditional" in str(pr.status).lower()
+            confirmed = rate(d.get("confirmed_rate"))
+            posted_txt = f" ({', '.join(jes)})" if lines else ""
+            def gap(msg): return f"EXCEPTION: {msg}, and already posted{posted_txt}" if lines else f"OPEN: {msg}"
             if dcs in ("approved", "rejected") and (blank(d.decided_by) or day(d.decided_on) is None):
                 res = f"EXCEPTION: {dcs} without an identified decision maker and date" if not lines or dcs == "approved" else f"EXCEPTION: rejected entry posted ({', '.join(jes)})"
+            elif dcs in ("approved", "rejected") and day(d.decided_on) <= PERIOD_END:
+                res = f"EXCEPTION: decided on {day(d.decided_on).date()}, on or before the end of the period {period} the close belongs to"
             elif dcs == "rejected" and blank(d.reason): res = "OPEN: rejection without a reason" if not lines else f"EXCEPTION: rejected entry posted ({', '.join(jes)})"
             elif dcs in ("rejected", "pending") and lines: res = f"EXCEPTION: {dcs} entry posted ({', '.join(jes)})"
             elif dcs == "rejected": res = "agrees: rejected, not posted"
             elif dcs == "pending": res = "OPEN: decision pending, not posted"
-            elif conditional and blank(d.get("evidence")): res = "OPEN: conditional approval without the evidence the condition requires"
-            elif conditional and basis is not None and confirmed is None: res = "OPEN: conditional approval without the rate the evidence confirms"
-            elif conditional and basis is not None and abs(confirmed - basis) > 1e-9:
-                res = f"EXCEPTION: the evidence confirms {confirmed}, the entry assumes {basis}: recompute the entry before posting"
+            elif fx and miss: res = gap(f"FX remeasurement without a complete proposal: {', '.join(miss)}")
+            elif conditional and blank(d.get("evidence")): res = gap("conditional approval without the evidence the condition requires")
+            elif conditional and confirmed is None: res = gap("conditional approval without a valid rate (positive, finite) confirmed by the evidence")
+            elif fx and cents(fx_amount(f["local"], f["booked"], confirmed)) == 0:
+                res = f"EXCEPTION: the evidence confirms the booked rate {confirmed}: no correction is due; reject the proposal instead of approving it"
+            elif fx and cents(fx_amount(f["local"], f["booked"], confirmed)) != cents(pr.amount):
+                res = (f"EXCEPTION: the evidence confirms {confirmed}, the entry assumes {f['basis']}: recompute the entry before posting "
+                       f"(${fx_amount(f['local'], f['booked'], confirmed):,.2f} at the confirmed rate, ${pr.amount:,.2f} proposed)")
+            elif not fx and conditional and num(getattr(pr, "basis_rate", None)) is not None and abs(confirmed - num(pr.basis_rate)) > 1e-9:
+                res = f"EXCEPTION: the evidence confirms {confirmed}, the entry assumes {num(pr.basis_rate)}: recompute the entry before posting"
             elif not lines: res = "EXCEPTION: approved entry not posted"
             else:
                 dr, cr = defaultdict(int), defaultdict(int)
-                for p in lines: dr[int(p.account)] += cents(p.debit); cr[int(p.account)] += cents(p.credit)
+                for p in lines: dr[code(p.account)] += cents(p.debit); cr[code(p.account)] += cents(p.credit)
                 when = min(day(p.posted_on) for p in lines); pers = {str(p.period) for p in lines}; ents = {str(p.entity) for p in lines}
                 if len(jes) > 1: res = f"EXCEPTION: posted {len(jes)} times ({', '.join(jes)})"
                 elif {k: v for k, v in dr.items() if v} != {acct(pr.debit): cents(pr.amount)} or {k: v for k, v in cr.items() if v} != {acct(pr.credit): cents(pr.amount)}:
@@ -100,7 +142,9 @@ def compare(prop, dec, post, period="2026-12"):
         rows.append(dict(entry=e, decision="none", amount=None, posted_je=";".join(sorted({p.je_id for p in lines})), posted_by="", result="EXCEPTION: posting with no proposal"))
     out = pd.DataFrame(rows)
     dd = dec.assign(decision=dec.decision.astype(str).str.strip())
-    approved_ids = set(dd[dd.decision == "approved"].entry); rejected_ids = set(dd[dd.decision == "rejected"].entry)
+    # an approval still missing what it requires (evidence, rate, a complete proposal) is open, not approved: it isn't in the approved total
+    open_ids = set(out[out.result.str.startswith("OPEN")].entry)
+    approved_ids = set(dd[dd.decision == "approved"].entry) - open_ids; rejected_ids = set(dd[dd.decision == "rejected"].entry)
     totals = dict(proposals=len(prop), proposed=round(float(prop.amount.sum()), 2), rejected=round(float(prop[prop.id.isin(rejected_ids)].amount.sum()), 2),
                   approved=round(float(prop[prop.id.isin(approved_ids)].amount.sum()), 2), posted=round(sum(cents(p.debit) for p in post.itertuples()) / 100, 2),
                   open_decisions=int(out.result.str.startswith("OPEN").sum()))

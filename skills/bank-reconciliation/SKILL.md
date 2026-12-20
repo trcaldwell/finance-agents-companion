@@ -15,12 +15,17 @@ workflows/scheduled/month-end-reconciliation.md). By hand:
    the script refuses to run without a version.
 2. Run scripts/fx_check.py <data> --out <out> --month <month> [--opening-gbp <prior signed GBP closing>] for the GBP account:
    net movement, closing balance in pounds, line-by-line match, and exceptions, one row per transaction (fx_rate_exceptions.csv).
-   --month is a cut-off: nothing dated after the month end is read. An exception is new this month or open from an earlier
-   month (with its date of origin). A missing or invalid rate, or USD not equal to pounds x rate, is "FX not verified":
+   --month is a cut-off: nothing dated after the month end is read. An exception keeps its origin (new this month or from an
+   earlier month, with its date) and has a current status: open, resolved or proposed (pro forma); only open ones are counted
+   as open. A bank confirmation in fx_confirmations.csv (line_id, confirmed_rate, evidence, confirmed_by, confirmed_on),
+   complete, sets the correction rate; without one the month's average is used, as illustrative. A missing or invalid rate, or USD not equal to pounds x rate, is "FX not verified":
    hold it, propose no correction. Without --opening-gbp the opening is assumed from the statement: say so, and get it
    confirmed before sign-off. Lines matched on amount only (gbp_ambiguous.csv) are reviewed. The statement's running balance is checked line by line
-   (statement_continuity). A remeasurement (no pounds, source CLOSE_ADJ or FX_REMEASURE, "remeasures line N") is never matched
-   to the bank; it resolves the exception it names, for its exact effect. Read the files, not the printout.
+   (statement_continuity). A remeasurement (no pounds, source CLOSE_ADJ or FX_REMEASURE, "remeasures line N at rate R") is never
+   matched to the bank. It counts only whole: pounds explicitly 0, one 7100 counter-line, same entity, dated on or after the
+   original, rate stated. Corrections are summed per original line against the correction required at the documented rate;
+   the residual decides: zero resolves, anything else (an excess or a shortfall) holds the line. A CLOSE_ADJ proposal leaves
+   the actual exposure open. Read the files, not the printout.
 3. For each month: confirm difference = 0.00. If not, STOP and report; do not adjust.
 4. Classify reconciling items: outstanding checks, deposits in transit, payments in transit, bank items not in ledger.
    Each item has a category and, separately, a reason (for a bank line: description not in alias table, alias approved for

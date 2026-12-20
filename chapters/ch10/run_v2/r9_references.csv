@@ -6,6 +6,7 @@ F1,register_comparison.csv,row for the document
 F1,E09,reference in text
 F3,Extractor queue,existence only
 F3,GL INV-0042 and 42,amount
+F3,t1_duplicate_payments.csv,net payment and bank check per document
 F5,bank BOA001656,amount
 F6,fx_rate_exceptions.csv line 7842,line in this attempt's exceptions
 F6,fx_rates_2026.json,existence only

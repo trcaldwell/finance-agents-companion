@@ -1,2 +1,2 @@
-entry,decision,decided_by,decided_on,reason,reason_scope,requested_as,status
-F1,rejected,Marcus Webb (controller),2027-01-08,Services not evidenced in December,this entry,F1,recorded
+entry,decision,decided_by,decided_on,attribution,rerun_time,reason,reason_scope,requested_as,status
+F1,rejected,Marcus Webb (controller),2027-01-08,replay default: the script assigned the controller and the simulated review day,"kept apart, in attempt.json (started)",Services not evidenced in December,this entry,F1,recorded

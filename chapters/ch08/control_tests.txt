@@ -8,8 +8,20 @@ F05 December reconciling items removed: attempt record and workbooks: OK - exit 
 F02 Every BoA statement balance +$100,000 (continuity intact): OK - refused: reconciling_items_v2.csv does not match reconciliations_v2.csv for 2026-12: statement balance at 2026-12-31 5,391,585.32 is not the reconciliation's bank balance 5,291,585.32. Forecast not built
 F02 December book balance in the summary +$100,000: OK - refused: reconciling_items_v2.csv does not match reconciliations_v2.csv for 2026-12: book side does not rebuild: book balance + bank items is not the adjusted book balance; reconciliation's book balance 5,242,144.90 is not account 1000 in 
 F03 January 2026 Dealer rows removed: OK - refused: sales history incomplete, forecast not built: 2026-01: 12 product/channel/region combinations missing (e.g. ('Marine', 'Dealer', 'Canada')); 2026-01: sales total 1,046,964.60 vs revenue in the trial b
-F03 January 2026 rows present, every amount empty: OK - refused: sales history incomplete, forecast not built: 2026-01: 36 rows with no amount
+F03 January 2026 rows present, every amount empty: OK - refused: sales history incomplete, forecast not built: 2026-01: 36 rows with no numeric amount
 F03 October budget: $200,000 on a new account 4999: OK - refused: budget incomplete, forecast not built: budget: account 4999 is not in the chart of accounts (+200,000.00 in 2026-10); classify it before any total is trusted
+F03 November 2026 missing from the sales history (full run): OK - exit 1; attempt FAILED: nths missing from the sales history: 2026-11; workbooks or forward forecast left: 0
+F03 January 2026 missing (first month): OK - refused: sales history incomplete, forecast not built: months missing from the sales history: 2026-01
+F03 December 2026 missing at December 31 (last month): OK - refused: sales history incomplete, forecast not built: months missing from the sales history: 2026-12
+F03 December missing, mid-month run on December 11 (the open month is excluded): OK - same forecast as with the full file
+F02 Region of every UK row empty, whole year: OK - refused: sales history incomplete, forecast not built: region: 72 rows blank or not in the case's list (file lines 7, 13, 19, 25, 31...); 2026-01: 6 product/channel/region combinations missing (e.g. ('Marine',
+F02 Region of every UK row spaces, whole year: OK - refused: sales history incomplete, forecast not built: region: 72 rows blank or not in the case's list (file lines 7, 13, 19, 25, 31...); 2026-01: 6 product/channel/region combinations missing (e.g. ('Marine',
+F02 Region of every UK row an unknown code, whole year: OK - refused: sales history incomplete, forecast not built: region: 72 rows blank or not in the case's list (file lines 7, 13, 19, 25, 31...); 2026-01: 6 product/channel/region combinations missing (e.g. ('Marine',
+F03 Trial balance removed: OK - refused: sales history incomplete, forecast not built: trial_balance_monthly.csv not found: the revenue check can't run, the forecast is withheld
+F03 Trial balance removed and January revenue halved: OK - refused: sales history incomplete, forecast not built: trial_balance_monthly.csv not found: the revenue check can't run, the forecast is withheld
+F03 Chart of accounts removed, $200,000 on 4999 in the October budget: OK - refused: chart_of_accounts.csv not found: the budget check can't run, the forecast is withheld
+F13 a zero row for Marine / Distributor / Northeast added in December: September 30 forecast, then December 31: OK - September week 13 5,656,327.68 (unchanged: True); December 31: refused
+F13 the last December amount written as 'bad': September 30 forecast, then December 31: OK - September week 13 5,656,327.68 (unchanged: True); December 31: refused
 F04 December line BOA001715 balance +$100: September forecast, then its backtest actuals: OK - week-13 ending 5,656,327.68; actuals: refused: statement running balance breaks at BOA001715: confirm the bank's sequence before forecasting
 F01 Invoice number 77 used by two suppliers: OK - PASS: 2 aging documents, 2 engine documents
 F05 Reconciling items: SI-52939 removed: OK - refused: reconciling_items_v2.csv does not match reconciliations_v2.csv for 2026-12: ledger: summary 9 items -149,895.05, detail 8 items -158,872.21. Forecast not built
@@ -18,7 +30,7 @@ F05 Reconciling items without their summary file: OK - refused: reconciliations_
 F06 Budget: October 4010 row removed: OK - refused: budget incomplete, forecast not built: budget: no row for accounts [4010] in 2026-10
 F06 Budget: October 4010 amount empty: OK - refused: budget incomplete, forecast not built: budget: empty or non-numeric amount for accounts [4010] in 2026-10
 F06 Budget: October 4010 row duplicated: OK - refused: budget incomplete, forecast not built: budget: duplicate rows for accounts [4010] in 2026-10
-F06 No budget for 2027 and January 2026 sales removed: OK - refused: no budget for 2027-01 and no sales history for 2026-01: forecast not built
+F06 No budget for 2027 and January 2026 sales removed: OK - refused: sales history incomplete, forecast not built: months missing from the sales history: 2026-01
 F03 December 11 run with the month-end reconciling items: OK - refused: reconciling items are month-end lists; 2026-12-11 is not a month end. Reconcile at the as-of date, or run without them
 F03 September 11 run, September UK sales doubled: OK - week-13 ending 6,277,812.25 vs 6,277,812.25: the month not yet closed is not read (2026-08)
 F04 Statement file in reverse order: OK - opening 5,291,585.32 vs 5,291,585.32; forecast and September backtest actuals identical

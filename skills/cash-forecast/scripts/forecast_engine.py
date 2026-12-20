@@ -48,24 +48,48 @@ def statement_balance(bank, A, upto=None):
     return float(b[b.date <= pd.Timestamp(A)].balance.iloc[-1])
 
 SALES_KEY = ["period", "product_line", "channel", "region"]
+# The case's own schema for the monthly sales file, not inferred from the file: a systematic corruption of the file would
+# otherwise look like a new normal. Each region belongs to one entity; HSC-US sells to Canada.
+PRODUCTS = ["Marine", "Outdoor"]; CHANNELS = ["Dealer", "E-commerce", "Marketplace"]
+REGION_ENTITY = {"Northeast": "HSC-US", "Southeast": "HSC-US", "Gulf": "HSC-US", "West": "HSC-US", "Canada": "HSC-US", "UK": "HSC-UK"}
+CASE_START = "2026-01"   # first month of the data set: windows that would start earlier are reported as insufficient
+
 def sales_problems(sales, months, data):
-    """The monthly sales file is used for the mix, the US share and the prior-year fallback: each month read must hold
-    every product/channel/region combination of the file exactly once, with a finite amount (an approved zero is a value,
-    an empty cell is missing evidence), and its total must agree with revenue in the trial balance (4000 and 4010) within
-    $1.00, the rounding of the sales file. Stops before any share is derived."""
-    out = []; combos = set(map(tuple, sales[SALES_KEY[1:]].drop_duplicates().values))
-    tbp = os.path.join(data, "trial_balance_monthly.csv"); tb = pd.read_csv(tbp) if os.path.exists(tbp) else None
-    for m in sorted(months):
-        x = sales[sales.period == m]
+    """The monthly sales file is used for the mix, the US share and the prior-year fallback. Checked in this order, on the
+    rows up to the last closed month only (later rows can't stop or change the forecast):
+    1. months: every month expected (from CASE_START to the last closed month) is present; a month at zero is a value,
+       a missing month is not;
+    2. keys: period, product, channel and region filled and in the case's lists (region mapped to its entity), each
+       product/channel/region combination of the case exactly once per month;
+    3. amounts: numeric and finite (an approved zero is a value, an empty or text cell is missing evidence), and each
+       month's total within $1.00 of revenue 4000+4010 in the trial balance, the rounding of the sales file.
+    The trial balance is required: without it the revenue check can't run and the forecast is withheld."""
+    out = []
+    tbp = os.path.join(data, "trial_balance_monthly.csv")
+    if not os.path.exists(tbp): return ["trial_balance_monthly.csv not found: the revenue check can't run, the forecast is withheld"]
+    tb = pd.read_csv(tbp)
+    expected = [str(p) for p in pd.period_range(CASE_START, max(months), freq="M")] if len(months) else []
+    x_all = sales[sales.period.astype(str).isin(expected)].copy()
+    missing_months = [m for m in expected if m not in set(x_all.period.astype(str))]
+    if missing_months: out.append(f"months missing from the sales history: {', '.join(missing_months)}")
+    for c, allowed in (("product_line", PRODUCTS), ("channel", CHANNELS), ("region", list(REGION_ENTITY))):
+        bad = x_all[~x_all[c].astype(str).str.strip().isin(allowed) | x_all[c].isna()]
+        if len(bad): out.append(f"{c}: {len(bad)} rows blank or not in the case's list (file lines {', '.join(str(i + 2) for i in bad.index[:5])}{'...' if len(bad) > 5 else ''})")
+    combos = {(p, c, r) for p in PRODUCTS for c in CHANNELS for r in REGION_ENTITY}
+    x_all["amt"] = pd.to_numeric(x_all.revenue_usd, errors="coerce")
+    for m in expected:
+        x = x_all[x_all.period.astype(str) == m]
+        if not len(x): continue
         dup = x[x.duplicated(SALES_KEY, keep=False)]
         if len(dup): out.append(f"{m}: {len(dup)} rows share a product/channel/region key")
-        miss = combos - set(map(tuple, x[SALES_KEY[1:]].values))
+        miss = combos - set(map(tuple, x[SALES_KEY[1:]].astype(str).values))
         if miss: out.append(f"{m}: {len(miss)} product/channel/region combinations missing (e.g. {sorted(miss)[0]})")
-        empty = x[~pd.to_numeric(x.revenue_usd, errors="coerce").map(lambda v: pd.notna(v) and np.isfinite(v))]
-        if len(empty): out.append(f"{m}: {len(empty)} rows with no amount")
-        if tb is not None and not len(empty):
-            t = -tb[(tb.period == m) & tb.account.isin([4000, 4010])].period_activity.sum()
-            if abs(round(x.revenue_usd.sum() - t, 2)) > 1.0: out.append(f"{m}: sales total {x.revenue_usd.sum():,.2f} vs revenue in the trial balance {t:,.2f}")
+        empty = x[~x.amt.map(lambda v: pd.notna(v) and np.isfinite(v))]
+        if len(empty): out.append(f"{m}: {len(empty)} rows with no numeric amount")
+        t = tb[(tb.period == m) & tb.account.isin([4000, 4010])]
+        if len(t) != 2: out.append(f"{m}: revenue 4000 and 4010 not both in the trial balance")
+        elif not len(empty) and abs(round(x.amt.sum() + t.period_activity.sum(), 2)) > 1.0:
+            out.append(f"{m}: sales total {x.amt.sum():,.2f} vs revenue in the trial balance {-t.period_activity.sum():,.2f}")
     return out
 
 def month_end(A): return pd.Timestamp(A) == pd.Timestamp(A) + pd.offsets.MonthEnd(0)
@@ -81,7 +105,8 @@ def load(data):
 def build(data, asof, variant="base", scenario="base", horizon_weeks=13, revenue_override=None, extra_lines=None, inv_ratio_override=None, end_recurring=None, rec_items=None):
     A = pd.Timestamp(asof); end = A + pd.Timedelta(days=7 * horizon_weeks)
     g, ap, bank, bud, sales = load(data)
-    COA = pd.read_csv(f"{data}/chart_of_accounts.csv") if os.path.exists(f"{data}/chart_of_accounts.csv") else None
+    if not os.path.exists(f"{data}/chart_of_accounts.csv"): raise ValueError("chart_of_accounts.csv not found: the budget check can't run, the forecast is withheld")
+    COA = pd.read_csv(f"{data}/chart_of_accounts.csv")
     g = g[g.entity == "HSC-US"]
     drivers, lines = [], []
     def D(name, value, source): drivers.append(dict(driver=name, value=value, source=source))
@@ -101,11 +126,13 @@ def build(data, asof, variant="base", scenario="base", horizon_weeks=13, revenue
     bud["m"] = bud.period
     months = pd.period_range(A + pd.Timedelta(days=1), end, freq="M").astype(str)
     s = sales[sales.period <= last_closed]
-    sp = sales_problems(sales, s.period.unique(), data)
+    sp = sales_problems(sales, [last_closed], data)
     if sp: raise ValueError("sales history incomplete, forecast not built: " + "; ".join(sp))
-    D("Sales history checked", int(s.period.nunique()), "months: every product/channel/region combination present once, finite, and the month's total within $1.00 of revenue 4000+4010 in the trial balance")
-    us_share = 1 - s[s.region == "UK"].revenue_usd.sum() / s.revenue_usd.sum()
-    mix = s[s.region != "UK"].groupby("channel").revenue_usd.sum(); mix = mix / mix.sum()
+    D("Sales history checked", int(s.period.nunique()), f"months {CASE_START} to {last_closed}, all present; keys in the case lists, every product/channel/region once; amounts numeric; each month within $1.00 of revenue 4000+4010 in the trial balance")
+    sales = sales.assign(revenue_usd=pd.to_numeric(sales.revenue_usd, errors="coerce"), entity=sales.region.map(REGION_ENTITY))   # checked above up to last_closed
+    s = sales[sales.period <= last_closed]
+    us_share = s[s.entity == "HSC-US"].revenue_usd.sum() / s.revenue_usd.sum()
+    mix = s[s.entity == "HSC-US"].groupby("channel").revenue_usd.sum(); mix = mix / mix.sum()
     D("US share of revenue (YTD)", round(us_share, 4), "sales_by_region_channel_2026.csv, Jan to as-of month")
     for ch, v in mix.items(): D(f"Channel mix: {ch}", round(v, 4), "sales_by_region_channel_2026.csv, US regions, YTD")
     scen = {"base": 1.0, "downside": 0.85, "late_dealers": 1.0, "downside_inconsistent": 0.85}[scenario]
@@ -250,7 +277,7 @@ def build(data, asof, variant="base", scenario="base", horizon_weeks=13, revenue
 
     # ---------- new purchases (invoices dated after as-of) ----------
     t3 = ap[(ap.invoice_date > A - pd.DateOffset(months=3)) & (ap.invoice_date <= A) & (ap.currency == "USD")]
-    rev3 = sales[(sales.period > (pd.Period(last_closed) - 3).strftime("%Y-%m")) & (sales.period <= last_closed) & (sales.region != "UK")].revenue_usd.sum()
+    rev3 = sales[(sales.period > (pd.Period(last_closed) - 3).strftime("%Y-%m")) & (sales.period <= last_closed) & (sales.entity == "HSC-US")].revenue_usd.sum()
     if not month_end(A):   # numerator on the same three closed months as the denominator
         t3 = ap[(ap.invoice_date > (pd.Period(last_closed) - 3).end_time) & (ap.invoice_date <= pd.Period(last_closed).end_time) & (ap.currency == "USD")]
     inv = t3[t3.gl_account == 1200]; fr = t3[t3.vendor_name.isin(FREIGHT)]

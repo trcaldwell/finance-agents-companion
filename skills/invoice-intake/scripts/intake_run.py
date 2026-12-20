@@ -6,7 +6,8 @@ Usage: python intake_run.py --state STATE_DIR --data HARBORLINE_DATA_DIR [--now 
 STATE_DIR holds: mailbox_log.csv (email_id, received, sender, subject, attachments; written by the agent),
 inbox/ (each attachment saved as <email_id>__<n>__<file name>, n = its position in the email, from 1),
 canary_expected.csv (date, sender, token: written by the task that sends the canary; optional), remit_confirmed.csv
-(vendor, remit_ending, confirmed_by, confirmed_on: suffixes a person has confirmed by phone; optional), and the files this
+(vendor, remit_ending, confirmed_by, confirmed_on, optional revoked: suffixes a person has confirmed by phone on an
+independent number; kept by AP vendor maintenance, never by this script; optional), and the files this
 script writes: processed_log.csv, register.csv, approval_queue.csv, run_log.csv.
 Every attachment keeps an attachment_id (<email_id>__<n>) from the mailbox to its result; the file name is metadata.
 Two attachments with the same name, in one email or in two, can't overwrite each other.
@@ -135,7 +136,17 @@ if fresh:
     p = subprocess.run([sys.executable, EXTRACT, batch, out, "--version", "v2"], capture_output=True, text=True)
     renew_lock()
     ext = pd.read_csv(out, dtype={"invoice_no": str, "inv_key": str, "remit_ending": str}).set_index("file") if p.returncode == 0 and os.path.exists(out) else pd.DataFrame()
-    confirmed = load("remit_confirmed.csv", ["vendor", "remit_ending"])
+    # a confirmation counts only if it is complete and could exist at this run: who confirmed it, a valid date no later than
+    # the run, vendor and suffix, and not revoked. For a vendor, the latest valid confirmation is the current detail; an older
+    # suffix is superseded. Rows that don't count are listed in the run summary.
+    conf_notes = []
+    conf_all = load("remit_confirmed.csv", ["vendor", "remit_ending", "confirmed_by", "confirmed_on", "revoked"])
+    conf_all["on"] = pd.to_datetime(conf_all.confirmed_on.astype(str).str.strip(), format="%Y-%m-%d", errors="coerce")
+    valid_c = (conf_all.vendor.notna() & conf_all.remit_ending.notna() & conf_all.confirmed_by.astype(str).str.strip().ne("") & conf_all.confirmed_by.notna()
+               & conf_all.on.notna() & (conf_all.on <= now.normalize()) & ~conf_all.revoked.astype(str).str.strip().str.lower().isin(["yes", "true", "1", "revoked"]))
+    for i, c in conf_all[~valid_c].iterrows():
+        conf_notes.append((f"line {i + 2}", f"confirmation not counted ({c.vendor}, ending {c.remit_ending}): needs who confirmed it, a valid date no later than the run, and not revoked"))
+    confirmed = conf_all[valid_c].sort_values("on").groupby("vendor").tail(1)   # the current confirmed detail per vendor
     for it in fresh:
         key_file = f"{it['attachment_id']}.pdf"
         base = dict({c: None for c in REG_COLS}, attachment_id=it["attachment_id"], file=it["file"], email_id=it["email_id"], sha256=it["sha256"], processed_at=now)
@@ -184,6 +195,7 @@ run = dict(time=now, emails_seen=len(new), attachments=len(items), duplicates=le
            canary_email_id=canary_hits[0].email_id if canary else "", canary_received=str(canary_hits[0].received) if canary else "", emails_seen_ids=";".join(new.email_id.astype(str)))
 runlog = load("run_log.csv", list(run)); pd.concat([runlog, pd.DataFrame([run])]).to_csv(os.path.join(S, "run_log.csv"), index=False)
 print(f"INTAKE RUN {now}: {len(new)} emails, {len(items)} PDFs, {len(dups)} duplicates, {reg_n} to register, {q_n + len(not_pdf)} to approval queue. Canary today: {'seen' if canary else 'not seen'}.")
+if fresh and conf_notes: print("remit_confirmed.csv rows not counted:\n" + "\n".join(f"- {l}: {why}" for l, why in conf_notes))
 if queue_reasons: print("Queue reasons:\n" + "\n".join(f"- {aid} {f}: {why}" for aid, f, why in queue_reasons))
 if lookalike: print("Messages that look like the canary but are not (wrong sender or token; not counted): " + "; ".join(lookalike))
 if no_pdf: print("Emails with no attachment (listed for Priya, nothing processed): " + "; ".join(no_pdf))

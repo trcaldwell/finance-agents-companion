@@ -183,3 +183,54 @@ def trace_payment(gl, ref, party):
     for je in sorted(set(cash_ref.je_id) - set(ap_leg.je_id)): issues.append(f"{je}: cash leg for {ref} without the AP leg")
     status = "traced" if not issues else "EXCEPTION"
     return round(paid, 2), status, "; ".join(issues) if issues else (f"{len(set(ap_leg.je_id))} payment(s) traced on both legs" if len(ap_leg) else "no payment found")
+
+def tb_matches_ledger(tb, gl, period):
+    """The trial balance must carry the ledger: for every account and month up to the period, period activity = the
+    ledger's debits less credits (opening lines excluded). An entry posted to the ledger but not to the trial balance,
+    or the reverse, makes every figure downstream unreliable."""
+    g = gl[gl.source != "OPENING"].assign(period=pd.to_datetime(gl.date).dt.strftime("%Y-%m"))
+    g = g[g.period <= period].groupby(["period", "account"]).apply(lambda x: round(float(x.debit.sum() - x.credit.sum()), 2)).rename("ledger")
+    t = tb[tb.period <= period].set_index(["period", "account"]).period_activity
+    m = pd.concat([t, g], axis=1).fillna(0.0)
+    bad = m[(m.period_activity.round(2) - m.ledger.round(2)).abs() > 0.005]
+    return [f"trial balance does not carry the ledger: {len(bad)} account-months differ, first {bad.index[0][1]} in {bad.index[0][0]} "
+            f"(trial balance {bad.period_activity.iloc[0]:+,.2f}, ledger {bad.ledger.iloc[0]:+,.2f})"] if len(bad) else []
+
+def bank_tie(gl, bank, je_ids, party, days=5):
+    """Each payment journal's cash leg found in the bank statement: the supplier's payment journals of that day are paid in
+    one batch, so the bank debit (description naming the supplier, dated 0-5 days later) must equal the day's total. A
+    reversal must show the money coming back. Returns (ok, detail)."""
+    key = str(party).split()[0].upper(); b = bank.assign(date=pd.to_datetime(bank.date))
+    cash = gl[(gl.account.isin([1000, 1020])) & gl.source.astype(str).str.startswith("AP_PAYMENT") & (gl.party == party)].copy()
+    cash["date"] = pd.to_datetime(cash.date); cash["out"] = cash.credit - cash.debit
+    miss, hits = [], []
+    for je in je_ids:
+        c = cash[cash.je_id == je]
+        if not len(c): miss.append(f"{je}: no cash leg"); continue
+        day_ = c.date.iloc[0]; batch = round(float(cash[(cash.date == day_) & (cash.out.round(2) * c.out.iloc[0] > 0)].out.sum()), 2)
+        cand = b[b.description.astype(str).str.upper().str.contains(key) & ((b.date - day_).dt.days.between(0, days)) & (b.amount.round(2) == -batch)]
+        if len(cand): hits.append(f"{je} in {cand.bank_txn_id.iloc[0]} ({batch:,.2f} batch)")
+        else: miss.append(f"{je}: no bank {'debit' if batch > 0 else 'credit'} of {abs(batch):,.2f} for {key} within {days} days of {day_.date()}")
+    return not miss, "; ".join(miss) if miss else "; ".join(hits)
+
+def duplicate_recovery(gl, bank, twins, party, total):
+    """Three separate conclusions for a duplicate invoice: the liability is recorded twice (always, from the register);
+    each document's payment journals traced on both legs, with the NET amount linked to each document (instalments add up,
+    reversals take away); and each payment found in the bank. A refund is requested only if every document is linked to
+    payments that add up to its total and every payment is in the bank. Returns (refund, per-twin detail, message)."""
+    rows, refund = [], True
+    for t in twins:
+        paid, st, det = trace_payment(gl, t, party)
+        jes = sorted(set(gl[(gl.account == 2000) & gl.source.astype(str).str.startswith("AP_PAYMENT") & (gl.party == party) & (gl.doc_ref.astype(str) == t)].je_id))
+        btie, bdet = bank_tie(gl, bank, jes, party) if jes else (False, "no payment journal")
+        full = st == "traced" and cents(paid) == cents(total)
+        refund &= full and btie
+        rows.append(dict(document=t, net_linked=paid, trace=st, journals=";".join(jes), bank=bdet, paid_in_full=full and btie))
+    if refund: msg = None
+    elif all(r["trace"] == "traced" and r["net_linked"] > 0 for r in rows):
+        off = [r for r in rows if cents(r["net_linked"]) != cents(total)]
+        msg = (f"Both invoice records are linked to payment journals, but the amount linked to invoice {off[0]['document']} differs from the invoice total "
+               f"(${off[0]['net_linked']:,.2f} against ${total:,.2f}). Reconcile the disbursements before requesting a refund.") if off else \
+              "Both invoice records are linked to payments of the full amount, but not every payment is in the bank statement. Reconcile the disbursements before requesting a refund."
+    else: msg = f"only {sum(1 for r in rows if r['trace'] == 'traced' and r['net_linked'] > 0)} of {len(rows)} documents could be linked to a payment. Reconcile the second disbursement before requesting a refund."
+    return refund, rows, msg

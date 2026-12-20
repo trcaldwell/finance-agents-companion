@@ -99,7 +99,8 @@ s.done(); shutil.rmtree(t)
 SCAN = f"{INV}/V1001_001-2611-1279.pdf"; NAT = f"{INV}/V1001_001-2611-1281.pdf"; CO = "Coastline Marine Components Inc."
 def two_docs(first, second, confirmed=False):
     s = State()
-    if confirmed: pd.DataFrame([dict(vendor=CO, remit_ending="7919", confirmed_by="Priya Nair", confirmed_on="2026-11-20")]).to_csv(f"{s.d}/remit_confirmed.csv", index=False)
+    if confirmed is True: confirmed = [dict(vendor=CO, remit_ending="7919", confirmed_by="Priya Nair", confirmed_on="2026-11-20")]
+    if confirmed: pd.DataFrame(confirmed).to_csv(f"{s.d}/remit_confirmed.csv", index=False)
     s.email("M0", [first]); s.run("2026-12-01 10:00"); s.email("M1", [second], received="2026-12-01 10:30"); s.run("2026-12-01 11:00")
     rows = s.rows(); r2 = rows[rows.attachment_id == "M1__1"].iloc[0]; s.done(); return r2
 r2 = two_docs(("scan.pdf", SCAN), ("native.pdf", NAT))
@@ -110,6 +111,32 @@ check("I07 First document queued for a missing PO (suffix 5555), second with the
 shutil.rmtree(t)
 r2 = two_docs(("scan.pdf", SCAN), ("native.pdf", NAT), confirmed=True)
 check("I07 Same pair, suffix 7919 confirmed by a person beforehand", r2["where"] == "register" and r2.remit_status == "confirmed", f"{r2['where']}, {r2.remit_status}")
+r2 = two_docs(("scan.pdf", SCAN), ("native.pdf", NAT), confirmed=[dict(vendor=CO, remit_ending="7919", confirmed_by="", confirmed_on="")])
+check("I07 Same pair, confirmation row with no name and no date", r2["where"] == "queue" and r2.remit_status == "under verification", f"{r2['where']}, {r2.remit_status}")
+
+# I07c: what counts as a person's confirmation. One Coastline invoice (001-2611-1281, suffix 7919) processed at 07:00 on
+# December 14 in a new state; only remit_confirmed.csv changes. A confirmation needs who, a valid date no later than the run,
+# and not revoked; a valid one recognizes the suffix and removes no other reason to hold the invoice.
+def one_doc(conf, doc=NAT, cols=None):
+    s = State()
+    if conf is not None:
+        df = pd.DataFrame(conf); (df[cols] if cols else df).to_csv(f"{s.d}/remit_confirmed.csv", index=False)
+    s.email("M0", [("native.pdf", doc)], received="2026-12-14 06:50"); so = s.run("2026-12-14 07:00").stdout
+    r = s.rows().iloc[0]; s.done(); return r, so
+C7919 = lambda **k: [dict(dict(vendor=CO, remit_ending="7919", confirmed_by="Priya Nair", confirmed_on="2026-12-10"), **k)]
+for name, conf, cols, want in [("No confirmation row", None, None, "observed - not verified"),
+                               ("Priya Nair, confirmed 2026-12-10", C7919(), None, "confirmed"),
+                               ("Name and date empty", C7919(confirmed_by="", confirmed_on=""), None, "observed - not verified"),
+                               ("Date unreadable (10/12/26)", C7919(confirmed_on="10/12/26"), None, "observed - not verified"),
+                               ("Dated 2027-01-15, after the run", C7919(confirmed_on="2027-01-15"), None, "observed - not verified"),
+                               ("Only the vendor and suffix columns", C7919(), ["vendor", "remit_ending"], "observed - not verified"),
+                               ("Confirmed, then marked revoked", C7919(revoked="yes"), None, "observed - not verified"),
+                               ("7919 confirmed in November, 4410 confirmed later (current)", C7919(confirmed_on="2026-11-02") + [dict(vendor=CO, remit_ending="4410", confirmed_by="Priya Nair", confirmed_on="2026-12-10")], None, "under verification")]:
+    r, so = one_doc(conf, cols=cols)
+    check(f"I07 Confirmation: {name}", r.remit_status == want, f"{r['where']}, {r.remit_status}" + ("; listed as not counted" if "not counted" in so else ""))
+t = tempfile.mkdtemp(); make_pdf(f"{t}/nopo.pdf", "Granite Peak Optics", "011-2612-9401", "December 01, 2026", 6000.00, "5555", po="")
+r, _ = one_doc([dict(vendor="Granite Peak Optics", remit_ending="5555", confirmed_by="Priya Nair", confirmed_on="2026-12-10")], doc=f"{t}/nopo.pdf"); shutil.rmtree(t)
+check("I07 Confirmed suffix on an invoice with no PO", r["where"] == "queue" and r.remit_status == "confirmed" and "PO" in str(r.reason), f"{r['where']}, {r.remit_status}: {str(r.reason)[:70]}")
 
 # I08: a message with the right subject from the wrong sender is not the canary
 s = State(); pd.DataFrame([dict(date="2026-12-14", sender="ap-automation@harborline.com", token="9f3c2a71")]).to_csv(f"{s.d}/canary_expected.csv", index=False)

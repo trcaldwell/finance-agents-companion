@@ -17,7 +17,7 @@ Line 7842 (Tidewater, GBP 16,701.84, booked at 1.53): what the check reports
 
 Cut-off: September run, with October to December changed
   October-December lines removed: September outputs identical True; Tidewater (October 1) in September's exceptions: False -> OK
-  December run: Tidewater listed 1 time(s), scope 'open from an earlier month', origin 2026-10-01 -> OK
+  December run: Tidewater listed 1 time(s), scope 'from an earlier month', status open, origin 2026-10-01, open from earlier 1 -> OK
 
 GBP opening
   Every statement balance +GBP 10,000, no opening supplied: reconciled True, opening 'ASSUMED from the statement (no independent opening supplied)'
@@ -25,10 +25,22 @@ GBP opening
   Two GBP 5,000 receipts a day apart, statement without references: 1 matched on amount only (held for review); with references: 0 -> OK
   BAR00002 balance +GBP 50,000 (206,431.19 -> 256,431.19), closing balance unchanged: running balance broken at BAR00002, reconciled False -> OK
 
-Remeasurements (entries with no pounds)
-  F6 posted as a remeasurement of line 7842            Tidewater: corrected by JE-27-9003 (posted): +2,972.93 on the dollar carrying amo; reconciled True, fx verified True -> OK
-  F6 proposed by the close (CLOSE_ADJ)                 Tidewater: corrected by JE-27-9003 (proposed, pending approval): +2,972.93 on the; reconciled True, fx verified True -> OK
-  Remeasurement for a different amount ($2,000.00)     Tidewater: open; reconciled True, fx verified False -> OK
-  A GBP line with no pounds, no rate and no link       Tidewater: open; reconciled False, fx verified False -> OK
+Remeasurements (entries with no pounds), summed per original line
+  F6 posted at 1.352 for the full $2,972.93                resolved             residual      0.00; fx verified True; open exceptions 0 -> OK
+  F6 proposed by the close (CLOSE_ADJ)                     proposed (pro forma) residual  2,972.93; fx verified True; open exceptions 0 -> OK
+  Posted for $2,000.00 only                                open                 residual    972.93; fx verified False; open exceptions 1 -> OK
+  Two partial journals, $1,500.00 + $1,472.93              resolved             residual      0.00; fx verified True; open exceptions 0 -> OK
+  Posted twice for $2,972.93 (over-correction)             open                 residual -2,972.93; fx verified False; open exceptions 1 -> OK
+  Counter-line on 6100 instead of 7100                     open                 residual      0.00; fx verified False; open exceptions 1 -> OK
+  Pounds left blank instead of an explicit 0               open                 residual      0.00; fx verified False; open exceptions 1 -> OK
+  Dated 2026-09-30, before the original line               open                 residual      0.00; fx verified False; open exceptions 1 -> OK
+  Posted to entity HSC-US                                  open                 residual      0.00; fx verified False; open exceptions 1 -> OK
+  No rate stated in the description                        open                 residual      0.00; fx verified False; open exceptions 1 -> OK
+  A GBP line with no pounds, no rate and no link           open                 residual  2,972.93; fx verified False; open exceptions 2 -> OK
+  Bank confirms 1.3500, nothing posted                     open                 residual  3,006.34; fx verified True; open exceptions 1 -> OK
+  Bank confirms 1.3500, F6 posted at 1.3500 for $3,006.34  resolved             residual      0.00; fx verified True; open exceptions 0 -> OK
+  Bank confirms 1.3500, F6 posted at 1.352                 open                 residual     33.41; fx verified False; open exceptions 1 -> OK
+  Bank confirms the booked 1.53                            resolved             residual      0.00; fx verified True; open exceptions 0 -> OK
+  Confirmation without evidence                            open                 residual      0.00; fx verified False; open exceptions 1 -> OK
 
 All results as expected.

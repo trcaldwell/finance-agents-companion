@@ -10546,7 +10546,7 @@ line_id,je_id,date,entity,account,account_name,description,party,doc_ref,debit,c
 900005,ADJ-F3,2026-12-31,HSC-US,1200,Inventory,Proposed close adjustment F3 (pending approval),Gulfstream Electronics Supply,F3,0.0,12437.5,USD,12437.5,1.0,CLOSE_ADJ
 900006,ADJ-F5,2026-12-31,HSC-US,6900,Bank Fees,Proposed close adjustment F5 (pending approval),Bank of America,F5,454.63,0.0,USD,454.63,1.0,CLOSE_ADJ
 900007,ADJ-F5,2026-12-31,HSC-US,1000,Cash - Operating,Proposed close adjustment F5 (pending approval),Bank of America,F5,0.0,454.63,USD,454.63,1.0,CLOSE_ADJ
-900008,ADJ-F6,2026-12-31,HSC-UK,1020,Cash - GBP Operating,"Proposed close adjustment F6 (pending approval); USD remeasurement, pounds unchanged; remeasures line 7842",Tidewater Fasteners Ltd.,F6,2972.93,0.0,GBP,0.0,,CLOSE_ADJ
-900009,ADJ-F6,2026-12-31,HSC-UK,7100,FX Gain/Loss,"Proposed close adjustment F6 (pending approval); USD remeasurement, pounds unchanged; remeasures line 7842",Tidewater Fasteners Ltd.,F6,0.0,2972.93,GBP,0.0,,CLOSE_ADJ
+900008,ADJ-F6,2026-12-31,HSC-UK,1020,Cash - GBP Operating,"Proposed close adjustment F6 (pending approval); USD remeasurement, pounds unchanged; remeasures line 7842 at rate 1.352",Tidewater Fasteners Ltd.,F6,2972.93,0.0,GBP,0.0,,CLOSE_ADJ
+900009,ADJ-F6,2026-12-31,HSC-UK,7100,FX Gain/Loss,"Proposed close adjustment F6 (pending approval); USD remeasurement, pounds unchanged; remeasures line 7842 at rate 1.352",Tidewater Fasteners Ltd.,F6,0.0,2972.93,GBP,0.0,,CLOSE_ADJ
 900010,ADJ-F7,2026-12-31,HSC-US,6450,Office & Small Equipment,Proposed close adjustment F7 (pending approval),Amazon Business,F7,19080.0,0.0,USD,19080.0,1.0,CLOSE_ADJ
 900011,ADJ-F7,2026-12-31,HSC-US,1500,Property & Equipment,Proposed close adjustment F7 (pending approval),Amazon Business,F7,0.0,19080.0,USD,19080.0,1.0,CLOSE_ADJ

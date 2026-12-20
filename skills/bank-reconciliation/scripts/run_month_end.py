@@ -88,7 +88,8 @@ for f in os.listdir(work): shutil.copy(os.path.join(work, f), out)
 for f in os.listdir(work): shutil.copy(os.path.join(work, f), x.out)   # the latest reconciled attempt, where the next steps read it
 open(os.path.join(x.out, "attempt.txt"), "w").write(ATTEMPT + "\n")
 items = pd.read_csv(os.path.join(work, "reconciling_items_v2.1.csv")); items = items[items.month == x.month]
-fx_line = (f"\nFX exceptions: {fxs['rate_exceptions']} rate ({fxs.get('new_this_month', 0)} new this month, {fxs.get('open_from_earlier', 0)} open from earlier), "
+fx_line = (f"\nFX exceptions: {fxs['rate_exceptions']} rate in the history; open: {fxs.get('open_new_this_month', 0)} new this month, {fxs.get('open_from_earlier', 0)} from earlier; "
+           f"{fxs.get('rate_exceptions_resolved', 0)} resolved, {fxs.get('rate_exceptions_proposed', 0)} proposed; "
            f"{fxs.get('data_exceptions', 0)} data quality, {fxs.get('benchmark_exceptions', 0)} without benchmark; GBP opening {fxs.get('opening', 'n/a')}")
 alert("Reconciliation complete", f"Bank {rec.bank_balance:,.2f}; adjusted bank {rec.adjusted_bank:,.2f}; book {rec.book_balance:,.2f}; difference 0.00.\n"
       + items.groupby("category").amount.agg(["count", "sum"]).to_string() + fx_line)

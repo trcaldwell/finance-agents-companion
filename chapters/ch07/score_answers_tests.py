@@ -57,5 +57,16 @@ bad_src = [k for k in range(11, 21) if "does not belong to UBER" in q[k]]
 lines += ["\nThe Nike filing cited for every answer from 11 to 20:", f"  flagged for the wrong issuer: {', '.join(f'Q{k}' for k in bad_src)}", "  " + tot[0]]; ok &= len(bad_src) == 10
 q, tot = score(answers(), ("--validated", vfile([rec(i, A[i], on="not a date") for i in (10, 19, 20)])))
 lines += ["\nThe three records dated 'not a date':", "  " + q[19], "  " + tot[0]]; ok &= "17/20." in tot[0].split("Counting")[1]
+q, tot = score(answers(), ("--validated", vfile([rec(10, A[10]), rec(19, A[19], loc="Nike 10-K, Item 8"), rec(20, A[20])])))
+lines += ["\nQ19 record whose passage reference is 'Nike 10-K, Item 8' (answer and source Uber, unchanged):", "  " + q[19], "  " + tot[0]]
+ok &= "to be validated again" in q[19] and "19/20." in tot[0].split("Counting")[1]
+q, tot = score(answers(), ("--validated", vfile([rec(10, A[10]), rec(19, A[19], loc="UBER 8-K Ex. 99.1 (0001543151-26-000041), statement of operations"), rec(20, A[20])])))
+lines += ["\nQ19 record citing another Uber accession number than the answer's source:", "  " + q[19], "  " + tot[0]]
+ok &= "accession number" in q[19] and "19/20." in tot[0].split("Counting")[1]
+q, tot = score(answers(), ("--validated", vfile([rec(10, A[10]), rec(19, A[19], loc="UBER 8-K Ex. 99.1 (0001543151-26-000039), statement of operations"), rec(20, A[20])])))
+lines += ["\nQ19 record citing the same filing as the answer's source:", "  " + tot[0]]; ok &= "20/20." in tot[0].split("Counting")[1]
+q, tot = score(answers(src={11: "UBER 10-Q Item 2, 1999"}))
+lines += ["\nQ11 source 'UBER 10-Q Item 2, 1999' (a filing type and a locator, but no such filing: the automatic check is lexical):", "  " + q[11]]
+ok &= q[11].startswith("Q11 PASS")
 lines.append("\nAll results as expected." if ok else "\nSOME RESULTS UNEXPECTED.")
 open("score_answers_tests.txt", "w").write("\n".join(lines) + "\n"); print("\n".join(lines)); sys.exit(0 if ok else 1)

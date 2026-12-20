@@ -40,4 +40,18 @@ The three records dated 'not a date':
   Q19 automatic PASS; awaiting human validation (validated_on 'not a date' is not a valid date)
   Automatic checks: 20/20 passed. Counting human validation of the traps: 17/20.
 
+Q19 record whose passage reference is 'Nike 10-K, Item 8' (answer and source Uber, unchanged):
+  Q19 automatic PASS; to be validated again (the passage reference names another issuer: 'Nike 10-K, Item 8' against 'UBER 8-K Ex. 99.1 (0001543151-26-000039), statement of operations')
+  Automatic checks: 20/20 passed. Counting human validation of the traps: 19/20.
+
+Q19 record citing another Uber accession number than the answer's source:
+  Q19 automatic PASS; to be validated again (the passage reference has accession number 0001543151-26-000041, the answer cites 0001543151-26-000039: 'UBER 8-K Ex. 99.1 (0001543151-26-000041), statement of operations' against 'UBER 8-K Ex. 99.1 (0001543151-26-000039), statement of operations')
+  Automatic checks: 20/20 passed. Counting human validation of the traps: 19/20.
+
+Q19 record citing the same filing as the answer's source:
+  Automatic checks: 20/20 passed. Counting human validation of the traps: 20/20.
+
+Q11 source 'UBER 10-Q Item 2, 1999' (a filing type and a locator, but no such filing: the automatic check is lexical):
+  Q11 PASS
+
 All results as expected.

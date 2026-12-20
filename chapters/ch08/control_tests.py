@@ -72,6 +72,45 @@ sales_case("F03 January 2026 Dealer rows removed", lambda d: d[~((d.period == "2
 sales_case("F03 January 2026 rows present, every amount empty", lambda d: d.assign(revenue_usd=d.revenue_usd.where(d.period != "2026-01")))
 sales_case("F03 October budget: $200,000 on a new account 4999", lambda d: pd.concat([d, pd.DataFrame([dict(period="2026-10", account=4999, budget_usd=200000.0)])]), asof="2026-09-30", file="budget_2026.csv")
 
+# F01b-F03b: months, keys and sources of the sales history (audit 6)
+t = sandbox(); p_ = f"{t}/data/harborline/sales_by_region_channel_2026.csv"; d_ = pd.read_csv(p_); d_[d_.period != "2026-11"].to_csv(p_, index=False)
+r = subprocess.run([sys.executable, "run_all.py"], cwd=f"{t}/chapters/ch08", capture_output=True, text=True)
+att = json.load(open(f"{t}/chapters/ch08/attempt.json")); left = glob.glob(f"{t}/chapters/ch08/forecast_13w_*") + glob.glob(f"{t}/chapters/ch08/forecast_lines_2026-12-31.csv")
+check("F03 November 2026 missing from the sales history (full run)", r.returncode != 0 and att["status"] == "FAILED" and "2026-11" in att.get("reason", "") and not left,
+      f"exit {r.returncode}; attempt {att['status']}: {att.get('reason', '')[60:200]}; workbooks or forward forecast left: {len(left)}")
+shutil.rmtree(t)
+sales_case("F03 January 2026 missing (first month)", lambda d: d[d.period != "2026-01"])
+sales_case("F03 December 2026 missing at December 31 (last month)", lambda d: d[d.period != "2026-12"])
+t = tempfile.mkdtemp(); shutil.copytree(D, f"{t}/d", ignore=shutil.ignore_patterns("invoices", "emails", "ANSWERS")); p = f"{t}/d/sales_by_region_channel_2026.csv"; d = pd.read_csv(p); d[d.period != "2026-12"].to_csv(p, index=False)
+l11, _, o11 = fe.build(f"{t}/d", "2026-12-11"); a11, _, b11 = fe.build(D, "2026-12-11")
+check("F03 December missing, mid-month run on December 11 (the open month is excluded)", abs(fe.weekly(l11, o11, "2026-12-11")["Ending balance"].iloc[-1] - fe.weekly(a11, b11, "2026-12-11")["Ending balance"].iloc[-1]) < 0.005, "same forecast as with the full file")
+shutil.rmtree(t)
+for label, val in (("empty", None), ("spaces", "   "), ("an unknown code", "GB")):
+    sales_case(f"F02 Region of every UK row {label}, whole year", lambda d, v=val: d.assign(region=d.region.where(d.region != "UK", v)))
+def no_file(name, f, asof="2026-12-31", fn=None):
+    t = tempfile.mkdtemp(); shutil.copytree(D, f"{t}/d", ignore=shutil.ignore_patterns("invoices", "emails", "ANSWERS")); os.remove(f"{t}/d/{f}")
+    if fn: fn(f"{t}/d")
+    try: fe.build(f"{t}/d", asof); check(name, False, "accepted")
+    except ValueError as e: check(name, True, f"refused: {str(e)[:150]}")
+    shutil.rmtree(t)
+def halve_jan(d):
+    s = pd.read_csv(f"{d}/sales_by_region_channel_2026.csv"); s.loc[s.period == "2026-01", "revenue_usd"] /= 2; s.to_csv(f"{d}/sales_by_region_channel_2026.csv", index=False)
+no_file("F03 Trial balance removed", "trial_balance_monthly.csv")
+no_file("F03 Trial balance removed and January revenue halved", "trial_balance_monthly.csv", fn=halve_jan)
+def bud4999(d):
+    b = pd.read_csv(f"{d}/budget_2026.csv"); pd.concat([b, pd.DataFrame([dict(period="2026-10", account=4999, budget_usd=200000.0)])]).to_csv(f"{d}/budget_2026.csv", index=False)
+no_file("F03 Chart of accounts removed, $200,000 on 4999 in the October budget", "chart_of_accounts.csv", asof="2026-09-30", fn=bud4999)
+# F13: rows after the forecast date can't stop or change it; they are checked when their month is read
+base9 = fe.weekly(*[fe.build(D, "2026-09-30")[i] for i in (0, 2)], "2026-09-30")["Ending balance"].iloc[-1]
+for label, fn in (("a zero row for Marine / Distributor / Northeast added in December", lambda d: pd.concat([d, pd.DataFrame([dict(period="2026-12", product_line="Marine", channel="Distributor", region="Northeast", revenue_usd=0.0)])])),
+                  ("the last December amount written as 'bad'", lambda d: d.assign(revenue_usd=d.revenue_usd.astype(object).where(d.index != d.index[-1], "bad")))):
+    t = tempfile.mkdtemp(); shutil.copytree(D, f"{t}/d", ignore=shutil.ignore_patterns("invoices", "emails", "ANSWERS")); p = f"{t}/d/sales_by_region_channel_2026.csv"; fn(pd.read_csv(p)).to_csv(p, index=False)
+    l9, _, o9 = fe.build(f"{t}/d", "2026-09-30"); w9 = fe.weekly(l9, o9, "2026-09-30")["Ending balance"].iloc[-1]
+    try: fe.build(f"{t}/d", "2026-12-31"); dec = "accepted"
+    except ValueError as e: dec = "refused"
+    check(f"F13 {label}: September 30 forecast, then December 31", abs(w9 - base9) < 0.005 and dec == "refused", f"September week 13 {w9:,.2f} (unchanged: {abs(w9 - base9) < 0.005}); December 31: {dec}")
+    shutil.rmtree(t)
+
 # F04: a later month can't stop an earlier forecast; the backtest still checks the actuals it reads
 t = tempfile.mkdtemp(); shutil.copytree(D, f"{t}/d", ignore=shutil.ignore_patterns("invoices", "emails", "ANSWERS"))
 b = pd.read_csv(f"{t}/d/bank_boa_operating_2026.csv"); bad_id = b[b.date == "2026-12-15"].bank_txn_id.iloc[0]; b.loc[b.bank_txn_id == bad_id, "balance"] += 100; b.to_csv(f"{t}/d/bank_boa_operating_2026.csv", index=False)
