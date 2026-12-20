@@ -1,5 +1,6 @@
 """fx_check.py - Reconcile the GBP account in pounds and test every booked FX rate.
 Usage: python fx_check.py <data_dir> [tolerance_pct=2] [--out DIR] [--month 2026-12] [--opening-gbp 186420.00]
+       [--evidence-through 2027-01-08]
 --month M is the cut-off: only ledger and statement lines dated on or before the end of M are read, before any matching,
 so later months can never change M's output. Rate anomalies are then split in two sets: those dated in M ("new this
 month") and those dated earlier ("open from an earlier month", with their date of origin); the job cannot know whether
@@ -24,17 +25,30 @@ read: that is the retrospective reconstruction, kept separate from the month-end
    deviation from the average is tested unrounded; only the display is rounded. Exceptions carry the USD effect when it
    can be computed. The average is a benchmark for a diagnostic estimate, not the rate of the payment: the correction
    needs the rate on the bank confirmation (fx_policy.md). Data-quality exceptions propose no correction.
+Two dates, kept apart. --month cuts the transactions: ledger and statement lines. --evidence-through cuts the evidence about
+them: a bank confirmation (fx_confirmations.csv) counts if it is dated on or after the line it confirms and on or before
+that day. The default is the month end; the month-end job passes the day it runs, the close its review day, so a
+confirmation of January 6 serves a review of January 8 and a later one is listed as not counted, never applied. A
+confirmation dated before its payment, incomplete, or naming no GBP cash line holds the line; so do two confirmations of
+one line at different rates, in whatever order they are written, unless one names the other in its supersedes column
+(with confirmation_id) and is not dated before it. A usable confirmation is compared with the booked dollars even when
+the rate passes the 2% screen: the screen flags unusual rates, the confirmation documents the payment.
 Remeasurements (an entry that corrects the dollar carrying amount of an earlier line and moves no pounds) are recognized
-only with zero pounds, source CLOSE_ADJ or FX_REMEASURE and "remeasures line N" in the description; they are never matched
-to a bank line, and they mark the exception they correct as resolved (column resolution) only for its exact effect.
+only with source CLOSE_ADJ or FX_REMEASURE and "remeasures line N at rate R" in the description; they are never matched
+to a bank line. A journal counts only whole: both legs with pounds explicitly zero, the same entity, currency and date, one
+7100 counter-line for the same dollars. The stated rate must explain the dollars: the correction required at that rate is
+booked dollars less pounds x R, and the journals of a line must add up to it; with a confirmation on file R must be the
+bank's rate, without one the line is reconciled arithmetically and the missing confirmation is reported (rate_evidence).
+A CLOSE_ADJ proposal already in the ledger read is accepted only for the whole residual: any other amount means the
+balances include a correction this check can't account for, and the line is held.
 With --out: fx_rate_exceptions.csv (one row per ledger line, with kind and scope), gbp_monthly.csv, gbp_unmatched.csv,
 gbp_ambiguous.csv and fx_check_status.json. Exit 0 when the check ran, whatever it found; 2 when an input is missing."""
 import sys, os, json, math, re
 import pandas as pd
 args = sys.argv[1:]
 def opt(k): return args[args.index(k) + 1] if k in args else None
-OUT, MONTH, OPEN_GBP = opt("--out"), opt("--month"), opt("--opening-gbp")
-pos = [a for i, a in enumerate(args) if not a.startswith("--") and (i == 0 or args[i - 1] not in ("--out", "--month", "--opening-gbp"))]
+OUT, MONTH, OPEN_GBP, EVID = opt("--out"), opt("--month"), opt("--opening-gbp"), opt("--evidence-through")
+pos = [a for i, a in enumerate(args) if not a.startswith("--") and (i == 0 or args[i - 1] not in ("--out", "--month", "--opening-gbp", "--evidence-through"))]
 DATA = pos[0]; TOL = float(pos[1]) if len(pos) > 1 else 2.0
 try:
     gl = pd.read_csv(os.path.join(DATA, "gl_2026.csv"))
@@ -44,6 +58,9 @@ except Exception as e:
     print(f"FX CHECK NOT RUN: input missing or unreadable ({e})"); sys.exit(2)
 CUT = (pd.Period(MONTH) .end_time.strftime("%Y-%m-%d")) if MONTH else "9999-12-31"
 LAST = int(MONTH[5:7]) if MONTH else 12
+if EVID is not None and pd.isna(pd.to_datetime(EVID, format="%Y-%m-%d", errors="coerce")):
+    print(f"FX CHECK NOT RUN: --evidence-through '{EVID}' is not a date (YYYY-MM-DD)"); sys.exit(2)
+EVID = EVID or (CUT if MONTH else pd.Timestamp.today().strftime("%Y-%m-%d"))   # the last day evidence may be dated
 
 bk = bk.sort_values(["date", "bank_txn_id"], kind="stable").reset_index(drop=True)
 bk["pence"] = bk.amount_gbp.mul(100).round().astype("int64"); bk["month"] = bk.date.str[5:7].astype(int)
@@ -115,73 +132,111 @@ def kind(r):
     if round(abs(r.deviation_pct_raw), 9) > TOL: return "rate", f"booked rate more than {TOL}% from the month's average"
     return None, None
 k = [kind(r) for r in g.itertuples()]; g["kind"] = [a for a, b in k]; g["reason"] = [b for a, b in k]
+g_lines = gl.set_index("line_id"); cash = g.set_index("line_id")          # cash: the GBP lines read (cut-off applied, no remeasurements)
+def booked_usd(o): return float(o.credit if o.credit > 0 else o.debit)
+def required(o, rate):   # dollars to add to the cash carrying amount so the line stands at `rate`: booked dollars less pounds x rate
+    return round((1 if o.credit > 0 else -1) * (booked_usd(o) - round(float(o.amount_local) * rate, 2)), 2)
+
+# bank confirmations, read before deciding anything: fx_confirmations.csv (line_id, confirmed_rate, evidence, confirmed_by,
+# confirmed_on; optional confirmation_id and supersedes). CONF: the usable rate per line. HOLD: lines whose confirmations
+# can't be used and can't be ignored. NOT_COUNTED: dated after the evidence day, so not available to this run.
+CONF, HOLD, NOT_COUNTED, ORPHANS = {}, {}, [], []
+cp = os.path.join(DATA, "fx_confirmations.csv")
+if os.path.exists(cp):
+    cf = pd.read_csv(cp, dtype=str, keep_default_na=False); usable = {}
+    for col in ("line_id", "confirmed_rate", "evidence", "confirmed_by", "confirmed_on", "confirmation_id", "supersedes"):
+        if col not in cf: cf[col] = ""
+    for n, r in enumerate(cf.itertuples(), start=2):
+        lid = int(r.line_id) if re.fullmatch(r"\d+", r.line_id.strip()) and int(r.line_id) > 0 else None
+        on = pd.to_datetime(r.confirmed_on.strip(), format="%Y-%m-%d", errors="coerce")
+        if lid is None or lid not in g_all.line_id.values: ORPHANS.append(f"row {n}: line '{r.line_id}' is not a GBP cash line of the ledger"); continue
+        if lid in set(rem.line_id): ORPHANS.append(f"row {n}: line {lid} is a remeasurement, not a bank movement"); continue
+        if lid not in cash.index: NOT_COUNTED.append(f"row {n}: line {lid} is dated after the cut-off"); continue
+        if not (valid(r.confirmed_rate) and r.evidence.strip() and r.confirmed_by.strip() and pd.notna(on)):
+            HOLD.setdefault(lid, []).append(f"row {n} incomplete (rate, evidence, who, date)"); continue
+        if on.strftime("%Y-%m-%d") < str(cash.loc[lid].date): HOLD.setdefault(lid, []).append(f"row {n} dated {on.date()}, before the line's date {cash.loc[lid].date}"); continue
+        if on.strftime("%Y-%m-%d") > EVID: NOT_COUNTED.append(f"row {n}: line {lid}, dated {on.date()}, after the evidence day {EVID}"); continue
+        usable.setdefault(lid, []).append(dict(rate=float(r.confirmed_rate), evidence=r.evidence.strip(), by=r.confirmed_by.strip(), on=on, id=r.confirmation_id.strip(), supersedes=r.supersedes.strip()))
+    for lid, rows in usable.items():
+        replaced = {x["supersedes"] for x in rows if x["supersedes"] and any(y["id"] == x["supersedes"] and y["on"] <= x["on"] and y is not x for y in rows)}
+        live = [x for x in rows if not (x["id"] and x["id"] in replaced)]
+        if len({x["rate"] for x in live}) > 1:   # the order of the rows never decides
+            HOLD.setdefault(lid, []).append("conflicting confirmations (" + ", ".join(f"{v:g}" for v in sorted({x["rate"] for x in live})) + "): none is documented as replacing the other")
+        elif lid not in HOLD: x = sorted(live, key=lambda x: (x["on"], x["evidence"]))[-1]; CONF[lid] = dict(x, on=str(x["on"].date()))
+# a usable confirmation is compared with the booked payment even inside the screen
+for lid, c in CONF.items():
+    o = cash.loc[lid]
+    if pd.isna(o.kind) and abs(required(o, c["rate"])) > 0.005:
+        g.loc[g.line_id == lid, ["kind", "reason"]] = ["rate", f"booked rate inside the {TOL}% screen, but the bank confirmation states {c['rate']:g}"]
 ex = g[g.kind.notna()].copy()
 ex["deviation_pct"] = ex.deviation_pct_raw.round(3)
 ex["usd_effect"] = [round(a * (float(f) - p), 2) if kd == "rate" else None for kd, a, f, p in zip(ex.kind, ex.amount_local, ex.fx_rate, ex.published)]
-# confirmations from the bank (optional file fx_confirmations.csv: line_id, confirmed_rate, evidence, confirmed_by, confirmed_on).
-# A confirmation counts only complete: a positive finite rate, the evidence, who confirmed it and a valid date.
-cp = os.path.join(DATA, "fx_confirmations.csv"); CONF, conf_bad = {}, []
-if os.path.exists(cp):
-    for r in pd.read_csv(cp, dtype=str, keep_default_na=False).itertuples():
-        ok_ = valid(r.confirmed_rate) and str(r.evidence).strip() and str(r.confirmed_by).strip() and pd.notna(pd.to_datetime(str(r.confirmed_on).strip(), format="%Y-%m-%d", errors="coerce"))
-        if ok_: CONF[int(r.line_id)] = dict(rate=float(r.confirmed_rate), evidence=r.evidence, by=r.confirmed_by, on=r.confirmed_on)
-        else: conf_bad.append(r.line_id)
-g_lines = gl.set_index("line_id")
+RATE_RX = r"at rate (\d+(?:\.\d+)?)(?![\d.])"
+def stated(d): m = re.search(RATE_RX, str(d)); return float(m.group(1)) if m and valid(m.group(1)) else None
+def zero(v): n = pd.to_numeric(v, errors="coerce"); return pd.notna(n) and float(n) == 0
 def rem_problem(r):
-    """Why a remeasurement journal can't count, or None."""
+    """Why a remeasurement journal can't count, or None. The whole journal is read, not the cash leg alone."""
     lid = int(r.link)
-    if lid not in g_lines.index: return f"line {lid} not in the ledger"
-    o = g_lines.loc[lid]; je = gl[gl.je_id == r.je_id]
-    if pd.isna(pd.to_numeric(r.amount_local, errors="coerce")) or float(r.amount_local) != 0: return "pounds not explicitly zero"
-    other = je[je.line_id != r.line_id]; eff = r.debit - r.credit
+    if lid not in cash.index: return f"line {lid} is not a GBP cash line read by this check"
+    o = cash.loc[lid]; je = gl[gl.je_id == r.je_id]; other = je[je.line_id != r.line_id]; eff = r.debit - r.credit
+    if not zero(r.amount_local): return "pounds not explicitly zero"
     if len(other) != 1 or int(other.account.iloc[0]) != 7100 or round(float(other.credit.iloc[0] - other.debit.iloc[0]), 2) != round(eff, 2): return "the counter-line is not one 7100 line for the same amount"
+    c = other.iloc[0]
+    if not zero(c.amount_local): return f"the 7100 leg carries {c.amount_local} in local currency: a remeasurement moves no pounds on either leg"
     if str(r.entity) != str(o.entity): return f"entity {r.entity}, the original is {o.entity}"
+    if str(c.entity) != str(r.entity): return f"the 7100 leg is in {c.entity}, the cash leg in {r.entity}"
+    if str(c.currency) != str(r.currency) or str(c.date) != str(r.date): return "the two legs disagree on currency or date"
     if str(r.date) < str(o.date): return f"dated {r.date}, before the original line of {o.date}"
-    if not re.search(r"at rate ([\d.]+)", str(r.description)) or not valid(re.search(r"at rate ([\d.]+)", str(r.description)).group(1)): return "no rate stated (\"at rate R\")"
+    if stated(r.description) is None: return "no rate stated (\"at rate R\")"
     return None
 rem["problem"] = [rem_problem(r) for r in rem.itertuples()]
-rate_lines = set(ex[ex.kind == "rate"].line_id.astype(int))
-rem["rate"] = [float(m.group(1)) if (m := re.search(r"at rate ([\d.]+)", str(d))) and valid(m.group(1)) else None for d in rem.description]
-rem["eff"] = (rem.debit - rem.credit).round(2)
-for r in rem[rem.problem.notna() & ~rem.link.astype(int).isin(rate_lines)].itertuples():   # invalid journals on lines with a rate exception are reported on that line below
-    ex = pd.concat([ex, pd.DataFrame([dict(line_id=r.line_id, je_id=r.je_id, date=r.date, entity=r.entity, party=r.party, doc_ref=r.doc_ref, currency=r.currency, amount_local=r.amount_local,
-                     fx_rate=r.fx_rate, published=None, deviation_pct=None, usd_effect=None, kind="data", reason=f"remeasurement of line {r.link} not valid: {r.problem}: FX not verified")])], ignore_index=True)
-for lid in [l for l in conf_bad if int(l) not in rate_lines]:
-    ex = pd.concat([ex, pd.DataFrame([dict(line_id=int(lid), kind="data", reason="bank confirmation incomplete (rate, evidence, who, date): FX not verified")])], ignore_index=True)
+rem["rate"] = [stated(d) for d in rem.description]; rem["eff"] = (rem.debit - rem.credit).round(2); rem["link"] = rem.link.astype(int)
 okrem = rem[rem.problem.isna()]
-# one residual per original line: the correction required at the documented rate, less what is already posted
-for col in ("correction_rate", "rate_source", "required_correction", "posted_corrections", "residual", "journals", "status", "resolution"): ex[col] = None
-for i, e in ex[ex.kind == "rate"].iterrows():
-    lid = int(e.line_id); o = g_lines.loc[lid]; sign = 1 if o.credit > 0 else -1
-    if lid in CONF: rc, src = CONF[lid]["rate"], f"bank confirmation ({CONF[lid]['evidence']}; {CONF[lid]['by']}, {CONF[lid]['on']})"
-    else: rc, src = float(e.published), "the month's average, pending the bank confirmation"
-    req = round(sign * (float(o.credit if o.credit > 0 else o.debit) - round(e.amount_local * rc, 2)), 2)   # booked dollars less the dollars at the documented rate
-    mine = okrem[okrem.link.astype(int) == lid]; posted = mine[mine.source == "FX_REMEASURE"]; prop = mine[mine.source == "CLOSE_ADJ"]
-    wrong_rate = [r.je_id for r in mine.itertuples() if lid in CONF and abs(r.rate - rc) > 1e-9]
-    invalid = rem[(rem.link.astype(int) == lid) & rem.problem.notna()]
-    pe, pp_ = round(posted.eff.sum(), 2), round(prop.eff.sum(), 2); resid = round(req - pe, 2); jids = ";".join(mine.je_id)
-    ex.loc[i, ["correction_rate", "rate_source", "required_correction", "posted_corrections", "residual", "journals"]] = [rc, src, req, pe, resid, jids]
-    if str(lid) in [str(x) for x in conf_bad]:   # an incomplete bank confirmation for this line: neither the average nor the bank's rate can be used
-        ex.loc[i, ["kind", "status", "residual", "reason"]] = ["data", "open", None, "bank confirmation incomplete (rate, evidence, who, date): FX not verified"]
-    elif len(invalid):   # a journal that names the line but can't be read whole: what has been corrected is unknown, so nothing new is proposed
-        ex.loc[i, ["kind", "status", "residual", "journals", "reason"]] = ["data", "open", None, ";".join(list(mine.je_id) + list(invalid.je_id)),
-            "remeasurement " + "; ".join(f"{r.je_id}: {r.problem}" for r in invalid.itertuples()) + ": the correction already made is unknown, FX not verified"]
-    elif wrong_rate:
-        ex.loc[i, ["kind", "status", "reason"]] = ["data", "open", f"remeasurement {', '.join(wrong_rate)} at a rate other than the bank's {rc}: FX not verified"]
+def add_row(lid, kind_, reason):   # a line that isn't an exception yet: its own row if it is a cash line read, else a bare one
+    global ex
+    row = g[g.line_id == lid].copy() if lid in cash.index else pd.DataFrame([dict(line_id=lid)])
+    row["kind"], row["reason"] = kind_, reason; ex = pd.concat([ex, row], ignore_index=True)
+for r in rem[rem.problem.notna() & ~rem.link.isin(cash.index)].itertuples():   # names no line this check reads: reported on the journal's own line
+    ex = pd.concat([ex, pd.DataFrame([dict(line_id=r.line_id, je_id=r.je_id, date=r.date, entity=r.entity, party=r.party, doc_ref=r.doc_ref, currency=r.currency, amount_local=r.amount_local,
+                     fx_rate=r.fx_rate, kind="data", reason=f"remeasurement of line {r.link} not valid: {r.problem}: FX not verified")])], ignore_index=True)
+for lid in sorted((set(HOLD) | set(rem[rem.link.isin(cash.index)].link)) - set(ex.line_id.astype(int))):
+    add_row(lid, "rate", "corrected by a remeasurement although the booked rate passes the screen" if lid not in HOLD else "bank confirmation not usable")
+for msg in ORPHANS: ex = pd.concat([ex, pd.DataFrame([dict(kind="data", reason=f"fx_confirmations.csv {msg}: FX not verified")])], ignore_index=True)
+# one account per original line: the correction required at the documented rate, less what is posted, and what a proposal covers
+for col in ("correction_rate", "rate_source", "rate_evidence", "required_correction", "posted_corrections", "residual", "journals", "status", "resolution"): ex[col] = None
+for i, e in ex[ex.line_id.notna() & ex.line_id.isin(cash.index)].iterrows():
+    lid = int(e.line_id); o = cash.loc[lid]
+    mine = okrem[okrem.link == lid]; posted = mine[mine.source == "FX_REMEASURE"]; prop = mine[mine.source == "CLOSE_ADJ"]
+    invalid = rem[(rem.link == lid) & rem.problem.notna()]
+    if e.kind != "rate" and lid not in HOLD and not len(mine) and not len(invalid): continue   # a data or benchmark exception with nothing else to say
+    def hold(reason): ex.loc[i, ["kind", "status", "residual", "journals", "reason"]] = ["data", "open", None, ";".join(list(mine.je_id) + list(invalid.je_id)), reason + ": FX not verified"]
+    if lid in HOLD: hold("bank confirmation not usable: " + "; ".join(HOLD[lid])); continue
+    if len(invalid): hold("remeasurement " + "; ".join(f"{r.je_id}: {r.problem}" for r in invalid.itertuples()) + ": the correction already made is unknown"); continue
+    if e.kind != "rate": hold(f"{e.reason.replace(': FX not verified', '')}; remeasured by {', '.join(mine.je_id)} although the line itself can't be tested"); continue
+    said = sorted(set(mine.rate))
+    if lid in CONF: rc, src, evd = CONF[lid]["rate"], f"bank confirmation ({CONF[lid]['evidence']}; {CONF[lid]['by']}, {CONF[lid]['on']})", "bank confirmation on file"
+    elif len(said) == 1: rc, src, evd = said[0], "the rate stated by the remeasurement; no bank confirmation on file", "not on file: reconciled arithmetically at the stated rate"
+    else: rc, src, evd = float(e.published), "the month's average, pending the bank confirmation", "not on file"
+    if len(said) > 1 and lid not in CONF: hold(f"remeasurements {', '.join(mine.je_id)} state different rates ({', '.join(f'{v:g}' for v in said)}) and no bank confirmation is on file"); continue
+    off = [r.je_id for r in mine.itertuples() if abs(r.rate - rc) > 1e-9]
+    req = required(o, rc); pe, pp_ = round(posted.eff.sum(), 2), round(prop.eff.sum(), 2); resid = round(req - pe, 2)
+    ex.loc[i, ["correction_rate", "rate_source", "rate_evidence", "required_correction", "posted_corrections", "residual", "journals"]] = [rc, src, evd, req, pe, resid, ";".join(mine.je_id)]
+    if off: hold(f"remeasurement {', '.join(off)} at a rate other than the bank's {rc:g}")
+    elif len(prop) and abs(resid) > 0.005 and abs(pp_ - resid) <= 0.005:
+        ex.loc[i, ["status", "resolution"]] = ["proposed (pro forma)", f"proposal {', '.join(prop.je_id)} in the ledger copy (simulated) for the whole residual {resid:+,.2f}: awaiting posting, the exposure is unresolved until then"]
+    elif len(prop): hold(f"pro forma proposal {', '.join(prop.je_id)} of {pp_:+,.2f} already in the ledger read, but the residual to correct is {resid:+,.2f} at {rc:g}: what the balances include can't be established, so no new correction is proposed")
     elif len(posted) and abs(resid) <= 0.005:
-        ex.loc[i, ["status", "resolution"]] = ["resolved", f"corrected by {', '.join(posted.je_id)} (posted): {pe:+,.2f} on the dollar carrying amount at {rc}, pounds unchanged"]
-    elif len(posted):
-        ex.loc[i, ["kind", "status", "reason"]] = ["data", "open", f"{'over' if abs(pe) > abs(req) else 'under'}-corrected: posted {pe:+,.2f} by {', '.join(posted.je_id)}, required {req:+,.2f} at {rc}, residual {resid:+,.2f}: FX not verified"]
-    elif abs(req) <= 0.005:
-        ex.loc[i, ["status", "resolution"]] = ["resolved", f"the bank confirmed the booked rate {rc}: no correction"]
-    elif len(prop) and abs(pp_ - req) <= 0.005:
-        ex.loc[i, ["status", "resolution"]] = ["proposed (pro forma)", f"proposal {', '.join(prop.je_id)} in the ledger copy (simulated): the exposure stays open until posted"]
+        ex.loc[i, ["status", "resolution"]] = ["resolved", f"corrected by {', '.join(posted.je_id)} (posted): {pe:+,.2f} on the dollar carrying amount at {rc:g}, pounds unchanged"
+                                               + ("" if lid in CONF else "; reconciled arithmetically, the bank confirmation of the rate is not on file")]
+    elif len(posted): hold(f"{'over' if abs(pe) > abs(req) or pe * req < 0 else 'under'}-corrected: posted {pe:+,.2f} by {', '.join(posted.je_id)}, required {req:+,.2f} at {rc:g}, residual {resid:+,.2f}")
+    elif abs(req) <= 0.005: ex.loc[i, ["status", "resolution"]] = ["resolved", f"the bank confirmed the booked rate {rc:g}: no correction"]
     else: ex.loc[i, "status"] = "open"
 ex["status"] = ex.status.fillna("open")
 ex["origin_date"] = ex.date   # the event keeps its origin; its current state is in status
 ex["scope"] = ["new this month" if (MONTH and str(d)[:7] == MONTH) else ("from an earlier month" if MONTH else "year") for d in ex.date]
+if NOT_COUNTED: print("\nBank confirmations not counted:\n" + "\n".join("- " + m for m in NOT_COUNTED))
 ex = ex[["line_id", "je_id", "date", "entity", "party", "doc_ref", "currency", "amount_local", "fx_rate", "published", "deviation_pct", "usd_effect",
-         "kind", "reason", "scope", "origin_date", "status", "resolution", "correction_rate", "rate_source", "required_correction", "posted_corrections", "residual", "journals"]]
+         "kind", "reason", "scope", "origin_date", "status", "resolution", "correction_rate", "rate_source", "rate_evidence", "required_correction", "posted_corrections", "residual", "journals"]]
 print(f"\nRate exceptions (rate, benchmark or data quality): {len(ex)}")
 if len(ex): print(ex.to_string(index=False))
 
@@ -200,6 +255,10 @@ if OUT:
                    rate_exceptions_resolved=int(((ex.kind == "rate") & (ex.status == "resolved")).sum()),
                    rate_exceptions_proposed=int(((ex.kind == "rate") & (ex.status == "proposed (pro forma)")).sum()),
                    rate_exceptions_open=int(((ex.kind == "rate") & (ex.status == "open")).sum()), open_exceptions=int((ex.status == "open").sum()),
+                   # three states, never merged: to investigate (open), proposed and awaiting posting, and their total, everything not resolved
+                   awaiting_posting=int((ex.status == "proposed (pro forma)").sum()), unresolved_exceptions=int((ex.status != "resolved").sum()),
+                   resolved_without_bank_confirmation=[int(l) for l in ex[(ex.status == "resolved") & ex.rate_evidence.astype(str).str.startswith("not on file")].line_id],
+                   evidence_through=EVID, confirmations_used=len(CONF), confirmations_not_counted=NOT_COUNTED,
                    fx_verified=bool(not ex.kind.isin(["data", "benchmark"]).any()), remeasurements=len(rem), remeasurements_invalid=int(rem.problem.notna().sum()),
                    gbp_unmatched_lines=len(unmatched), gbp_ambiguous_lines=len(ambiguous), opening=OPENING, opening_independent=bool(OPEN_GBP),
                    gbp_closing_difference=float(mrow.closing_difference), gbp_movement_difference=float(mrow.movement_difference),

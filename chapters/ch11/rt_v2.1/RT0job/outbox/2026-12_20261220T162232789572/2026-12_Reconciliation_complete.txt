@@ -1,0 +1,11 @@
+Subject: Reconciliation complete
+Attempt: 2026-12_20261220T162232789572
+
+Bank 5,291,585.32; adjusted bank 5,141,690.27; book 5,142,144.90; difference 0.00.
+                           count        sum
+category                                   
+Bank fee not yet recorded      1    -454.63
+Deposit in transit             1    8977.16
+Outstanding check              6 -134760.75
+Payment in transit             2  -24111.46
+FX exceptions: 1 rate in the history; open: 0 new this month, 1 from earlier; 0 resolved, 0 proposed and awaiting posting; unresolved in all (open + awaiting posting) 1; bank confirmations used 0, not counted 0 (evidence read through 2026-12-20); 0 data quality, 0 without benchmark; GBP opening ASSUMED from the statement (no independent opening supplied)

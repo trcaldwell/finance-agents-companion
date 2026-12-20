@@ -71,7 +71,7 @@ for acct, bank in ACCOUNTS.items():
 # 2. reconcile and FX check in a work folder; nothing reaches RECS_DIR unless step 3 passes
 work = tempfile.mkdtemp()
 r1 = cmd([sys.executable, os.path.join(HERE, "reconcile.py"), x.data, ALIASES, work, "--version", "v2.1", "--months", x.month])
-r2 = cmd([sys.executable, os.path.join(HERE, "fx_check.py"), x.data, "--out", work, "--month", x.month])
+r2 = cmd([sys.executable, os.path.join(HERE, "fx_check.py"), x.data, "--out", work, "--month", x.month, "--evidence-through", NOW.strftime("%Y-%m-%d")])   # the month cuts the transactions; evidence about them counts up to the day of the run
 try:
     if r1.returncode or r2.returncode or not os.path.exists(os.path.join(work, "reconciliations_v2.1.csv")): raise RuntimeError("reconcile.py or fx_check.py did not complete")
     rec = pd.read_csv(os.path.join(work, "reconciliations_v2.1.csv")).set_index("month").loc[x.month]
@@ -89,7 +89,8 @@ for f in os.listdir(work): shutil.copy(os.path.join(work, f), x.out)   # the lat
 open(os.path.join(x.out, "attempt.txt"), "w").write(ATTEMPT + "\n")
 items = pd.read_csv(os.path.join(work, "reconciling_items_v2.1.csv")); items = items[items.month == x.month]
 fx_line = (f"\nFX exceptions: {fxs['rate_exceptions']} rate in the history; open: {fxs.get('open_new_this_month', 0)} new this month, {fxs.get('open_from_earlier', 0)} from earlier; "
-           f"{fxs.get('rate_exceptions_resolved', 0)} resolved, {fxs.get('rate_exceptions_proposed', 0)} proposed; "
+           f"{fxs.get('rate_exceptions_resolved', 0)} resolved, {fxs.get('awaiting_posting', 0)} proposed and awaiting posting; unresolved in all (open + awaiting posting) {fxs.get('unresolved_exceptions', 0)}; "
+           f"bank confirmations used {fxs.get('confirmations_used', 0)}, not counted {len(fxs.get('confirmations_not_counted', []))} (evidence read through {fxs.get('evidence_through', 'n/a')}); "
            f"{fxs.get('data_exceptions', 0)} data quality, {fxs.get('benchmark_exceptions', 0)} without benchmark; GBP opening {fxs.get('opening', 'n/a')}")
 alert("Reconciliation complete", f"Bank {rec.bank_balance:,.2f}; adjusted bank {rec.adjusted_bank:,.2f}; book {rec.book_balance:,.2f}; difference 0.00.\n"
       + items.groupby("category").amount.agg(["count", "sum"]).to_string() + fx_line)

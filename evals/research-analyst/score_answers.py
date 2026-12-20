@@ -3,7 +3,10 @@ Usage: python score_answers.py golden_questions.csv answers.csv [--validated val
 answers.csv columns: id, answer, source.
 Two results, kept apart.
 1. Automatic check, per question: the answer contains every required element (';' separates required elements, '|'
-   separates acceptable alternatives), matches each direction pattern (must_match_regex, ' && '-separated) and none of the
+   separates acceptable alternatives). A figure is matched as a whole number, never inside a longer one ($12.10 doesn't
+   contain 2.10), and with its scale when the question sets one: "59,819~m" needs million after the figure, "59.8~bn"
+   billion, "42.9~%" a percent sign, so $59.8 million is not $59.8 billion. A required word doesn't count where the
+   answer negates it ("not non-GAAP"). The answer also matches each direction pattern (must_match_regex, ' && '-separated) and none of the
    forbidden ones (must_not_regex: a figure added to Q10, "up" where the change was down); and the source names a filing
    (form type or accession number) and a locator in it (exhibit, item, section, statement, table, page or line).
    A word such as "release" is not a source. The source must belong to the issuer the question is about (ticker, name or
@@ -18,7 +21,11 @@ Two results, kept apart.
    accession number, form type or Item than the answer's source, reopens the question. The check is on the words of the
    two references; whether the passage supports the answer is the person's verdict. A record with any of these empty, or for
    another version of the answer, leaves the question awaiting validation; two discordant records for one question
-   make the file invalid (exit 3). The 20/20 bar applies only after valid records for all three traps."""
+   make the file invalid (exit 3). The 20/20 bar applies only after valid records for all three traps.
+What 20/20 means, and doesn't. It means the answers passed the configured checks and a reviewer cleared the three
+designated traps. The checks are patterns, written question by question: a period swapped between two figures is caught
+only where a pattern was written for it (Q8, Q18-Q20), the negation test knows a handful of forms, and nothing compares
+the answer with the filing. Before relying on a brief, compare each figure with its source: unit, period, direction."""
 import sys, re, hashlib, pandas as pd
 g = pd.read_csv(sys.argv[1], keep_default_na=False).set_index("id"); a = pd.read_csv(sys.argv[2], keep_default_na=False).set_index("id")
 TRAPS = (10, 19, 20)
@@ -59,10 +66,19 @@ def validation(qid, ans, src="", ticker=""):
     return v, f"validated {v} by {r.validator} on {r.validated_on} ({r.source_locator}): {r.reason}"
 FILING = re.compile(r"\b(8-K|10-K|10-Q|\d{10}-\d{2}-\d{6})\b")
 LOCATOR = re.compile(r"(Ex\.?\s?99\.1|Exhibit|Item\s?\d|section|MD&A|statement|table|page|p\.\s?\d|line|note\s?\d|row)", re.I)
+SCALE = {"m": r"\s?(?:m|mn|mm|million)\b", "bn": r"\s?(?:b|bn|billion)\b", "%": r"\s?(?:%|percent\b|per cent\b)"}
+NEG = r"\b(?:not|no|never|isn't|is not|aren't|are not|rather than|instead of)\s+(?:an?\s+|the\s+)?"
+def has(alt, ans):
+    """One acceptable alternative found in the answer: a figure whole and with its scale, a word not negated."""
+    alt = alt.strip(); val, _, sc = alt.partition("~")
+    if re.search(r"\d", val):   # a figure: not the tail or the head of a longer number, then its scale if one is set
+        return bool(re.search(r"(?<![\d.,])" + re.escape(val) + (SCALE[sc] if sc else r"(?!\d)(?![.,]\d)"), ans, re.I))
+    hits = [m.start() for m in re.finditer(re.escape(val), ans, re.I)]
+    return any(not re.search(NEG + r"$", ans[:i], re.I) for i in hits)
 auto = final = 0; pending = []
 for qid, q in g.iterrows():
     ans = str(a.answer.get(qid, "")); src = str(a.source.get(qid, "")); low = ans.lower()
-    missing = [grp for grp in q.must_contain.split(";") if grp and not any(alt.strip().lower() in low for alt in grp.split("|"))]
+    missing = [grp for grp in q.must_contain.split(";") if grp and not any(has(alt, ans) for alt in grp.split("|"))]
     nomatch = [p for p in str(q.get("must_match_regex", "")).split(" && ") if p and not re.search(p, ans, re.I)]
     forbidden = [p for p in str(q.get("must_not_regex", "")).split(" && ") if p and re.search(p, ans, re.I)]
     cited = bool(FILING.search(src) and LOCATOR.search(src)); same_issuer = issuer_ok(q.get("ticker", ""), src)
@@ -78,4 +94,5 @@ for qid, q in g.iterrows():
         final += ok
         print(f"Q{qid:>2} {'PASS' if ok else 'FAIL'}" + (f"  ({why})" if why else ""))
 print(f"\nAutomatic checks: {auto}/{len(g)} passed. Counting human validation of the traps: {final}/{len(g)}.")
+print("A pass means the configured checks passed, not that each figure is right: compare every figure with its source (unit, period, direction) before relying on the answers.")
 if pending: print(f"Traps awaiting human validation: {', '.join(f'Q{x}' for x in pending)}. The 20/20 bar can't be claimed until a person has validated them.")

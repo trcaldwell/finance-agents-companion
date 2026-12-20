@@ -68,5 +68,25 @@ lines += ["\nQ19 record citing the same filing as the answer's source:", "  " + 
 q, tot = score(answers(src={11: "UBER 10-Q Item 2, 1999"}))
 lines += ["\nQ11 source 'UBER 10-Q Item 2, 1999' (a filing type and a locator, but no such filing: the automatic check is lexical):", "  " + q[11]]
 ok &= q[11].startswith("Q11 PASS")
+# one wrong figure at a time, the three traps validly cleared: each must cost the answer its pass
+V3 = ("--validated", vfile([rec(10, A[10]), rec(19, A[19]), rec(20, A[20])]))
+lines += ["\nOne numerically false answer at a time, the three traps validated (each must leave 19/20):"]
+for k, wrong, what in [(4, "$12.10 (FY2025: $2.16)", "EPS $12.10 for $2.10: the figure sought sits inside a longer one"),
+                       (8, "NIKE Direct revenues grew from $17.7 billion in FY2025 to $18.8 billion in FY2026.", "the two years swapped, direction reversed"),
+                       (8, "$17.7bn in FY2025 vs $18.8bn in FY2026", "the two years swapped, no direction word"),
+                       (11, "$59.8 million in gross bookings", "million for billion"),
+                       (16, "Adjusted EBITDA was $2,963m; GAAP, not non-GAAP.", "the required word present only in a negation"),
+                       (5, "42.9 basis points", "42.9 without its percent")]:
+    q, tot = score(answers({k: wrong}), V3); good = q[k].startswith(f"Q{k:>2} FAIL") and "19/20." in tot[0].split("Counting")[1]; ok &= good
+    lines += [f"  Q{k} \"{wrong}\" ({what}): {'FAIL, 19/20' if good else 'UNEXPECTED: ' + q[k] + ' ' + tot[0]}"]
+lines += ["Right answers written another way still pass:"]
+for k, right in [(4, "Diluted EPS was $2.10, against $2.16 in fiscal 2025."), (8, "NIKE Direct fell to $17.7 billion in fiscal 2026 from $18.8 billion in fiscal 2025."),
+                 (11, "Gross Bookings were $59.8 billion ($59,819 million), up 20%."), (16, "$2,963 million. It is a non-GAAP measure, not a GAAP one."), (5, "42.9%, up from 42.7%")]:
+    q, tot = score(answers({k: right}), V3); good = q[k].startswith(f"Q{k:>2} PASS") and "20/20." in tot[0].split("Counting")[1]; ok &= good
+    lines += [f"  Q{k} \"{right}\": {'PASS, 20/20' if good else 'UNEXPECTED: ' + q[k]}"]
+# a limit, shown: a period swap the patterns weren't written for passes. Q2's two revenues the wrong way round.
+q, tot = score(answers({2: "$46,309m in fiscal 2026 and $46,398m in fiscal 2025"}), V3)
+lines += ["A limit of the check, shown: Q2 with its two years swapped (no pattern was written for it):", "  " + q[2], "  The score is a screen. The figures still have to be compared with the filing."]
+ok &= q[2].startswith("Q 2 PASS")
 lines.append("\nAll results as expected." if ok else "\nSOME RESULTS UNEXPECTED.")
 open("score_answers_tests.txt", "w").write("\n".join(lines) + "\n"); print("\n".join(lines)); sys.exit(0 if ok else 1)

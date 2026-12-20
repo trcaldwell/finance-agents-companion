@@ -49,48 +49,72 @@ def statement_balance(bank, A, upto=None):
 
 SALES_KEY = ["period", "product_line", "channel", "region"]
 # The case's own schema for the monthly sales file, not inferred from the file: a systematic corruption of the file would
-# otherwise look like a new normal. Each region belongs to one entity; HSC-US sells to Canada.
+# otherwise look like a new normal. Each region belongs to one entity; HSC-US sells to Canada, so "HSC-US" is an entity,
+# not a geography. With another data set, this map and the two lists are what to change, here and nowhere else.
 PRODUCTS = ["Marine", "Outdoor"]; CHANNELS = ["Dealer", "E-commerce", "Marketplace"]
 REGION_ENTITY = {"Northeast": "HSC-US", "Southeast": "HSC-US", "Gulf": "HSC-US", "West": "HSC-US", "Canada": "HSC-US", "UK": "HSC-UK"}
 CASE_START = "2026-01"   # first month of the data set: windows that would start earlier are reported as insufficient
 
+PERIOD_RX = r"\d{4}-(0[1-9]|1[0-2])"   # a month is written YYYY-MM and nothing else
 def sales_problems(sales, months, data):
-    """The monthly sales file is used for the mix, the US share and the prior-year fallback. Checked in this order, on the
-    rows up to the last closed month only (later rows can't stop or change the forecast):
+    """The monthly sales file is used for the mix, the HSC-US share and the prior-year fallback. Returns (problems, rows):
+    the rows are the validated ones, and the only ones the forecast may use, so a row can't skip the checks and still
+    reach the drivers. Checked in this order, on the rows up to the last closed month (later rows can't stop or change
+    the forecast):
+    0. periods, read once: a period is YYYY-MM. A row with no period, an impossible month (2026-00) or anything that isn't
+       a month can't be placed in time and stops the forecast, with its file line; a month written another way (2026-1)
+       is refused by name if it falls in the window, never silently merged or silently dropped;
     1. months: every month expected (from CASE_START to the last closed month) is present; a month at zero is a value,
        a missing month is not;
-    2. keys: period, product, channel and region filled and in the case's lists (region mapped to its entity), each
+    2. keys: product, channel and region filled and in the case's lists (region mapped to its entity), each
        product/channel/region combination of the case exactly once per month;
     3. amounts: numeric and finite (an approved zero is a value, an empty or text cell is missing evidence), and each
-       month's total within $1.00 of revenue 4000+4010 in the trial balance, the rounding of the sales file.
+       month's total within $1.00 of revenue 4000+4010 in the trial balance, the rounding of the sales file. The trial
+       balance is cut to the same months before its amounts are read, and must carry exactly one row for 4000 and one
+       for 4010 in each, with a finite amount: two rows of one account, or an empty amount, are not a revenue total.
     The trial balance is required: without it the revenue check can't run and the forecast is withheld."""
-    out = []
+    out = []; none = sales.iloc[0:0]
     tbp = os.path.join(data, "trial_balance_monthly.csv")
-    if not os.path.exists(tbp): return ["trial_balance_monthly.csv not found: the revenue check can't run, the forecast is withheld"]
-    tb = pd.read_csv(tbp)
+    if not os.path.exists(tbp): return ["trial_balance_monthly.csv not found: the revenue check can't run, the forecast is withheld"], none
     expected = [str(p) for p in pd.period_range(CASE_START, max(months), freq="M")] if len(months) else []
-    x_all = sales[sales.period.astype(str).isin(expected)].copy()
-    missing_months = [m for m in expected if m not in set(x_all.period.astype(str))]
+    per = sales.period.map(lambda v: "" if pd.isna(v) else str(v).strip())
+    canon = per.str.fullmatch(PERIOD_RX)
+    loose = per.str.extract(r"^(\d{4})[-/.]?(\d{1,2})$")   # a month written another way, to tell in-window from later
+    norm = pd.Series([f"{y}-{int(m):02d}" if isinstance(y, str) and isinstance(m, str) and 1 <= int(m) <= 12 else None for y, m in zip(loose[0], loose[1])], index=sales.index)
+    lines = lambda idx: ", ".join(str(i + 2) for i in idx[:5]) + ("..." if len(idx) > 5 else "")
+    undated = sales.index[~canon & norm.isna()]
+    if len(undated): out.append(f"period: {len(undated)} rows with no month or an impossible one, e.g. '{per[undated[0]]}' (file lines {lines(undated)}): they can't be placed in time")
+    variant = sales.index[~canon & norm.notna() & norm.isin(expected)]
+    if len(variant): out.append(f"period: {len(variant)} rows write a month of the window another way, e.g. '{per[variant[0]]}' for {norm[variant[0]]} (file lines {lines(variant)}): write YYYY-MM")
+    x_all = sales[canon & per.isin(expected)].copy(); x_all["period"] = per[x_all.index]
+    missing_months = [m for m in expected if m not in set(x_all.period)]
     if missing_months: out.append(f"months missing from the sales history: {', '.join(missing_months)}")
     for c, allowed in (("product_line", PRODUCTS), ("channel", CHANNELS), ("region", list(REGION_ENTITY))):
         bad = x_all[~x_all[c].astype(str).str.strip().isin(allowed) | x_all[c].isna()]
-        if len(bad): out.append(f"{c}: {len(bad)} rows blank or not in the case's list (file lines {', '.join(str(i + 2) for i in bad.index[:5])}{'...' if len(bad) > 5 else ''})")
+        if len(bad): out.append(f"{c}: {len(bad)} rows blank or not in the case's list (file lines {lines(bad.index)})")
     combos = {(p, c, r) for p in PRODUCTS for c in CHANNELS for r in REGION_ENTITY}
     x_all["amt"] = pd.to_numeric(x_all.revenue_usd, errors="coerce")
+    tb = pd.read_csv(tbp, dtype=str)
+    tb = tb[tb.period.astype(str).str.strip().isin(expected)].copy()        # the time cut first: a later month's cell can't change this one
+    tb["acct"] = tb.account.astype(str).str.strip(); tb["act"] = pd.to_numeric(tb.period_activity, errors="coerce")
     for m in expected:
-        x = x_all[x_all.period.astype(str) == m]
+        x = x_all[x_all.period == m]
         if not len(x): continue
         dup = x[x.duplicated(SALES_KEY, keep=False)]
-        if len(dup): out.append(f"{m}: {len(dup)} rows share a product/channel/region key")
+        if len(dup): out.append(f"{m}: {len(dup)} rows share a product/channel/region key (file lines {lines(dup.index)})")
         miss = combos - set(map(tuple, x[SALES_KEY[1:]].astype(str).values))
         if miss: out.append(f"{m}: {len(miss)} product/channel/region combinations missing (e.g. {sorted(miss)[0]})")
         empty = x[~x.amt.map(lambda v: pd.notna(v) and np.isfinite(v))]
         if len(empty): out.append(f"{m}: {len(empty)} rows with no numeric amount")
-        t = tb[(tb.period == m) & tb.account.isin([4000, 4010])]
-        if len(t) != 2: out.append(f"{m}: revenue 4000 and 4010 not both in the trial balance")
-        elif not len(empty) and abs(round(x.amt.sum() + t.period_activity.sum(), 2)) > 1.0:
-            out.append(f"{m}: sales total {x.amt.sum():,.2f} vs revenue in the trial balance {-t.period_activity.sum():,.2f}")
-    return out
+        t = tb[(tb.period.str.strip() == m) & tb.acct.isin(["4000", "4010"])]; tbok = True
+        for a_ in ("4000", "4010"):
+            ta = t[t.acct == a_]
+            if len(ta) != 1: out.append(f"{m}: revenue account {a_} has {len(ta)} rows in the trial balance, one expected"); tbok = False
+            elif not (pd.notna(ta.act.iloc[0]) and np.isfinite(ta.act.iloc[0])): out.append(f"{m}: revenue account {a_} has no numeric amount in the trial balance"); tbok = False
+        if tbok and not len(empty) and abs(round(x.amt.sum() + t.act.sum(), 2)) > 1.0:
+            out.append(f"{m}: sales total {x.amt.sum():,.2f} vs revenue in the trial balance {-t.act.sum():,.2f}")
+    x_all["revenue_usd"] = x_all.amt; x_all["entity"] = x_all.region.astype(str).str.strip().map(REGION_ENTITY)
+    return out, (x_all.drop(columns="amt") if not out else none)
 
 def month_end(A): return pd.Timestamp(A) == pd.Timestamp(A) + pd.offsets.MonthEnd(0)
 
@@ -125,16 +149,15 @@ def build(data, asof, variant="base", scenario="base", horizon_weeks=13, revenue
     # ---------- revenue forecast (USD, US entity) ----------
     bud["m"] = bud.period
     months = pd.period_range(A + pd.Timedelta(days=1), end, freq="M").astype(str)
-    s = sales[sales.period <= last_closed]
-    sp = sales_problems(sales, [last_closed], data)
+    sp, s = sales_problems(sales, [last_closed], data)
     if sp: raise ValueError("sales history incomplete, forecast not built: " + "; ".join(sp))
+    sales = s   # from here on only the validated rows exist: the months of the calendar, each read once
+    assert sorted(s.period.unique()) == [str(p) for p in pd.period_range(CASE_START, last_closed, freq="M")]
     D("Sales history checked", int(s.period.nunique()), f"months {CASE_START} to {last_closed}, all present; keys in the case lists, every product/channel/region once; amounts numeric; each month within $1.00 of revenue 4000+4010 in the trial balance")
-    sales = sales.assign(revenue_usd=pd.to_numeric(sales.revenue_usd, errors="coerce"), entity=sales.region.map(REGION_ENTITY))   # checked above up to last_closed
-    s = sales[sales.period <= last_closed]
     us_share = s[s.entity == "HSC-US"].revenue_usd.sum() / s.revenue_usd.sum()
     mix = s[s.entity == "HSC-US"].groupby("channel").revenue_usd.sum(); mix = mix / mix.sum()
-    D("US share of revenue (YTD)", round(us_share, 4), "sales_by_region_channel_2026.csv, Jan to as-of month")
-    for ch, v in mix.items(): D(f"Channel mix: {ch}", round(v, 4), "sales_by_region_channel_2026.csv, US regions, YTD")
+    D("HSC-US share of consolidated revenue (YTD)", round(us_share, 4), "sales_by_region_channel_2026.csv, Jan to as-of month; HSC-US books the Northeast, Southeast, Gulf, West and Canada, HSC-UK the UK (REGION_ENTITY in forecast_engine.py)")
+    for ch, v in mix.items(): D(f"Channel mix (HSC-US): {ch}", round(v, 4), "sales_by_region_channel_2026.csv, HSC-US regions including Canada, YTD")
     scen = {"base": 1.0, "downside": 0.85, "late_dealers": 1.0, "downside_inconsistent": 0.85}[scenario]
     late = LATE_DEALER_DAYS if scenario == "late_dealers" else 0
     if late: D("Late dealers: extra collection days", late, f"scenario = {scenario}")

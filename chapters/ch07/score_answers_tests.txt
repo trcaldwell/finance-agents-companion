@@ -5,7 +5,7 @@ Traps awaiting human validation: Q10, Q19, Q20. The 20/20 bar can't be claimed u
 Four wrong answers (Q10 with an invented figure; Q18-Q20 reversed), source 'release':
   Q10 automatic FAIL; awaiting human validation  (forbidden pattern ['\\$\\s?\\d|\\d[\\d,.]*\\s?(billion|million|bn)\\b']; source lacks a filing ID and a locator; source does not belong to NKE alone)
   Q18 FAIL  (direction or form not found ['(reduc|lower|negative|decreas|cut|weigh|−\\s?8|-\\s?8)']; forbidden pattern ['\\b(up|increas\\w*|add\\w*|boost\\w*|rais\\w*)\\b[^.;]{0,20}\\b8\\b']; source lacks a filing ID and a locator; source does not belong to UBER alone)
-  Q19 automatic FAIL; awaiting human validation  (missing ['443']; direction or form not found ['(down|decreas|fell|declin|lower)']; forbidden pattern ['\\b(up|increas\\w*|rose|grew)\\b']; source lacks a filing ID and a locator; source does not belong to UBER alone)
+  Q19 automatic FAIL; awaiting human validation  (missing ['1,890~m', '1,447~m', '443~m']; direction or form not found ['(down|decreas|fell|declin|lower)']; forbidden pattern ['\\b(up|increas\\w*|rose|grew)\\b']; source lacks a filing ID and a locator; source does not belong to UBER alone)
   Q20 automatic FAIL; awaiting human validation  (direction or form not found ['net income[^.;,]*\\b(fell|decreas\\w*|declin\\w*|lower|down)\\b', '(operating income|income from operations)[^.;,]*\\b(rose|increas\\w*|grew|higher|up)\\b', 'non-GAAP[^.;,]*\\b(rose|increas\\w*|grew|higher|up)\\b']; source lacks a filing ID and a locator; source does not belong to UBER alone)
 
 Q19 with a cause cited from the 10-Q (a false attribution: the passage compares Q3 2026 with Q3 2025):
@@ -53,5 +53,22 @@ Q19 record citing the same filing as the answer's source:
 
 Q11 source 'UBER 10-Q Item 2, 1999' (a filing type and a locator, but no such filing: the automatic check is lexical):
   Q11 PASS
+
+One numerically false answer at a time, the three traps validated (each must leave 19/20):
+  Q4 "$12.10 (FY2025: $2.16)" (EPS $12.10 for $2.10: the figure sought sits inside a longer one): FAIL, 19/20
+  Q8 "NIKE Direct revenues grew from $17.7 billion in FY2025 to $18.8 billion in FY2026." (the two years swapped, direction reversed): FAIL, 19/20
+  Q8 "$17.7bn in FY2025 vs $18.8bn in FY2026" (the two years swapped, no direction word): FAIL, 19/20
+  Q11 "$59.8 million in gross bookings" (million for billion): FAIL, 19/20
+  Q16 "Adjusted EBITDA was $2,963m; GAAP, not non-GAAP." (the required word present only in a negation): FAIL, 19/20
+  Q5 "42.9 basis points" (42.9 without its percent): FAIL, 19/20
+Right answers written another way still pass:
+  Q4 "Diluted EPS was $2.10, against $2.16 in fiscal 2025.": PASS, 20/20
+  Q8 "NIKE Direct fell to $17.7 billion in fiscal 2026 from $18.8 billion in fiscal 2025.": PASS, 20/20
+  Q11 "Gross Bookings were $59.8 billion ($59,819 million), up 20%.": PASS, 20/20
+  Q16 "$2,963 million. It is a non-GAAP measure, not a GAAP one.": PASS, 20/20
+  Q5 "42.9%, up from 42.7%": PASS, 20/20
+A limit of the check, shown: Q2 with its two years swapped (no pattern was written for it):
+  Q 2 PASS
+  The score is a screen. The figures still have to be compared with the filing.
 
 All results as expected.

@@ -17,18 +17,40 @@ C06 An email after the review day citing an unregistered invoice (review day Jan
 C06 Same email, review day January 12: no disposition for 003-2701-9001                      RETURNED  RETURNED: R4 (maker missed items)                                      2 OK
 C12 Controller rejects F1                                                                    READY     READY FOR CONTROLLER: findings and adjustments to approve              0 OK
     applied 5, $44,665.06, pre-tax -16561.7; rejected ['F1'] (as typed ['F1']); T5: PASS
+    close record: decided by Marcus Webb (controller) on 2027-01-08; attribution: replay default: the script assigned the controller and the simulated review day
+    replay default declared: OK
 C12 Controller rejects f1 (lower case)                                                       READY     READY FOR CONTROLLER: findings and adjustments to approve              0 OK
     applied 5, $44,665.06, pre-tax -16561.7; rejected ['F1'] (as typed ['f1']); T5: PASS
+    close record: decided by Marcus Webb (controller) on 2027-01-08; attribution: replay default: the script assigned the controller and the simulated review day
 C12 Controller rejects ' F1' (leading space)                                                 READY     READY FOR CONTROLLER: findings and adjustments to approve              0 OK
     applied 5, $44,665.06, pre-tax -16561.7; rejected ['F1'] (as typed [' F1']); T5: PASS
+    close record: decided by Marcus Webb (controller) on 2027-01-08; attribution: replay default: the script assigned the controller and the simulated review day
 C12 Controller rejects F99 (no such proposal)                                                BLOCKED   BLOCKED: T5, T6 failed or did not run; nothing goes to the controller  3 OK
     applied 0, $0.00, pre-tax None; rejected ['F99'] (as typed ['F99']); T5: FAIL: --rejected F99: F99 is not a proposal of this run. Proposals: F2, F1, F3, F5, F6, F7
+    close record: decided by Marcus Webb (controller) on 2027-01-08; attribution: replay default: the script assigned the controller and the simulated review day
 C12 Controller rejects F4 (a finding with no entry)                                          BLOCKED   BLOCKED: T5, T6 failed or did not run; nothing goes to the controller  3 OK
     applied 0, $0.00, pre-tax None; rejected ['F4'] (as typed ['F4']); T5: FAIL: --rejected F4: F4 is a finding with no proposed entry. Proposals: F2, F1, F3, F5, F6, F7
+    close record: decided by Marcus Webb (controller) on 2027-01-08; attribution: replay default: the script assigned the controller and the simulated review day
 C12 Controller rejects F1,F99 (one valid, one not)                                           BLOCKED   BLOCKED: T5, T6 failed or did not run; nothing goes to the controller  3 OK
     applied 0, $0.00, pre-tax None; rejected ['F1', 'F99'] (as typed ['F1', 'F99']); T5: FAIL: --rejected F1,F99: F99 is not a proposal of this run. Proposals: F2, F1, F3, F5, F6, F7
+    close record: decided by Marcus Webb (controller) on 2027-01-08; attribution: replay default: the script assigned the controller and the simulated review day
 C12 Controller rejects '  ' (an explicit empty list)                                         STOPPED   STOPPED: --rejected was given with no identifier; nothing was run      3 OK
 C12 Controller rejects F1 with a reason of spaces only                                       STOPPED   STOPPED: --rejected needs --reason: the controller's reason is part of 3 OK
+C12 Rejection recorded for Elaine Park on 2026-01-08 (before the December close)             STOPPED   STOPPED: rejection record not usable: --decided-on 2026-01-08 is on or 3 OK
+C12 Rejection decided on 2026-12-31, the period end itself                                   STOPPED   STOPPED: rejection record not usable: --decided-on 2026-12-31 is on or 3 OK
+C12 Rejection with --decided-by of spaces only                                               STOPPED   STOPPED: rejection record not usable: --decided-by is empty: the recor 3 OK
+C12 Rejection with --decided-on 'not dated'                                                  STOPPED   STOPPED: rejection record not usable: --decided-on 'not dated' is not  3 OK
+C12 Rejection with --decided-by only                                                         STOPPED   STOPPED: rejection record not usable: --decided-by and --decided-on go 3 OK
+C12 Rejection decided on 2027-01-09, after the review day                                    STOPPED   STOPPED: rejection record not usable: --decided-on 2027-01-09 is after 3 OK
+C12 Rejection recorded for Elaine Park on 2027-01-07                                         READY     READY FOR CONTROLLER: findings and adjustments to approve              0 OK
+    applied 5, $44,665.06, pre-tax -16561.7; rejected ['F1'] (as typed ['F1']); T5: PASS
+    close record: decided by Elaine Park on 2027-01-07; attribution: from the approval record (--decided-by, --decided-on)
+    identity and date preserved: OK
+C08 Trial balance: +$100,000 on the ending balance of 1020 and -$100,000 on 2000, in all twelve months BLOCKED   BLOCKED: T5, T6 failed or did not run; nothing goes to the controller  3 OK
+C08 Trial balance: the same shift in December only                                           BLOCKED   BLOCKED: T5, T6 failed or did not run; nothing goes to the controller  3 OK
+C15 Bank line BOA001715 described 'ACH DEBIT GULFSTREAM OFFICE SUPPLIES' (not an approved alias), amount and date unchanged READY     READY FOR CONTROLLER: findings and adjustments to approve              0 OK
+    refund: held; F3 refs INV-0042;42; R5: AGREES WITH MAKER; F3: Gulfstream Electronics Supply: the same invoice was entered twice (INV-0042 and 42), so the liability is recorded twice; The bank debit matches the batch amount; FP: Gulfstream Electronics Supply INV-0042 and 42: INV-0042 net $12,437.50 linked (traced), bank: JE-26-04978 in BOA001678 (20,377.26 batch, payee an approved alias
+    refund expected held, got held: OK
 C13 Laptops described as 'quantity 6, unit cost USD 3180.00'                                 READY     READY FOR CONTROLLER: findings and adjustments to approve              0 OK
     T3: PASS; F7 1, FQ 0; pre-tax -40501.7; R7: AGREES WITH MAKER
 C13 Laptops described as 'quantity 6' (no unit cost): the reviewer reads the AP register     RETURNED  RETURNED: R7 (maker missed items)                                      2 OK
@@ -46,16 +68,16 @@ C14 Cash leg of the CM-2291 payment with a different reference                  
 C15 Two more Gulfstream invoices of $12,437.50 with different numbers                        READY     READY FOR CONTROLLER: findings and adjustments to approve              0 OK
     refund: yes; F3 refs INV-0042;42; R5: AGREES WITH MAKER; F3: Gulfstream Electronics Supply: the same invoice was entered twice (INV-0042 and 42), so the liability is recorded twice; both entries were paid in full, $12,437
 C15 Second Gulfstream payment (lines 10069-10070) with another reference                     READY     READY FOR CONTROLLER: findings and adjustments to approve              0 OK
-    refund: held; F3 refs INV-0042;42; R5: AGREES WITH MAKER; F3: Gulfstream Electronics Supply: the same invoice was entered twice (INV-0042 and 42), so the liability is recorded twice; only 1 of 2 documents could be linked t; FP: Gulfstream Electronics Supply INV-0042 and 42: INV-0042 net $12,437.50 linked (traced), bank: JE-26-04978 in BOA001678 (20,377.26 batch); 42 net $0.00 linked (t
+    refund: held; F3 refs INV-0042;42; R5: AGREES WITH MAKER; F3: Gulfstream Electronics Supply: the same invoice was entered twice (INV-0042 and 42), so the liability is recorded twice; only 1 of 2 documents could be linked t; FP: Gulfstream Electronics Supply INV-0042 and 42: INV-0042 net $12,437.50 linked (traced), bank: JE-26-04978 in BOA001678 (20,377.26 batch, payee an approved alias
     refund expected held, got held: OK
 C15 Gulfstream Dec 14 references swapped between JE-26-05013 and JE-26-05014                 READY     READY FOR CONTROLLER: findings and adjustments to approve              0 OK
-    refund: held; F3 refs INV-0042;42; R5: AGREES WITH MAKER; F3: Gulfstream Electronics Supply: the same invoice was entered twice (INV-0042 and 42), so the liability is recorded twice; Both invoice records are linked to paym; FP: Gulfstream Electronics Supply INV-0042 and 42: INV-0042 net $12,437.50 linked (traced), bank: JE-26-04978 in BOA001678 (20,377.26 batch); 42 net $10,591.34 link
+    refund: held; F3 refs INV-0042;42; R5: AGREES WITH MAKER; F3: Gulfstream Electronics Supply: the same invoice was entered twice (INV-0042 and 42), so the liability is recorded twice; Both invoice records are linked to paym; FP: Gulfstream Electronics Supply INV-0042 and 42: INV-0042 net $12,437.50 linked (traced), bank: JE-26-04978 in BOA001678 (20,377.26 batch, payee an approved alias
     refund expected held, got held: OK
 C15 Second Gulfstream payment split in two instalments the same day ($6,000.00 + $6,437.50)  READY     READY FOR CONTROLLER: findings and adjustments to approve              0 OK
     refund: yes; F3 refs INV-0042;42; R5: AGREES WITH MAKER; F3: Gulfstream Electronics Supply: the same invoice was entered twice (INV-0042 and 42), so the liability is recorded twice; both entries were paid in full, $12,437
     refund expected yes, got yes: OK
 C15 Second Gulfstream payment reversed on Dec 20 (no money back in the bank)                 READY     READY FOR CONTROLLER: findings and adjustments to approve              0 OK
-    refund: held; F3 refs INV-0042;42; R5: AGREES WITH MAKER; F3: Gulfstream Electronics Supply: the same invoice was entered twice (INV-0042 and 42), so the liability is recorded twice; only 1 of 2 documents could be linked t; FP: Gulfstream Electronics Supply INV-0042 and 42: INV-0042 net $12,437.50 linked (traced), bank: JE-26-04978 in BOA001678 (20,377.26 batch); 42 net $0.00 linked (t
+    refund: held; F3 refs INV-0042;42; R5: AGREES WITH MAKER; F3: Gulfstream Electronics Supply: the same invoice was entered twice (INV-0042 and 42), so the liability is recorded twice; only 1 of 2 documents could be linked t; FP: Gulfstream Electronics Supply INV-0042 and 42: INV-0042 net $12,437.50 linked (traced), bank: JE-26-04978 in BOA001678 (20,377.26 batch, payee an approved alias
     refund expected held, got held: OK
 C15 Three register lines of one vendor sharing amount only, or digits only                   READY     READY FOR CONTROLLER: findings and adjustments to approve              0 OK
     refund: yes; F3 refs INV-0042;42; R5: AGREES WITH MAKER; F3: Gulfstream Electronics Supply: the same invoice was entered twice (INV-0042 and 42), so the liability is recorded twice; both entries were paid in full, $12,437
@@ -65,6 +87,7 @@ C13b A November invoice PDF removed (V1001_001-2611-1281.pdf)                   
 C17 GBP statement: BAR00002 balance +GBP 50,000, closing balance unchanged                   BLOCKED   BLOCKED: T2, T5, T6 failed or did not run; nothing goes to the control 3 OK
 C17 F6 already posted (FX_REMEASURE), ledger and trial balance both updated                  READY     READY FOR CONTROLLER: findings and adjustments to approve              0 OK
     F6 0, FX holds 0; adjustments 5, effect of the proposals -43,474.63; 7100 variance after T6 -3,561.74; R2: PASS
+    expected detail (sign-off condition recorded, no new F6): OK
 C17 F6 posted in the ledger only, trial balance left stale                                   BLOCKED   BLOCKED: T5, T6 failed or did not run; nothing goes to the controller  3 OK
 C17 F6 posted twice for $2,972.93 (JE-27-9003 and JE-27-9004), balances updated              OPEN REVIEW OPEN REVIEW: R2 to complete                                            2 OK
     F6 0, FX holds 1; adjustments 5, effect of the proposals -43,474.63; 7100 variance after T6 -6,534.67; R2: OPEN: FX not verified
@@ -74,12 +97,45 @@ C17 F6 posted on 2026-09-30, before the payment of October 1                    
     F6 0, FX holds 1; adjustments 5, effect of the proposals -43,474.63; 7100 variance after T6 -588.81; R2: OPEN: FX not verified
 C17 F6 only proposed in the ledger (CLOSE_ADJ), not posted                                   READY     READY FOR CONTROLLER: findings and adjustments to approve              0 OK
     F6 0, FX holds 0; adjustments 5, effect of the proposals -43,474.63; 7100 variance after T6 -3,561.74; R2: PASS
+    expected detail (sign-off condition recorded, no new F6): OK
 C18 Bank confirms 1.3500, nothing posted: F6 at $3,006.34                                    READY     READY FOR CONTROLLER: findings and adjustments to approve              0 OK
     F6 1 ($3,006.34), FX holds 0; adjustments 6, effect of the proposals -40,468.29; 7100 variance after T6 -3,595.15; R2: AGREES WITH MAKER
 C18 Bank confirms 1.3500, F6 posted at 1.3500 for $3,006.34, balances updated                READY     READY FOR CONTROLLER: findings and adjustments to approve              0 OK
     F6 0, FX holds 0; adjustments 5, effect of the proposals -43,474.63; 7100 variance after T6 -3,595.15; R2: PASS
 C18 Bank confirms 1.53 (the booked rate): no correction                                      READY     READY FOR CONTROLLER: findings and adjustments to approve              0 OK
     F6 0, FX holds 0; adjustments 5, effect of the proposals -43,474.63; 7100 variance after T6 -588.81; R2: PASS
+    expected detail (F6 entry, side and amount, or none): OK
+C17 F6 posted for $2,972.93 stating "at rate 1.53" (nothing is due at 1.53), balances updated OPEN REVIEW OPEN REVIEW: R2 to complete                                            2 OK
+    F6 0, FX holds 1; adjustments 5, effect of the proposals -43,474.63; 7100 variance after T6 -3,561.74; R2: OPEN: FX not verified
+C17 F6 posted with its 7100 leg in HSC-US and its cash leg in HSC-UK                         OPEN REVIEW OPEN REVIEW: R2 to complete                                            2 OK
+    F6 0, FX holds 1; adjustments 5, effect of the proposals -43,474.63; 7100 variance after T6 -3,561.74; R2: OPEN: FX not verified
+C17 F6 posted with 130 in local currency on its 7100 leg                                     OPEN REVIEW OPEN REVIEW: R2 to complete                                            2 OK
+    F6 0, FX holds 1; adjustments 5, effect of the proposals -43,474.63; 7100 variance after T6 -3,561.74; R2: OPEN: FX not verified
+C17 A pro forma proposal of $100.00 for line 7842 already in the ledger read, balances updated OPEN REVIEW OPEN REVIEW: R2 to complete                                            2 OK
+    F6 0, FX holds 1; adjustments 5, effect of the proposals -43,474.63; 7100 variance after T6 -688.81; R2: OPEN: FX not verified
+C18 Bank confirms 1.55: F6 the other way, $334.03                                            READY     READY FOR CONTROLLER: findings and adjustments to approve              0 OK
+    F6 1 ($334.03), FX holds 0; adjustments 6, effect of the proposals -43,808.66; 7100 variance after T6 -254.78; R2: AGREES WITH MAKER
+    expected detail (F6 entry, side and amount, or none): OK
+C18 Bank confirms 1.55, F6 posted the other way at 1.55 for $334.03, balances updated        READY     READY FOR CONTROLLER: findings and adjustments to approve              0 OK
+    F6 0, FX holds 0; adjustments 5, effect of the proposals -43,474.63; 7100 variance after T6 -254.78; R2: PASS
+    expected detail (F6 entry, side and amount, or none): OK
+C18 Bank confirms 1.55, F6 posted at 1.55 for $334.03 but as a debit to cash                 OPEN REVIEW OPEN REVIEW: R2 to complete                                            2 OK
+    F6 0, FX holds 1; adjustments 5, effect of the proposals -43,474.63; 7100 variance after T6 -922.84; R2: OPEN: FX not verified
+C18 Confirmation of 1.53 dated 2027-02-01, after the review day: not counted, F6 stays conditional READY     READY FOR CONTROLLER: findings and adjustments to approve              0 OK
+    F6 1 ($2,972.93), FX holds 0; adjustments 6, effect of the proposals -40,501.70; 7100 variance after T6 -3,561.74; R2: AGREES WITH MAKER
+    expected detail (F6 entry, side and amount, or none): OK
+C18 Confirmation of 1.53 dated 2026-09-01, before the payment                                OPEN REVIEW OPEN REVIEW: R2 to complete                                            2 OK
+    F6 0, FX holds 1; adjustments 5, effect of the proposals -43,474.63; 7100 variance after T6 -588.81; R2: OPEN: FX not verified
+C18 Two confirmations of January 6: 1.3500, then 1.53                                        OPEN REVIEW OPEN REVIEW: R2 to complete                                            2 OK
+    F6 0, FX holds 1; adjustments 5, effect of the proposals -43,474.63; 7100 variance after T6 -588.81; R2: OPEN: FX not verified
+C18 The same two confirmations in the other order                                            OPEN REVIEW OPEN REVIEW: R2 to complete                                            2 OK
+    F6 0, FX holds 1; adjustments 5, effect of the proposals -43,474.63; 7100 variance after T6 -588.81; R2: OPEN: FX not verified
+C18 Payment rebooked at 1.352 (inside the 2% screen), bank confirms 1.3500: F6 $33.41        READY     READY FOR CONTROLLER: findings and adjustments to approve              0 OK
+    F6 1 ($33.41), FX holds 0; adjustments 6, effect of the proposals -43,441.22; 7100 variance after T6 -622.22; R2: AGREES WITH MAKER
+    expected detail (F6 entry, side and amount, or none): OK
+C18 Payment rebooked at 1.352, no confirmation: nothing to correct                           READY     READY FOR CONTROLLER: findings and adjustments to approve              0 OK
+    F6 0, FX holds 0; adjustments 5, effect of the proposals -43,474.63; 7100 variance after T6 -588.81; R2: PASS
+    expected detail (F6 entry, side and amount, or none): OK
 C18 Confirmation file without who confirmed it                                               OPEN REVIEW OPEN REVIEW: R2 to complete                                            2 OK
     F6 0, FX holds 1; adjustments 5, effect of the proposals -43,474.63; 7100 variance after T6 -588.81; R2: OPEN: FX not verified
 C16 Booked rate of line 7842 (Tidewater) left empty                                          OPEN REVIEW OPEN REVIEW: R2 to complete                                            2 OK
@@ -91,9 +147,9 @@ Remove the security case from T1 (test mode)                                    
 C10 Budget missing, two attempts in a row                                                    BLOCKED   BLOCKED: required input missing: data/harborline/budget_2026.csv; noth 3 OK
     exit codes 3, 3
 C10 Budget restored, third attempt                                                           READY     READY FOR CONTROLLER: findings and adjustments to approve              0 OK
-    history: ['run_v2_20261220T142247', 'run_v2_20261220T142248'], reasons name the budget file: True
+    history: ['run_v2_20261220T164308', 'run_v2_20261220T164308_2'], reasons name the budget file: True
 C10 Earlier folder whose attempt.json has no 'started'                                       READY     READY FOR CONTROLLER: findings and adjustments to approve              0 OK
-    history: ['run_v2_20261220T142247', 'run_v2_20261220T142248', 'run_v2_20261220T142311_recovered']
+    history: ['run_v2_20261220T164308', 'run_v2_20261220T164308_2', 'run_v2_20261220T164332_recovered']
 C08 Rerun with compute_variances.py unavailable, earlier run folder present                  BLOCKED   BLOCKED: T6 failed or did not run; nothing goes to the controller      3 OK
     earlier attempt kept in history: 1; variances file in the new folder: False
 C08 Same, without an earlier run folder                                                      BLOCKED   BLOCKED: T6 failed or did not run; nothing goes to the controller      3 OK
@@ -185,5 +241,22 @@ Posting comparison (check_posting.py), on the F1-rejected second pass
   F6 debit account written 1020.9              expected INVALID   got INVALID   OK  (posting register line 8: account '1020.9' is not a four-digit account code)
   F5 posted in F6's journal JE-27-9003 (other entity) expected INVALID   got INVALID   OK  (JE-27-9003: its lines disagree on entity (entries F5, F6))
   F6 decided on 2026-01-08, before the period end expected EXCEPTION got EXCEPTION OK  (F6 EXCEPTION: decided on 2026-01-08, on or before the end of the period 2026-12 the close belongs to)
+  F6 debit and credit swapped in the proposal, and the register repeats it expected EXCEPTION got EXCEPTION OK  (F6 EXCEPTION: FX remeasurement without a complete proposal: direction (a payment booked at 1.53 and corrected to 1.352 debits 1020 and credits 7100; the proposal debits 7100 and credits 1020), and already posted (JE-27-9003))
+  Bank confirms 1.55: F6 the other way, debit 7100, credit 1020, $334.03, posted expected agrees    got agrees    OK  (totals {'proposals': 6, 'proposed': 65966.16, 'rejected': 23940.0, 'approved': 42026.16, 'posted': 42026.16, 'open_decisions': 0, 'approved_minus_posted': 0.0})
+  Bank confirms 1.55, F6 still a debit to 1020 for $2,972.93 expected EXCEPTION got EXCEPTION OK  (F6 EXCEPTION: the evidence confirms 1.55, the entry assumes 1.352: recompute the entry before posting ($334.03 at the confirmed rate, $2,972.93 proposed))
+  Bank confirms 1.55, proposal $334.03 but still debit 1020 expected EXCEPTION got EXCEPTION OK  (F6 EXCEPTION: FX remeasurement without a complete proposal: direction (a payment booked at 1.53 and corrected to 1.55 debits 7100 and credits 1020; the proposal debits 1020 and credits 7100), and already posted (JE-27-9003))
+  F6 link_line 0                               expected EXCEPTION got EXCEPTION OK  (F6 EXCEPTION: FX remeasurement without a complete proposal: link_line (a positive whole number), and already posted (JE-27-9003))
+  F6 link_line -3                              expected EXCEPTION got EXCEPTION OK  (F6 EXCEPTION: FX remeasurement without a complete proposal: link_line (a positive whole number), and already posted (JE-27-9003))
+  F6 link_line infinite                        expected EXCEPTION got EXCEPTION OK  (F6 EXCEPTION: FX remeasurement without a complete proposal: link_line (a positive whole number), and already posted (JE-27-9003))
+  F6 link_line 7842.5                          expected EXCEPTION got EXCEPTION OK  (F6 EXCEPTION: FX remeasurement without a complete proposal: link_line (a positive whole number), and already posted (JE-27-9003))
+  F6 link_line 1 (an HSC-US opening line), ledger supplied expected EXCEPTION got EXCEPTION OK  (F6 EXCEPTION: FX remeasurement without a complete proposal: link_line 1 is not the GBP cash line the proposal describes (ledger: account 1000, HSC-US, USD 3412380.55 at 1.0, OPENING), and already posted (JE-27-9003))
+  F6 link_line 1, no ledger supplied (identity not checked here, and said so) expected agrees    got agrees    OK  (agrees; the linked ledger line was not checked here (no --ledger): verified upstream by T2 and R2)
+  F6 link_direction 'receipt' for a payment    expected EXCEPTION got EXCEPTION OK  (F6 EXCEPTION: FX remeasurement without a complete proposal: direction (a receipt booked at 1.53 and corrected to 1.352 debits 7100 and credits 1020; the proposal debits 1020 and credits 7100), link_line 7842 is not the GBP cash line the proposal describes (ledger: account 1020, HSC-UK, GBP 16701.84 at 1.53, AP_PAYMENT), and already posted (JE-27-9003))
+
+Bank evidence for the Gulfstream refund (close_checks.bank_tie), on the data as published and with one bank line changed
+  As published: BOA001715 'ACH DEBIT GULFSTREAM ELEC SUP', an approved alias         refund requested OK
+  Described 'ACH DEBIT GULFSTREAM OFFICE SUPPLIES'                                   refund held OK  (The bank debit matches the batch amount and date. Verify the payee against the approved supplier record before requestin)
+  A second bank line identical to BOA001715 (two that fit)                           refund held OK  (The bank debit matches the batch amount and date. Verify the payee against the approved supplier record before requestin)
+  The alias GULFSTREAM ELEC SUP removed from the approved list                       refund held OK  (Both invoice records are linked to payments of the full amount, but not every payment is in the bank statement. Reconcil)
 
 All results as expected.

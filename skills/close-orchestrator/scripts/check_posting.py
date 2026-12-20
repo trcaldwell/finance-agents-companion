@@ -1,10 +1,18 @@
 """check_posting.py - The post-posting comparison Marcus signs (Chapter 10, second pass).
 Usage: python check_posting.py <proposals.csv> <decisions.csv> <posting_register.csv> [--period 2026-12] [--out comparison.csv]
+       [--ledger gl_2026.csv]
 It starts from the frozen list of proposals (the run's adjustments.csv), not from the decisions, so an entry that
 disappears from both the decisions and the posting register is still on the list and still needs an answer.
 proposals.csv:  id, debit, credit, amount, status, entity (blank = HSC-US); an FX remeasurement (recognized by its schema: a GBP
                 currency, a linked ledger line or the GBP cash account 1020, never by the word in its status) also carries
-                link_line, link_amount_local, booked_rate and basis_rate
+                link_line (a positive whole number), link_direction (payment or receipt), link_amount_local, booked_rate
+                and basis_rate. Its direction is derived, never copied: for a payment booked at more dollars than the
+                pounds are worth at the basis rate, cash was credited too much, so the entry debits 1020 and credits 7100;
+                the reverse when it was booked at fewer. A proposal with the two accounts the other way round is refused
+                even if the register repeats it. With --ledger, link_line must be the GBP cash line it claims to be (account
+                1020, not an opening or remeasurement line, same entity, pounds, booked rate and direction). Without it
+                this script can't tell line 7842 from line 1: the identity of the line was verified upstream, by T2 and
+                R2 on the run that wrote adjustments.csv, and the comparison says that it was not checked here.
 decisions.csv:  entry, decision, decided_by, decided_on, reason, evidence, confirmed_rate
                 decision is one of: approved, rejected, pending. Anything else makes the file invalid.
                 approved and rejected both need decided_by and a valid decided_on; rejected needs a reason (spaces alone are
@@ -50,16 +58,35 @@ def code(x):   # an account code exactly as written: four digits (an integer-val
     if isinstance(x, float): return int(x) if math.isfinite(x) and x.is_integer() and 1000 <= x <= 9999 else None
     s = str(x).strip(); return int(s) if re.fullmatch(r"\d{4}", s) else None
 def fx_amount(local, booked, other): return abs(round(local * booked, 2) - round(local * other, 2))
+def fx_signed(local, booked, other, direction):   # dollars to add to cash (+: debit 1020, credit 7100; -: debit 7100, credit 1020)
+    return (1 if direction == "payment" else -1) * (round(local * booked, 2) - round(local * other, 2))
+def whole(x):   # a line ID: a positive whole number, finite
+    v = num(x); return int(v) if v is not None and math.isfinite(v) and v >= 1 and float(v).is_integer() else None
 def is_fx(pr):   # by schema, not by the status word
     return (str(getattr(pr, "currency", "") or "").strip().upper() == "GBP" or not blank(getattr(pr, "link_line", None))
             or 1020 in (acct(pr.debit), acct(pr.credit)))
-def fx_schema(pr):
-    """The FX proposal's own fields, or what is missing."""
-    f = dict(line=num(getattr(pr, "link_line", None)), local=rate(getattr(pr, "link_amount_local", None)),
+def fx_schema(pr, gl=None):
+    """The FX proposal's own fields, or what is missing or inconsistent in them."""
+    drc = str(getattr(pr, "link_direction", "") or "").strip().lower()
+    f = dict(line=whole(getattr(pr, "link_line", None)), local=rate(getattr(pr, "link_amount_local", None)), direction=drc if drc in ("payment", "receipt") else None,
              booked=rate(getattr(pr, "booked_rate", None)), basis=rate(getattr(pr, "basis_rate", None)))
-    miss = [k for k, v in (("link_line", f["line"]), ("link_amount_local", f["local"]), ("booked_rate", f["booked"]), ("basis_rate", f["basis"])) if v is None]
-    if not miss and cents(fx_amount(f["local"], f["booked"], f["basis"])) != cents(pr.amount):
+    miss = [k for k, v in (("link_line (a positive whole number)", f["line"]), ("link_direction (payment or receipt)", f["direction"]), ("link_amount_local", f["local"]),
+                           ("booked_rate", f["booked"]), ("basis_rate", f["basis"])) if v is None]
+    if miss: return f, miss
+    if cents(fx_amount(f["local"], f["booked"], f["basis"])) != cents(pr.amount):
         miss.append(f"amount ({pr.amount:,.2f} does not follow from its rates: {fx_amount(f['local'], f['booked'], f['basis']):,.2f})")
+    want = (1020, 7100) if fx_signed(f["local"], f["booked"], f["basis"], f["direction"]) > 0 else (7100, 1020)
+    if (acct(pr.debit), acct(pr.credit)) != want:
+        miss.append(f"direction (a {f['direction']} booked at {f['booked']} and corrected to {f['basis']} debits {want[0]} and credits {want[1]}; the proposal debits {acct(pr.debit)} and credits {acct(pr.credit)})")
+    if gl is not None:
+        o = gl[gl.line_id == f["line"]]
+        if len(o) != 1: miss.append(f"link_line {f['line']} is not one line of the ledger")
+        else:
+            o = o.iloc[0]; entity = "HSC-US" if blank(getattr(pr, "entity", None)) else pr.entity
+            okl = (int(o.account) == 1020 and str(o.source) not in ("OPENING", "CLOSE_ADJ", "FX_REMEASURE") and str(o.entity) == str(entity)
+                   and cents(o.amount_local) == cents(f["local"]) and rate(o.fx_rate) is not None and abs(float(o.fx_rate) - f["booked"]) < 1e-9
+                   and (f["direction"] == "payment") == (float(o.credit) > 0))
+            if not okl: miss.append(f"link_line {f['line']} is not the GBP cash line the proposal describes (ledger: account {o.account}, {o.entity}, {o.currency} {o.amount_local} at {o.fx_rate}, {o.source})")
     return f, miss
 
 def validate(prop, dec, post):
@@ -87,7 +114,7 @@ def validate(prop, dec, post):
                 if g[c].map(f).nunique() > 1: errs.append(f"{je}: its lines disagree on {c}" + (f" (entries {', '.join(sorted(set(g.entry.astype(str))))})" if g.entry.nunique() > 1 else ""))
     return errs
 
-def compare(prop, dec, post, period="2026-12"):
+def compare(prop, dec, post, period="2026-12", gl=None):
     errs = validate(prop, dec, post)
     if errs: return None, None, errs
     PERIOD_END = pd.Period(period, "M").end_time.normalize()
@@ -101,7 +128,7 @@ def compare(prop, dec, post, period="2026-12"):
             res = "OPEN: no decision recorded for this proposal" + (f"; posted ({', '.join(jes)})" if lines else ""); dcs = ""
         else:
             d = D.loc[pr.id]; dcs = str(d.decision).strip()
-            fx = is_fx(pr); f, miss = fx_schema(pr) if fx else ({}, [])
+            fx = is_fx(pr); f, miss = fx_schema(pr, gl) if fx else ({}, [])
             conditional = fx or "conditional" in str(pr.status).lower()
             confirmed = rate(d.get("confirmed_rate"))
             posted_txt = f" ({', '.join(jes)})" if lines else ""
@@ -119,7 +146,7 @@ def compare(prop, dec, post, period="2026-12"):
             elif conditional and confirmed is None: res = gap("conditional approval without a valid rate (positive, finite) confirmed by the evidence")
             elif fx and cents(fx_amount(f["local"], f["booked"], confirmed)) == 0:
                 res = f"EXCEPTION: the evidence confirms the booked rate {confirmed}: no correction is due; reject the proposal instead of approving it"
-            elif fx and cents(fx_amount(f["local"], f["booked"], confirmed)) != cents(pr.amount):
+            elif fx and cents(fx_signed(f["local"], f["booked"], confirmed, f["direction"])) != cents(fx_signed(f["local"], f["booked"], f["basis"], f["direction"])):
                 res = (f"EXCEPTION: the evidence confirms {confirmed}, the entry assumes {f['basis']}: recompute the entry before posting "
                        f"(${fx_amount(f['local'], f['booked'], confirmed):,.2f} at the confirmed rate, ${pr.amount:,.2f} proposed)")
             elif not fx and conditional and num(getattr(pr, "basis_rate", None)) is not None and abs(confirmed - num(pr.basis_rate)) > 1e-9:
@@ -136,7 +163,7 @@ def compare(prop, dec, post, period="2026-12"):
                 elif ents != {entity}: res = f"EXCEPTION: posted to entity {', '.join(sorted(ents))}, the proposal is for {entity}"
                 elif when < day(d.decided_on): res = f"EXCEPTION: posted on {when.date()}, before the decision of {day(d.decided_on).date()}"
                 elif any(person(p.posted_by) == person(d.decided_by) for p in lines): res = "EXCEPTION: posted by the approver"
-                else: res = "agrees"
+                else: res = "agrees" + ("; the linked ledger line was not checked here (no --ledger): verified upstream by T2 and R2" if fx and gl is None else "")
         rows.append(dict(entry=pr.id, decision=dcs, amount=pr.amount, posted_je=";".join(jes), posted_by=";".join(sorted({str(p.posted_by) for p in lines})), result=res))
     for e, lines in by_entry.items():
         rows.append(dict(entry=e, decision="none", amount=None, posted_je=";".join(sorted({p.je_id for p in lines})), posted_by="", result="EXCEPTION: posting with no proposal"))
@@ -155,10 +182,11 @@ def compare(prop, dec, post, period="2026-12"):
     return out, totals, []
 
 if __name__ == "__main__":
-    a = [x for i, x in enumerate(sys.argv[1:], 1) if not x.startswith("--") and sys.argv[i - 1] not in ("--period", "--out")]
+    a = [x for i, x in enumerate(sys.argv[1:], 1) if not x.startswith("--") and sys.argv[i - 1] not in ("--period", "--out", "--ledger")]
+    gl = pd.read_csv(sys.argv[sys.argv.index("--ledger") + 1]) if "--ledger" in sys.argv else None
     period = sys.argv[sys.argv.index("--period") + 1] if "--period" in sys.argv else "2026-12"
     prop, dec, post = pd.read_csv(a[0]), pd.read_csv(a[1]), pd.read_csv(a[2])
-    out, totals, errs = compare(prop, dec, post, period)
+    out, totals, errs = compare(prop, dec, post, period, gl)
     if errs: print("INPUT INVALID\n- " + "\n- ".join(errs)); sys.exit(3)
     if "--out" in sys.argv: out.to_csv(sys.argv[sys.argv.index("--out") + 1], index=False)
     print(out.to_string(index=False)); print(totals)

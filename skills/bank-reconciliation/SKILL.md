@@ -13,19 +13,33 @@ Scheduled month end: run scripts/run_month_end.py, which does steps 0-3 in order
 workflows/scheduled/month-end-reconciliation.md). By hand:
 1. Run scripts/reconcile.py <data> references/aliases.csv <out> --version v2.1 --months <list>. All four are required;
    the script refuses to run without a version.
-2. Run scripts/fx_check.py <data> --out <out> --month <month> [--opening-gbp <prior signed GBP closing>] for the GBP account:
-   net movement, closing balance in pounds, line-by-line match, and exceptions, one row per transaction (fx_rate_exceptions.csv).
-   --month is a cut-off: nothing dated after the month end is read. An exception keeps its origin (new this month or from an
-   earlier month, with its date) and has a current status: open, resolved or proposed (pro forma); only open ones are counted
-   as open. A bank confirmation in fx_confirmations.csv (line_id, confirmed_rate, evidence, confirmed_by, confirmed_on),
-   complete, sets the correction rate; without one the month's average is used, as illustrative. A missing or invalid rate, or USD not equal to pounds x rate, is "FX not verified":
-   hold it, propose no correction. Without --opening-gbp the opening is assumed from the statement: say so, and get it
-   confirmed before sign-off. Lines matched on amount only (gbp_ambiguous.csv) are reviewed. The statement's running balance is checked line by line
-   (statement_continuity). A remeasurement (no pounds, source CLOSE_ADJ or FX_REMEASURE, "remeasures line N at rate R") is never
-   matched to the bank. It counts only whole: pounds explicitly 0, one 7100 counter-line, same entity, dated on or after the
-   original, rate stated. Corrections are summed per original line against the correction required at the documented rate;
-   the residual decides: zero resolves, anything else (an excess or a shortfall) holds the line. A CLOSE_ADJ proposal leaves
-   the actual exposure open. Read the files, not the printout.
+2. Run scripts/fx_check.py <data> --out <out> --month <month> [--opening-gbp <prior signed GBP closing>]
+   [--evidence-through <day>] for the GBP account: net movement, closing balance in pounds, line-by-line match, and
+   exceptions, one row per transaction (fx_rate_exceptions.csv).
+   Two dates, kept apart. --month cuts the transactions: no ledger or statement line dated after the month end is read.
+   --evidence-through cuts the evidence about them: a bank confirmation counts if dated on or after its payment and on or
+   before that day. Default: the month end. The month-end job passes the day it runs; the close passes its review day.
+   An exception keeps its origin (new this month or from an earlier month, with its date) and has a status. Report three
+   counts, never one: open (to investigate), proposed (pro forma, awaiting posting), and unresolved (both together).
+   Bank confirmations (fx_confirmations.csv: line_id, confirmed_rate, evidence, confirmed_by, confirmed_on; optional
+   confirmation_id, supersedes) are read first. A usable one sets the correction rate and is compared with the booked
+   dollars even when the rate passes the 2% screen: the screen flags unusual rates, the confirmation documents the payment.
+   Dated after the evidence day: listed as not counted. Incomplete, dated before the payment, or two at different rates
+   for one line (in any order, unless one names the other in supersedes): hold the line. Naming no GBP cash line: reported
+   on its own row. Without a confirmation the month's average is used, as illustrative.
+   A missing or invalid rate, or USD not equal to pounds x rate, is "FX not verified": hold it, propose no correction.
+   Without --opening-gbp the opening is assumed from the statement: say so, and get it confirmed before sign-off. Lines
+   matched on amount only (gbp_ambiguous.csv) are reviewed. The statement's running balance is checked line by line
+   (statement_continuity).
+   A remeasurement (source CLOSE_ADJ or FX_REMEASURE, "remeasures line N at rate R") is never matched to the bank. It
+   counts only whole, on both legs: pounds explicitly 0, one 7100 counter-line for the same dollars, same entity, currency
+   and date, dated on or after the payment date, rate stated. The stated rate must explain the dollars: corrections are
+   summed per original line against booked dollars less pounds x R, and the residual decides: zero resolves, anything else
+   holds the line. With a confirmation on file R must be the bank's rate; without one the line is "reconciled
+   arithmetically, bank confirmation not on file" (rate_evidence), a condition before sign-off, not a documented rate.
+   A CLOSE_ADJ proposal already in the ledger is accepted only for the whole residual (status proposed, unresolved until
+   posted); any other amount holds the line, because what the balances include can't be established.
+   Read the files, not the printout.
 3. For each month: confirm difference = 0.00. If not, STOP and report; do not adjust.
 4. Classify reconciling items: outstanding checks, deposits in transit, payments in transit, bank items not in ledger.
    Each item has a category and, separately, a reason (for a bank line: description not in alias table, alias approved for

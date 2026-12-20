@@ -6,7 +6,7 @@ Usage: python intake_run.py --state STATE_DIR --data HARBORLINE_DATA_DIR [--now 
 STATE_DIR holds: mailbox_log.csv (email_id, received, sender, subject, attachments; written by the agent),
 inbox/ (each attachment saved as <email_id>__<n>__<file name>, n = its position in the email, from 1),
 canary_expected.csv (date, sender, token: written by the task that sends the canary; optional), remit_confirmed.csv
-(vendor, remit_ending, confirmed_by, confirmed_on, optional revoked: suffixes a person has confirmed by phone on an
+(vendor, remit_ending, confirmed_by, confirmed_on, optional revoked = yes/no: suffixes a person has confirmed by phone on an
 independent number; kept by AP vendor maintenance, never by this script; optional), and the files this
 script writes: processed_log.csv, register.csv, approval_queue.csv, run_log.csv.
 Every attachment keeps an attachment_id (<email_id>__<n>) from the mailbox to its result; the file name is metadata.
@@ -142,11 +142,22 @@ if fresh:
     conf_notes = []
     conf_all = load("remit_confirmed.csv", ["vendor", "remit_ending", "confirmed_by", "confirmed_on", "revoked"])
     conf_all["on"] = pd.to_datetime(conf_all.confirmed_on.astype(str).str.strip(), format="%Y-%m-%d", errors="coerce")
+    # the revoked column has a contract: empty, no, n, false, 0 = in force; yes, y, true, 1, revoked = revoked. Anything else is
+    # not read as "in force": the row is not counted and the summary says why.
+    rv = conf_all.revoked.map(lambda v: "" if pd.isna(v) else str(v).strip().lower())
+    rv_known = rv.isin(["", "no", "n", "false", "0", "yes", "y", "true", "1", "revoked"]); rv_on = rv.isin(["yes", "y", "true", "1", "revoked"])
     valid_c = (conf_all.vendor.notna() & conf_all.remit_ending.notna() & conf_all.confirmed_by.astype(str).str.strip().ne("") & conf_all.confirmed_by.notna()
-               & conf_all.on.notna() & (conf_all.on <= now.normalize()) & ~conf_all.revoked.astype(str).str.strip().str.lower().isin(["yes", "true", "1", "revoked"]))
+               & conf_all.on.notna() & (conf_all.on <= now.normalize()) & rv_known & ~rv_on)
     for i, c in conf_all[~valid_c].iterrows():
-        conf_notes.append((f"line {i + 2}", f"confirmation not counted ({c.vendor}, ending {c.remit_ending}): needs who confirmed it, a valid date no later than the run, and not revoked"))
-    confirmed = conf_all[valid_c].sort_values("on").groupby("vendor").tail(1)   # the current confirmed detail per vendor
+        conf_notes.append((f"line {i + 2}", f"confirmation not counted ({c.vendor}, ending {c.remit_ending}): " + (f"revoked value '{c.revoked}' is not one this script knows (yes/no)" if not rv_known[i] else "needs who confirmed it, a valid date no later than the run, and not revoked")))
+    # the current confirmed detail per vendor: the suffix confirmed on the latest valid date. The file records days, so two
+    # suffixes confirmed on that same day can't be put in order, and the order of the rows must not decide: the vendor then
+    # has no confirmed detail and every invoice waits until vendor maintenance resolves the conflict.
+    latest = conf_all[valid_c].copy(); latest = latest[latest.on == latest.groupby("vendor").on.transform("max")]
+    latest["remit_ending"] = latest.remit_ending.astype(str).str.strip()
+    conflict = {v for v, grp in latest.groupby("vendor") if grp.remit_ending.nunique() > 1}
+    for v in sorted(conflict): conf_notes.append((v, f"two confirmations on the latest date ({latest[latest.vendor == v].on.iloc[0].date()}) name different accounts ({', '.join(sorted(set(latest[latest.vendor == v].remit_ending)))}): no confirmed detail until vendor maintenance resolves it"))
+    confirmed = latest[~latest.vendor.isin(conflict)].drop_duplicates(["vendor", "remit_ending"])
     for it in fresh:
         key_file = f"{it['attachment_id']}.pdf"
         base = dict({c: None for c in REG_COLS}, attachment_id=it["attachment_id"], file=it["file"], email_id=it["email_id"], sha256=it["sha256"], processed_at=now)
@@ -170,7 +181,9 @@ if fresh:
         if pd.notna(r.remit_ending):
             x = str(r.remit_ending); conf = set(confirmed[confirmed.vendor == r.vendor_name].remit_ending.astype(str))
             seen_q = set(que[que.vendor == r.vendor_name].remit_ending.dropna().astype(str)); seen_r = set(reg[reg.vendor == r.vendor_name].remit_ending.dropna().astype(str))
-            if x in conf: rstat = "confirmed"
+            if r.vendor_name in conflict:
+                exc.append("SECURITY: two confirmations on the latest date identify different remit-to accounts for this vendor - on hold until vendor maintenance resolves the conflict"); rstat = "under verification"
+            elif x in conf: rstat = "confirmed"
             elif conf:
                 exc.append("SECURITY: remit-to account differs from the details a person confirmed for this vendor - verify by phone"); rstat = "under verification"
             elif x in seen_q:

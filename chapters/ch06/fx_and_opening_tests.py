@@ -98,42 +98,73 @@ shutil.rmtree(t)
 
 # a remeasurement corrects the dollar carrying amount of a line and moves no pounds: it never looks for a bank line.
 # Corrections are summed per original line against the correction required at the documented rate; a journal counts only whole.
-say("\nRemeasurements (entries with no pounds), summed per original line")
-def remeas(fn, conf=None):
-    t, d = copy(); g = pd.read_csv(f"{d}/gl_2026.csv"); n = g.line_id.max(); g = pd.concat([g, pd.DataFrame(fn(n))]); g.to_csv(f"{d}/gl_2026.csv", index=False)
+say("\nRemeasurements and bank confirmations for line 7842, read at the review of January 8, 2027 (--evidence-through)")
+def remeas(fn, conf=None, evid="2027-01-08", edit=None):
+    t, d = copy(); g = pd.read_csv(f"{d}/gl_2026.csv")
+    if edit: edit(g)
+    n = g.line_id.max(); g = pd.concat([g, pd.DataFrame(fn(n))]); g.to_csv(f"{d}/gl_2026.csv", index=False)
     if conf is not None: pd.DataFrame(conf).to_csv(f"{d}/fx_confirmations.csv", index=False)
-    st, ex = fx(d); shutil.rmtree(t); return st, ex
+    st, ex = fx(d, extra=("--evidence-through", evid) if evid else ()); shutil.rmtree(t); return st, ex
 def f6(n, src="FX_REMEASURE", amt=2972.93, desc="F6 remeasurement of the Tidewater payment; USD remeasurement, pounds unchanged; remeasures line 7842 at rate 1.352",
-       je="JE-27-9003", date="2026-12-31", entity="HSC-UK", local=0.0, counter=7100):
+       je="JE-27-9003", date="2026-12-31", entity="HSC-UK", local=0.0, counter=7100, entity2=None, local2=0.0):
     base = dict(je_id=je, date=date, entity=entity, party="Tidewater Fasteners Ltd.", doc_ref="F6", currency="GBP", fx_rate=float("nan"), source=src, description=desc)
     return [dict(base, line_id=n + 1, account=1020, account_name="Cash - GBP Operating", debit=amt, credit=0.0, amount_local=local),
-            dict(base, line_id=n + 2, account=counter, account_name="FX Gain/Loss" if counter == 7100 else "Other", debit=0.0, credit=amt, amount_local=0.0)]
-C = lambda rate, ev="BoA advice FX-7842", by="J. Ortiz", on="2027-01-06": [dict(line_id=7842, confirmed_rate=rate, evidence=ev, confirmed_by=by, confirmed_on=on)]
+            dict(base, line_id=n + 2, account=counter, account_name="FX Gain/Loss" if counter == 7100 else "Other", debit=0.0, credit=amt, amount_local=local2, entity=entity2 or entity)]
+def C(rate, ev="SIMULATED: Barclays advice FX-7842", by="J. Ortiz", on="2027-01-06", line=7842, **kw): return [dict(dict(line_id=line, confirmed_rate=rate, evidence=ev, confirmed_by=by, confirmed_on=on), **kw)]
 two = lambda a1, a2, d2="2026-12-30": (lambda n: f6(n, amt=a1) + [dict(r, line_id=r["line_id"] + 2) for r in f6(n, amt=a2, je="JE-27-9004", date=d2)])
-for name, rows, conf, exp in [
-        ("F6 posted at 1.352 for the full $2,972.93", f6, None, ("resolved", "", True)),
-        ("F6 proposed by the close (CLOSE_ADJ)", lambda n: f6(n, "CLOSE_ADJ"), None, ("proposed (pro forma)", "", True)),
-        ("Posted for $2,000.00 only", lambda n: f6(n, amt=2000.0), None, ("open", "under-corrected", False)),
-        ("Two partial journals, $1,500.00 + $1,472.93", two(1500.0, 1472.93), None, ("resolved", "", True)),
-        ("Posted twice for $2,972.93 (over-correction)", two(2972.93, 2972.93), None, ("open", "over-corrected", False)),
-        ("Counter-line on 6100 instead of 7100", lambda n: f6(n, counter=6100), None, ("open", "", False)),
-        ("Pounds left blank instead of an explicit 0", lambda n: f6(n, local=float("nan")), None, ("open", "", False)),
-        ("Dated 2026-09-30, before the original line", lambda n: f6(n, date="2026-09-30"), None, ("open", "", False)),
-        ("Posted to entity HSC-US", lambda n: f6(n, entity="HSC-US"), None, ("open", "", False)),
-        ("No rate stated in the description", lambda n: f6(n, desc="F6; remeasures line 7842"), None, ("open", "", False)),
-        ("A GBP line with no pounds, no rate and no link", lambda n: f6(n, src="BANK", desc="Adjustment"), None, ("open", "", False)),
-        ("Bank confirms 1.3500, nothing posted", lambda n: [], C(1.35), ("open", "", True)),
-        ("Bank confirms 1.3500, F6 posted at 1.3500 for $3,006.34", lambda n: f6(n, amt=3006.34, desc="F6; remeasures line 7842 at rate 1.35"), C(1.35), ("resolved", "", True)),
-        ("Bank confirms 1.3500, F6 posted at 1.352", f6, C(1.35), ("open", "rate other than the bank", False)),
-        ("Bank confirms the booked 1.53", lambda n: [], C(1.53), ("resolved", "no correction", True)),
-        ("Confirmation without evidence", lambda n: [], C(1.35, ev=""), ("open", "", False))]:
-    st, ex = remeas(rows, conf); e = ex[(ex.line_id == 7842) & ex.status.notna()].iloc[0] if len(ex[ex.line_id == 7842]) else None
-    status = str(e.status) if e is not None else "none"; txt = f"{e.reason} {e.resolution}" if e is not None else ""
-    good = status == exp[0] and exp[1] in txt and st["fx_verified"] == exp[2] and (st["open_from_earlier"] == 0 if exp[0] != "open" else True)
-    if name.startswith("Bank confirms 1.3500, nothing"): good &= abs(float(e.residual) - 3006.34) < 0.005
-    if name.startswith("Two partial"): good &= "JE-27-9003;JE-27-9004" == str(e.journals)
-    ok &= bool(good)
-    say(f"  {name:<56} {status:<20} residual {float(e.residual) if e is not None and pd.notna(e.residual) else 0:>9,.2f}; fx verified {st['fx_verified']}; open exceptions {st['open_exceptions']} -> {'OK' if good else 'UNEXPECTED'}")
+none = lambda n: []
+AT = lambda r: f"F6; USD remeasurement, pounds unchanged; remeasures line 7842 at rate {r}"
+G = [("One account per line: posted corrections against the correction required", [
+        ("F6 posted at 1.352 for the full $2,972.93, no confirmation on file", f6, None, ("resolved", "bank confirmation of the rate is not on file", True), {}, lambda st, e: st["resolved_without_bank_confirmation"] == [7842]),
+        ("The same, with the bank's confirmation of 1.352 on file", f6, C(1.352), ("resolved", "", True), {}, lambda st, e: st["resolved_without_bank_confirmation"] == []),
+        ("Posted for $2,000.00 only", lambda n: f6(n, amt=2000.0), None, ("open", "under-corrected", False), {}, None),
+        ("Two partial journals, $1,500.00 + $1,472.93", two(1500.0, 1472.93), None, ("resolved", "", True), {}, lambda st, e: str(e.journals) == "JE-27-9003;JE-27-9004"),
+        ("Posted twice for $2,972.93 (over-correction)", two(2972.93, 2972.93), None, ("open", "over-corrected", False), {}, lambda st, e: "JE-27-9004" in str(e.journals)),
+        ("Posted $2,972.93 stating \"at rate 1.53\" (at 1.53 nothing is due)", lambda n: f6(n, desc=AT(1.53)), None, ("open", "required +0.00 at 1.53", False), {}, None),
+        ("Posted $3,006.34 at 1.35, no confirmation on file", lambda n: f6(n, amt=3006.34, desc=AT(1.35)), None, ("resolved", "not on file", True), {}, lambda st, e: st["resolved_without_bank_confirmation"] == [7842])]),
+     ("A journal counts only whole", [
+        ("Counter-line on 6100 instead of 7100", lambda n: f6(n, counter=6100), None, ("open", "", False), {}, None),
+        ("Pounds left blank on the cash leg", lambda n: f6(n, local=float("nan")), None, ("open", "", False), {}, None),
+        ("7100 leg carries 130 in local currency", lambda n: f6(n, local2=130.0), None, ("open", "moves no pounds on either leg", False), {}, None),
+        ("7100 leg in HSC-US, cash leg in HSC-UK", lambda n: f6(n, entity2="HSC-US"), None, ("open", "7100 leg is in HSC-US", False), {}, None),
+        ("Both legs posted to HSC-US", lambda n: f6(n, entity="HSC-US"), None, ("open", "", False), {}, None),
+        ("Dated 2026-09-30, before the payment date", lambda n: f6(n, date="2026-09-30"), None, ("open", "", False), {}, None),
+        ("Dated 2026-10-01, the payment date itself", lambda n: f6(n, date="2026-10-01"), None, ("resolved", "", True), {}, None),
+        ("No rate stated in the description", lambda n: f6(n, desc="F6; remeasures line 7842"), None, ("open", "", False), {}, None),
+        ("A GBP line with no pounds, no rate and no link", lambda n: f6(n, src="BANK", desc="Adjustment"), None, ("open", "", False), {}, None)]),
+     ("A proposal is not a posting", [
+        ("F6 proposed by the close (CLOSE_ADJ) for the whole $2,972.93", lambda n: f6(n, "CLOSE_ADJ"), None, ("proposed (pro forma)", "awaiting posting", True), {},
+         lambda st, e: (st["open_exceptions"], st["awaiting_posting"], st["unresolved_exceptions"], st["rate_exceptions_resolved"]) == (0, 1, 1, 0) and abs(float(e.residual) - 2972.93) < 0.005),
+        ("A pro forma proposal of $100.00 already in the ledger read", lambda n: f6(n, "CLOSE_ADJ", amt=100.0), None, ("open", "can't be established", False), {}, None)]),
+     ("Bank confirmations: complete, dated between the payment and the review, and not in conflict", [
+        ("Bank confirms 1.3500, nothing posted", none, C(1.35), ("open", "", True), {}, lambda st, e: abs(float(e.residual) - 3006.34) < 0.005),
+        ("Bank confirms 1.3500, F6 posted at 1.3500 for $3,006.34", lambda n: f6(n, amt=3006.34, desc=AT(1.35)), C(1.35), ("resolved", "", True), {}, None),
+        ("Bank confirms 1.3500, F6 posted at 1.352", f6, C(1.35), ("open", "rate other than the bank", False), {}, None),
+        ("Bank confirms 1.55, nothing posted (the other direction)", none, C(1.55), ("open", "", True), {}, lambda st, e: abs(float(e.residual) + 334.03) < 0.005),
+        ("Bank confirms the booked 1.53", none, C(1.53), ("resolved", "no correction", True), {}, None),
+        ("Confirmation without evidence", none, C(1.35, ev=""), ("open", "incomplete", False), {}, None),
+        ("1.53 dated 2027-02-01, after the review day", none, C(1.53, on="2027-02-01"), ("open", "", True), {}, lambda st, e: abs(float(e.residual) - 2972.93) < 0.005 and len(st["confirmations_not_counted"]) == 1),
+        ("1.53 dated 2026-09-01, before the payment", none, C(1.53, on="2026-09-01"), ("open", "before the line's date", False), {}, None),
+        ("Two confirmations of January 6: 1.3500, then 1.53", none, C(1.35) + C(1.53, ev="SIMULATED: Barclays advice FX-7842b"), ("open", "conflicting confirmations (1.35, 1.53)", False), {}, None),
+        ("The same two rows in the other order", none, C(1.53, ev="SIMULATED: Barclays advice FX-7842b") + C(1.35), ("open", "conflicting confirmations (1.35, 1.53)", False), {}, None),
+        ("1.3500 (C1, Jan 5), replaced by 1.53 (C2, Jan 6, supersedes C1)", none, C(1.35, on="2027-01-05", confirmation_id="C1", supersedes="") + C(1.53, confirmation_id="C2", supersedes="C1"), ("resolved", "no correction", True), {}, None),
+        ("The same two rows in the other order (supersedes)", none, C(1.53, confirmation_id="C2", supersedes="C1") + C(1.35, on="2027-01-05", confirmation_id="C1", supersedes=""), ("resolved", "no correction", True), {}, None),
+        ("Confirmation of January 6 read by the month-end cut (no --evidence-through)", none, C(1.53), ("open", "", True), dict(evid=None), lambda st, e: st["evidence_through"] == "2026-12-31" and len(st["confirmations_not_counted"]) == 1)]),
+     ("The 2% screen flags unusual rates; a confirmation is compared even inside it (payment rebooked at 1.352, $22,580.89)", [
+        ("Rebooked at 1.352, no confirmation", none, None, ("none", "", True), dict(edit=corrected), None),
+        ("Rebooked at 1.352, bank confirms 1.3500", none, C(1.35), ("open", "inside the 2.0% screen", True), dict(edit=corrected), lambda st, e: abs(float(e.residual) - 33.41) < 0.005 and e.kind == "rate"),
+        ("Rebooked at 1.352, bank confirms 1.352", none, C(1.352), ("none", "", True), dict(edit=corrected), None)])]
+for title, cases in G:
+    say(f" {title}")
+    for name, rows, conf, exp, kw, extra in cases:
+        st, ex = remeas(rows, conf, **kw); m = ex[ex.line_id == 7842]; e = m.iloc[0] if len(m) else None
+        status = str(e.status) if e is not None else "none"; txt = f"{e.reason} {e.resolution}" if e is not None else ""
+        good = status == exp[0] and exp[1] in txt and st["fx_verified"] == exp[2] and (st["open_from_earlier"] == 0 if exp[0] != "open" else True) and (extra is None or e is None or bool(extra(st, e)))
+        ok &= bool(good)
+        say(f"  {name:<76} {status:<20} residual {float(e.residual) if e is not None and pd.notna(e.residual) else 0:>9,.2f}; fx verified {st['fx_verified']!s:<5}; to investigate {st['open_exceptions']}, awaiting posting {st['awaiting_posting']}, unresolved {st['unresolved_exceptions']} -> {'OK' if good else 'UNEXPECTED'}")
+st, ex = remeas(none, C(1.35, line=999999)); e = ex[ex.line_id.isna()]
+good = len(e) == 1 and "is not a GBP cash line" in e.reason.iloc[0] and not st["fx_verified"] and ex[ex.line_id == 7842].status.iloc[0] == "open"; ok &= good
+say(f"  {'A confirmation naming line 999999 (no such GBP cash line)':<76} reported on its own row, FX not verified; line 7842 unchanged -> {'OK' if good else 'UNEXPECTED'}")
 say("\nAll results as expected." if ok else "\nSOME RESULTS UNEXPECTED.")
 open("fx_and_opening_tests.txt", "w").write("\n".join(out) + "\n")
 sys.exit(0 if ok else 1)

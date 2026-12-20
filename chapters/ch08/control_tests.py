@@ -110,6 +110,37 @@ for label, fn in (("a zero row for Marine / Distributor / Northeast added in Dec
     except ValueError as e: dec = "refused"
     check(f"F13 {label}: September 30 forecast, then December 31", abs(w9 - base9) < 0.005 and dec == "refused", f"September week 13 {w9:,.2f} (unchanged: {abs(w9 - base9) < 0.005}); December 31: {dec}")
     shutil.rmtree(t)
+# F04b (audit 7): no row reaches the drivers without passing the checks. One row added, a copy of the first combination for
+# $1,000,000, with only its period changed; and the trial balance's revenue rows, one per account and month, read after the cut.
+dup1 = lambda per: (lambda d: pd.concat([d, d.iloc[[0]].assign(period=per, revenue_usd=1000000.0)], ignore_index=True))
+def named(name, fn, must, asof="2026-12-31", file="sales_by_region_channel_2026.csv"):
+    t = tempfile.mkdtemp(); shutil.copytree(D, f"{t}/d", ignore=shutil.ignore_patterns("invoices", "emails", "ANSWERS")); p = f"{t}/d/{file}"; d = pd.read_csv(p); fn(d).to_csv(p, index=False)
+    try: fe.build(f"{t}/d", asof); check(name, False, "accepted")
+    except ValueError as e: check(name, all(m in str(e) for m in must), f"refused: {str(e)[45:240]}")
+    shutil.rmtree(t)
+named("F04 One $1,000,000 row added with period '2026-1'", dup1("2026-1"), ["'2026-1' for 2026-01", "file lines 434"])
+named("F04 One $1,000,000 row added with period '2026-00'", dup1("2026-00"), ["'2026-00'", "can't be placed in time", "file lines 434"])
+named("F04 One $1,000,000 row added with no period", dup1(None), ["can't be placed in time", "file lines 434"])
+named("F04 One $1,000,000 row added with period '2026-01' (a duplicate key)", dup1("2026-01"), ["2026-01: 2 rows share a product/channel/region key", "434"])
+t = tempfile.mkdtemp(); shutil.copytree(D, f"{t}/d", ignore=shutil.ignore_patterns("invoices", "emails", "ANSWERS")); p = f"{t}/d/sales_by_region_channel_2026.csv"; dup1("2027-1")(pd.read_csv(p)).to_csv(p, index=False)
+lf, df_, of = fe.build(f"{t}/d", "2026-12-31"); l0, d0_, o0 = fe.build(D, "2026-12-31"); shutil.rmtree(t)
+wf, w0 = fe.weekly(lf, of, "2026-12-31")["Ending balance"].iloc[-1], fe.weekly(l0, o0, "2026-12-31")["Ending balance"].iloc[-1]
+dd = pd.DataFrame(d0_).set_index("driver"); PUB13 = json.load(open("results.json"))["forward"]["week13"]
+check("F04 The same row dated '2027-1' (after the last closed month): not read", abs(wf - w0) < 0.005, f"week 13 {wf:,.2f}, unchanged")
+check("F04 Ordinary file: 12 months, HSC-US share 89%, week 13 unchanged", dd.loc["Sales history checked", "value"] == 12 and round(float(dd.loc["HSC-US share of consolidated revenue (YTD)", "value"]), 2) == 0.89 and abs(PUB13 - 4057985.22) < 0.005,
+      f"months {dd.loc['Sales history checked', 'value']}, share {float(dd.loc['HSC-US share of consolidated revenue (YTD)', 'value']):.4f}, published week 13 (results.json) {PUB13:,.2f}")
+TBF = "trial_balance_monthly.csv"; jan = lambda d, a: (d.period == "2026-01") & (d.account == a)
+named("F10 Trial balance, January: account 4010 recoded 4000 (two rows of 4000, none of 4010)", lambda d: d.assign(account=d.account.where(~jan(d, 4010), 4000)), ["2026-01: revenue account 4000 has 2 rows", "2026-01: revenue account 4010 has 0 rows"], file=TBF)
+def one_row(d):
+    tot = d[jan(d, 4000) | jan(d, 4010)].period_activity.sum(); d = d.copy(); d.loc[jan(d, 4000), "period_activity"] = tot; d.loc[jan(d, 4010), "period_activity"] = None; return d
+named("F10 Trial balance, January: both accounts' revenue on 4000, 4010 left empty", one_row, ["2026-01: revenue account 4010 has no numeric amount"], file=TBF)
+t = tempfile.mkdtemp(); shutil.copytree(D, f"{t}/d", ignore=shutil.ignore_patterns("invoices", "emails", "ANSWERS")); p = f"{t}/d/{TBF}"; d = pd.read_csv(p)
+d["period_activity"] = d.period_activity.astype(object); d.loc[(d.period == "2026-12") & (d.account == 4000), "period_activity"] = "bad"; d.to_csv(p, index=False)
+l9, _, o9 = fe.build(f"{t}/d", "2026-09-30"); w9 = fe.weekly(l9, o9, "2026-09-30")["Ending balance"].iloc[-1]
+try: fe.build(f"{t}/d", "2026-12-31"); dec = "accepted"
+except ValueError as e: dec = "refused" if "2026-12: revenue account 4000 has no numeric amount" in str(e) else f"refused for another reason: {e}"
+check("F10 Trial balance, December 4000 written as 'bad': September 30 forecast, then December 31", abs(w9 - base9) < 0.005 and abs(w9 - 5656327.68) < 0.005 and dec == "refused", f"September week 13 {w9:,.2f} (unchanged); December 31: {dec}")
+shutil.rmtree(t)
 
 # F04: a later month can't stop an earlier forecast; the backtest still checks the actuals it reads
 t = tempfile.mkdtemp(); shutil.copytree(D, f"{t}/d", ignore=shutil.ignore_patterns("invoices", "emails", "ANSWERS"))

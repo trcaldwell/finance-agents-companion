@@ -25,22 +25,46 @@ GBP opening
   Two GBP 5,000 receipts a day apart, statement without references: 1 matched on amount only (held for review); with references: 0 -> OK
   BAR00002 balance +GBP 50,000 (206,431.19 -> 256,431.19), closing balance unchanged: running balance broken at BAR00002, reconciled False -> OK
 
-Remeasurements (entries with no pounds), summed per original line
-  F6 posted at 1.352 for the full $2,972.93                resolved             residual      0.00; fx verified True; open exceptions 0 -> OK
-  F6 proposed by the close (CLOSE_ADJ)                     proposed (pro forma) residual  2,972.93; fx verified True; open exceptions 0 -> OK
-  Posted for $2,000.00 only                                open                 residual    972.93; fx verified False; open exceptions 1 -> OK
-  Two partial journals, $1,500.00 + $1,472.93              resolved             residual      0.00; fx verified True; open exceptions 0 -> OK
-  Posted twice for $2,972.93 (over-correction)             open                 residual -2,972.93; fx verified False; open exceptions 1 -> OK
-  Counter-line on 6100 instead of 7100                     open                 residual      0.00; fx verified False; open exceptions 1 -> OK
-  Pounds left blank instead of an explicit 0               open                 residual      0.00; fx verified False; open exceptions 1 -> OK
-  Dated 2026-09-30, before the original line               open                 residual      0.00; fx verified False; open exceptions 1 -> OK
-  Posted to entity HSC-US                                  open                 residual      0.00; fx verified False; open exceptions 1 -> OK
-  No rate stated in the description                        open                 residual      0.00; fx verified False; open exceptions 1 -> OK
-  A GBP line with no pounds, no rate and no link           open                 residual  2,972.93; fx verified False; open exceptions 2 -> OK
-  Bank confirms 1.3500, nothing posted                     open                 residual  3,006.34; fx verified True; open exceptions 1 -> OK
-  Bank confirms 1.3500, F6 posted at 1.3500 for $3,006.34  resolved             residual      0.00; fx verified True; open exceptions 0 -> OK
-  Bank confirms 1.3500, F6 posted at 1.352                 open                 residual     33.41; fx verified False; open exceptions 1 -> OK
-  Bank confirms the booked 1.53                            resolved             residual      0.00; fx verified True; open exceptions 0 -> OK
-  Confirmation without evidence                            open                 residual      0.00; fx verified False; open exceptions 1 -> OK
+Remeasurements and bank confirmations for line 7842, read at the review of January 8, 2027 (--evidence-through)
+ One account per line: posted corrections against the correction required
+  F6 posted at 1.352 for the full $2,972.93, no confirmation on file           resolved             residual      0.00; fx verified True ; to investigate 0, awaiting posting 0, unresolved 0 -> OK
+  The same, with the bank's confirmation of 1.352 on file                      resolved             residual      0.00; fx verified True ; to investigate 0, awaiting posting 0, unresolved 0 -> OK
+  Posted for $2,000.00 only                                                    open                 residual      0.00; fx verified False; to investigate 1, awaiting posting 0, unresolved 1 -> OK
+  Two partial journals, $1,500.00 + $1,472.93                                  resolved             residual      0.00; fx verified True ; to investigate 0, awaiting posting 0, unresolved 0 -> OK
+  Posted twice for $2,972.93 (over-correction)                                 open                 residual      0.00; fx verified False; to investigate 1, awaiting posting 0, unresolved 1 -> OK
+  Posted $2,972.93 stating "at rate 1.53" (at 1.53 nothing is due)             open                 residual      0.00; fx verified False; to investigate 1, awaiting posting 0, unresolved 1 -> OK
+  Posted $3,006.34 at 1.35, no confirmation on file                            resolved             residual      0.00; fx verified True ; to investigate 0, awaiting posting 0, unresolved 0 -> OK
+ A journal counts only whole
+  Counter-line on 6100 instead of 7100                                         open                 residual      0.00; fx verified False; to investigate 1, awaiting posting 0, unresolved 1 -> OK
+  Pounds left blank on the cash leg                                            open                 residual      0.00; fx verified False; to investigate 1, awaiting posting 0, unresolved 1 -> OK
+  7100 leg carries 130 in local currency                                       open                 residual      0.00; fx verified False; to investigate 1, awaiting posting 0, unresolved 1 -> OK
+  7100 leg in HSC-US, cash leg in HSC-UK                                       open                 residual      0.00; fx verified False; to investigate 1, awaiting posting 0, unresolved 1 -> OK
+  Both legs posted to HSC-US                                                   open                 residual      0.00; fx verified False; to investigate 1, awaiting posting 0, unresolved 1 -> OK
+  Dated 2026-09-30, before the payment date                                    open                 residual      0.00; fx verified False; to investigate 1, awaiting posting 0, unresolved 1 -> OK
+  Dated 2026-10-01, the payment date itself                                    resolved             residual      0.00; fx verified True ; to investigate 0, awaiting posting 0, unresolved 0 -> OK
+  No rate stated in the description                                            open                 residual      0.00; fx verified False; to investigate 1, awaiting posting 0, unresolved 1 -> OK
+  A GBP line with no pounds, no rate and no link                               open                 residual  2,972.93; fx verified False; to investigate 2, awaiting posting 0, unresolved 2 -> OK
+ A proposal is not a posting
+  F6 proposed by the close (CLOSE_ADJ) for the whole $2,972.93                 proposed (pro forma) residual  2,972.93; fx verified True ; to investigate 0, awaiting posting 1, unresolved 1 -> OK
+  A pro forma proposal of $100.00 already in the ledger read                   open                 residual      0.00; fx verified False; to investigate 1, awaiting posting 0, unresolved 1 -> OK
+ Bank confirmations: complete, dated between the payment and the review, and not in conflict
+  Bank confirms 1.3500, nothing posted                                         open                 residual  3,006.34; fx verified True ; to investigate 1, awaiting posting 0, unresolved 1 -> OK
+  Bank confirms 1.3500, F6 posted at 1.3500 for $3,006.34                      resolved             residual      0.00; fx verified True ; to investigate 0, awaiting posting 0, unresolved 0 -> OK
+  Bank confirms 1.3500, F6 posted at 1.352                                     open                 residual      0.00; fx verified False; to investigate 1, awaiting posting 0, unresolved 1 -> OK
+  Bank confirms 1.55, nothing posted (the other direction)                     open                 residual   -334.03; fx verified True ; to investigate 1, awaiting posting 0, unresolved 1 -> OK
+  Bank confirms the booked 1.53                                                resolved             residual      0.00; fx verified True ; to investigate 0, awaiting posting 0, unresolved 0 -> OK
+  Confirmation without evidence                                                open                 residual      0.00; fx verified False; to investigate 1, awaiting posting 0, unresolved 1 -> OK
+  1.53 dated 2027-02-01, after the review day                                  open                 residual  2,972.93; fx verified True ; to investigate 1, awaiting posting 0, unresolved 1 -> OK
+  1.53 dated 2026-09-01, before the payment                                    open                 residual      0.00; fx verified False; to investigate 1, awaiting posting 0, unresolved 1 -> OK
+  Two confirmations of January 6: 1.3500, then 1.53                            open                 residual      0.00; fx verified False; to investigate 1, awaiting posting 0, unresolved 1 -> OK
+  The same two rows in the other order                                         open                 residual      0.00; fx verified False; to investigate 1, awaiting posting 0, unresolved 1 -> OK
+  1.3500 (C1, Jan 5), replaced by 1.53 (C2, Jan 6, supersedes C1)              resolved             residual      0.00; fx verified True ; to investigate 0, awaiting posting 0, unresolved 0 -> OK
+  The same two rows in the other order (supersedes)                            resolved             residual      0.00; fx verified True ; to investigate 0, awaiting posting 0, unresolved 0 -> OK
+  Confirmation of January 6 read by the month-end cut (no --evidence-through)  open                 residual  2,972.93; fx verified True ; to investigate 1, awaiting posting 0, unresolved 1 -> OK
+ The 2% screen flags unusual rates; a confirmation is compared even inside it (payment rebooked at 1.352, $22,580.89)
+  Rebooked at 1.352, no confirmation                                           none                 residual      0.00; fx verified True ; to investigate 0, awaiting posting 0, unresolved 0 -> OK
+  Rebooked at 1.352, bank confirms 1.3500                                      open                 residual     33.41; fx verified True ; to investigate 1, awaiting posting 0, unresolved 1 -> OK
+  Rebooked at 1.352, bank confirms 1.352                                       none                 residual      0.00; fx verified True ; to investigate 0, awaiting posting 0, unresolved 0 -> OK
+  A confirmation naming line 999999 (no such GBP cash line)                    reported on its own row, FX not verified; line 7842 unchanged -> OK
 
 All results as expected.

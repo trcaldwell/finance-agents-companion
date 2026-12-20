@@ -111,6 +111,31 @@ def _(d): return orchestrate(d, "v2", "--rejected", "F1,F99", "--reason", "test"
 def _(d): return orchestrate(d, "v2", "--rejected", "  ", "--reason", "test")
 @case("C12 Controller rejects F1 with a reason of spaces only", "STOPPED")
 def _(d): return orchestrate(d, "v2", "--rejected", "F1", "--reason", "   ")
+RJ = ("v2", "--rejected", "F1", "--reason", "test")
+@case("C12 Rejection recorded for Elaine Park on 2026-01-08 (before the December close)", "STOPPED")
+def _(d): return orchestrate(d, *RJ, "--decided-by", "Elaine Park", "--decided-on", "2026-01-08")
+@case("C12 Rejection decided on 2026-12-31, the period end itself", "STOPPED")
+def _(d): return orchestrate(d, *RJ, "--decided-by", "Elaine Park", "--decided-on", "2026-12-31")
+@case("C12 Rejection with --decided-by of spaces only", "STOPPED")
+def _(d): return orchestrate(d, *RJ, "--decided-by", "   ", "--decided-on", "2027-01-07")
+@case("C12 Rejection with --decided-on 'not dated'", "STOPPED")
+def _(d): return orchestrate(d, *RJ, "--decided-by", "Elaine Park", "--decided-on", "not dated")
+@case("C12 Rejection with --decided-by only", "STOPPED")
+def _(d): return orchestrate(d, *RJ, "--decided-by", "Elaine Park")
+@case("C12 Rejection decided on 2027-01-09, after the review day", "STOPPED")
+def _(d): return orchestrate(d, *RJ, "--decided-by", "Elaine Park", "--decided-on", "2027-01-09")
+@case("C12 Rejection recorded for Elaine Park on 2027-01-07", "READY")
+def _(d): return orchestrate(d, *RJ, "--decided-by", " Elaine  Park ", "--decided-on", "2027-01-07")
+@case("C08 Trial balance: +$100,000 on the ending balance of 1020 and -$100,000 on 2000, in all twelve months", "BLOCKED")
+def _(d):
+    def f(t): t.loc[t.account == 1020, "ending_balance"] += 100000; t.loc[t.account == 2000, "ending_balance"] -= 100000; return t
+    edit_csv(f"{d}/data/harborline/trial_balance_monthly.csv", f); return orchestrate(d, "v2")
+@case("C08 Trial balance: the same shift in December only", "BLOCKED")
+def _(d):
+    def f(t): t.loc[(t.account == 1020) & (t.period == "2026-12"), "ending_balance"] += 100000; t.loc[(t.account == 2000) & (t.period == "2026-12"), "ending_balance"] -= 100000; return t
+    edit_csv(f"{d}/data/harborline/trial_balance_monthly.csv", f); return orchestrate(d, "v2")
+@case("C15 Bank line BOA001715 described 'ACH DEBIT GULFSTREAM OFFICE SUPPLIES' (not an approved alias), amount and date unchanged", "READY")
+def _(d): edit_csv(f"{d}/data/harborline/bank_boa_operating_2026.csv", lambda b: b.assign(description=b.description.where(b.bank_txn_id != "BOA001715", "ACH DEBIT GULFSTREAM OFFICE SUPPLIES"))); return orchestrate(d, "v2")
 def gl_desc(d, line, text):
     edit_gl(d, lambda g: g.assign(description=g.description.where(g.line_id != line, text)))
 @case("C13 Laptops described as 'quantity 6, unit cost USD 3180.00'", "READY")
@@ -174,19 +199,23 @@ def _(d): os.remove(f"{d}/data/harborline/budget_2026.csv"); return orchestrate(
 def _(d): os.remove(f"{d}/data/harborline/invoices/V1001_001-2611-1281.pdf"); return orchestrate(d, "v2")
 @case("C17 GBP statement: BAR00002 balance +GBP 50,000, closing balance unchanged", "BLOCKED")
 def _(d): edit_csv(f"{d}/data/harborline/bank_barclays_gbp_2026.csv", lambda b: b.assign(balance_gbp=b.balance_gbp.where(b.bank_txn_id != "BAR00002", b.balance_gbp + 50000))); return orchestrate(d, "v2")
-def f6_posted(amt=2972.93, rate=1.352, times=1, **over):
+def f6_posted(amt=2972.93, rate=1.352, times=1, leg2=None, reverse=False, **over):   # reverse: credit cash, debit 7100
     def f(g):
         n = g.line_id.max(); rows = []
         for k in range(times):
             base = dict(je_id=f"JE-27-900{3 + k}", date="2026-12-31", entity="HSC-UK", party="Tidewater Fasteners Ltd.", doc_ref="F6", currency="GBP", amount_local=0.0,
                         fx_rate=float("nan"), source="FX_REMEASURE", description=f"F6 remeasurement; USD remeasurement, pounds unchanged; remeasures line 7842 at rate {rate}")
             base.update(over)
-            rows += [dict(base, line_id=n + 1 + 2 * k, account=1020, account_name="Cash - GBP Operating", debit=amt, credit=0.0),
-                     dict(base, line_id=n + 2 + 2 * k, account=7100, account_name="FX Gain/Loss", debit=0.0, credit=amt, amount_local=0.0)]
+            d_, c_ = (0.0, amt) if reverse else (amt, 0.0)
+            rows += [dict(base, line_id=n + 1 + 2 * k, account=1020, account_name="Cash - GBP Operating", debit=d_, credit=c_),
+                     dict(dict(base, line_id=n + 2 + 2 * k, account=7100, account_name="FX Gain/Loss", debit=c_, credit=d_, amount_local=0.0), **(leg2 or {}))]
         return pd.concat([g, pd.DataFrame(rows)])
     return f
-def confirm(d, rate_):
-    pd.DataFrame([dict(line_id=7842, confirmed_rate=rate_, evidence="SIMULATED: Barclays confirmation of the October 1, 2026 payment (line 7842)", confirmed_by="Marcus Webb", confirmed_on="2027-01-06")]).to_csv(f"{d}/data/harborline/fx_confirmations.csv", index=False)
+def confirm(d, *rates, on="2027-01-06"):   # one row per rate, in the order given
+    pd.DataFrame([dict(line_id=7842, confirmed_rate=r_, evidence=f"SIMULATED: Barclays confirmation {k + 1} of the October 1, 2026 payment (line 7842)", confirmed_by="Marcus Webb", confirmed_on=on)
+                  for k, r_ in enumerate(rates)]).to_csv(f"{d}/data/harborline/fx_confirmations.csv", index=False)
+def rebooked(g):   # the Tidewater payment as if booked at the month's average: $22,580.89 from cash, $300.64 to FX loss
+    g.loc[g.line_id == 7842, ["fx_rate", "credit"]] = [1.352, 22580.89]; g.loc[(g.je_id == "JE-26-04698") & (g.account == 7100), "debit"] = 300.64; return g
 @case("C17 F6 already posted (FX_REMEASURE), ledger and trial balance both updated", "READY")
 def _(d): edit_gl(d, f6_posted()); return orchestrate(d, "v2")
 @case("C17 F6 posted in the ledger only, trial balance left stale", "BLOCKED")
@@ -205,6 +234,32 @@ def _(d): confirm(d, 1.35); return orchestrate(d, "v2")
 def _(d): confirm(d, 1.35); edit_gl(d, f6_posted(amt=3006.34, rate=1.35)); return orchestrate(d, "v2")
 @case("C18 Bank confirms 1.53 (the booked rate): no correction", "READY")
 def _(d): confirm(d, 1.53); return orchestrate(d, "v2")
+@case("C17 F6 posted for $2,972.93 stating \"at rate 1.53\" (nothing is due at 1.53), balances updated", "OPEN REVIEW")
+def _(d): edit_gl(d, f6_posted(rate=1.53)); return orchestrate(d, "v2")
+@case("C17 F6 posted with its 7100 leg in HSC-US and its cash leg in HSC-UK", "OPEN REVIEW")
+def _(d): edit_gl(d, f6_posted(leg2=dict(entity="HSC-US"))); return orchestrate(d, "v2")
+@case("C17 F6 posted with 130 in local currency on its 7100 leg", "OPEN REVIEW")
+def _(d): edit_gl(d, f6_posted(leg2=dict(amount_local=130.0))); return orchestrate(d, "v2")
+@case("C17 A pro forma proposal of $100.00 for line 7842 already in the ledger read, balances updated", "OPEN REVIEW")
+def _(d): edit_gl(d, f6_posted(amt=100.0, source="CLOSE_ADJ")); return orchestrate(d, "v2")
+@case("C18 Bank confirms 1.55: F6 the other way, $334.03", "READY")
+def _(d): confirm(d, 1.55); return orchestrate(d, "v2")
+@case("C18 Bank confirms 1.55, F6 posted the other way at 1.55 for $334.03, balances updated", "READY")
+def _(d): confirm(d, 1.55); edit_gl(d, f6_posted(amt=334.03, rate=1.55, reverse=True)); return orchestrate(d, "v2")
+@case("C18 Bank confirms 1.55, F6 posted at 1.55 for $334.03 but as a debit to cash", "OPEN REVIEW")
+def _(d): confirm(d, 1.55); edit_gl(d, f6_posted(amt=334.03, rate=1.55)); return orchestrate(d, "v2")
+@case("C18 Confirmation of 1.53 dated 2027-02-01, after the review day: not counted, F6 stays conditional", "READY")
+def _(d): confirm(d, 1.53, on="2027-02-01"); return orchestrate(d, "v2")
+@case("C18 Confirmation of 1.53 dated 2026-09-01, before the payment", "OPEN REVIEW")
+def _(d): confirm(d, 1.53, on="2026-09-01"); return orchestrate(d, "v2")
+@case("C18 Two confirmations of January 6: 1.3500, then 1.53", "OPEN REVIEW")
+def _(d): confirm(d, 1.35, 1.53); return orchestrate(d, "v2")
+@case("C18 The same two confirmations in the other order", "OPEN REVIEW")
+def _(d): confirm(d, 1.53, 1.35); return orchestrate(d, "v2")
+@case("C18 Payment rebooked at 1.352 (inside the 2% screen), bank confirms 1.3500: F6 $33.41", "READY")
+def _(d): edit_gl(d, rebooked); confirm(d, 1.35); return orchestrate(d, "v2")
+@case("C18 Payment rebooked at 1.352, no confirmation: nothing to correct", "READY")
+def _(d): edit_gl(d, rebooked); return orchestrate(d, "v2")
 @case("C18 Confirmation file without who confirmed it", "OPEN REVIEW")
 def _(d): confirm(d, 1.35); edit_csv(f"{d}/data/harborline/fx_confirmations.csv", lambda c: c.assign(confirmed_by="")); return orchestrate(d, "v2")
 @case("C16 Booked rate of line 7842 (Tidewater) left empty", "OPEN REVIEW")
@@ -273,6 +328,18 @@ for name, expect, fn in CASES:
         say(f"    F6 {int((fd.type == 'F6').sum())}" + (f" (${f6a:,.2f})" if f6a else "") + f", FX holds {int((fd.type == 'FX').sum())}; adjustments {s['adjustments']}, effect of the proposals {s['profit_effect_pre_tax']:+,.2f}; "
             f"7100 variance after T6 {va.variance.get(7100, 0):+,.2f}; R2: {r.loc['R2', 'result']}")
         C17.append((name, s['adjustments'], s['profit_effect_pre_tax'], round(float(va.variance.get(7100, 0)), 2), int((fd.type == 'F6').sum())))
+        aj = pd.read_csv(f"{out}/adjustments.csv") if os.path.exists(f"{out}/adjustments.csv") else pd.DataFrame(columns=["type", "debit", "amount"])
+        f6r = aj[aj.type == "F6"]; cond = " | ".join(s.get("conditions_before_sign_off", []))
+        want = {"C17 F6 already posted (FX_REMEASURE), ledger and trial": lambda: "no bank confirmation of that rate is on file" in cond and len(f6r) == 0,
+                "C17 F6 only proposed in the ledger": lambda: "pro forma proposal" in cond and len(f6r) == 0,
+                "C18 Bank confirms 1.55, F6 posted the other way": lambda: len(f6r) == 0 and int((fd.type == "FX").sum()) == 0,
+                "C18 Bank confirms 1.55: F6": lambda: len(f6r) == 1 and str(f6r.debit.iloc[0]).startswith("7100") and abs(f6r.amount.iloc[0] - 334.03) < 0.005,
+                "C18 Confirmation of 1.53 dated 2027-02-01": lambda: len(f6r) == 1 and abs(f6r.amount.iloc[0] - 2972.93) < 0.005 and "conditional" in str(f6r.status.iloc[0]),
+                "C18 Payment rebooked at 1.352 (inside": lambda: len(f6r) == 1 and str(f6r.debit.iloc[0]).startswith("1020") and abs(f6r.amount.iloc[0] - 33.41) < 0.005,
+                "C18 Payment rebooked at 1.352, no confirmation": lambda: len(f6r) == 0 and int((fd.type == "FX").sum()) == 0,
+                "C18 Bank confirms 1.53 (the booked rate)": lambda: len(f6r) == 0}
+        for k, fn in want.items():
+            if name.startswith(k): g_ = bool(fn()); ok &= g_; say(f"    expected detail ({'sign-off condition recorded, no new F6' if k.startswith('C17') else 'F6 entry, side and amount, or none'}): {'OK' if g_ else 'UNEXPECTED'}")
     if name.startswith(("C12", "C13", "C14", "C15")) and "tasks" in s:
         fd = pd.read_csv(f"{out}/findings.csv"); r = pd.read_csv(f"{out}/review.csv").set_index("check") if os.path.exists(f"{out}/review.csv") else None
         extra = {"C12": lambda: f"applied {s['applied_adjustments']}, ${s['applied_pro_forma_total']:,.2f}, pre-tax {s['profit_effect_pre_tax']}; rejected {s['rejected']} (as typed {s['rejected_as_requested']}); T5: {s['tasks']['T5']['control']}",
@@ -280,7 +347,14 @@ for name, expect, fn in CASES:
                  "C14": lambda: "; ".join(f"{x.id} {x.amount}: {x.finding[:150]}" for x in fd[fd.type.isin(['F2', 'FP'])].itertuples()),
                  "C15": lambda: (f"refund: {'yes' if 'recover from supplier' in ' '.join(fd[fd.type == 'F3'].action.astype(str)) else 'held'}; ") + "F3 refs " + "; ".join(fd[fd.type == 'F3'].refs) + (f"; R5: {r.loc['R5', 'result']}" if r is not None else "") + "; " + "; ".join(f"{x.id}: {x.finding[:160]}" for x in fd[fd.type.isin(['F3', 'FP'])].itertuples())}[name[:3]]
         say(f"    {extra()}")
-        want = {"C15 Gulfstream Dec 14": "held", "C15 Second Gulfstream payment split": "yes", "C15 Second Gulfstream payment reversed": "held", "C15 Second Gulfstream payment (lines": "held"}
+        if name.startswith("C12") and os.path.exists(f"{out}/close_record.csv"):
+            cr = pd.read_csv(f"{out}/close_record.csv").iloc[0]
+            say(f"    close record: decided by {cr.decided_by} on {cr.decided_on}; attribution: {cr.attribution}")
+            if name.startswith("C12 Rejection recorded for Elaine Park on 2027-01-07"):
+                g_ = cr.decided_by == "Elaine Park" and cr.decided_on == "2027-01-07" and "approval record" in cr.attribution; ok &= g_; say(f"    identity and date preserved: {'OK' if g_ else 'UNEXPECTED'}")
+            if name == "C12 Controller rejects F1":
+                g_ = "replay default" in cr.attribution; ok &= g_; say(f"    replay default declared: {'OK' if g_ else 'UNEXPECTED'}")
+        want = {"C15 Bank line BOA001715": "held", "C15 Gulfstream Dec 14": "held", "C15 Second Gulfstream payment split": "yes", "C15 Second Gulfstream payment reversed": "held", "C15 Second Gulfstream payment (lines": "held"}
         for k, w in want.items():
             if name.startswith(k):
                 got = "yes" if "recover from supplier" in " ".join(fd[fd.type == "F3"].action.astype(str)) else "held"; ok &= got == w
@@ -377,8 +451,8 @@ os.makedirs(f"{HERE}/posting", exist_ok=True); dec.to_csv(f"{HERE}/posting/decis
 ent = {r.id: ("HSC-US" if pd.isna(r.entity) or not str(r.entity).strip() else r.entity) for r in adjs.itertuples()}
 def leg(je, e, a, dr, cr, by="Tom Okafor", on="2027-01-08", period="2026-12", entity=None):
     return dict(je_id=je, entry=e, account=a, debit=dr, credit=cr, posted_by=by, posted_on=on, period=period, entity=entity or ent.get(e, "HSC-US"))
-def register(d, extra=None, drop=None, amt=None, **kw):
-    r = []; A = adjs.set_index("id")
+def register(d, extra=None, drop=None, amt=None, adj=None, **kw):
+    r = []; A = (adjs if adj is None else adj).set_index("id")
     for k, x in enumerate(d[d.decision == "approved"].itertuples()):
         if x.entry == drop: continue
         p = A.loc[x.entry]; je = f"JE-27-9{k:03d}"; a = (amt or {}).get(x.entry, p.amount)
@@ -398,6 +472,8 @@ def mod(entry, **kv):
     return d
 good = register(dec); good.to_csv(f"{HERE}/posting/posting_register_sample.csv", index=False)
 F5 = adjs[adjs.id == "F5"].iloc[0]; noF6 = dec[dec.entry != "F6"]
+INV = padj(debit="7100 FX Gain/Loss", credit="1020 Cash - GBP Operating")
+P155 = padj(debit="7100 FX Gain/Loss", credit="1020 Cash - GBP Operating", amount=334.03, basis_rate=1.55)
 pt = [("Every approved entry posted once by Tom", dec, good, "agrees"),
       ("F5 not posted", dec, register(dec, drop="F5"), "EXCEPTION"),
       ("F5 posted twice", dec, register(dec, extra=[leg("JE-27-9999", "F5", 6900, F5.amount, 0.0), leg("JE-27-9999", "F5", 1000, 0.0, F5.amount)]), "EXCEPTION"),
@@ -440,16 +516,36 @@ pt = [("Every approved entry posted once by Tom", dec, good, "agrees"),
       ("Bank confirms 1.3500, F6 still at 1.352 ($2,972.93)", mod("F6", confirmed_rate=1.35), good, "EXCEPTION"),
       ("F6 debit account written 1020.9", dec, setrow(register(dec), "F6", first=True, account=1020.9), "INVALID"),
       ("F5 posted in F6's journal JE-27-9003 (other entity)", dec, setrow(register(dec), "F5", je_id="JE-27-9003"), "INVALID"),
-      ("F6 decided on 2026-01-08, before the period end", mod("F6", decided_on="2026-01-08"), good, "EXCEPTION")]
+      ("F6 decided on 2026-01-08, before the period end", mod("F6", decided_on="2026-01-08"), good, "EXCEPTION"),
+      ("F6 debit and credit swapped in the proposal, and the register repeats it", dec, register(dec, adj=INV), "EXCEPTION", INV),
+      ("Bank confirms 1.55: F6 the other way, debit 7100, credit 1020, $334.03, posted", mod("F6", confirmed_rate=1.55), register(dec, adj=P155), "agrees", P155),
+      ("Bank confirms 1.55, F6 still a debit to 1020 for $2,972.93", mod("F6", confirmed_rate=1.55), good, "EXCEPTION"),
+      ("Bank confirms 1.55, proposal $334.03 but still debit 1020", mod("F6", confirmed_rate=1.55), register(dec, adj=padj(amount=334.03, basis_rate=1.55)), "EXCEPTION", padj(amount=334.03, basis_rate=1.55)),
+      ("F6 link_line 0", dec, good, "EXCEPTION", padj(link_line=0)),
+      ("F6 link_line -3", dec, good, "EXCEPTION", padj(link_line=-3)),
+      ("F6 link_line infinite", dec, good, "EXCEPTION", padj(link_line=float("inf"))),
+      ("F6 link_line 7842.5", dec, good, "EXCEPTION", padj(link_line=7842.5)),
+      ("F6 link_line 1 (an HSC-US opening line), ledger supplied", dec, good, "EXCEPTION", padj(link_line=1)),
+      ("F6 link_line 1, no ledger supplied (identity not checked here, and said so)", dec, good, "agrees", padj(link_line=1), None),
+      ("F6 link_direction 'receipt' for a payment", dec, good, "EXCEPTION", padj(link_direction="receipt"))]
+GL0 = pd.read_csv(f"{HERE}/../../data/harborline/gl_2026.csv")
 for name, d, reg, exp, *pp in pt:
-    out, tot, errs = cp.compare(pp[0] if pp else adjs, d, reg)
+    out, tot, errs = cp.compare(pp[0] if pp else adjs, d, reg, gl=None if len(pp) > 1 else GL0)
     if errs: got, why = "INVALID", errs[0]
     else:
         bad = out[~out.result.str.startswith("agrees")]
         got = "agrees" if not len(bad) else ("OPEN" if all(r.startswith("OPEN") for r in bad.result) else "EXCEPTION")
-        why = f"{bad.iloc[0].entry} {bad.iloc[0].result}" if len(bad) else f"totals {tot}"
+        why = f"{bad.iloc[0].entry} {bad.iloc[0].result}" if len(bad) else (out[out.entry == "F6"].result.iloc[0] if len(pp) > 1 else f"totals {tot}")
     ok &= got == exp
     say(f"  {name:<44} expected {exp:<9} got {got:<9} {'OK' if got == exp else 'UNEXPECTED'}  ({why})")
+say("\nBank evidence for the Gulfstream refund (close_checks.bank_tie), on the data as published and with one bank line changed")
+AL = pd.read_csv(f"{HERE}/../../skills/bank-reconciliation/references/aliases.csv"); BK = pd.read_csv(f"{HERE}/../../data/harborline/bank_boa_operating_2026.csv")
+for name, bank_, al_, exp in [("As published: BOA001715 'ACH DEBIT GULFSTREAM ELEC SUP', an approved alias", BK, AL, True),
+                              ("Described 'ACH DEBIT GULFSTREAM OFFICE SUPPLIES'", BK.assign(description=BK.description.where(BK.bank_txn_id != "BOA001715", "ACH DEBIT GULFSTREAM OFFICE SUPPLIES")), AL, False),
+                              ("A second bank line identical to BOA001715 (two that fit)", pd.concat([BK, BK[BK.bank_txn_id == "BOA001715"].assign(bank_txn_id="BOA009999")]), AL, False),
+                              ("The alias GULFSTREAM ELEC SUP removed from the approved list", BK, AL[AL.bank_descriptor != "GULFSTREAM ELEC SUP"], False)]:
+    refund, rows_, msg = cc.duplicate_recovery(GL0, bank_, ["INV-0042", "42"], "Gulfstream Electronics Supply", 12437.50, al_); ok &= refund == exp
+    say(f"  {name:<82} refund {'requested' if refund else 'held'} {'OK' if refund == exp else 'UNEXPECTED'}" + ("" if refund else f"  ({msg[:120]})"))
 say("\nAll results as expected." if ok else "\nSOME RESULTS UNEXPECTED.")
 open(f"{HERE}/control_tests.txt", "w").write("\n".join(lines) + "\n")
 sys.exit(0 if ok else 1)

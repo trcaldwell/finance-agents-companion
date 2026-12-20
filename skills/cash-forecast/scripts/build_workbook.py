@@ -50,8 +50,8 @@ def main(data, asof, out, paste=False):
     inp("Scenario factor (used)", f'=IF({ref["Scenario"]}="Downside",{ref["Downside revenue factor"]},1)', "Formula", "0.00", formula=True)
     inp("Late dealers: extra collection days", float(fe.LATE_DEALER_DAYS), "Late dealers = every dealer receipt, open invoices and new sales, this many days later", "0", approve=True)
     inp("Dealer delay (used)", f'=IF({ref["Scenario"]}="Late dealers",{ref["Late dealers: extra collection days"]},0)', "Formula", "0", formula=True)
-    inp("US share of revenue", P["us_share"], "sales_by_region_channel_2026.csv, YTD", "0.0000")
-    for ch, v in P["mix"].items(): inp(f"Mix: {ch}", v, "sales_by_region_channel_2026.csv, US regions, YTD", "0.0000")
+    inp("HSC-US share of consolidated revenue", P["us_share"], "sales_by_region_channel_2026.csv, YTD", "0.0000")
+    for ch, v in P["mix"].items(): inp(f"Mix (HSC-US): {ch}", v, "sales_by_region_channel_2026.csv, HSC-US regions including Canada, YTD", "0.0000")
     inp("Amazon net settlement rate", P["net_rate"], "GL Amazon receipts / invoices, YTD", "0.0000")
     for ch, v in P["chan_lag"].items(): inp(f"Collection days: {ch}", v, "GL invoice to receipt, median (dealers: average of customer medians)", "0.0", approve=(ch == "Dealer"))
     inp("Check clearing days", P["clear"], "GL check date to bank clearing, median", "0")
@@ -95,14 +95,14 @@ def main(data, asof, out, paste=False):
         dealer_open = kind == "data" and r.category == "Receipts: Dealers" and str(r.basis).startswith("open AR")
         if kind == "new_sales":
             S.cell(i, 6, f'={ref["Collection days: " + r.key]}' + (f"+{late}" if r.key == "Dealer" else ""))
-            amt = f'={ref["Revenue " + r.month + " (consolidated)"]}*{ref["US share of revenue"]}*{ref["Mix: " + r.key]}/{ref["Business days " + r.month]}' \
+            amt = f'={ref["Revenue " + r.month + " (consolidated)"]}*{ref["HSC-US share of consolidated revenue"]}*{ref["Mix (HSC-US): " + r.key]}/{ref["Business days " + r.month]}' \
                   + (f'*{ref["Amazon net settlement rate"]}' if r.key == "Marketplace" else "") + f"*{scen}"
         elif kind in ("new_purchases", "new_freight"):
             chk = f'+{ref["Check clearing days"]}' if r.key in fe.CHECK_VENDORS else ""
             S.cell(i, 6, f'={ref["Terms days: " + r.key]}{chk}')
             ratio = ref["Inventory purchases / US revenue"] if kind == "new_purchases" else ref["Freight invoices / US revenue"]
             share = ref[("Inventory share: " if kind == "new_purchases" else "Freight share: ") + r.key]
-            amt = f'=-{ref["Revenue " + r.month + " (consolidated)"]}*{ref["US share of revenue"]}*{ratio}*{share}/{ref["Business days " + r.month]}*{scen}'
+            amt = f'=-{ref["Revenue " + r.month + " (consolidated)"]}*{ref["HSC-US share of consolidated revenue"]}*{ratio}*{share}/{ref["Business days " + r.month]}*{scen}'
         elif kind == "recurring": amt = f'=-{ref["Recurring monthly: " + r.key]}'
         elif kind == "payroll": amt = f'=-{ref["Payroll per run"]}'
         elif kind == "adp_fee": amt = f'=-{ref["ADP fee per run"]}'

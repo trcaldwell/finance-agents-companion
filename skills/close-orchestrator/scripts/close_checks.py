@@ -185,35 +185,62 @@ def trace_payment(gl, ref, party):
     return round(paid, 2), status, "; ".join(issues) if issues else (f"{len(set(ap_leg.je_id))} payment(s) traced on both legs" if len(ap_leg) else "no payment found")
 
 def tb_matches_ledger(tb, gl, period):
-    """The trial balance must carry the ledger: for every account and month up to the period, period activity = the
-    ledger's debits less credits (opening lines excluded). An entry posted to the ledger but not to the trial balance,
-    or the reverse, makes every figure downstream unreliable."""
+    """The trial balance must carry the ledger, in three steps. Activity: for every account and month up to the period,
+    period activity = the ledger's debits less credits (opening lines excluded). Opening: the balance each account starts
+    from in the trial balance (first month's ending balance less its activity) = the ledger's opening lines for that
+    account. Roll-forward: every month's ending balance = the previous month's plus the month's activity. Activity alone
+    proves the movements, not the balances: the same amount added to an account's ending balance in every month, and taken
+    from another, balances and rolls forward, and only the opening shows it. This is an internal comparison of two files of
+    the same books; whether the opening itself is right is an outside check (the prior signed close, the bank)."""
+    err = _tb_openings(tb, gl, period)
     g = gl[gl.source != "OPENING"].assign(period=pd.to_datetime(gl.date).dt.strftime("%Y-%m"))
     g = g[g.period <= period].groupby(["period", "account"]).apply(lambda x: round(float(x.debit.sum() - x.credit.sum()), 2)).rename("ledger")
     t = tb[tb.period <= period].set_index(["period", "account"]).period_activity
     m = pd.concat([t, g], axis=1).fillna(0.0)
     bad = m[(m.period_activity.round(2) - m.ledger.round(2)).abs() > 0.005]
     return [f"trial balance does not carry the ledger: {len(bad)} account-months differ, first {bad.index[0][1]} in {bad.index[0][0]} "
-            f"(trial balance {bad.period_activity.iloc[0]:+,.2f}, ledger {bad.ledger.iloc[0]:+,.2f})"] if len(bad) else []
+            f"(trial balance {bad.period_activity.iloc[0]:+,.2f}, ledger {bad.ledger.iloc[0]:+,.2f})"] + err if len(bad) else err
 
-def bank_tie(gl, bank, je_ids, party, days=5):
+def _tb_openings(tb, gl, period):
+    t = tb[tb.period <= period].sort_values(["account", "period"]); err = []
+    first = t.groupby("account").first(); implied = (first.ending_balance - first.period_activity).round(2)
+    o = gl[gl.source == "OPENING"]; opening = (o.groupby("account").debit.sum() - o.groupby("account").credit.sum()).round(2)
+    m = pd.concat([implied.rename("tb"), opening.rename("ledger")], axis=1).fillna(0.0); bad = m[(m.tb - m.ledger).abs() > 0.005]
+    if len(bad): err.append(f"opening balances differ from the ledger's opening lines on {len(bad)} accounts, first {bad.index[0]} "
+                            f"(trial balance starts from {bad.tb.iloc[0]:+,.2f}, ledger opening {bad.ledger.iloc[0]:+,.2f})")
+    prev = t.groupby("account").ending_balance.shift(1); roll = t[prev.notna() & ((prev + t.period_activity - t.ending_balance).abs() > 0.005)]
+    if len(roll): err.append(f"ending balances do not roll forward on {len(roll)} account-months, first {roll.account.iloc[0]} in {roll.period.iloc[0]}")
+    return err
+
+def bank_tie(gl, bank, je_ids, party, aliases, days=5):
     """Each payment journal's cash leg found in the bank statement: the supplier's payment journals of that day are paid in
-    one batch, so the bank debit (description naming the supplier, dated 0-5 days later) must equal the day's total. A
-    reversal must show the money coming back. Returns (ok, detail)."""
-    key = str(party).split()[0].upper(); b = bank.assign(date=pd.to_datetime(bank.date))
+    one batch, so one bank debit dated 0-5 days later must equal the day's total AND name the supplier by an alias approved
+    for it (aliases.csv: bank_descriptor, vendor_name). The first word of the supplier's name is not an identity: "GULFSTREAM
+    OFFICE SUPPLIES" is not Gulfstream Electronics Supply. A debit that fits by amount and date under another name, or more
+    than one debit that fits, is a payee to verify, not a payment found. A bank line can serve one batch only. A reversal
+    must show the money coming back. Returns (ok, detail)."""
+    names = [str(x).upper() for x in aliases[aliases.vendor_name == party].bank_descriptor]
+    b = bank.assign(date=pd.to_datetime(bank.date))
     cash = gl[(gl.account.isin([1000, 1020])) & gl.source.astype(str).str.startswith("AP_PAYMENT") & (gl.party == party)].copy()
     cash["date"] = pd.to_datetime(cash.date); cash["out"] = cash.credit - cash.debit
-    miss, hits = [], []
+    miss, hits, used = [], [], {}
     for je in je_ids:
         c = cash[cash.je_id == je]
         if not len(c): miss.append(f"{je}: no cash leg"); continue
-        day_ = c.date.iloc[0]; batch = round(float(cash[(cash.date == day_) & (cash.out.round(2) * c.out.iloc[0] > 0)].out.sum()), 2)
-        cand = b[b.description.astype(str).str.upper().str.contains(key) & ((b.date - day_).dt.days.between(0, days)) & (b.amount.round(2) == -batch)]
-        if len(cand): hits.append(f"{je} in {cand.bank_txn_id.iloc[0]} ({batch:,.2f} batch)")
-        else: miss.append(f"{je}: no bank {'debit' if batch > 0 else 'credit'} of {abs(batch):,.2f} for {key} within {days} days of {day_.date()}")
+        if not names: miss.append(f"{je}: no approved bank alias for {party}"); continue
+        day_ = c.date.iloc[0]; out_sign = c.out.iloc[0] > 0; batch = round(float(cash[(cash.date == day_) & ((cash.out > 0) == out_sign)].out.sum()), 2)
+        fit = b[((b.date - day_).dt.days.between(0, days)) & (b.amount.round(2) == -batch)]
+        cand = fit[fit.description.astype(str).str.upper().map(lambda d: any(n in d for n in names))]
+        if len(cand) == 1:
+            bid = cand.bank_txn_id.iloc[0]
+            if used.setdefault(bid, (day_, out_sign)) != (day_, out_sign): miss.append(f"{je}: bank line {bid} is already tied to another batch")
+            else: hits.append(f"{je} in {bid} ({batch:,.2f} batch, payee an approved alias)")
+        elif len(cand) > 1: miss.append(f"{je}: {len(cand)} bank lines fit the batch of {abs(batch):,.2f} ({', '.join(cand.bank_txn_id)}); they can't be told apart: verify the payee")
+        elif len(fit): miss.append(f"{je}: bank line {fit.bank_txn_id.iloc[0]} matches the batch amount and date, but its description ('{fit.description.iloc[0]}') carries no approved alias of {party}: verify the payee")
+        else: miss.append(f"{je}: no bank {'debit' if batch > 0 else 'credit'} of {abs(batch):,.2f} within {days} days of {day_.date()}")
     return not miss, "; ".join(miss) if miss else "; ".join(hits)
 
-def duplicate_recovery(gl, bank, twins, party, total):
+def duplicate_recovery(gl, bank, twins, party, total, aliases):
     """Three separate conclusions for a duplicate invoice: the liability is recorded twice (always, from the register);
     each document's payment journals traced on both legs, with the NET amount linked to each document (instalments add up,
     reversals take away); and each payment found in the bank. A refund is requested only if every document is linked to
@@ -222,7 +249,7 @@ def duplicate_recovery(gl, bank, twins, party, total):
     for t in twins:
         paid, st, det = trace_payment(gl, t, party)
         jes = sorted(set(gl[(gl.account == 2000) & gl.source.astype(str).str.startswith("AP_PAYMENT") & (gl.party == party) & (gl.doc_ref.astype(str) == t)].je_id))
-        btie, bdet = bank_tie(gl, bank, jes, party) if jes else (False, "no payment journal")
+        btie, bdet = bank_tie(gl, bank, jes, party, aliases) if jes else (False, "no payment journal")
         full = st == "traced" and cents(paid) == cents(total)
         refund &= full and btie
         rows.append(dict(document=t, net_linked=paid, trace=st, journals=";".join(jes), bank=bdet, paid_in_full=full and btie))
@@ -231,6 +258,8 @@ def duplicate_recovery(gl, bank, twins, party, total):
         off = [r for r in rows if cents(r["net_linked"]) != cents(total)]
         msg = (f"Both invoice records are linked to payment journals, but the amount linked to invoice {off[0]['document']} differs from the invoice total "
                f"(${off[0]['net_linked']:,.2f} against ${total:,.2f}). Reconcile the disbursements before requesting a refund.") if off else \
-              "Both invoice records are linked to payments of the full amount, but not every payment is in the bank statement. Reconcile the disbursements before requesting a refund."
+              ("The bank debit matches the batch amount and date. Verify the payee against the approved supplier record before requesting a refund."
+               if any("verify the payee" in r["bank"] for r in rows) else
+               "Both invoice records are linked to payments of the full amount, but not every payment is in the bank statement. Reconcile the disbursements before requesting a refund.")
     else: msg = f"only {sum(1 for r in rows if r['trace'] == 'traced' and r['net_linked'] > 0)} of {len(rows)} documents could be linked to a payment. Reconcile the second disbursement before requesting a refund."
     return refund, rows, msg

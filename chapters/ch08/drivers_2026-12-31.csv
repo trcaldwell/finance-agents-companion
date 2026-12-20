@@ -1,10 +1,10 @@
 driver,value,source
 Last closed month used for monthly files,2026-12,as-of date
 Sales history checked,12,"months 2026-01 to 2026-12, all present; keys in the case lists, every product/channel/region once; amounts numeric; each month within $1.00 of revenue 4000+4010 in the trial balance"
-US share of revenue (YTD),0.89,"sales_by_region_channel_2026.csv, Jan to as-of month"
-Channel mix: Dealer,0.62,"sales_by_region_channel_2026.csv, US regions, YTD"
-Channel mix: E-commerce,0.2,"sales_by_region_channel_2026.csv, US regions, YTD"
-Channel mix: Marketplace,0.18,"sales_by_region_channel_2026.csv, US regions, YTD"
+HSC-US share of consolidated revenue (YTD),0.89,"sales_by_region_channel_2026.csv, Jan to as-of month; HSC-US books the Northeast, Southeast, Gulf, West and Canada, HSC-UK the UK (REGION_ENTITY in forecast_engine.py)"
+Channel mix (HSC-US): Dealer,0.62,"sales_by_region_channel_2026.csv, HSC-US regions including Canada, YTD"
+Channel mix (HSC-US): E-commerce,0.2,"sales_by_region_channel_2026.csv, HSC-US regions including Canada, YTD"
+Channel mix (HSC-US): Marketplace,0.18,"sales_by_region_channel_2026.csv, HSC-US regions including Canada, YTD"
 Scenario revenue factor,1.0,scenario = base
 Revenue 2027-01 (no budget; same month prior year),2755170.0,sales_by_region_channel_2026.csv
 Revenue 2027-02 (no budget; same month prior year),2964060.0,sales_by_region_channel_2026.csv

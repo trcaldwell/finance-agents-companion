@@ -134,6 +134,15 @@ for name, conf, cols, want in [("No confirmation row", None, None, "observed - n
                                ("7919 confirmed in November, 4410 confirmed later (current)", C7919(confirmed_on="2026-11-02") + [dict(vendor=CO, remit_ending="4410", confirmed_by="Priya Nair", confirmed_on="2026-12-10")], None, "under verification")]:
     r, so = one_doc(conf, cols=cols)
     check(f"I07 Confirmation: {name}", r.remit_status == want, f"{r['where']}, {r.remit_status}" + ("; listed as not counted" if "not counted" in so else ""))
+TWO = [dict(vendor=CO, remit_ending="7919", confirmed_by="Priya Nair", confirmed_on="2026-12-10"), dict(vendor=CO, remit_ending="1111", confirmed_by="Priya Nair", confirmed_on="2026-12-10")]
+for name, conf, want in [("7919 and 1111 both confirmed on December 10, 7919 first", TWO, "under verification"),
+                         ("the same two rows, 1111 first", TWO[::-1], "under verification"),
+                         ("7919 confirmed twice on December 10 (the same account)", [TWO[0], TWO[0]], "confirmed"),
+                         ("revoked written 'Y'", C7919(revoked="Y"), "observed - not verified"),
+                         ("revoked written 'N'", C7919(revoked="N"), "confirmed"),
+                         ("revoked written 'maybe' (not a value the file allows)", C7919(revoked="maybe"), "observed - not verified")]:
+    r, so = one_doc(conf)
+    check(f"I07 Confirmation: {name}", r.remit_status == want and (("queue" == r["where"]) == (want == "under verification")), f"{r['where']}, {r.remit_status}" + ("; listed in the summary" if ("not counted" in so or "different accounts" in so) else ""))
 t = tempfile.mkdtemp(); make_pdf(f"{t}/nopo.pdf", "Granite Peak Optics", "011-2612-9401", "December 01, 2026", 6000.00, "5555", po="")
 r, _ = one_doc([dict(vendor="Granite Peak Optics", remit_ending="5555", confirmed_by="Priya Nair", confirmed_on="2026-12-10")], doc=f"{t}/nopo.pdf"); shutil.rmtree(t)
 check("I07 Confirmed suffix on an invoice with no PO", r["where"] == "queue" and r.remit_status == "confirmed" and "PO" in str(r.reason), f"{r['where']}, {r.remit_status}: {str(r.reason)[:70]}")
