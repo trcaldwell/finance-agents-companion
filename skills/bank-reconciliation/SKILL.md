@@ -24,9 +24,14 @@ workflows/scheduled/month-end-reconciliation.md). By hand:
    Bank confirmations (fx_confirmations.csv: line_id, confirmed_rate, evidence, confirmed_by, confirmed_on; optional
    confirmation_id, supersedes) are read first. A usable one sets the correction rate and is compared with the booked
    dollars even when the rate passes the 2% screen: the screen flags unusual rates, the confirmation documents the payment.
-   Dated after the evidence day: listed as not counted. Incomplete, dated before the payment, or two at different rates
-   for one line (in any order, unless one names the other in supersedes): hold the line. Naming no GBP cash line: reported
-   on its own row. Without a confirmation the month's average is used, as illustrative.
+   The file needs its five columns: without one of them it is reported as unreadable and nothing in it is used (a file
+   with its header and no rows is simply no confirmation). Dated after the evidence day: outside the run even if
+   incomplete, listed as not counted. Incomplete, dated before the payment, or two at different rates for one line with
+   neither replacing the other: hold the line. Replacement is by ID: the later record names in supersedes the
+   confirmation_id it replaces; a chain leaves its last link; a record that supersedes itself, an unknown ID, an older
+   record "replacing" a newer one, or a cycle holds the line and names the IDs. The order of the rows never decides.
+   Report the confirmation applied by its ID (confirmation_id, or "row N") and the ones set aside, with the reason.
+   Naming no GBP cash line: reported on its own row. Line IDs are whole numbers, written without decimals. Without a confirmation the month's average is used, as illustrative.
    A missing or invalid rate, or USD not equal to pounds x rate, is "FX not verified": hold it, propose no correction.
    Without --opening-gbp the opening is assumed from the statement: say so, and get it confirmed before sign-off. Lines
    matched on amount only (gbp_ambiguous.csv) are reviewed. The statement's running balance is checked line by line

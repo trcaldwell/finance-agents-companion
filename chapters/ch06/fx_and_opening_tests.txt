@@ -60,11 +60,25 @@ Remeasurements and bank confirmations for line 7842, read at the review of Janua
   The same two rows in the other order                                         open                 residual      0.00; fx verified False; to investigate 1, awaiting posting 0, unresolved 1 -> OK
   1.3500 (C1, Jan 5), replaced by 1.53 (C2, Jan 6, supersedes C1)              resolved             residual      0.00; fx verified True ; to investigate 0, awaiting posting 0, unresolved 0 -> OK
   The same two rows in the other order (supersedes)                            resolved             residual      0.00; fx verified True ; to investigate 0, awaiting posting 0, unresolved 0 -> OK
+  A (1.53, Jan 6), B (1.3500, Jan 7, supersedes A): rows A, B                  open                 residual  3,006.34; fx verified True ; to investigate 1, awaiting posting 0, unresolved 1 -> OK
+  The same, rows B, A                                                          open                 residual  3,006.34; fx verified True ; to investigate 1, awaiting posting 0, unresolved 1 -> OK
+  B (1.3500, Jan 6) and D (1.53, Feb 1, after the review): rows D, B           open                 residual  3,006.34; fx verified True ; to investigate 1, awaiting posting 0, unresolved 1 -> OK
+  The same, rows B, D                                                          open                 residual  3,006.34; fx verified True ; to investigate 1, awaiting posting 0, unresolved 1 -> OK
+  Chain A <- B <- C (1.53, 1.40, 1.3500): rows A, B, C                         open                 residual  3,006.34; fx verified True ; to investigate 1, awaiting posting 0, unresolved 1 -> OK
+  The same chain, rows C, A, B                                                 open                 residual  3,006.34; fx verified True ; to investigate 1, awaiting posting 0, unresolved 1 -> OK
+  A supersedes B and B supersedes A (a cycle)                                  open                 residual      0.00; fx verified False; to investigate 1, awaiting posting 0, unresolved 1 -> OK
+  The same cycle, rows B, A                                                    open                 residual      0.00; fx verified False; to investigate 1, awaiting posting 0, unresolved 1 -> OK
+  A supersedes itself                                                          open                 residual      0.00; fx verified False; to investigate 1, awaiting posting 0, unresolved 1 -> OK
+  B supersedes 'Z', an ID not in the file                                      open                 residual      0.00; fx verified False; to investigate 1, awaiting posting 0, unresolved 1 -> OK
+  A future record (Feb 1) with no name: outside the run, listed, the line not held open                 residual  2,972.93; fx verified True ; to investigate 1, awaiting posting 0, unresolved 1 -> OK
   Confirmation of January 6 read by the month-end cut (no --evidence-through)  open                 residual  2,972.93; fx verified True ; to investigate 1, awaiting posting 0, unresolved 1 -> OK
  The 2% screen flags unusual rates; a confirmation is compared even inside it (payment rebooked at 1.352, $22,580.89)
   Rebooked at 1.352, no confirmation                                           none                 residual      0.00; fx verified True ; to investigate 0, awaiting posting 0, unresolved 0 -> OK
   Rebooked at 1.352, bank confirms 1.3500                                      open                 residual     33.41; fx verified True ; to investigate 1, awaiting posting 0, unresolved 1 -> OK
   Rebooked at 1.352, bank confirms 1.352                                       none                 residual      0.00; fx verified True ; to investigate 0, awaiting posting 0, unresolved 0 -> OK
+  The file without its confirmed_by column                                     reported as a file that can't be read, nothing in it used, FX not verified -> OK
+  The file with its header and no confirmation                                 read as no confirmation: line 7842 as in the base case -> OK
+  The same file: line IDs in fx_rate_exceptions.csv                            written as whole numbers (7842, never 7842.0) -> OK
   A confirmation naming line 999999 (no such GBP cash line)                    reported on its own row, FX not verified; line 7842 unchanged -> OK
 
 All results as expected.

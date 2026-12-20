@@ -1,5 +1,5 @@
 Subject: Reconciliation complete
-Attempt: 2026-12_20261220T162342740665
+Attempt: 2026-12_20261220T174829544823
 
 Bank 5,291,585.32; adjusted bank 5,141,690.27; book 5,142,144.90; difference 0.00.
                            count        sum

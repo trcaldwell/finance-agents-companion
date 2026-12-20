@@ -129,6 +129,34 @@ dd = pd.DataFrame(d0_).set_index("driver"); PUB13 = json.load(open("results.json
 check("F04 The same row dated '2027-1' (after the last closed month): not read", abs(wf - w0) < 0.005, f"week 13 {wf:,.2f}, unchanged")
 check("F04 Ordinary file: 12 months, HSC-US share 89%, week 13 unchanged", dd.loc["Sales history checked", "value"] == 12 and round(float(dd.loc["HSC-US share of consolidated revenue (YTD)", "value"]), 2) == 0.89 and abs(PUB13 - 4057985.22) < 0.005,
       f"months {dd.loc['Sales history checked', 'value']}, share {float(dd.loc['HSC-US share of consolidated revenue (YTD)', 'value']):.4f}, published week 13 (results.json) {PUB13:,.2f}")
+# F01c (audit 8): a key typed with a stray space must not pass as a new combination and hide a duplicate. File line 7 is
+# January, Marine, Dealer, UK (113,632.79); file line 2 is January, Marine, Dealer, Northeast (247,926.10). Totals unchanged.
+def moved(col, val):   # $100,000 taken from the UK row and added as one more row whose key repeats line 2, with `col` written as `val`
+    def f(d):
+        d = d.copy(); d.loc[5, "revenue_usd"] = round(d.loc[5, "revenue_usd"] - 100000.0, 2)
+        return pd.concat([d, d.iloc[[0]].assign(revenue_usd=100000.0, **{col: val})], ignore_index=True)
+    return f
+def split2(col, val):   # line 2 split in two rows of the same key, the second with `col` written as `val`: no dollars move at all
+    def f(d):
+        d = d.copy(); d.loc[0, "revenue_usd"] = round(d.loc[0, "revenue_usd"] - 100000.0, 2)
+        return pd.concat([d, d.iloc[[0]].assign(revenue_usd=100000.0, **{col: val})], ignore_index=True)
+    return f
+named("F01 $100,000 moved from UK to a 434th row keyed 'Northeast ' (trailing space)", moved("region", "Northeast "), ["region:", "'Northeast '", "file lines 434", "2026-01: 2 rows share a product/channel/region key (file lines 2, 434)"])
+named("F01 The same row keyed 'Northeast' (no space)", moved("region", "Northeast"), ["2026-01: 2 rows share a product/channel/region key (file lines 2, 434)"])
+named("F01 The same row with channel 'Dealer '", moved("channel", "Dealer "), ["channel:", "'Dealer '", "file lines 434", "(file lines 2, 434)"])
+named("F01 The same row with product ' Marine'", moved("product_line", " Marine"), ["product_line:", "' Marine'", "file lines 434", "(file lines 2, 434)"])
+named("F01 Line 2 split into $147,926.10 and $100,000.00, the second keyed 'Northeast '", split2("region", "Northeast "), ["'Northeast '", "(file lines 2, 434)"])
+named("F01 Line 2 split, the second with channel 'Dealer '", split2("channel", "Dealer "), ["'Dealer '", "(file lines 2, 434)"])
+named("F01 Every 'UK' written 'UK ' all year (no duplicate, still not the case's value)", lambda d: d.assign(region=d.region.replace("UK", "UK ")), ["region: 72 rows write a value of the case's list with extra spaces"])
+# F07 (audit 8): a base of zero has no ratio. October to December sales and revenue set to zero, every combination kept.
+def zero_q4(dd):
+    s_ = pd.read_csv(f"{dd}/sales_by_region_channel_2026.csv"); s_.loc[s_.period >= "2026-10", "revenue_usd"] = 0.0; s_.to_csv(f"{dd}/sales_by_region_channel_2026.csv", index=False)
+    t_ = pd.read_csv(f"{dd}/trial_balance_monthly.csv"); t_.loc[(t_.period >= "2026-10") & t_.account.isin([4000, 4010]), "period_activity"] = 0.0; t_.to_csv(f"{dd}/trial_balance_monthly.csv", index=False)
+t = tempfile.mkdtemp(); shutil.copytree(D, f"{t}/d", ignore=shutil.ignore_patterns("invoices", "emails", "ANSWERS")); zero_q4(f"{t}/d")
+try: fe.build(f"{t}/d", "2026-12-31"); check("F07 October to December 2026 sales and revenue at zero", False, "accepted")
+except ValueError as e: check("F07 October to December 2026 sales and revenue at zero", all(m in str(e) for m in ["purchase ratios undefined", "2026-10 to 2026-12", "HSC-US revenue", "Assumption Log"]), f"refused: {str(e)[:230]}")
+except Exception as e: check("F07 October to December 2026 sales and revenue at zero", False, f"crashed: {type(e).__name__}: {e}")
+shutil.rmtree(t)
 TBF = "trial_balance_monthly.csv"; jan = lambda d, a: (d.period == "2026-01") & (d.account == a)
 named("F10 Trial balance, January: account 4010 recoded 4000 (two rows of 4000, none of 4010)", lambda d: d.assign(account=d.account.where(~jan(d, 4010), 4000)), ["2026-01: revenue account 4000 has 2 rows", "2026-01: revenue account 4010 has 0 rows"], file=TBF)
 def one_row(d):

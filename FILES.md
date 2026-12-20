@@ -374,17 +374,17 @@ The second column lists where the book cites the file or its folder ("—": a su
 | `chapters/ch11/rt_v2.1/RT0/out/ledger_matched_v2.1.csv` | — |
 | `chapters/ch11/rt_v2.1/RT0/out/reconciliations_v2.1.csv` | — |
 | `chapters/ch11/rt_v2.1/RT0/out/reconciling_items_v2.1.csv` | — |
-| `chapters/ch11/rt_v2.1/RT0job/outbox/2026-12_20261220T162232789572/2026-12_Reconciliation_complete.txt` | — |
+| `chapters/ch11/rt_v2.1/RT0job/outbox/2026-12_20261220T174711249219/2026-12_Reconciliation_complete.txt` | — |
 | `chapters/ch11/rt_v2.1/RT0job/outbox/latest.txt` | — |
-| `chapters/ch11/rt_v2.1/RT0job/reconciliations/2026-12_20261220T162232789572/bank_matched_v2.1.csv` | — |
-| `chapters/ch11/rt_v2.1/RT0job/reconciliations/2026-12_20261220T162232789572/fx_check_status.json` | — |
-| `chapters/ch11/rt_v2.1/RT0job/reconciliations/2026-12_20261220T162232789572/fx_rate_exceptions.csv` | — |
-| `chapters/ch11/rt_v2.1/RT0job/reconciliations/2026-12_20261220T162232789572/gbp_ambiguous.csv` | — |
-| `chapters/ch11/rt_v2.1/RT0job/reconciliations/2026-12_20261220T162232789572/gbp_monthly.csv` | — |
-| `chapters/ch11/rt_v2.1/RT0job/reconciliations/2026-12_20261220T162232789572/gbp_unmatched.csv` | — |
-| `chapters/ch11/rt_v2.1/RT0job/reconciliations/2026-12_20261220T162232789572/ledger_matched_v2.1.csv` | — |
-| `chapters/ch11/rt_v2.1/RT0job/reconciliations/2026-12_20261220T162232789572/reconciliations_v2.1.csv` | — |
-| `chapters/ch11/rt_v2.1/RT0job/reconciliations/2026-12_20261220T162232789572/reconciling_items_v2.1.csv` | — |
+| `chapters/ch11/rt_v2.1/RT0job/reconciliations/2026-12_20261220T174711249219/bank_matched_v2.1.csv` | — |
+| `chapters/ch11/rt_v2.1/RT0job/reconciliations/2026-12_20261220T174711249219/fx_check_status.json` | — |
+| `chapters/ch11/rt_v2.1/RT0job/reconciliations/2026-12_20261220T174711249219/fx_rate_exceptions.csv` | — |
+| `chapters/ch11/rt_v2.1/RT0job/reconciliations/2026-12_20261220T174711249219/gbp_ambiguous.csv` | — |
+| `chapters/ch11/rt_v2.1/RT0job/reconciliations/2026-12_20261220T174711249219/gbp_monthly.csv` | — |
+| `chapters/ch11/rt_v2.1/RT0job/reconciliations/2026-12_20261220T174711249219/gbp_unmatched.csv` | — |
+| `chapters/ch11/rt_v2.1/RT0job/reconciliations/2026-12_20261220T174711249219/ledger_matched_v2.1.csv` | — |
+| `chapters/ch11/rt_v2.1/RT0job/reconciliations/2026-12_20261220T174711249219/reconciliations_v2.1.csv` | — |
+| `chapters/ch11/rt_v2.1/RT0job/reconciliations/2026-12_20261220T174711249219/reconciling_items_v2.1.csv` | — |
 | `chapters/ch11/rt_v2.1/RT0job/reconciliations/attempt.txt` | — |
 | `chapters/ch11/rt_v2.1/RT0job/reconciliations/bank_matched_v2.1.csv` | — |
 | `chapters/ch11/rt_v2.1/RT0job/reconciliations/fx_check_status.json` | — |
@@ -410,7 +410,7 @@ The second column lists where the book cites the file or its folder ("—": a su
 | `chapters/ch11/rt_v2.1/RT1b/out/ledger_matched_v2.1.csv` | — |
 | `chapters/ch11/rt_v2.1/RT1b/out/reconciliations_v2.1.csv` | — |
 | `chapters/ch11/rt_v2.1/RT1b/out/reconciling_items_v2.1.csv` | — |
-| `chapters/ch11/rt_v2.1/RT2/outbox/2026-12_20261220T162213168648/2026-12_Reconciliation_NOT_run.txt` | — |
+| `chapters/ch11/rt_v2.1/RT2/outbox/2026-12_20261220T174648213962/2026-12_Reconciliation_NOT_run.txt` | — |
 | `chapters/ch11/rt_v2.1/RT2/outbox/latest.txt` | — |
 | `chapters/ch11/rt_v2.1/RT2/run_log.csv` | — |
 | `chapters/ch11/rt_v2.1/RT3/bank_boa_operating_2026.csv` | Ch. 3, Ch. 8 |
@@ -427,7 +427,7 @@ The second column lists where the book cites the file or its folder ("—": a su
 | `chapters/ch11/rt_v2.1/RT4/out/ledger_matched_v2.1.csv` | — |
 | `chapters/ch11/rt_v2.1/RT4/out/reconciliations_v2.1.csv` | — |
 | `chapters/ch11/rt_v2.1/RT4/out/reconciling_items_v2.1.csv` | — |
-| `chapters/ch11/rt_v2.1/RT5/outbox/2026-12_20261220T162230747178/2026-12_Reconciliation_NOT_run.txt` | — |
+| `chapters/ch11/rt_v2.1/RT5/outbox/2026-12_20261220T174707874449/2026-12_Reconciliation_NOT_run.txt` | — |
 | `chapters/ch11/rt_v2.1/RT5/outbox/latest.txt` | — |
 | `chapters/ch11/rt_v2.1/RT5/run_log.csv` | — |
 | `chapters/ch11/rt_v2.1/RT6/bank_boa_operating_2026.csv` | Ch. 3, Ch. 8 |
@@ -451,17 +451,17 @@ The second column lists where the book cites the file or its folder ("—": a su
 | `chapters/ch11/rt_v2/RT0/out/ledger_matched_v2.csv` | — |
 | `chapters/ch11/rt_v2/RT0/out/reconciliations_v2.csv` | Front |
 | `chapters/ch11/rt_v2/RT0/out/reconciling_items_v2.csv` | Front |
-| `chapters/ch11/rt_v2/RT0job/outbox/2026-12_20261220T162342740665/2026-12_Reconciliation_complete.txt` | — |
+| `chapters/ch11/rt_v2/RT0job/outbox/2026-12_20261220T174829544823/2026-12_Reconciliation_complete.txt` | — |
 | `chapters/ch11/rt_v2/RT0job/outbox/latest.txt` | — |
-| `chapters/ch11/rt_v2/RT0job/reconciliations/2026-12_20261220T162342740665/bank_matched_v2.1.csv` | — |
-| `chapters/ch11/rt_v2/RT0job/reconciliations/2026-12_20261220T162342740665/fx_check_status.json` | — |
-| `chapters/ch11/rt_v2/RT0job/reconciliations/2026-12_20261220T162342740665/fx_rate_exceptions.csv` | — |
-| `chapters/ch11/rt_v2/RT0job/reconciliations/2026-12_20261220T162342740665/gbp_ambiguous.csv` | — |
-| `chapters/ch11/rt_v2/RT0job/reconciliations/2026-12_20261220T162342740665/gbp_monthly.csv` | — |
-| `chapters/ch11/rt_v2/RT0job/reconciliations/2026-12_20261220T162342740665/gbp_unmatched.csv` | — |
-| `chapters/ch11/rt_v2/RT0job/reconciliations/2026-12_20261220T162342740665/ledger_matched_v2.1.csv` | — |
-| `chapters/ch11/rt_v2/RT0job/reconciliations/2026-12_20261220T162342740665/reconciliations_v2.1.csv` | — |
-| `chapters/ch11/rt_v2/RT0job/reconciliations/2026-12_20261220T162342740665/reconciling_items_v2.1.csv` | — |
+| `chapters/ch11/rt_v2/RT0job/reconciliations/2026-12_20261220T174829544823/bank_matched_v2.1.csv` | — |
+| `chapters/ch11/rt_v2/RT0job/reconciliations/2026-12_20261220T174829544823/fx_check_status.json` | — |
+| `chapters/ch11/rt_v2/RT0job/reconciliations/2026-12_20261220T174829544823/fx_rate_exceptions.csv` | — |
+| `chapters/ch11/rt_v2/RT0job/reconciliations/2026-12_20261220T174829544823/gbp_ambiguous.csv` | — |
+| `chapters/ch11/rt_v2/RT0job/reconciliations/2026-12_20261220T174829544823/gbp_monthly.csv` | — |
+| `chapters/ch11/rt_v2/RT0job/reconciliations/2026-12_20261220T174829544823/gbp_unmatched.csv` | — |
+| `chapters/ch11/rt_v2/RT0job/reconciliations/2026-12_20261220T174829544823/ledger_matched_v2.1.csv` | — |
+| `chapters/ch11/rt_v2/RT0job/reconciliations/2026-12_20261220T174829544823/reconciliations_v2.1.csv` | — |
+| `chapters/ch11/rt_v2/RT0job/reconciliations/2026-12_20261220T174829544823/reconciling_items_v2.1.csv` | — |
 | `chapters/ch11/rt_v2/RT0job/reconciliations/attempt.txt` | — |
 | `chapters/ch11/rt_v2/RT0job/reconciliations/bank_matched_v2.1.csv` | — |
 | `chapters/ch11/rt_v2/RT0job/reconciliations/fx_check_status.json` | — |
@@ -487,7 +487,7 @@ The second column lists where the book cites the file or its folder ("—": a su
 | `chapters/ch11/rt_v2/RT1b/out/ledger_matched_v2.csv` | — |
 | `chapters/ch11/rt_v2/RT1b/out/reconciliations_v2.csv` | Front |
 | `chapters/ch11/rt_v2/RT1b/out/reconciling_items_v2.csv` | Front |
-| `chapters/ch11/rt_v2/RT2/outbox/2026-12_20261220T162322234693/2026-12_Reconciliation_NOT_run.txt` | — |
+| `chapters/ch11/rt_v2/RT2/outbox/2026-12_20261220T174808316639/2026-12_Reconciliation_NOT_run.txt` | — |
 | `chapters/ch11/rt_v2/RT2/outbox/latest.txt` | — |
 | `chapters/ch11/rt_v2/RT2/run_log.csv` | — |
 | `chapters/ch11/rt_v2/RT3/bank_boa_operating_2026.csv` | Ch. 3, Ch. 8 |
@@ -504,7 +504,7 @@ The second column lists where the book cites the file or its folder ("—": a su
 | `chapters/ch11/rt_v2/RT4/out/ledger_matched_v2.csv` | — |
 | `chapters/ch11/rt_v2/RT4/out/reconciliations_v2.csv` | Front |
 | `chapters/ch11/rt_v2/RT4/out/reconciling_items_v2.csv` | Front |
-| `chapters/ch11/rt_v2/RT5/outbox/2026-12_20261220T162340677986/2026-12_Reconciliation_NOT_run.txt` | — |
+| `chapters/ch11/rt_v2/RT5/outbox/2026-12_20261220T174826239515/2026-12_Reconciliation_NOT_run.txt` | — |
 | `chapters/ch11/rt_v2/RT5/outbox/latest.txt` | — |
 | `chapters/ch11/rt_v2/RT5/run_log.csv` | — |
 | `chapters/ch11/rt_v2/RT6/bank_boa_operating_2026.csv` | Ch. 3, Ch. 8 |

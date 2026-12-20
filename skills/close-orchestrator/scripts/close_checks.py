@@ -263,3 +263,11 @@ def duplicate_recovery(gl, bank, twins, party, total, aliases):
                "Both invoice records are linked to payments of the full amount, but not every payment is in the bank statement. Reconcile the disbursements before requesting a refund.")
     else: msg = f"only {sum(1 for r in rows if r['trace'] == 'traced' and r['net_linked'] > 0)} of {len(rows)} documents could be linked to a payment. Reconcile the second disbursement before requesting a refund."
     return refund, rows, msg
+
+
+def fx_exception_listed(fx, line):
+    """R9's test that an adjustment's FX exception is in this attempt's fx_rate_exceptions.csv. Both sides are compared as
+    whole numbers: a file that wrote 7842.0 (because another row had no line) still lists line 7842, and 7842.5 lists
+    nothing. `line` is the reference as written in the adjustment's support."""
+    ids = {int(v) for v in pd.to_numeric(fx.line_id, errors="coerce").dropna() if float(v).is_integer()}
+    return str(line).strip().isdigit() and int(str(line).strip()) in ids

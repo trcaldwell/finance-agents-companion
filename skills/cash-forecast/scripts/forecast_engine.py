@@ -89,9 +89,16 @@ def sales_problems(sales, months, data):
     x_all = sales[canon & per.isin(expected)].copy(); x_all["period"] = per[x_all.index]
     missing_months = [m for m in expected if m not in set(x_all.period)]
     if missing_months: out.append(f"months missing from the sales history: {', '.join(missing_months)}")
+    # keys are read once, exactly as written: a value must BE one of the case's values, not merely look like one. "Northeast "
+    # with a space is refused by name; were it trimmed for this test and compared raw for the next, it would pass as a new
+    # combination and hide a duplicate. The same columns, unchanged, then serve the uniqueness test and the calculation.
     for c, allowed in (("product_line", PRODUCTS), ("channel", CHANNELS), ("region", list(REGION_ENTITY))):
-        bad = x_all[~x_all[c].astype(str).str.strip().isin(allowed) | x_all[c].isna()]
+        raw = x_all[c].map(lambda v: "" if pd.isna(v) else str(v))
+        spaced = x_all[~raw.isin(allowed) & raw.str.strip().isin(allowed)]
+        if len(spaced): out.append(f"{c}: {len(spaced)} rows write a value of the case's list with extra spaces, e.g. '{raw[spaced.index[0]]}' (file lines {lines(spaced.index)}): they would hide a duplicate of the same key")
+        bad = x_all[~raw.str.strip().isin(allowed)]
         if len(bad): out.append(f"{c}: {len(bad)} rows blank or not in the case's list (file lines {lines(bad.index)})")
+        x_all[c] = raw.str.strip()   # the uniqueness test below runs on the normalized key, so a spaced duplicate is also named as a duplicate
     combos = {(p, c, r) for p in PRODUCTS for c in CHANNELS for r in REGION_ENTITY}
     x_all["amt"] = pd.to_numeric(x_all.revenue_usd, errors="coerce")
     tb = pd.read_csv(tbp, dtype=str)
@@ -102,8 +109,9 @@ def sales_problems(sales, months, data):
         if not len(x): continue
         dup = x[x.duplicated(SALES_KEY, keep=False)]
         if len(dup): out.append(f"{m}: {len(dup)} rows share a product/channel/region key (file lines {lines(dup.index)})")
-        miss = combos - set(map(tuple, x[SALES_KEY[1:]].astype(str).values))
+        have = set(map(tuple, x[SALES_KEY[1:]].astype(str).values)); miss = combos - have
         if miss: out.append(f"{m}: {len(miss)} product/channel/region combinations missing (e.g. {sorted(miss)[0]})")
+        if not len(dup) and not miss and (have != combos or len(x) != len(combos)): out.append(f"{m}: {len(x)} rows for the {len(combos)} combinations of the case's lists")
         empty = x[~x.amt.map(lambda v: pd.notna(v) and np.isfinite(v))]
         if len(empty): out.append(f"{m}: {len(empty)} rows with no numeric amount")
         t = tb[(tb.period.str.strip() == m) & tb.acct.isin(["4000", "4010"])]; tbok = True
@@ -113,7 +121,7 @@ def sales_problems(sales, months, data):
             elif not (pd.notna(ta.act.iloc[0]) and np.isfinite(ta.act.iloc[0])): out.append(f"{m}: revenue account {a_} has no numeric amount in the trial balance"); tbok = False
         if tbok and not len(empty) and abs(round(x.amt.sum() + t.act.sum(), 2)) > 1.0:
             out.append(f"{m}: sales total {x.amt.sum():,.2f} vs revenue in the trial balance {-t.act.sum():,.2f}")
-    x_all["revenue_usd"] = x_all.amt; x_all["entity"] = x_all.region.astype(str).str.strip().map(REGION_ENTITY)
+    x_all["revenue_usd"] = x_all.amt; x_all["entity"] = x_all.region.map(REGION_ENTITY)
     return out, (x_all.drop(columns="amt") if not out else none)
 
 def month_end(A): return pd.Timestamp(A) == pd.Timestamp(A) + pd.offsets.MonthEnd(0)
@@ -304,10 +312,19 @@ def build(data, asof, variant="base", scenario="base", horizon_weeks=13, revenue
     if not month_end(A):   # numerator on the same three closed months as the denominator
         t3 = ap[(ap.invoice_date > (pd.Period(last_closed) - 3).end_time) & (ap.invoice_date <= pd.Period(last_closed).end_time) & (ap.currency == "USD")]
     inv = t3[t3.gl_account == 1200]; fr = t3[t3.vendor_name.isin(FREIGHT)]
+    # the ratios divide by HSC-US revenue of the last three closed months: a base of zero (or not a number) has no ratio. It is
+    # never replaced by zero or by another period on the engine's own initiative: the forecast stops and says what to supply.
+    if not (np.isfinite(rev3) and rev3 > 0) and inv_ratio_override is None:
+        lo = (pd.Period(last_closed) - 2).strftime("%Y-%m")
+        raise ValueError(f"purchase ratios undefined, forecast not built: HSC-US revenue for {lo} to {last_closed} is {rev3:,.2f}, so "
+                         "'Inventory purchases / HSC-US revenue' and 'Freight invoices / HSC-US revenue' have no base. Supply an approved "
+                         "alternative (a documented inventory ratio as an override, or another base period) and record it in the Assumption Log")
+    if not (np.isfinite(rev3) and rev3 > 0):
+        raise ValueError(f"freight ratio undefined, forecast not built: HSC-US revenue for the three months to {last_closed} is {rev3:,.2f}; the inventory ratio was overridden, 'Freight invoices / HSC-US revenue' has no base")
     inv_ratio = inv.amount_usd.sum() / rev3; fr_ratio = fr.amount_usd.sum() / rev3
     if inv_ratio_override is not None: inv_ratio = inv_ratio_override
-    D("Inventory purchases / US revenue (last 3 months)", round(inv_ratio, 4), "AP register, inventory account 1200, USD vendors")
-    D("Freight invoices / US revenue (last 3 months)", round(fr_ratio, 4), "AP register, UPS, FedEx, Seaboard")
+    D("Inventory purchases / HSC-US revenue (last 3 months)", round(inv_ratio, 4), "AP register, inventory account 1200, USD vendors")
+    D("Freight invoices / HSC-US revenue (last 3 months)", round(fr_ratio, 4), "AP register, UPS, FedEx, Seaboard; HSC-US revenue includes Canadian sales and excludes sales booked by HSC-UK")
     apA = ap[ap.invoice_date <= A]   # only invoices known on the as-of date
     terms = ((apA.due_date - apA.invoice_date).dt.days).groupby(apA.vendor_name).median()
     def spread(group, ratio, cat, label, rev_scale=True):

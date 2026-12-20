@@ -1,6 +1,6 @@
-1 December run: OK - exit 0; attempt 2026-12_20261220T162124920362; messages ['2026-12_Reconciliation_complete.txt']; log reconciled
+1 December run: OK - exit 0; attempt 2026-12_20261220T174606769736; messages ['2026-12_Reconciliation_complete.txt']; log reconciled
 2 Rerun with the BoA control balance +$1: OK - exit 1; messages of this attempt ['2026-12_Reconciliation_NOT_run.txt']; first attempt's folder unchanged ['2026-12_Reconciliation_complete.txt']; log preflight failed
-3 Manifest missing: OK - exit 1; log preflight/preflight failed: manifest: [Errno 2] No such file or directory: '/tmp/tmp51bjos2b/no_manifest.csv'; messages ['2026-12_Reconciliation_NOT_run.txt']
+3 Manifest missing: OK - exit 1; log preflight/preflight failed: manifest: [Errno 2] No such file or directory: '/tmp/tmpqstnkqcj/no_manifest.csv'; messages ['2026-12_Reconciliation_NOT_run.txt']
 4 Manifest unreadable (wrong columns): OK - exit 1; log preflight failed: manifest: no path and sha256 columns, or no rows
 5 A December GBP line +GBP 10 in the ledger: OK - exit 3; Subject: Reconciliation difference: 1020 Barclays GBP not reconciled; log difference
 6 Every attempt in the log ends with a terminal status: OK - 5 attempts: ['difference', 'preflight failed', 'reconciled']

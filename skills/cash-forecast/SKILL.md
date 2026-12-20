@@ -17,8 +17,14 @@ description: Builds and updates Harborline's driver-based 13-week cash forecast 
    reconciliation: count and signed sum on each side must match it, the statement balance must equal its bank balance and its book
    balance account 1000 at the date, and both adjusted balances must rebuild, or the forecast isn't built. The opening balance comes from the
    statement sorted by date and sequence, running balance checked up to the as-of date (the backtest checks the actuals it reads).
-   Every month of sales history used (mix, US share, prior-year fallback) must hold every product/channel/region combination once,
-   with an amount, and agree with revenue in the trial balance within $1.00.
+   Every month of sales history used (mix, HSC-US share, prior-year fallback) must hold exactly the product/channel/region
+   combinations of the case's lists, each once, with an amount, and agree with revenue in the trial balance within $1.00 (one
+   row per revenue account and month). Keys are read once, as written: a period that isn't YYYY-MM, or a product, channel or
+   region with a stray space ("Northeast "), stops the forecast with its file line; the forecast uses only the validated rows.
+   The lists and the region-to-entity map are the case's (PRODUCTS, CHANNELS, REGION_ENTITY in forecast_engine.py): 36
+   combinations a month for Harborline, not a rule for another company. HSC-US revenue includes Canadian sales and excludes
+   sales booked by HSC-UK; the purchase and freight ratios divide by it. If that base is zero for the three months used, the
+   ratios are undefined: stop, name the months, and ask for an approved alternative; never put zero in their place.
 2. Tie out before the forecast is used: scripts/tie_out_agings.py, document by document and in total. Open AR = AR aging
    (US entity; Amazon net of the modelled fee, shown as its own line; over 90 days listed); open AP = AP aging excluding GBP
    vendors. Document key = counterparty | number; a key twice in an aging is an error; amounts to the cent, no tolerance;

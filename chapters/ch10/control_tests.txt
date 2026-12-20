@@ -17,23 +17,23 @@ C06 An email after the review day citing an unregistered invoice (review day Jan
 C06 Same email, review day January 12: no disposition for 003-2701-9001                      RETURNED  RETURNED: R4 (maker missed items)                                      2 OK
 C12 Controller rejects F1                                                                    READY     READY FOR CONTROLLER: findings and adjustments to approve              0 OK
     applied 5, $44,665.06, pre-tax -16561.7; rejected ['F1'] (as typed ['F1']); T5: PASS
-    close record: decided by Marcus Webb (controller) on 2027-01-08; attribution: replay default: the script assigned the controller and the simulated review day
+    close record: decided by Marcus Webb on 2027-01-08; attribution: replay default: the script assigned the controller and the simulated review day
     replay default declared: OK
 C12 Controller rejects f1 (lower case)                                                       READY     READY FOR CONTROLLER: findings and adjustments to approve              0 OK
     applied 5, $44,665.06, pre-tax -16561.7; rejected ['F1'] (as typed ['f1']); T5: PASS
-    close record: decided by Marcus Webb (controller) on 2027-01-08; attribution: replay default: the script assigned the controller and the simulated review day
+    close record: decided by Marcus Webb on 2027-01-08; attribution: replay default: the script assigned the controller and the simulated review day
 C12 Controller rejects ' F1' (leading space)                                                 READY     READY FOR CONTROLLER: findings and adjustments to approve              0 OK
     applied 5, $44,665.06, pre-tax -16561.7; rejected ['F1'] (as typed [' F1']); T5: PASS
-    close record: decided by Marcus Webb (controller) on 2027-01-08; attribution: replay default: the script assigned the controller and the simulated review day
+    close record: decided by Marcus Webb on 2027-01-08; attribution: replay default: the script assigned the controller and the simulated review day
 C12 Controller rejects F99 (no such proposal)                                                BLOCKED   BLOCKED: T5, T6 failed or did not run; nothing goes to the controller  3 OK
     applied 0, $0.00, pre-tax None; rejected ['F99'] (as typed ['F99']); T5: FAIL: --rejected F99: F99 is not a proposal of this run. Proposals: F2, F1, F3, F5, F6, F7
-    close record: decided by Marcus Webb (controller) on 2027-01-08; attribution: replay default: the script assigned the controller and the simulated review day
+    close record: decided by Marcus Webb on 2027-01-08; attribution: replay default: the script assigned the controller and the simulated review day
 C12 Controller rejects F4 (a finding with no entry)                                          BLOCKED   BLOCKED: T5, T6 failed or did not run; nothing goes to the controller  3 OK
     applied 0, $0.00, pre-tax None; rejected ['F4'] (as typed ['F4']); T5: FAIL: --rejected F4: F4 is a finding with no proposed entry. Proposals: F2, F1, F3, F5, F6, F7
-    close record: decided by Marcus Webb (controller) on 2027-01-08; attribution: replay default: the script assigned the controller and the simulated review day
+    close record: decided by Marcus Webb on 2027-01-08; attribution: replay default: the script assigned the controller and the simulated review day
 C12 Controller rejects F1,F99 (one valid, one not)                                           BLOCKED   BLOCKED: T5, T6 failed or did not run; nothing goes to the controller  3 OK
     applied 0, $0.00, pre-tax None; rejected ['F1', 'F99'] (as typed ['F1', 'F99']); T5: FAIL: --rejected F1,F99: F99 is not a proposal of this run. Proposals: F2, F1, F3, F5, F6, F7
-    close record: decided by Marcus Webb (controller) on 2027-01-08; attribution: replay default: the script assigned the controller and the simulated review day
+    close record: decided by Marcus Webb on 2027-01-08; attribution: replay default: the script assigned the controller and the simulated review day
 C12 Controller rejects '  ' (an explicit empty list)                                         STOPPED   STOPPED: --rejected was given with no identifier; nothing was run      3 OK
 C12 Controller rejects F1 with a reason of spaces only                                       STOPPED   STOPPED: --rejected needs --reason: the controller's reason is part of 3 OK
 C12 Rejection recorded for Elaine Park on 2026-01-08 (before the December close)             STOPPED   STOPPED: rejection record not usable: --decided-on 2026-01-08 is on or 3 OK
@@ -136,6 +136,50 @@ C18 Payment rebooked at 1.352 (inside the 2% screen), bank confirms 1.3500: F6 $
 C18 Payment rebooked at 1.352, no confirmation: nothing to correct                           READY     READY FOR CONTROLLER: findings and adjustments to approve              0 OK
     F6 0, FX holds 0; adjustments 5, effect of the proposals -43,474.63; 7100 variance after T6 -588.81; R2: PASS
     expected detail (F6 entry, side and amount, or none): OK
+C19 A (1.53, Jan 6) replaced by B (1.3500, Jan 7, supersedes A): rows A, B                   READY     READY FOR CONTROLLER: findings and adjustments to approve              0 OK
+    F6 1 ($3,006.34), FX holds 0; adjustments 6, effect of the proposals -40,468.29; 7100 variance after T6 -3,595.15; R2: AGREES WITH MAKER
+    expected detail (F6 entry, side and amount, or none): OK
+    R9: PASS; confirmation B in force on the review day: line 7842, dated 2027-01-07, rate 1.35; set aside: A (1.53, 2027-01-06) superseded; FX holds: none
+C19 The same two records: rows B, A                                                          READY     READY FOR CONTROLLER: findings and adjustments to approve              0 OK
+    F6 1 ($3,006.34), FX holds 0; adjustments 6, effect of the proposals -40,468.29; 7100 variance after T6 -3,595.15; R2: AGREES WITH MAKER
+    expected detail (F6 entry, side and amount, or none): OK
+    R9: PASS; confirmation B in force on the review day: line 7842, dated 2027-01-07, rate 1.35; set aside: A (1.53, 2027-01-06) superseded; FX holds: none
+C19 B (1.3500, Jan 6) and D (1.53, Feb 1, after the review): rows D, B                       READY     READY FOR CONTROLLER: findings and adjustments to approve              0 OK
+    F6 1 ($3,006.34), FX holds 0; adjustments 6, effect of the proposals -40,468.29; 7100 variance after T6 -3,595.15; R2: AGREES WITH MAKER
+    expected detail (F6 entry, side and amount, or none): OK
+    R9: PASS; confirmation B in force on the review day: line 7842, dated 2027-01-06, rate 1.35; set aside: D dated 2027-02-01, after the review day; FX holds: none
+C19 The same two records: rows B, D                                                          READY     READY FOR CONTROLLER: findings and adjustments to approve              0 OK
+    F6 1 ($3,006.34), FX holds 0; adjustments 6, effect of the proposals -40,468.29; 7100 variance after T6 -3,595.15; R2: AGREES WITH MAKER
+    expected detail (F6 entry, side and amount, or none): OK
+    R9: PASS; confirmation B in force on the review day: line 7842, dated 2027-01-06, rate 1.35; set aside: D dated 2027-02-01, after the review day; FX holds: none
+C19 Chain A <- B <- C (1.53, 1.40, 1.3500): rows C, A, B                                     READY     READY FOR CONTROLLER: findings and adjustments to approve              0 OK
+    F6 1 ($3,006.34), FX holds 0; adjustments 6, effect of the proposals -40,468.29; 7100 variance after T6 -3,595.15; R2: AGREES WITH MAKER
+    expected detail (F6 entry, side and amount, or none): OK
+    R9: PASS; confirmation C in force on the review day: line 7842, dated 2027-01-07, rate 1.35; set aside: A (1.53, 2027-01-05) superseded; B (1.4, 2027-01-06) superseded; FX holds: none
+C19 A supersedes B and B supersedes A (a cycle), 1.53 and 1.3500                             OPEN REVIEW OPEN REVIEW: R2 to complete                                            2 OK
+    F6 0, FX holds 1; adjustments 5, effect of the proposals -43,474.63; 7100 variance after T6 -588.81; R2: OPEN: FX not verified
+    expected detail (F6 entry, side and amount, or none): OK
+    R9: PASS; FX holds: Tidewater Fasteners Ltd. 010-2609-1091 (2026-10-01, line 7842): bank confirmation not usable: supersedes cycle among confirmations A, B: FX not verifi
+C19 A supersedes itself                                                                      OPEN REVIEW OPEN REVIEW: R2 to complete                                            2 OK
+    F6 0, FX holds 1; adjustments 5, effect of the proposals -43,474.63; 7100 variance after T6 -588.81; R2: OPEN: FX not verified
+    expected detail (F6 entry, side and amount, or none): OK
+    R9: PASS; FX holds: Tidewater Fasteners Ltd. 010-2609-1091 (2026-10-01, line 7842): bank confirmation not usable: confirmation A supersedes itself: FX not verified. Resol
+C19 Confirmation file without its confirmed_by column                                        OPEN REVIEW OPEN REVIEW: R2 to complete                                            2 OK
+    F6 1 ($2,972.93), FX holds 1; adjustments 6, effect of the proposals -40,501.70; 7100 variance after T6 -3,561.74; R2: OPEN: FX not verified
+    expected detail (F6 entry, side and amount, or none): OK
+    R9: PASS; FX holds: fx_confirmations.csv lacks the column(s) confirmed_by: no confirmation can be read from it: FX not verified. Match the confirmation to its payment or 
+C19 One complete confirmation for line 999999, which is not in the ledger                    OPEN REVIEW OPEN REVIEW: R2 to complete                                            2 OK
+    F6 1 ($2,972.93), FX holds 1; adjustments 6, effect of the proposals -40,501.70; 7100 variance after T6 -3,561.74; R2: OPEN: FX not verified
+    expected detail (F6 entry, side and amount, or none): OK
+    R9: PASS; FX holds: fx_confirmations.csv X (row 2): line '999999' is not a GBP cash line of the ledger: FX not verified. Match the confirmation to its payment or withdraw
+C19 A record of Feb 1 with no name (outside the review, incomplete): excluded, not a hold    READY     READY FOR CONTROLLER: findings and adjustments to approve              0 OK
+    F6 1 ($2,972.93), FX holds 0; adjustments 6, effect of the proposals -40,501.70; 7100 variance after T6 -3,561.74; R2: AGREES WITH MAKER
+    expected detail (F6 entry, side and amount, or none): OK
+    R9: PASS; FX holds: none
+C19 Two movements confirmed at 1.35: line 7842 and line 10494                                READY     READY FOR CONTROLLER: findings and adjustments to approve              0 OK
+    F6 2 ($3,058.03), FX holds 0; adjustments 7, effect of the proposals -40,519.98; 7100 variance after T6 -3,543.46; R2: AGREES WITH MAKER
+    expected detail (F6 entry, side and amount, or none): OK
+    R9: PASS; confirmation P in force on the review day: line 7842, dated 2027-01-06, rate 1.35; FX holds: none
 C18 Confirmation file without who confirmed it                                               OPEN REVIEW OPEN REVIEW: R2 to complete                                            2 OK
     F6 0, FX holds 1; adjustments 5, effect of the proposals -43,474.63; 7100 variance after T6 -588.81; R2: OPEN: FX not verified
 C16 Booked rate of line 7842 (Tidewater) left empty                                          OPEN REVIEW OPEN REVIEW: R2 to complete                                            2 OK
@@ -147,9 +191,9 @@ Remove the security case from T1 (test mode)                                    
 C10 Budget missing, two attempts in a row                                                    BLOCKED   BLOCKED: required input missing: data/harborline/budget_2026.csv; noth 3 OK
     exit codes 3, 3
 C10 Budget restored, third attempt                                                           READY     READY FOR CONTROLLER: findings and adjustments to approve              0 OK
-    history: ['run_v2_20261220T164308', 'run_v2_20261220T164308_2'], reasons name the budget file: True
+    history: ['run_v2_20261220T181000', 'run_v2_20261220T181000_2'], reasons name the budget file: True
 C10 Earlier folder whose attempt.json has no 'started'                                       READY     READY FOR CONTROLLER: findings and adjustments to approve              0 OK
-    history: ['run_v2_20261220T164308', 'run_v2_20261220T164308_2', 'run_v2_20261220T164332_recovered']
+    history: ['run_v2_20261220T181000', 'run_v2_20261220T181000_2', 'run_v2_20261220T181023_recovered']
 C08 Rerun with compute_variances.py unavailable, earlier run folder present                  BLOCKED   BLOCKED: T6 failed or did not run; nothing goes to the controller      3 OK
     earlier attempt kept in history: 1; variances file in the new folder: False
 C08 Same, without an earlier run folder                                                      BLOCKED   BLOCKED: T6 failed or did not run; nothing goes to the controller      3 OK
@@ -199,6 +243,13 @@ T3 capitalization decisions (close_checks.py), policy v2
   Empty policy file                                          expected refused                     got refused                     OK
 
 Posting comparison (check_posting.py), on the F1-rejected second pass
+
+R9, the FX exception behind an entry (close_checks.fx_exception_listed)
+  fx_rate_exceptions.csv lists 7842                    found OK
+  lists 7842.0 beside a row with no line               found OK
+  lists 7842.5                                         not found: the package is returned OK
+  lists only another line                              not found: the package is returned OK
+  lists nothing                                        not found: the package is returned OK
   Every approved entry posted once by Tom      expected agrees    got agrees    OK  (totals {'proposals': 6, 'proposed': 68605.06, 'rejected': 23940.0, 'approved': 44665.06, 'posted': 44665.06, 'open_decisions': 0, 'approved_minus_posted': 0.0})
   F5 not posted                                expected EXCEPTION got EXCEPTION OK  (F5 EXCEPTION: approved entry not posted)
   F5 posted twice                              expected EXCEPTION got EXCEPTION OK  (F5 EXCEPTION: posted 2 times (JE-27-9002, JE-27-9999))
@@ -249,9 +300,17 @@ Posting comparison (check_posting.py), on the F1-rejected second pass
   F6 link_line -3                              expected EXCEPTION got EXCEPTION OK  (F6 EXCEPTION: FX remeasurement without a complete proposal: link_line (a positive whole number), and already posted (JE-27-9003))
   F6 link_line infinite                        expected EXCEPTION got EXCEPTION OK  (F6 EXCEPTION: FX remeasurement without a complete proposal: link_line (a positive whole number), and already posted (JE-27-9003))
   F6 link_line 7842.5                          expected EXCEPTION got EXCEPTION OK  (F6 EXCEPTION: FX remeasurement without a complete proposal: link_line (a positive whole number), and already posted (JE-27-9003))
-  F6 link_line 1 (an HSC-US opening line), ledger supplied expected EXCEPTION got EXCEPTION OK  (F6 EXCEPTION: FX remeasurement without a complete proposal: link_line 1 is not the GBP cash line the proposal describes (ledger: account 1000, HSC-US, USD 3412380.55 at 1.0, OPENING), and already posted (JE-27-9003))
+  F6 link_line 1 (an HSC-US opening line), ledger supplied expected EXCEPTION got EXCEPTION OK  (F6 EXCEPTION: FX remeasurement without a complete proposal: link_line 1 is not the GBP cash line the proposal describes (ledger: account 1000, HSC-US, USD 3412380.55 at 1.0, debit 3412380.55 credit 0.0, OPENING; expected GBP 16701.84 at 1.53 = 25,553.82 on the credit side only), and already posted (JE-27-9003))
   F6 link_line 1, no ledger supplied (identity not checked here, and said so) expected agrees    got agrees    OK  (agrees; the linked ledger line was not checked here (no --ledger): verified upstream by T2 and R2)
-  F6 link_direction 'receipt' for a payment    expected EXCEPTION got EXCEPTION OK  (F6 EXCEPTION: FX remeasurement without a complete proposal: direction (a receipt booked at 1.53 and corrected to 1.352 debits 7100 and credits 1020; the proposal debits 1020 and credits 7100), link_line 7842 is not the GBP cash line the proposal describes (ledger: account 1020, HSC-UK, GBP 16701.84 at 1.53, AP_PAYMENT), and already posted (JE-27-9003))
+  F6 link_direction 'receipt' for a payment    expected EXCEPTION got EXCEPTION OK  (F6 EXCEPTION: FX remeasurement without a complete proposal: direction (a receipt booked at 1.53 and corrected to 1.352 debits 7100 and credits 1020; the proposal debits 1020 and credits 7100), link_line 7842 is not the GBP cash line the proposal describes (ledger: account 1020, HSC-UK, GBP 16701.84 at 1.53, debit 0.0 credit 25553.82, AP_PAYMENT; expected GBP 16701.84 at 1.53 = 25,553.82 on the debit side only), and already posted (JE-27-9003))
+  Ledger line 7842 with currency USD instead of GBP expected EXCEPTION got EXCEPTION OK  (F6 EXCEPTION: FX remeasurement without a complete proposal: link_line 7842 is not the GBP cash line the proposal describes (ledger: account 1020, HSC-UK, USD 16701.84 at 1.53, debit 0.0 credit 25553.82, AP_PAYMENT; expected GBP 16701.84 at 1.53 = 25,553.82 on the credit side only), and already posted (JE-27-9003))
+  Ledger line 7842 with a credit of $20,000.00 (pounds x rate is $25,553.82) expected EXCEPTION got EXCEPTION OK  (F6 EXCEPTION: FX remeasurement without a complete proposal: link_line 7842 is not the GBP cash line the proposal describes (ledger: account 1020, HSC-UK, GBP 16701.84 at 1.53, debit 0.0 credit 20000.0, AP_PAYMENT; expected GBP 16701.84 at 1.53 = 25,553.82 on the credit side only), and already posted (JE-27-9003))
+  Ledger line 7842 with a credit of $0.01      expected EXCEPTION got EXCEPTION OK  (F6 EXCEPTION: FX remeasurement without a complete proposal: link_line 7842 is not the GBP cash line the proposal describes (ledger: account 1020, HSC-UK, GBP 16701.84 at 1.53, debit 0.0 credit 0.01, AP_PAYMENT; expected GBP 16701.84 at 1.53 = 25,553.82 on the credit side only), and already posted (JE-27-9003))
+  Ledger line 7842 with $25,553.82 on both sides expected EXCEPTION got EXCEPTION OK  (F6 EXCEPTION: FX remeasurement without a complete proposal: link_line 7842 is not the GBP cash line the proposal describes (ledger: account 1020, HSC-UK, GBP 16701.84 at 1.53, debit 25553.82 credit 25553.82, AP_PAYMENT; expected GBP 16701.84 at 1.53 = 25,553.82 on the credit side only), and already posted (JE-27-9003))
+  Ledger line 7842 with source OPENING         expected EXCEPTION got EXCEPTION OK  (F6 EXCEPTION: FX remeasurement without a complete proposal: link_line 7842 is not the GBP cash line the proposal describes (ledger: account 1020, HSC-UK, GBP 16701.84 at 1.53, debit 0.0 credit 25553.82, OPENING; expected GBP 16701.84 at 1.53 = 25,553.82 on the credit side only), and already posted (JE-27-9003))
+  Bank confirms 1.35200001: the same entry to the cent (compared through the amount) expected agrees    got agrees    OK  (totals {'proposals': 6, 'proposed': 68605.06, 'rejected': 23940.0, 'approved': 44665.06, 'posted': 44665.06, 'open_decisions': 0, 'approved_minus_posted': 0.0})
+  F6 decided by 'Marcus Webb (controller)', posted by 'Marcus Webb' expected EXCEPTION got EXCEPTION OK  (F6 EXCEPTION: posted, and poster and approver differ only by a label in parentheses ('Marcus Webb' / 'Marcus Webb (controller)'): the names can't show whether they are one person; compare their user IDs)
+  F6 decided by 'Marcus Webb', posted by 'Tom Okafor (staff accountant)' expected agrees    got agrees    OK  (totals {'proposals': 6, 'proposed': 68605.06, 'rejected': 23940.0, 'approved': 44665.06, 'posted': 44665.06, 'open_decisions': 0, 'approved_minus_posted': 0.0})
 
 Bank evidence for the Gulfstream refund (close_checks.bank_tie), on the data as published and with one bank line changed
   As published: BOA001715 'ACH DEBIT GULFSTREAM ELEC SUP', an approved alias         refund requested OK

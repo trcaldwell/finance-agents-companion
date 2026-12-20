@@ -15,7 +15,7 @@ Not legal advice. Check with counsel and update this file when anything below ch
 
 ## United Kingdom
 - No AI-specific financial services rulebook so far; regulators apply existing frameworks: Consumer Duty, SM&CR, operational resilience, outsourcing.
-- PRA SS1/23, Model risk management principles for banks: applies to banks and other PRA-regulated firms with approval to use internal models for regulatory capital.
+- PRA SS1/23, Model risk management principles for banks (first published May 2023; current version effective April 23, 2026): sets out supervisory expectations for regulated UK-incorporated banks, building societies and PRA-designated investment firms approved to use internal models to calculate regulatory capital for credit, market or counterparty credit risk. For firms within that scope it covers all model types; it doesn't extend to every regulated firm.
 - FCA Mills Review on AI in retail financial services: launched January 2026, published July 6, 2026; found the framework still fit for purpose; seven recommendations to the FCA Board.
 
 ## Sources

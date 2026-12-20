@@ -113,6 +113,12 @@ def f6(n, src="FX_REMEASURE", amt=2972.93, desc="F6 remeasurement of the Tidewat
 def C(rate, ev="SIMULATED: Barclays advice FX-7842", by="J. Ortiz", on="2027-01-06", line=7842, **kw): return [dict(dict(line_id=line, confirmed_rate=rate, evidence=ev, confirmed_by=by, confirmed_on=on), **kw)]
 two = lambda a1, a2, d2="2026-12-30": (lambda n: f6(n, amt=a1) + [dict(r, line_id=r["line_id"] + 2) for r in f6(n, amt=a2, je="JE-27-9004", date=d2)])
 none = lambda n: []
+K = dict(evidence="SIMULATED: Barclays advice", confirmed_by="Marcus Webb", line_id=7842)
+AB = [dict(K, confirmation_id="A", confirmed_rate=1.53, confirmed_on="2027-01-06", supersedes=""), dict(K, confirmation_id="B", confirmed_rate=1.35, confirmed_on="2027-01-07", supersedes="A")]
+DB = [dict(K, confirmation_id="D", confirmed_rate=1.53, confirmed_on="2027-02-01", supersedes=""), dict(K, confirmation_id="B", confirmed_rate=1.35, confirmed_on="2027-01-06", supersedes="")]
+ABC = [dict(K, confirmation_id="A", confirmed_rate=1.53, confirmed_on="2027-01-05", supersedes=""), dict(K, confirmation_id="B", confirmed_rate=1.40, confirmed_on="2027-01-06", supersedes="A"),
+       dict(K, confirmation_id="C", confirmed_rate=1.35, confirmed_on="2027-01-07", supersedes="B")]
+CYC = [dict(K, confirmation_id="A", confirmed_rate=1.53, confirmed_on="2027-01-06", supersedes="B"), dict(K, confirmation_id="B", confirmed_rate=1.35, confirmed_on="2027-01-06", supersedes="A")]
 AT = lambda r: f"F6; USD remeasurement, pounds unchanged; remeasures line 7842 at rate {r}"
 G = [("One account per line: posted corrections against the correction required", [
         ("F6 posted at 1.352 for the full $2,972.93, no confirmation on file", f6, None, ("resolved", "bank confirmation of the rate is not on file", True), {}, lambda st, e: st["resolved_without_bank_confirmation"] == [7842]),
@@ -145,10 +151,21 @@ G = [("One account per line: posted corrections against the correction required"
         ("Confirmation without evidence", none, C(1.35, ev=""), ("open", "incomplete", False), {}, None),
         ("1.53 dated 2027-02-01, after the review day", none, C(1.53, on="2027-02-01"), ("open", "", True), {}, lambda st, e: abs(float(e.residual) - 2972.93) < 0.005 and len(st["confirmations_not_counted"]) == 1),
         ("1.53 dated 2026-09-01, before the payment", none, C(1.53, on="2026-09-01"), ("open", "before the line's date", False), {}, None),
-        ("Two confirmations of January 6: 1.3500, then 1.53", none, C(1.35) + C(1.53, ev="SIMULATED: Barclays advice FX-7842b"), ("open", "conflicting confirmations (1.35, 1.53)", False), {}, None),
-        ("The same two rows in the other order", none, C(1.53, ev="SIMULATED: Barclays advice FX-7842b") + C(1.35), ("open", "conflicting confirmations (1.35, 1.53)", False), {}, None),
+        ("Two confirmations of January 6: 1.3500, then 1.53", none, C(1.35) + C(1.53, ev="SIMULATED: Barclays advice FX-7842b"), ("open", "conflicting confirmations", False), {}, None),
+        ("The same two rows in the other order", none, C(1.53, ev="SIMULATED: Barclays advice FX-7842b") + C(1.35), ("open", "conflicting confirmations", False), {}, None),
         ("1.3500 (C1, Jan 5), replaced by 1.53 (C2, Jan 6, supersedes C1)", none, C(1.35, on="2027-01-05", confirmation_id="C1", supersedes="") + C(1.53, confirmation_id="C2", supersedes="C1"), ("resolved", "no correction", True), {}, None),
         ("The same two rows in the other order (supersedes)", none, C(1.53, confirmation_id="C2", supersedes="C1") + C(1.35, on="2027-01-05", confirmation_id="C1", supersedes=""), ("resolved", "no correction", True), {}, None),
+        ("A (1.53, Jan 6), B (1.3500, Jan 7, supersedes A): rows A, B", none, AB, ("open", "", True), {}, lambda st, e: abs(float(e.residual) - 3006.34) < 0.005 and e.confirmation_id == "B" and "A (1.53, 2027-01-06) superseded by B" in str(e.confirmations_excluded)),
+        ("The same, rows B, A", none, AB[::-1], ("open", "", True), {}, lambda st, e: abs(float(e.residual) - 3006.34) < 0.005 and e.confirmation_id == "B"),
+        ("B (1.3500, Jan 6) and D (1.53, Feb 1, after the review): rows D, B", none, DB, ("open", "", True), {}, lambda st, e: abs(float(e.residual) - 3006.34) < 0.005 and e.confirmation_id == "B" and "D dated 2027-02-01" in str(e.confirmations_excluded)),
+        ("The same, rows B, D", none, DB[::-1], ("open", "", True), {}, lambda st, e: abs(float(e.residual) - 3006.34) < 0.005 and e.confirmation_id == "B"),
+        ("Chain A <- B <- C (1.53, 1.40, 1.3500): rows A, B, C", none, ABC, ("open", "", True), {}, lambda st, e: e.confirmation_id == "C" and abs(float(e.residual) - 3006.34) < 0.005),
+        ("The same chain, rows C, A, B", none, [ABC[2], ABC[0], ABC[1]], ("open", "", True), {}, lambda st, e: e.confirmation_id == "C" and abs(float(e.residual) - 3006.34) < 0.005),
+        ("A supersedes B and B supersedes A (a cycle)", none, CYC, ("open", "supersedes cycle among confirmations A, B", False), {}, None),
+        ("The same cycle, rows B, A", none, CYC[::-1], ("open", "supersedes cycle among confirmations A, B", False), {}, None),
+        ("A supersedes itself", none, C(1.35, confirmation_id="A", supersedes="A"), ("open", "confirmation A supersedes itself", False), {}, None),
+        ("B supersedes 'Z', an ID not in the file", none, C(1.35, confirmation_id="B", supersedes="Z"), ("open", "supersedes 'Z'", False), {}, None),
+        ("A future record (Feb 1) with no name: outside the run, listed, the line not held", none, C(1.53, on="2027-02-01", by=""), ("open", "", True), {}, lambda st, e: abs(float(e.residual) - 2972.93) < 0.005 and len(st["confirmations_not_counted"]) == 1),
         ("Confirmation of January 6 read by the month-end cut (no --evidence-through)", none, C(1.53), ("open", "", True), dict(evid=None), lambda st, e: st["evidence_through"] == "2026-12-31" and len(st["confirmations_not_counted"]) == 1)]),
      ("The 2% screen flags unusual rates; a confirmation is compared even inside it (payment rebooked at 1.352, $22,580.89)", [
         ("Rebooked at 1.352, no confirmation", none, None, ("none", "", True), dict(edit=corrected), None),
@@ -162,7 +179,16 @@ for title, cases in G:
         good = status == exp[0] and exp[1] in txt and st["fx_verified"] == exp[2] and (st["open_from_earlier"] == 0 if exp[0] != "open" else True) and (extra is None or e is None or bool(extra(st, e)))
         ok &= bool(good)
         say(f"  {name:<76} {status:<20} residual {float(e.residual) if e is not None and pd.notna(e.residual) else 0:>9,.2f}; fx verified {st['fx_verified']!s:<5}; to investigate {st['open_exceptions']}, awaiting posting {st['awaiting_posting']}, unresolved {st['unresolved_exceptions']} -> {'OK' if good else 'UNEXPECTED'}")
-st, ex = remeas(none, C(1.35, line=999999)); e = ex[ex.line_id.isna()]
+t, d = copy(); pd.DataFrame(C(1.35)).drop(columns="confirmed_by").to_csv(f"{d}/fx_confirmations.csv", index=False); st, ex = fx(d, extra=("--evidence-through", "2027-01-08")); shutil.rmtree(t)
+e = ex[ex.line_id.isna()]; good = len(e) == 1 and "lacks the column(s) confirmed_by" in e.reason.iloc[0] and not st["fx_verified"] and st["confirmations_used"] == 0; ok &= good
+say(f"  {'The file without its confirmed_by column':<76} reported as a file that can't be read, nothing in it used, FX not verified -> {'OK' if good else 'UNEXPECTED'}")
+t, d = copy(); pd.DataFrame(columns=["line_id", "confirmed_rate", "evidence", "confirmed_by", "confirmed_on"]).to_csv(f"{d}/fx_confirmations.csv", index=False); st, ex = fx(d, extra=("--evidence-through", "2027-01-08")); shutil.rmtree(t)
+good = st["fx_verified"] and len(ex) == 1 and ex.status.iloc[0] == "open"; ok &= good
+say(f"  {'The file with its header and no confirmation':<76} read as no confirmation: line 7842 as in the base case -> {'OK' if good else 'UNEXPECTED'}")
+t, d = copy(); pd.DataFrame(C(1.35, line=999999)).to_csv(f"{d}/fx_confirmations.csv", index=False); st, ex, o = fx(d, extra=("--evidence-through", "2027-01-08"), keep=True)
+raw = open(f"{o}/fx_rate_exceptions.csv").read(); shutil.rmtree(t); shutil.rmtree(o); good = "\n7842," in raw and "7842.0" not in raw; ok &= good
+say(f"  {'The same file: line IDs in fx_rate_exceptions.csv':<76} written as whole numbers (7842, never 7842.0) -> {'OK' if good else 'UNEXPECTED'}")
+e = ex[ex.line_id.isna()]
 good = len(e) == 1 and "is not a GBP cash line" in e.reason.iloc[0] and not st["fx_verified"] and ex[ex.line_id == 7842].status.iloc[0] == "open"; ok &= good
 say(f"  {'A confirmation naming line 999999 (no such GBP cash line)':<76} reported on its own row, FX not verified; line 7842 unchanged -> {'OK' if good else 'UNEXPECTED'}")
 say("\nAll results as expected." if ok else "\nSOME RESULTS UNEXPECTED.")

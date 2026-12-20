@@ -55,8 +55,8 @@ def main(data, asof, out, paste=False):
     inp("Amazon net settlement rate", P["net_rate"], "GL Amazon receipts / invoices, YTD", "0.0000")
     for ch, v in P["chan_lag"].items(): inp(f"Collection days: {ch}", v, "GL invoice to receipt, median (dealers: average of customer medians)", "0.0", approve=(ch == "Dealer"))
     inp("Check clearing days", P["clear"], "GL check date to bank clearing, median", "0")
-    inp("Inventory purchases / US revenue", P["inv_ratio"], "AP register, last 3 months. Seasonal: see Assumption Log", "0.0000", approve=True)
-    inp("Freight invoices / US revenue", P["fr_ratio"], "AP register, last 3 months", "0.0000")
+    inp("Inventory purchases / HSC-US revenue", P["inv_ratio"], "AP register, last 3 months. Seasonal: see Assumption Log", "0.0000", approve=True)
+    inp("Freight invoices / HSC-US revenue", P["fr_ratio"], "AP register, last 3 months", "0.0000")
     for m, tot in P["rev_total"].items():
         inp(f"Revenue {m} (consolidated)", tot, "No 2027 budget yet: same month of 2026 (sales_by_region_channel_2026.csv)" if m >= "2027" else "budget_2026.csv", MONEY, approve=True)
         st = pd.Period(m).start_time; en = pd.Period(m).end_time.normalize()
@@ -100,7 +100,7 @@ def main(data, asof, out, paste=False):
         elif kind in ("new_purchases", "new_freight"):
             chk = f'+{ref["Check clearing days"]}' if r.key in fe.CHECK_VENDORS else ""
             S.cell(i, 6, f'={ref["Terms days: " + r.key]}{chk}')
-            ratio = ref["Inventory purchases / US revenue"] if kind == "new_purchases" else ref["Freight invoices / US revenue"]
+            ratio = ref["Inventory purchases / HSC-US revenue"] if kind == "new_purchases" else ref["Freight invoices / HSC-US revenue"]
             share = ref[("Inventory share: " if kind == "new_purchases" else "Freight share: ") + r.key]
             amt = f'=-{ref["Revenue " + r.month + " (consolidated)"]}*{ref["HSC-US share of consolidated revenue"]}*{ratio}*{share}/{ref["Business days " + r.month]}*{scen}'
         elif kind == "recurring": amt = f'=-{ref["Recurring monthly: " + r.key]}'

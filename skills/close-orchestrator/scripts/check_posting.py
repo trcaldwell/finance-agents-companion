@@ -10,7 +10,8 @@ proposals.csv:  id, debit, credit, amount, status, entity (blank = HSC-US); an F
                 pounds are worth at the basis rate, cash was credited too much, so the entry debits 1020 and credits 7100;
                 the reverse when it was booked at fewer. A proposal with the two accounts the other way round is refused
                 even if the register repeats it. With --ledger, link_line must be the GBP cash line it claims to be (account
-                1020, not an opening or remeasurement line, same entity, pounds, booked rate and direction). Without it
+                1020, currency GBP, not an opening or remeasurement line, same entity, pounds, booked rate, the dollars on the
+                payment's side only and equal to pounds x booked rate to the cent). Without it
                 this script can't tell line 7842 from line 1: the identity of the line was verified upstream, by T2 and
                 R2 on the run that wrote adjustments.csv, and the comparison says that it was not checked here.
 decisions.csv:  entry, decision, decided_by, decided_on, reason, evidence, confirmed_rate
@@ -30,7 +31,11 @@ posting_register.csv: je_id, entry, account, debit, credit, posted_by, posted_on
                 the detail key is (je_id, entry).
 Checks, entry by entry: one decision per proposal; nothing posted unless approved; each approved entry posted exactly
 once, on its two accounts, for its amount, in the accounting period and entity of the proposal, not on a day before
-the decision, by someone other than the approver. People are compared on a normalized name (case and spaces ignored);
+the decision, by someone other than the approver. People are compared on a normalized name (case and spaces ignored).
+The sample compares names: a role label can make the same person look like two different users ("Marcus Webb" and
+"Marcus Webb (controller)"), so a posting whose poster and approver differ only by a label in parentheses is an exception for a
+person to resolve: the names are never treated as the same person on that basis, and never as two; in a live process compare verified user IDs and keep job titles in a
+separate field. A confirmed rate is compared through the amount it gives, to the cent: 1.352 and 1.35200001 are the same entry;
 the register records days, not times, so the order is proven to the day only, and the proposals carry no date of
 their own, so a decision is tested against the period end, not against the day the run proposed it. A posting with no proposal is an exception.
 Then approved (complete approvals only: one still missing its evidence or rate is open) and posted totals. The file of decisions is a record of decisions, not their evidence: the bank
@@ -45,6 +50,7 @@ def cents(x): return int(round(float(x) * 100))
 def acct(s): return int(str(s).split()[0])
 def blank(x): return x is None or (isinstance(x, float) and pd.isna(x)) or str(x).strip() == ""
 def person(x): return " ".join(str(x).split()).casefold()
+def bare(x): return person(re.sub(r"\([^)]*\)", " ", str(x)))   # the name without a label in parentheses: used to flag, never to equate
 def day(x):
     if blank(x): return None
     d = pd.to_datetime(str(x).strip(), format="%Y-%m-%d", errors="coerce")
@@ -83,10 +89,14 @@ def fx_schema(pr, gl=None):
         if len(o) != 1: miss.append(f"link_line {f['line']} is not one line of the ledger")
         else:
             o = o.iloc[0]; entity = "HSC-US" if blank(getattr(pr, "entity", None)) else pr.entity
+            active, other = (o.credit, o.debit) if f["direction"] == "payment" else (o.debit, o.credit)   # a payment credits cash, a receipt debits it
             okl = (int(o.account) == 1020 and str(o.source) not in ("OPENING", "CLOSE_ADJ", "FX_REMEASURE") and str(o.entity) == str(entity)
+                   and str(o.currency).strip().upper() == "GBP"
                    and cents(o.amount_local) == cents(f["local"]) and rate(o.fx_rate) is not None and abs(float(o.fx_rate) - f["booked"]) < 1e-9
-                   and (f["direction"] == "payment") == (float(o.credit) > 0))
-            if not okl: miss.append(f"link_line {f['line']} is not the GBP cash line the proposal describes (ledger: account {o.account}, {o.entity}, {o.currency} {o.amount_local} at {o.fx_rate}, {o.source})")
+                   and num(active) is not None and num(other) is not None and float(active) > 0 and cents(other) == 0
+                   and cents(active) == cents(round(f["local"] * f["booked"], 2)))   # the dollars booked are pounds x booked rate, to the cent
+            if not okl: miss.append(f"link_line {f['line']} is not the GBP cash line the proposal describes (ledger: account {o.account}, {o.entity}, {o.currency} {o.amount_local} at {o.fx_rate}, "
+                                    f"debit {o.debit} credit {o.credit}, {o.source}; expected GBP {f['local']} at {f['booked']} = {round(f['local'] * f['booked'], 2):,.2f} on the {'credit' if f['direction'] == 'payment' else 'debit'} side only)")
     return f, miss
 
 def validate(prop, dec, post):
@@ -163,6 +173,9 @@ def compare(prop, dec, post, period="2026-12", gl=None):
                 elif ents != {entity}: res = f"EXCEPTION: posted to entity {', '.join(sorted(ents))}, the proposal is for {entity}"
                 elif when < day(d.decided_on): res = f"EXCEPTION: posted on {when.date()}, before the decision of {day(d.decided_on).date()}"
                 elif any(person(p.posted_by) == person(d.decided_by) for p in lines): res = "EXCEPTION: posted by the approver"
+                elif any(bare(p.posted_by) == bare(d.decided_by) for p in lines):
+                    res = (f"EXCEPTION: posted, and poster and approver differ only by a label in parentheses ('{sorted({str(p.posted_by) for p in lines})[0]}' / '{d.decided_by}'): "
+                           "the names can't show whether they are one person; compare their user IDs")
                 else: res = "agrees" + ("; the linked ledger line was not checked here (no --ledger): verified upstream by T2 and R2" if fx and gl is None else "")
         rows.append(dict(entry=pr.id, decision=dcs, amount=pr.amount, posted_je=";".join(jes), posted_by=";".join(sorted({str(p.posted_by) for p in lines})), result=res))
     for e, lines in by_entry.items():

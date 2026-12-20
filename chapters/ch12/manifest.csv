@@ -1,8 +1,8 @@
 item,path,sha256,bytes,role
 Charter,charters/reconciler.md,c9432b05aec9be3b4dc75cc0c3a865c5833f2322388e7cebe92a570fddda9c6f,2448,archive
-Skill,skills/bank-reconciliation/SKILL.md,26ab00a2c37ce643bef897764353935aa776ebe54b038d98ddf8b0b7d95ddb6b,7153,run
+Skill,skills/bank-reconciliation/SKILL.md,299a1988b12f4b4ed5c0191519840cb45407fe4bc7d5f91d50953796be45bb99,7812,run
 Matching script,skills/bank-reconciliation/scripts/reconcile.py,f3d102cc93ab7d9d7e21bf85d68e1e6bd0dfd426755fce62236b7a8816cd8769,13506,run
-FX check script,skills/bank-reconciliation/scripts/fx_check.py,4deea870baae79a7b7d8a2997ff8a5edecb10f47f5661c482a1c0137782269f0,25934,run
+FX check script,skills/bank-reconciliation/scripts/fx_check.py,1a9b8b7e10a1fe1cb07264dc37dca6c563286969f803da0b6816ed8b31b9932c,29673,run
 Preflight script,skills/bank-reconciliation/scripts/preflight.py,503d49de77f9a11ddfe7d764ade8d56cd707f2c70f948889bf9a1c35983f87d9,7624,run
 Scheduled job script,skills/bank-reconciliation/scripts/run_month_end.py,b6b79f5f99c4665903bd82e04ecfdbade78ad02c7254c80bb7ffedc48f74f245,9335,run
 FX policy (applied by fx_check),data/harborline/policies/fx_policy.md,f450c0e58622b30c7c76c99ed457ac673e744fb235d95cc6e4fa05e2b0a704a8,460,run
