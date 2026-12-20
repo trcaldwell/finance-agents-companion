@@ -6,4 +6,22 @@ March average removed: 12 March lines reported 'no benchmark' -> OK
 Two November statement lines +GBP 100 and -GBP 100: net movement difference 0.0, unmatched lines 4, reconciled False -> OK
 Opening debit to 1000 +$1, offset in 2100: book balance 5,142,145.90, difference -1.00 (expected 5,142,145.90 and -1.00) -> OK
 
+Line 7842 (Tidewater, GBP 16,701.84, booked at 1.53): what the check reports
+  as booked (1.53)                         expected rate  got rate  fx verified True  OK  booked rate more than 2.0% from the month's average
+  rate empty                               expected data  got data  fx verified False OK  rate missing or invalid: FX not verified
+  rate 0                                   expected data  got data  fx verified False OK  rate missing or invalid: FX not verified
+  rate -1.53                               expected data  got data  fx verified False OK  rate missing or invalid: FX not verified
+  rate 1.352, USD cash credit unchanged    expected data  got data  fx verified False OK  USD amount 25,553.82 is not pounds x booked rate (22,580.89): FX not verified
+  entry fully corrected at 1.352           expected none  got none  fx verified True  OK  
+  October average removed                  expected benchmark got benchmark fx verified False OK
+
+Cut-off: September run, with October to December changed
+  October-December lines removed: September outputs identical True; Tidewater (October 1) in September's exceptions: False -> OK
+  December run: Tidewater listed 1 time(s), scope 'open from an earlier month', origin 2026-10-01 -> OK
+
+GBP opening
+  Every statement balance +GBP 10,000, no opening supplied: reconciled True, opening 'ASSUMED from the statement (no independent opening supplied)'
+  Same, with --opening-gbp 186,420.00 (prior signed reconciliation): reconciled False, closing difference -10,000.00 -> OK
+  Two GBP 5,000 receipts a day apart, statement without references: 1 matched on amount only (held for review); with references: 0 -> OK
+
 All results as expected.

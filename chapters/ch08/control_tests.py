@@ -10,18 +10,70 @@ def say(s): print(s); out.append(s)
 def check(name, cond, detail):
     global ok; ok &= cond; say(f"{name}: {'OK' if cond else 'UNEXPECTED'} - {detail}")
 
-# F01: the aging tie-out runs before anything is delivered, and stops on an unexplained difference
+# F01: the aging tie-out runs before the forward forecast is delivered, and stops on an unexplained difference.
+# Each case starts from a clean copy that still holds the outputs of an earlier, good run: after a stop, no forward
+# forecast may be left in place, and the earlier one must be in history/ with its own attempt record.
+import tie_out_agings as ta
+def sandbox():
+    t = tempfile.mkdtemp()
+    for p in ["data", "skills"]: shutil.copytree(f"{REPO}/{p}", f"{t}/{p}")
+    os.makedirs(f"{t}/chapters/ch06"); shutil.copy(REC, f"{t}/chapters/ch06/"); shutil.copy(REC.replace("reconciling_items_", "reconciliations_"), f"{t}/chapters/ch06/")
+    shutil.copytree(".", f"{t}/chapters/ch08", ignore=shutil.ignore_patterns("*.xlsx", "control_tests*", "history"))
+    return t
+def run_case(name, change, expect_code=2):
+    t = sandbox(); change(t)
+    r = subprocess.run([sys.executable, "run_all.py"], cwd=f"{t}/chapters/ch08", capture_output=True, text=True)
+    fwd = os.path.exists(f"{t}/chapters/ch08/forecast_lines_2026-12-31.csv"); hist = glob.glob(f"{t}/chapters/ch08/history/attempt_*/forecast_lines_2026-12-31.csv")
+    msg = [x for x in (r.stdout + r.stderr).strip().splitlines() if x.startswith("- ") or "NOT DELIVERED" in x or "Error" in x]
+    good = r.returncode == expect_code and (fwd if expect_code == 0 else not fwd) and len(hist) == 1
+    check(name, good, f"exit {r.returncode}; forward forecast in place: {fwd}; earlier run kept in history: {len(hist)}; {'; '.join(msg[:3])[:260]}")
+    shutil.rmtree(t)
+def edit(t, f, fn):
+    p = f"{t}/data/harborline/{f}" if "/" not in f else f"{t}/{f}"; d = pd.read_csv(p); fn(d).to_csv(p, index=False)
+import glob
+def northfork(d): d.loc[d[d.vendor.str.contains("Northfork")].index[0], "open_amount_usd"] += 1000; return d
+run_case("F01 AP aging: first Northfork item +$1,000", lambda t: edit(t, "ap_aging_2026-12-31.csv", northfork))
+run_case("F01 AP aging: first row duplicated (003-2611-1295)", lambda t: edit(t, "ap_aging_2026-12-31.csv", lambda d: pd.concat([d.iloc[[0]], d])))
+run_case("F01 AP aging: second row replaced by a copy of the first", lambda t: edit(t, "ap_aging_2026-12-31.csv", lambda d: pd.concat([d.iloc[[0, 0]], d.iloc[2:]])))
+def ar_cent(d):
+    m = ~d.customer.str.contains("UK|Amazon") & (d.days_outstanding <= 90); d.loc[m, "open_amount"] = (d.loc[m, "open_amount"] + 0.01).round(2); return d
+run_case("F07 AR aging: +$0.01 on every dealer and web item", lambda t: edit(t, "ar_aging_2026-12-31.csv", ar_cent))
+run_case("F07 AP aging at December 31 missing", lambda t: os.remove(f"{t}/data/harborline/ap_aging_2026-12-31.csv"))
+run_case("F01 Base case, earlier outputs present", lambda t: None, expect_code=0)
+# the document key: one number used by two suppliers is two documents
+L = pd.DataFrame([dict(basis="open AP 77 due 2027-01-15", amount=-100.0, key="Alpha Co|77"), dict(basis="open AP 77 due 2027-01-20", amount=-250.0, key="Beta LLC|77")])
 t = tempfile.mkdtemp()
-for p in ["data", "skills"]: shutil.copytree(f"{REPO}/{p}", f"{t}/{p}")
-os.makedirs(f"{t}/chapters/ch06"); shutil.copy(REC, f"{t}/chapters/ch06/"); shutil.copy(REC.replace("reconciling_items_", "reconciliations_"), f"{t}/chapters/ch06/")
-shutil.copytree(".", f"{t}/chapters/ch08", ignore=shutil.ignore_patterns("*.xlsx", "control_tests*"))
-apg = pd.read_csv(f"{t}/data/harborline/ap_aging_2026-12-31.csv"); i = apg[apg.vendor.str.contains("Northfork")].index[0]; apg.loc[i, "open_amount_usd"] += 1000
-apg.to_csv(f"{t}/data/harborline/ap_aging_2026-12-31.csv", index=False)
-os.remove(f"{t}/chapters/ch08/forecast_lines_2026-12-31.csv")
-r = subprocess.run([sys.executable, "run_all.py"], cwd=f"{t}/chapters/ch08", capture_output=True, text=True)
-check("F01 AP aging: first Northfork item +$1,000", r.returncode == 2 and not os.path.exists(f"{t}/chapters/ch08/forecast_lines_2026-12-31.csv"),
-      f"exit {r.returncode}; {r.stdout.strip().splitlines()[-1] if r.stdout.strip() else r.stderr.strip()[-200:]}; forward forecast written: {os.path.exists(f'{t}/chapters/ch08/forecast_lines_2026-12-31.csv')}")
+pd.DataFrame([dict(invoice_no="77", vendor="Alpha Co", invoice_date="2026-12-01", due_date="2027-01-15", open_amount_usd=100.0, days_outstanding=30),
+              dict(invoice_no="77", vendor="Beta LLC", invoice_date="2026-12-05", due_date="2027-01-20", open_amount_usd=250.0, days_outstanding=26)]).to_csv(f"{t}/ap_aging_2026-12-31.csv", index=False)
+pd.DataFrame(columns=["invoice", "invoice_date", "customer", "channel", "open_amount", "days_outstanding", "bucket"]).to_csv(f"{t}/ar_aging_2026-12-31.csv", index=False)
+s_, u_, _ = ta.tie_out(L, t, "2026-12-31", 0.85)
+check("F01 Invoice number 77 used by two suppliers", s_["status"] == "PASS", f"{s_['status']}: {s_['ap_documents']:.0f} aging documents, {s_['engine_ap_documents']:.0f} engine documents")
 shutil.rmtree(t)
+
+# F05b: the detail file must be the same reconciliation as its summary
+def rec_case(name, fn):
+    t = tempfile.mkdtemp(); shutil.copy(REC, t); shutil.copy(REC.replace("reconciling_items_", "reconciliations_"), t); pth = f"{t}/{os.path.basename(REC)}"
+    d = pd.read_csv(pth); fn(d).to_csv(pth, index=False)
+    try: fe.build(D, "2026-12-31", extra_lines=ci.lines(), end_recurring=ci.END_RECURRING, rec_items=pth); check(name, False, "accepted")
+    except ValueError as e: check(name, True, f"refused: {str(e)[:220]}")
+    shutil.rmtree(t)
+rec_case("F05 Reconciling items: SI-52939 removed", lambda d: d[d.ref != "SI-52939"])
+rec_case("F05 Reconciling items: all December items removed", lambda d: d[d.month != "2026-12"])
+t = tempfile.mkdtemp(); shutil.copy(REC, t)
+try: fe.build(D, "2026-12-31", rec_items=f"{t}/{os.path.basename(REC)}"); check("F05 Reconciling items without their summary file", False, "accepted")
+except ValueError as e: check("F05 Reconciling items without their summary file", True, f"refused: {e}")
+shutil.rmtree(t)
+
+# F06b: a budgeted month must be complete; history is used only where there is no plan, and only if it exists
+def bud_case(name, fn, asof="2026-09-30", file="budget_2026.csv"):
+    t = tempfile.mkdtemp(); shutil.copytree(D, f"{t}/d"); p = f"{t}/d/{file}"; d = pd.read_csv(p); fn(d).to_csv(p, index=False)
+    try: fe.build(f"{t}/d", asof); check(name, False, "accepted")
+    except ValueError as e: check(name, True, f"refused: {e}")
+    shutil.rmtree(t)
+bud_case("F06 Budget: October 4010 row removed", lambda d: d[~((d.period == "2026-10") & (d.account == 4010))])
+bud_case("F06 Budget: October 4010 amount empty", lambda d: d.assign(budget_usd=d.budget_usd.where(~((d.period == "2026-10") & (d.account == 4010)))))
+bud_case("F06 Budget: October 4010 row duplicated", lambda d: pd.concat([d, d[(d.period == "2026-10") & (d.account == 4010)]]))
+bud_case("F06 No budget for 2027 and January 2026 sales removed", lambda d: d[d.period != "2026-01"], asof="2026-12-31", file="sales_by_region_channel_2026.csv")
 
 # F03: a mid-month run reads only what existed on its date
 try: fe.build(D, "2026-12-11", rec_items=REC); check("F03 December 11 run with the month-end reconciling items", False, "accepted")
@@ -60,3 +112,4 @@ check("F06 January 2027 revenue overridden to zero", jan_new == 0 and abs(open_a
       f"new January sales receipts {jan_new:,.2f}; receipts from invoices already issued {open_ar0:,.2f} (unchanged); driver: {d0[d0.driver.str.startswith('Revenue 2027-01')].driver.iloc[0]}")
 say("\nAll results as expected." if ok else "\nSOME RESULTS UNEXPECTED.")
 open("control_tests.txt", "w").write("\n".join(out) + "\n")
+sys.exit(0 if ok else 1)

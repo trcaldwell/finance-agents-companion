@@ -16,7 +16,8 @@ def sandbox():
     return d
 def orchestrate(d, *args):
     p = subprocess.run([sys.executable, "../../skills/close-orchestrator/scripts/close_orchestrator.py", *args], cwd=f"{d}/chapters/ch10", capture_output=True, text=True)
-    out = f"{d}/chapters/ch10/run_" + args[0] + (f"-rejected-{args[args.index('--rejected') + 1].replace(',', '-')}" if "--rejected" in args else "")
+    rej = list(dict.fromkeys(x.strip().upper() for x in args[args.index("--rejected") + 1].split(",") if x.strip())) if "--rejected" in args else []
+    out = f"{d}/chapters/ch10/run_" + args[0] + (f"-rejected-{'-'.join(rej)}" if rej else "")
     s = json.load(open(f"{out}/summary.json")) if os.path.exists(f"{out}/summary.json") else {}
     return p.returncode, s, out
 
@@ -78,6 +79,48 @@ def _(d):
 def _(d):
     open(f"{d}/data/harborline/emails/E13_2027-01-12_late-invoice.md", "w").write("From: Priya Nair\nDate: Tuesday, January 12, 2027\n\nInvoice 003-2701-9001 from Seaboard arrived today.\n")
     return orchestrate(d, "v2", "--review-day", "2027-01-12")
+@case("C12 Controller rejects F1", "READY")
+def _(d): return orchestrate(d, "v2", "--rejected", "F1", "--reason", "Services not evidenced in December")
+@case("C12 Controller rejects f1 (lower case)", "READY")
+def _(d): return orchestrate(d, "v2", "--rejected", "f1", "--reason", "Services not evidenced in December")
+@case("C12 Controller rejects ' F1' (leading space)", "READY")
+def _(d): return orchestrate(d, "v2", "--rejected", " F1", "--reason", "Services not evidenced in December")
+@case("C12 Controller rejects F99 (no such proposal)", "BLOCKED")
+def _(d): return orchestrate(d, "v2", "--rejected", "F99", "--reason", "test")
+@case("C12 Controller rejects F4 (a finding with no entry)", "BLOCKED")
+def _(d): return orchestrate(d, "v2", "--rejected", "F4", "--reason", "test")
+@case("C12 Controller rejects F1,F99 (one valid, one not)", "BLOCKED")
+def _(d): return orchestrate(d, "v2", "--rejected", "F1,F99", "--reason", "test")
+def gl_desc(d, line, text):
+    edit_csv(f"{d}/data/harborline/gl_2026.csv", lambda g: g.assign(description=g.description.where(g.line_id != line, text)))
+@case("C13 Laptops described as 'quantity 6, unit cost USD 3180.00'", "READY")
+def _(d): gl_desc(d, 6526, "Dell Latitude laptops, quantity 6, unit cost USD 3180.00"); return orchestrate(d, "v2")
+@case("C13 Laptops described as 'quantity 6' (no unit cost)", "OPEN REVIEW")
+def _(d): gl_desc(d, 6526, "Dell Latitude laptops, quantity 6"); return orchestrate(d, "v2")
+def add_asset(d, date, desc, amount, ref):
+    def f(g):
+        n = g.line_id.max(); base = dict(je_id="JE-26-TEST2", date=date, entity="HSC-US", party="Amazon Business", doc_ref=ref, currency="USD", amount_local=amount, fx_rate=1.0, source="AP", description=desc)
+        return pd.concat([g, pd.DataFrame([dict(base, line_id=n + 1, account=1500, account_name="Property & Equipment", debit=amount, credit=0.0),
+                                           dict(base, line_id=n + 2, account=2000, account_name="Accounts Payable", debit=0.0, credit=amount)])])
+    edit_csv(f"{d}/data/harborline/gl_2026.csv", f)
+@case("C13 A scanner at exactly $5,000, useful life 5 years (capitalized, no entry)", "READY")
+def _(d): add_asset(d, "2026-10-05", "1 x Pallet scanner 5,000.00 each, useful life 5 years", 5000.0, "TEST-2610-0001"); return orchestrate(d, "v2")
+@case("C13 A $6,000 item with a useful life of 6 months (expensed)", "READY")
+def _(d): add_asset(d, "2026-10-05", "1 x Trade show booth 6,000.00 each, useful life 6 months", 6000.0, "TEST-2610-0002"); return orchestrate(d, "v2")
+@case("C13 Capitalization policy v2 emptied", "BLOCKED")
+def _(d): open(f"{d}/data/harborline/policies/capitalization_policy_v2.md", "w").close(); return orchestrate(d, "v2")
+@case("C14 Cash leg of the CM-2291 payment with a different reference", "READY")
+def _(d): edit_csv(f"{d}/data/harborline/gl_2026.csv", lambda g: g.assign(doc_ref=g.doc_ref.where(g.line_id != 9176, "CHK-10635"))); return orchestrate(d, "v2")
+@case("C15 Two more Gulfstream invoices of $12,437.50 with different numbers", "READY")
+def _(d):
+    def f(a):
+        r = a[a.invoice_no == "INV-0042"].iloc[0].to_dict()
+        return pd.concat([a, pd.DataFrame([dict(r, invoice_no="INV-0077", invoice_date="2026-06-10"), dict(r, invoice_no="78", invoice_date="2026-06-24")])])
+    edit_csv(f"{d}/data/harborline/ap_invoice_register_2026.csv", f); return orchestrate(d, "v2")
+@case("C16 Booked rate of line 7842 (Tidewater) left empty", "OPEN REVIEW")
+def _(d): edit_csv(f"{d}/data/harborline/gl_2026.csv", lambda g: g.assign(fx_rate=g.fx_rate.where(g.line_id != 7842))); return orchestrate(d, "v2")
+@case("C16 Line 7842 rate changed to 1.352, USD cash credit unchanged", "OPEN REVIEW")
+def _(d): edit_csv(f"{d}/data/harborline/gl_2026.csv", lambda g: g.assign(fx_rate=g.fx_rate.where(g.line_id != 7842, 1.352))); return orchestrate(d, "v2")
 @case("Remove the Seaboard accrual from T1 (test mode)", "BLOCKED")
 def _(d): return orchestrate(d, "v2-missing-accrual")
 @case("Remove the security case from T1 (test mode)", "RETURNED")
@@ -112,6 +155,16 @@ for name, expect, fn in CASES:
         say(f"    material lines: {', '.join(s['material_lines'])}; applied pro forma ${s['applied_pro_forma_total']:,.2f}; R10 recomputed from the adjusted trial balance")
     if name.startswith("C03"):
         f6 = pd.read_csv(f"{out}/findings.csv"); say(f"    F6 findings: {int((f6.type == 'F6').sum())}; adjustments: {s['adjustments']}, ${s['proposed_total']:,.2f}")
+    if name.startswith("C16") and s:
+        fd = pd.read_csv(f"{out}/findings.csv"); r = pd.read_csv(f"{out}/review.csv").set_index("check")
+        say(f"    F6 {int((fd.type == 'F6').sum())}, FX holds {int((fd.type == 'FX').sum())}; adjustments {s['adjustments']}; R2: {r.loc['R2', 'result']}")
+    if name.startswith(("C12", "C13", "C14", "C15")) and s:
+        fd = pd.read_csv(f"{out}/findings.csv"); r = pd.read_csv(f"{out}/review.csv").set_index("check") if os.path.exists(f"{out}/review.csv") else None
+        extra = {"C12": lambda: f"applied {s['applied_adjustments']}, ${s['applied_pro_forma_total']:,.2f}, pre-tax {s['profit_effect_pre_tax']}; rejected {s['rejected']} (as typed {s['rejected_as_requested']}); T5: {s['tasks']['T5']['control']}",
+                 "C13": lambda: f"T3: {s['tasks']['T3']['control']}; F7 {int((fd.type == 'F7').sum())}, FQ {int((fd.type == 'FQ').sum())}; pre-tax {s['profit_effect_pre_tax']}" + (f"; R7: {r.loc['R7', 'result']}" if r is not None else ""),
+                 "C14": lambda: "; ".join(f"{x.id} {x.amount}: {x.finding[:150]}" for x in fd[fd.type.isin(['F2', 'FP'])].itertuples()),
+                 "C15": lambda: "F3 refs " + "; ".join(fd[fd.type == 'F3'].refs) + (f"; R5: {r.loc['R5', 'result']}" if r is not None else "")}[name[:3]]
+        say(f"    {extra()}")
     if name.startswith("C06 A second"):
         r = pd.read_csv(f"{out}/review.csv").set_index("check"); say(f"    R7: {r.loc['R7', 'result']}: {r.loc['R7', 'basis']}")
     shutil.rmtree(d)
@@ -144,30 +197,84 @@ for name, doc, exp in t1:
     got, why = cc.cutoff_decision(doc, P); ok &= got == exp
     say(f"  {name:<48} expected {exp:<12} got {got:<12} {'OK' if got == exp else 'UNEXPECTED'}  ({why})")
 
+say("\nT1 credit memo: correction and recovery kept apart (close_checks.py)")
+G = pd.read_csv(f"{REPO}/data/harborline/gl_2026.csv"); base = G[G.doc_ref.astype(str) == "CM-2291"]
+def pay(rows, amt=4860.0, ap_ref="CM-2291", cash_ref="CM-2291", je="JE-T-1"):
+    return rows + [dict(je_id=je, account=2000, debit=amt, credit=0.0, doc_ref=ap_ref, party="Lakeside Paddle Works", source="AP_PAYMENT"),
+                   dict(je_id=je, account=1000, debit=0.0, credit=amt, doc_ref=cash_ref, party="Lakeside Paddle Works", source="AP_PAYMENT")]
+memo = base[base.source == "AP"][["je_id", "account", "debit", "credit", "doc_ref", "party", "source"]].to_dict("records")
+cm = [("Paid in full", pay(memo), 9720.0, "traced", 4860.0),
+      ("Not paid", memo, 9720.0, "traced", 0.0),
+      ("Paid in part ($2,000)", pay(memo, 2000.0), 9720.0, "traced", 2000.0),
+      ("Paid, then offset by a supplier refund", pay(pay(memo), -4860.0, je="JE-T-2"), 9720.0, "traced", 0.0),
+      ("Legs carry different references", pay(memo, cash_ref="CHK-10635"), 9720.0, "EXCEPTION", None)]
+for name, rows, exp_corr, exp_stat, exp_paid in cm:
+    g = pd.DataFrame(rows); corr = cc.credit_memo_correction(g, "CM-2291", -4860.0)[0]; paid, st, det = cc.trace_payment(g, "CM-2291", "Lakeside Paddle Works")
+    good = cc.cents(corr) == cc.cents(exp_corr) and st == exp_stat and (exp_paid is None or cc.cents(paid) == cc.cents(exp_paid)); ok &= good
+    say(f"  {name:<44} correction {corr:,.2f}  payment {st:<9} paid {paid:,.2f}  {'OK' if good else 'UNEXPECTED'}  ({det})")
+
+say("\nT3 capitalization decisions (close_checks.py), policy v2")
+pv2 = cc.load_cap_policy(f"{REPO}/data/harborline/policies/capitalization_policy_v2.md")
+t3u = [("6 x laptop (Dell Latitude) 3,180 each", 19080.0, "EXPENSE"), ("Dell Latitude laptops, quantity 6, unit cost USD 3180.00", 19080.0, "EXPENSE"),
+       ("Dell Latitude laptops, quantity 6", 19080.0, "NOT VERIFIED"), ("Laptops", 19080.0, "NOT VERIFIED"),
+       ("1 x Pallet scanner 5,000.00 each", 5000.0, "CAPITALIZE IF LIFE > 1 YEAR"), ("1 x Pallet scanner 5,000.00 each, useful life 5 years", 5000.0, "CAPITALIZE"),
+       ("1 x Booth 6,000.00 each, useful life 6 months", 6000.0, "EXPENSE"), ("6 x laptop 3,180 each", 18000.0, "NOT VERIFIED")]
+for desc, amt, exp in t3u:
+    q, u, how = cc.parse_units(desc); got, why = cc.capitalization_decision(q, u, amt, pv2, cc.parse_life(desc)); ok &= got == exp
+    say(f"  {desc:<58} expected {exp:<27} got {got:<27} {'OK' if got == exp else 'UNEXPECTED'}")
+try: cc.load_cap_policy(os.devnull); got = "loaded"
+except ValueError: got = "refused"
+ok &= got == "refused"; say(f"  {'Empty policy file':<58} expected {'refused':<27} got {got:<27} {'OK' if got == 'refused' else 'UNEXPECTED'}")
+
 say("\nPosting comparison (check_posting.py), on the F1-rejected second pass")
 adjs = pd.read_csv(f"{HERE}/run_v2-rejected-F1/adjustments.csv")
-dec = pd.DataFrame(dict(entry=adjs.id, debit=adjs.debit, credit=adjs.credit, amount=adjs.amount, decision=["rejected" if s.startswith("Rejected") else "approved" for s in adjs.status],
-                        decided_by="Marcus Webb", reason=["Services not evidenced in December" if s.startswith("Rejected") else "" for s in adjs.status]))
+dec = pd.DataFrame(dict(entry=adjs.id, decision=["rejected" if s.startswith("Rejected") else "approved" for s in adjs.status],
+                        decided_by="Marcus Webb", decided_on="2027-01-07",
+                        reason=["Services not evidenced in December" if s.startswith("Rejected") else "" for s in adjs.status],
+                        evidence=["bank confirmation BOA-GBP-2026-12-31 reviewed" if x == "F6" else "" for x in adjs.id]))
 os.makedirs(f"{HERE}/posting", exist_ok=True); dec.to_csv(f"{HERE}/posting/decisions_sample.csv", index=False)
-def register(d, extra=None, drop=None):
-    r = []
+ent = {r.id: ("HSC-US" if pd.isna(r.entity) or not str(r.entity).strip() else r.entity) for r in adjs.itertuples()}
+def leg(je, e, a, dr, cr, by="Tom Okafor", on="2027-01-08", period="2026-12", entity=None):
+    return dict(je_id=je, entry=e, account=a, debit=dr, credit=cr, posted_by=by, posted_on=on, period=period, entity=entity or ent.get(e, "HSC-US"))
+def register(d, extra=None, drop=None, **kw):
+    r = []; A = adjs.set_index("id")
     for k, x in enumerate(d[d.decision == "approved"].itertuples()):
         if x.entry == drop: continue
-        r += [dict(je_id=f"JE-27-9{k:03d}", entry=x.entry, account=cc.acct(x.debit), debit=x.amount, credit=0.0, posted_by="Tom Okafor", posted_on="2027-01-08"),
-              dict(je_id=f"JE-27-9{k:03d}", entry=x.entry, account=cc.acct(x.credit), debit=0.0, credit=x.amount, posted_by="Tom Okafor", posted_on="2027-01-08")]
+        p = A.loc[x.entry]; je = f"JE-27-9{k:03d}"
+        r += [leg(je, x.entry, cc.acct(p.debit), p.amount, 0.0, **kw), leg(je, x.entry, cc.acct(p.credit), 0.0, p.amount, **kw)]
     return pd.DataFrame(r + (extra or []))
+def mod(entry, **kv):
+    d = dec.copy()
+    for k, v in kv.items(): d.loc[d.entry == entry, k] = v
+    return d
 good = register(dec); good.to_csv(f"{HERE}/posting/posting_register_sample.csv", index=False)
-F5 = dec[dec.entry == "F5"].iloc[0]
-pt = [("Every approved entry posted once by Tom", good, True),
-      ("F5 not posted", register(dec, drop="F5"), False),
-      ("F5 posted twice", register(dec, extra=[dict(je_id="JE-27-9999", entry="F5", account=6900, debit=F5.amount, credit=0.0, posted_by="Tom Okafor", posted_on="2027-01-08"),
-                                               dict(je_id="JE-27-9999", entry="F5", account=1000, debit=0.0, credit=F5.amount, posted_by="Tom Okafor", posted_on="2027-01-08")]), False),
-      ("Rejected F1 posted", register(dec, extra=[dict(je_id="JE-27-9998", entry="F1", account=5100, debit=23940.0, credit=0.0, posted_by="Tom Okafor", posted_on="2027-01-08"),
-                                                  dict(je_id="JE-27-9998", entry="F1", account=2100, debit=0.0, credit=23940.0, posted_by="Tom Okafor", posted_on="2027-01-08")]), False)]
-for name, reg, exp_ok in pt:
-    out, tot = cp.compare(dec, reg); agrees = out.result.str.startswith("agrees").all(); ok &= agrees == exp_ok
-    bad = out[~out.result.str.startswith("agrees")]
-    say(f"  {name:<44} {'agrees' if agrees else 'EXCEPTION'} {'OK' if agrees == exp_ok else 'UNEXPECTED'}" + (f": {bad.iloc[0].entry} {bad.iloc[0].result}" if len(bad) else "") +
-        (f"  totals {tot}" if name.startswith("Every") else ""))
+F5 = adjs[adjs.id == "F5"].iloc[0]; noF6 = dec[dec.entry != "F6"]
+pt = [("Every approved entry posted once by Tom", dec, good, "agrees"),
+      ("F5 not posted", dec, register(dec, drop="F5"), "EXCEPTION"),
+      ("F5 posted twice", dec, register(dec, extra=[leg("JE-27-9999", "F5", 6900, F5.amount, 0.0), leg("JE-27-9999", "F5", 1000, 0.0, F5.amount)]), "EXCEPTION"),
+      ("Rejected F1 posted", dec, register(dec, extra=[leg("JE-27-9998", "F1", 5100, 23940.0, 0.0), leg("JE-27-9998", "F1", 2100, 0.0, 23940.0)]), "EXCEPTION"),
+      ("F6 decision 'pending', F6 posted", mod("F6", decision="pending"), good, "EXCEPTION"),
+      ("F6 decision blank", mod("F6", decision=""), good, "INVALID"),
+      ("F6 decision 'ok' (not an allowed value)", mod("F6", decision="ok"), good, "INVALID"),
+      ("F6 approved with no approver", mod("F6", decided_by=""), good, "EXCEPTION"),
+      ("F6 approved with no bank confirmation", mod("F6", evidence=""), good, "OPEN"),
+      ("F1 rejected with no reason", mod("F1", reason=""), good, "OPEN"),
+      ("F6 removed from decisions and register", noF6, register(noF6), "OPEN"),
+      ("F6 decided twice", pd.concat([dec, dec[dec.entry == "F6"]]), good, "INVALID"),
+      ("Posted to period 2025-12", dec, register(dec, period="2025-12"), "EXCEPTION"),
+      ("Posted on 2025-01-08, before the decision", dec, register(dec, on="2025-01-08"), "EXCEPTION"),
+      ("F6 posted to HSC-US", dec, register(dec).assign(entity="HSC-US"), "EXCEPTION"),
+      ("Posted by the approver", dec, register(dec, by="Marcus Webb"), "EXCEPTION"),
+      ("Posting with no proposal (F9)", dec, register(dec, extra=[leg("JE-27-9997", "F9", 6900, 100.0, 0.0), leg("JE-27-9997", "F9", 1000, 0.0, 100.0)]), "EXCEPTION")]
+for name, d, reg, exp in pt:
+    out, tot, errs = cp.compare(adjs, d, reg)
+    if errs: got, why = "INVALID", errs[0]
+    else:
+        bad = out[~out.result.str.startswith("agrees")]
+        got = "agrees" if not len(bad) else ("OPEN" if all(r.startswith("OPEN") for r in bad.result) else "EXCEPTION")
+        why = f"{bad.iloc[0].entry} {bad.iloc[0].result}" if len(bad) else f"totals {tot}"
+    ok &= got == exp
+    say(f"  {name:<44} expected {exp:<9} got {got:<9} {'OK' if got == exp else 'UNEXPECTED'}  ({why})")
 say("\nAll results as expected." if ok else "\nSOME RESULTS UNEXPECTED.")
 open(f"{HERE}/control_tests.txt", "w").write("\n".join(lines) + "\n")
+sys.exit(0 if ok else 1)

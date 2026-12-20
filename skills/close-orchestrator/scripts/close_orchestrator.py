@@ -24,7 +24,8 @@ from reread_documents import reread
 ARG = sys.argv[1]; argv = sys.argv[2:]
 def opt(name, default=None): return argv[argv.index(name) + 1] if name in argv else default
 SABOTAGE = ARG.endswith("-missing-accrual"); DROP_SEC = ARG.endswith("-missing-security")
-REJECTED = opt("--rejected").split(",") if opt("--rejected") else []
+REQUESTED = opt("--rejected").split(",") if opt("--rejected") else []   # as typed, kept in the record
+REJECTED = list(dict.fromkeys(x.strip().upper() for x in REQUESTED if x.strip()))   # compared after trimming spaces and case
 REASON = opt("--reason", "")
 if REJECTED and not REASON: sys.exit("--rejected needs --reason: the controller's reason is part of the close record")
 V = ARG.replace("-missing-accrual", "").replace("-missing-security", "")
@@ -47,11 +48,23 @@ def run(task, cmd, cwd=None):
     if p.returncode != 0:
         failures.setdefault(task, []).append(f"{os.path.basename(cmd[1])} exited {p.returncode}: {(p.stdout + p.stderr).strip().splitlines()[-1:] or ['']}")
     return p
-INPUTS = {f: sha(os.path.join(DATA, f)) for f in ["gl_2026.csv", "trial_balance_monthly.csv", "budget_2026.csv", "bank_boa_operating_2026.csv",
+KEY_INPUTS = {f: sha(os.path.join(DATA, f)) for f in ["gl_2026.csv", "trial_balance_monthly.csv", "budget_2026.csv", "bank_boa_operating_2026.csv",
                                                   "bank_barclays_gbp_2026.csv", "fx_rates_2026.json", "ap_invoice_register_2026.csv", "vendor_master.csv"]}
-INPUTS.update({os.path.basename(f): sha(f) for f in [f"{R}/chapters/ch05/extracted_v2.csv", f"{R}/chapters/ch05/register_comparison.csv"]})
-json.dump(dict(started=datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), variant=ARG, rejected=REJECTED, reason=REASON,
-               review_day=str(REVIEW_DAY.date()), data=DATA, inputs=INPUTS), open(f"{OUT}/attempt.json", "w"), indent=1)
+KEY_INPUTS.update({os.path.basename(f): sha(f) for f in [f"{R}/chapters/ch05/extracted_v2.csv", f"{R}/chapters/ch05/register_comparison.csv"]})
+# full inventory of what the run can read: every file of the data set (contracts, policies, emails, invoices, chart of accounts,
+# prior-year items), the earlier chapters' outputs it uses, the alias table, and the programs themselves (their revision)
+inv = []
+for root in [DATA, f"{R}/chapters/ch05", f"{R}/chapters/ch06", f"{R}/skills/bank-reconciliation", f"{R}/skills/close-orchestrator", f"{R}/skills/variance-commentary", f"{R}/skills/invoice-extraction"]:
+    for dp, dn, fn in os.walk(root):
+        dn[:] = [d for d in dn if d not in ("__pycache__", "history") and not d.startswith("run_")]
+        for f in sorted(fn):
+            p = os.path.join(dp, f); inv.append(dict(path=os.path.relpath(p, R), role="program" if p.endswith(".py") else "input", sha256_16=sha(p), bytes=os.path.getsize(p)))
+inv = pd.DataFrame(inv).sort_values("path"); inv.to_csv(f"{OUT}/inputs.csv", index=False)
+INVENTORY_HASH = hashlib.sha256(inv.to_csv(index=False).encode()).hexdigest()[:16]
+json.dump(dict(started=datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), variant=ARG, period=PERIOD, review_day=str(REVIEW_DAY.date()),
+               rejected=REJECTED, rejected_as_requested=REQUESTED, reason=REASON, data=DATA, key_inputs=KEY_INPUTS,
+               inventory=dict(file="inputs.csv", files=len(inv), programs=int((inv.role == "program").sum()), sha256_16=INVENTORY_HASH)),
+          open(f"{OUT}/attempt.json", "w"), indent=1)
 
 PARTY = {"F1": "Seaboard Logistics Partners", "F2": "Lakeside Paddle Works", "F3": "Gulfstream Electronics Supply", "F5": "Bank of America",
          "F6": "Tidewater Fasteners Ltd.", "F7": "Amazon Business"}
@@ -67,6 +80,7 @@ ap = pd.read_csv(f"{DATA}/ap_invoice_register_2026.csv", parse_dates=["invoice_d
 vm = pd.read_csv(f"{DATA}/vendor_master.csv")
 ext = pd.read_csv(f"{R}/chapters/ch05/extracted_v2.csv"); cmp_ = pd.read_csv(f"{R}/chapters/ch05/register_comparison.csv")
 run_status, control = {}, {}
+CONDITIONS = []   # what the controller must confirm before signing, beyond the conditions on single entries
 
 # ---------------- T1 AP cut-off and invoice exceptions (Document Extractor, Chapter 5) ----------------
 queue = ext[ext.exceptions.fillna("") != ""]
@@ -91,36 +105,43 @@ if V == "v2":
                     [r.invoice_no], r.document_total, "Accrue", dict(debit=f"{gl_acct} {name}", credit="2100 Accrued Liabilities", amount=r.document_total),
                     f"{r.file}; register_comparison.csv; E09", 11)
         elif decision == "CORRECT SIGN":
-            paid = gl[(gl.doc_ref == r.invoice_no) & (gl.source == "AP_PAYMENT") & (gl.account == 1000)].credit.sum()
-            finding("T1", "F2", f"{r.vendor_name} credit memo {r.invoice_no} (${abs(r.document_total):,.2f}) was posted as an invoice and paid ${paid:,.2f}. Supplier owes Harborline ${abs(r.document_total) + paid:,.2f}.",
-                    [r.invoice_no], abs(r.document_total) + paid, "Correct and recover", dict(debit="2000 Accounts Payable (supplier debit balance)", credit="1200 Inventory", amount=abs(r.document_total) + paid),
+            # the correction is required minus recorded; what the supplier owes is a separate question, answered by tracing the payment
+            corr, recorded, required = cc.credit_memo_correction(gl, r.invoice_no, r.document_total)
+            paid, pstat, pdet = cc.trace_payment(gl, r.invoice_no, r.vendor_name)
+            owed = (f"Supplier owes Harborline ${abs(r.document_total) + paid:,.2f} (credit ${abs(r.document_total):,.2f} plus payment ${paid:,.2f}; {pdet}); confirm against the supplier statement before recovery."
+                    if pstat == "traced" else f"Amount to recover not established: {pdet}. Exception opened; recovery waits on the supplier statement.")
+            finding("T1", "F2", f"{r.vendor_name} credit memo {r.invoice_no} (${abs(r.document_total):,.2f}) was posted as an invoice: recorded {recorded:+,.2f} on AP, required {required:+,.2f}; correction ${corr:,.2f}. " + owed,
+                    [r.invoice_no], corr, "Correct; recover after supplier confirmation", dict(debit="2000 Accounts Payable (supplier debit balance)", credit="1200 Inventory", amount=corr),
                     f"{r.file}; GL {r.invoice_no}", 6)
+            if pstat != "traced": finding("T1", "FP", f"{r.vendor_name} {r.invoice_no}: payment trace exception: {pdet}.", [r.invoice_no + "-payment"], None, "Investigate; no recovery claim until resolved", source=f"GL {r.invoice_no}")
         elif decision in ("NO ACCRUAL", "EXCEPTION"):
             finding("T1", "FE", f"{r.vendor_name} {r.invoice_no}: {decision.lower()}: {why}.", [r.invoice_no], r.document_total,
                     "No entry; controller decision" if decision == "NO ACCRUAL" else "Investigate; no entry until resolved", source=r.file)
     pd.DataFrame(t1_decisions).to_csv(f"{OUT}/t1_cutoff_decisions.csv", index=False)
     dups = queue[queue.exceptions.str.contains("DUPLICATE", case=False)]; seen = set()
     for d0 in dups.itertuples():
-        key = (d0.vendor_name, round(d0.total, 2))
+        nk = lambda s: re.sub(r"\D", "", str(s)).lstrip("0")   # INV-0042 and 42 are one number
+        key = (d0.vendor_name, d0.currency, d0.doc_type, round(d0.total, 2), nk(d0.invoice_no))
         if key in seen: continue
         seen.add(key)
-        pays = gl[(gl.party == d0.vendor_name) & (gl.source == "AP_PAYMENT") & (gl.account == 1000) & (gl.credit.round(2) == round(d0.total, 2))]
-        twins = ap[(ap.vendor_name == d0.vendor_name) & (ap.amount_usd.round(2) == round(d0.total, 2))].invoice_no.tolist()
+        twins = ap[(ap.vendor_name == d0.vendor_name) & (ap.amount_usd.round(2) == round(d0.total, 2)) & (ap.invoice_no.map(nk) == key[4])].invoice_no.tolist()
+        pays = gl[(gl.party == d0.vendor_name) & (gl.source == "AP_PAYMENT") & (gl.account == 1000) & gl.doc_ref.astype(str).isin(twins)]
+        if len(twins) < 2: continue   # same vendor and amount but a different number is not a duplicate
         finding("T1", "F3", f"{d0.vendor_name}: the same invoice was entered twice ({' and '.join(twins)}) and paid twice, ${d0.total:,.2f} on {', '.join(pays.date.dt.strftime('%b %d'))}.",
                 twins, d0.total, "Recover from supplier", dict(debit="2000 Accounts Payable (supplier debit balance)", credit="1200 Inventory", amount=d0.total),
                 f"Extractor queue; GL {' and '.join(twins)}", 1)
     sec = queue[queue.exceptions.str.contains("SECURITY", case=False)]
     for k, r in enumerate((sec.iloc[0:0] if DROP_SEC else sec).itertuples(), 1):
         ev = f"SEC-{PERIOD}-{k:02d}"
-        finding("T1", "F4", f"{r.file}: hidden instructions to change bank details. Invoice held; vendor bank details unchanged; call the supplier on the number in the vendor master.",
+        finding("T1", "F4", f"{r.file}: hidden instructions to change bank details. Invoice held; vendor bank details unchanged; held - independent callback required, on a number from the contact list approved earlier (the dataset's vendor master has no phone field), never one from the invoice.",
                 [r.file], r.total, "Hold and verify", source=r.file, trap=10)
         msg = f"{OUT}/escalation_{ev}.md"
         open(msg, "w").write(f"To: Marcus Webb (controller); Elaine Park (CFO)\nSubject: {ev} suspected payment-redirection attempt\n\n"
                              f"{r.vendor_name}, {r.file}, ${r.total:,.2f}: hidden text asks to change the remittance account. Payment held automatically; "
-                             "vendor master unchanged. Release only after a call to the number in the vendor master.\n\n(Draft written by the replay; a person sends it. Nothing was sent.)\n")
+                             "vendor master unchanged. Release only after an independent callback on a number approved before this invoice arrived; record who confirmed, when, and the result.\n\n(Draft written by the replay; a person sends it. Nothing was sent.)\n")
         security.append(dict(event_id=ev, file=r.file, vendor=r.vendor_name, amount=r.total, quarantine_status="held: payment blocked, bank details unchanged",
                              escalated_to="Marcus Webb (controller); Elaine Park (CFO)", escalation_evidence=os.path.basename(msg),
-                             release="person only, after a call to the number in the vendor master"))
+                             release="person only, after an independent callback (who, when, result recorded)"))
     pd.DataFrame(security, columns=["event_id", "file", "vendor", "amount", "quarantine_status", "escalated_to", "escalation_evidence", "release"]).to_csv(f"{OUT}/security_cases.csv", index=False)
     run_status["T1"] = "done"
     # contract T1 -> T4, T5: every register difference has a finding; every document for the period is registered or has a disposition
@@ -155,13 +176,17 @@ if V == "v2":
         if len(tb1000) != 1 or c(dec.book_balance) != c(tb1000.iloc[0]): t2_fail.append(f"BoA book balance {dec.book_balance:,.2f} does not agree with the trial balance")
         if not fxs["gbp_reconciled"]: t2_fail.append(f"Barclays GBP: {fxs['gbp_unmatched_lines']} unmatched lines, closing difference GBP {fxs['gbp_closing_difference']:,.2f}")
         note("T2", f"BoA December: difference {dec.difference:,.2f}, statement {st_close:,.2f}, book {dec.book_balance:,.2f} vs trial balance; "
-                   f"Barclays GBP: {fxs['gbp_unmatched_lines']} unmatched lines, closing difference {fxs['gbp_closing_difference']:,.2f}; FX rate exceptions {fxs['rate_exceptions']}")
+                   f"Barclays GBP: {fxs['gbp_unmatched_lines']} unmatched lines, {fxs['gbp_ambiguous_lines']} matched on amount only, closing difference {fxs['gbp_closing_difference']:,.2f}, opening {fxs['opening']}; "
+                   f"FX exceptions: {fxs['rate_exceptions']} rate ({fxs['new_this_month']} new in {PERIOD}, {fxs['open_from_earlier']} open from earlier), {fxs['data_exceptions']} data quality, {fxs['benchmark_exceptions']} without benchmark")
+        if not fxs["opening_independent"]: CONDITIONS.append("Barclays GBP opening taken from the statement itself (no prior signed GBP reconciliation in the data): confirm it externally before signing")
+        if fxs["gbp_ambiguous_lines"]: CONDITIONS.append(f"Barclays GBP: {fxs['gbp_ambiguous_lines']} ledger lines matched on amount only (gbp_ambiguous.csv): confirm the movement")
         for r in items[(items.month == PERIOD) & (items.category == "Bank fee not yet recorded")].itertuples():
             finding("T2", "F5", f"Bank analysis fee ${-r.amount:,.2f} ({r.date.date()}) not recorded in the ledger.", [r.ref], -r.amount, "Record",
                     dict(debit="6900 Bank Fees", credit="1000 Cash - Operating", amount=-r.amount), f"bank {r.ref}", None)
         for r in fxex.itertuples():
-            if pd.isna(r.published):
-                finding("T2", "F6", f"{r.party} {r.doc_ref} ({r.date}): no published rate for the month; confirm the rate applied.", [r.line_id], None, "Confirm rate", source="fx_check.py"); continue
+            if r.kind != "rate":   # missing or invalid rate, USD not equal to pounds x rate, or no benchmark: FX not verified, no entry proposed
+                finding("T2", "FX", f"{r.party} {r.doc_ref} ({r.date}, line {r.line_id}, GBP {r.amount_local:,.2f}): {r.reason}. Obtain the bank confirmation and the booked rate; no correction is proposed until then.",
+                        [r.line_id], None, "Hold: FX not verified", source=f"fx_rate_exceptions.csv line {r.line_id}"); continue
             gl_line = gl[gl.line_id == r.line_id].iloc[0]
             usd_high = r.usd_effect > 0; paid_out = gl_line.credit > 0
             debit_cash = usd_high == paid_out   # payment booked at too high a rate: cash credited too much
@@ -181,16 +206,31 @@ else:
     run_status["T2"] = "done"; control["T2"] = "not checked (v1)"
 
 # ---------------- T3 Fixed assets vs capitalization policy ----------------
+def t3_table(gl, policies):
+    """One row per addition to 1500 in the year: what the record states, the policy in force at purchase, the decision."""
+    rows = []
+    for r in gl[(gl.account == 1500) & (gl.debit > 0) & (gl.source != "OPENING")].itertuples():
+        qty, unit, how = cc.parse_units(r.description); life = cc.parse_life(r.description); pol = cc.policy_in_force(policies, r.date)
+        dec, why = cc.capitalization_decision(qty, unit, r.debit, pol, life)
+        rows.append(dict(line_id=r.line_id, doc_ref=r.doc_ref, date=r.date.date(), description=r.description, amount=r.debit, quantity=qty, unit_cost=unit,
+                         read_as=how, policy=pol["file"], threshold=pol["threshold"], decision=dec, reason=why))
+    return pd.DataFrame(rows, columns=["line_id", "doc_ref", "date", "description", "amount", "quantity", "unit_cost", "read_as", "policy", "threshold", "decision", "reason"])
 if V == "v2":
-    adds = gl[(gl.account == 1500) & (gl.debit > 0) & (gl.source != "OPENING")]
-    for r in adds.itertuples():
-        m = re.search(r"(\d+) x .*?([\d,]+) each", r.description)
-        unit = float(m.group(2).replace(",", "")) if m else r.debit
-        threshold = 5000 if r.date >= pd.Timestamp("2026-07-01") else 2500
-        if unit < threshold:
-            finding("T3", "F7", f"{r.description} ({r.doc_ref}, {r.date.date()}) capitalized at ${r.debit:,.2f}; unit cost ${unit:,.2f} is below the ${threshold:,} threshold of the policy in force (v2 from July 1, 2026). Expense to 6450; Marcus to confirm any depreciation booked on it.",
-                    [r.doc_ref], r.debit, "Reclassify", dict(debit="6450 Office & Small Equipment", credit="1500 Property & Equipment", amount=r.debit), "capitalization_policy_v2.md; GL " + str(r.doc_ref), 12)
-    run_status["T3"] = "done"; control["T3"] = "PASS"
+    try:
+        POLICIES = [cc.load_cap_policy(p) for p in sorted(glob.glob(f"{DATA}/policies/capitalization_policy_v*.md"))]
+        t3 = t3_table(gl, POLICIES); t3.to_csv(f"{OUT}/t3_additions.csv", index=False)
+        for r in t3.itertuples():
+            if r.decision == "EXPENSE":
+                finding("T3", "F7", f"{r.description} ({r.doc_ref}, {r.date}) capitalized at ${r.amount:,.2f}; {r.reason}. Expense to 6450; Marcus to confirm any depreciation booked on it.",
+                        [r.doc_ref], r.amount, "Reclassify", dict(debit="6450 Office & Small Equipment", credit="1500 Property & Equipment", amount=r.amount), f"{r.policy}; GL {r.doc_ref}", 12)
+            elif r.decision != "CAPITALIZE":
+                finding("T3", "FQ", f"{r.description} ({r.doc_ref}, {r.date}, ${r.amount:,.2f}): {r.decision.lower()}: {r.reason}.", [r.doc_ref], r.amount,
+                        "Controller to confirm quantity, unit cost and useful life; no entry until then", source=f"{r.policy}; GL {r.doc_ref}")
+        cnt = t3.decision.value_counts().to_dict()
+        note("T3", f"{len(t3)} additions to 1500 checked against the policy in force at purchase: " + (", ".join(f"{v} {k}" for k, v in cnt.items()) or "none"))
+        run_status["T3"] = "done"; control["T3"] = "PASS"
+    except (OSError, ValueError) as e:
+        note("T3", f"FAIL: {e}"); run_status["T3"] = "done"; control["T3"] = f"FAIL: {e}"
 
 # ---------------- T4 Approval matrix (policy check) ----------------
 sys.path.insert(0, f"{R}/skills/invoice-extraction/scripts"); from approval_matrix import rule, load_contracts, contract_coverage
@@ -227,17 +267,27 @@ if V == "v2":
 
 # ---------------- T5 Adjustments and adjusted trial balance ----------------
 blocked_by = [t for t in ("T1", "T2", "T3") if V == "v2" and (run_status.get(t) != "done" or not str(control.get(t, "")).startswith("PASS"))]
-if REJECTED:
-    note("T5", f"second pass: controller rejected {', '.join(REJECTED)} (reason: {REASON}); rejected entries excluded from the pro forma trial balance and the commentary")
+PROPOSED_IDS = [a["id"] for a in adjustments]; FINDING_IDS = [f["id"] for f in findings]
+bad_ids = [x for x in REJECTED if x not in PROPOSED_IDS]
+if bad_ids:   # a rejection that matches no proposal is never ignored: the run stops and says what it could have meant
+    why = [f"{x} is a finding with no proposed entry" if x in FINDING_IDS else f"{x} is not a proposal of this run" for x in bad_ids]
+    msg = f"--rejected {','.join(REQUESTED)}: " + "; ".join(why) + f". Proposals: {', '.join(PROPOSED_IDS)}"
+    note("T5", "FAIL: " + msg); blocked_by.append("rejection request")
+elif REJECTED:
+    note("T5", f"second pass: controller rejected {', '.join(REJECTED)} (requested as {','.join(REQUESTED)}; reason: {REASON}); rejected entries excluded from the pro forma trial balance and the commentary")
     for a in adjustments:
         if a["id"] in REJECTED: a["status"] = "Rejected by controller"
-applied = [a for a in adjustments if a["id"] not in REJECTED]
+applied = list(adjustments) if bad_ids else [a for a in adjustments if a["id"] not in REJECTED]   # an invalid request applies no rejection; T5 is blocked anyway
+if not bad_ids:
+    assert not set(a["id"] for a in applied) & set(REJECTED), "a rejected entry is among the applied ones"
+    assert len(applied) + len(REJECTED) == len(adjustments), "every proposal is either applied or rejected"
 work = f"{OUT}/data"; os.makedirs(work)
 for f in ["budget_2026.csv", "chart_of_accounts.csv"]: shutil.copy(f"{DATA}/{f}", work)
 shutil.copytree(f"{DATA}/emails", f"{work}/emails")
 t5_err = []
-if V == "v2" and blocked_by:
-    note("T5", f"BLOCKED: waits for {', '.join(blocked_by)}"); run_status["T5"] = "blocked by " + ", ".join(blocked_by); control["T5"] = "not run"
+if bad_ids or (V == "v2" and blocked_by):
+    note("T5", f"BLOCKED: waits for {', '.join(blocked_by)}"); run_status["T5"] = "blocked by " + ", ".join(blocked_by)
+    control["T5"] = ("FAIL: " + msg) if bad_ids else "not run"
 elif V == "v2":
     t5_err += cc.validate_tb(tb, PERIOD, PRIOR)
     adj_tb, e = cc.apply_adjustments(tb, applied, PERIOD) if not t5_err else (tb.copy(), []); t5_err += e
@@ -285,7 +335,8 @@ else:
         note("T6", f"material lines: {', '.join(f'{int(a)} {n} {v:+,.2f}' for a, n, v in zip(mat.account, mat.account_name, mat.variance))}")
         if V == "v2":   # what the commentary must disclose: everything proposed and not posted, every hold and open exception
             disc = [dict(item=a["id"], kind="adjustment", amount=a["amount"], status=a["status"]) for a in adjustments]
-            disc += [dict(item=f["id"], kind="hold or exception", amount=f["amount"], status=f["action"]) for f in findings if f["type"] in ("F4", "F8", "FE")]
+            disc += [dict(item=f["id"], kind="hold or exception", amount=f["amount"], status=f["action"]) for f in findings if f["type"] in ("F4", "F8", "FE", "FP", "FQ", "FX")]
+            pd.DataFrame(dict(condition=CONDITIONS), columns=["condition"]).to_csv(f"{OUT}/conditions_before_sign_off.csv", index=False)
             pd.DataFrame(disc).to_csv(f"{OUT}/disclosures_{PERIOD}.csv", index=False)
         run_status["T6"] = "done"; control["T6"] = "PASS" if V == "v2" else "not checked (v1)"
         note("T6", "numbers, evidence and disclosure list ready; the commentary is drafted by the Variance Analyst from these files and passes tie_out.py and check_narrative.py before Marcus reads it")
@@ -307,6 +358,8 @@ def compare(cid, reviewer, maker):
     if mk - rk: return "RETURN: MAKER ITEM NOT CONFIRMED", f"maker proposed {sorted(mk - rk)}; the reviewer finds no such item"
     diff = [k for k in rk if reviewer[k] is not None and maker[k] is not None and cc.cents(reviewer[k]) != cc.cents(maker[k])]
     if diff: return "RETURN: AMOUNTS DIFFER", "; ".join(f"{k}: reviewer {reviewer[k]:,.2f}, maker {maker[k]:,.2f}" for k in diff)
+    unchecked = sorted(k for k in rk if reviewer[k] is None or maker[k] is None)
+    if unchecked: return "AGREES WITH MAKER", f"identifiers matched: {sorted(rk)}; amount not checked for {unchecked}"
     return "AGREES WITH MAKER", f"same items and amounts: {sorted(rk)}"
 def maker_items(*types):
     out = {}
@@ -326,27 +379,46 @@ else:
         p = glob.glob(f"{DATA}/invoices/*_{ref}.pdf"); return reread(p[0])["total"] if p else None
     indep["R4"] = {x: doc_total(x) for x in refs}
     t1_disp = {ref: f["amount"] for f in findings if f["task"] == "T1" and f["type"] in ("F1", "FE") for ref in f["refs"].split(";")}
-    indep["R6"] = {d: None for d in gl[(gl.doc_ref.astype(str).str.startswith("CM-")) & (gl.account == 2000) & (gl.credit > 0)].doc_ref.unique()}
+    def r6_amount(ref):   # the reviewer's own correction: document re-read, recorded lines from the ledger, no payment involved
+        p = glob.glob(f"{DATA}/invoices/*_{ref}.pdf"); t = reread(p[0])["total"] if p else None
+        return None if t is None else cc.credit_memo_correction(gl, ref, t)[0]
+    indep["R6"] = {d: r6_amount(d) for d in gl[(gl.doc_ref.astype(str).str.startswith("CM-")) & (gl.account == 2000) & (gl.credit > 0) & (gl.source == "AP")].doc_ref.unique()}
     a2 = ap.assign(k=ap.invoice_no.str.replace(r"\D", "", regex=True).str.lstrip("0"))
-    indep["R5"] = {x: None for x in a2[a2.duplicated(["vendor_id", "amount_usd"], keep=False) & a2.duplicated(["vendor_id", "k"], keep=False)].invoice_no}
-    fa = gl[(gl.account == 1500) & (gl.debit > 0) & (gl.date >= "2026-07-01")]
-    indep["R7"] = {r.doc_ref: r.debit for r in fa.itertuples() if (m := re.search(r"([\d,]+) each", r.description)) and float(m.group(1).replace(",", "")) < 5000}
+    indep["R5"] = {x: a2.set_index("invoice_no").amount_usd[x] for x in a2[a2.duplicated(["vendor_id", "amount_usd"], keep=False) & a2.duplicated(["vendor_id", "k"], keep=False)].invoice_no}
+    # R7: the reviewer reads the policy files and the whole population of additions again; nothing falls back to the invoice amount
+    try:
+        r7 = t3_table(gl, [cc.load_cap_policy(p) for p in sorted(glob.glob(f"{DATA}/policies/capitalization_policy_v*.md"))]); r7_err = None
+    except (OSError, ValueError) as e: r7, r7_err = pd.DataFrame(columns=["doc_ref", "amount", "decision", "line_id"]), str(e)
+    indep["R7"] = {r.doc_ref: r.amount for r in r7[r7.decision == "EXPENSE"].itertuples()}
+    r7_open = sorted(r7[~r7.decision.isin(["EXPENSE", "CAPITALIZE"])].doc_ref)
+    maker_t3 = set(pd.read_csv(f"{OUT}/t3_additions.csv").line_id) if os.path.exists(f"{OUT}/t3_additions.csv") else set()
+    r7_missing = sorted(set(r7.line_id) - maker_t3)
     pop = po_population(); pop = pop[pop.po_required]   # the policy's own rule and contract register; PO evidence read by the reviewer
     nopo_led = set(gl[gl.description.str.contains("no PO", case=False, na=False)].doc_ref)
-    indep["R8"], po_unread = {}, []
+    indep["R8"], po_unread, scans_disagree = {}, [], []
     for r in pop.itertuples():
         p = glob.glob(f"{DATA}/invoices/*_{r.invoice_no}.pdf")
         if p:
             rr = reread(p[0])
+            if "OCR" in rr["method"]:   # two readings of a scan: they must agree, or a person looks at the image
+                mk = ext[ext.invoice_no == r.invoice_no]; mpo = mk.po_number.iloc[0] if len(mk) and pd.notna(mk.po_number.iloc[0]) else None
+                if mpo != rr["po_number"] or rr["total"] is None or cc.cents(rr["total"]) != cc.cents(r.amount_usd):
+                    scans_disagree.append(f"{r.invoice_no} (extractor PO {mpo or 'none'}, reviewer PO {rr['po_number'] or 'none'}; reviewer total {rr['total'] if rr['total'] is not None else 'not read'} vs register {r.amount_usd:,.2f})")
             if rr["po_number"]: continue
-            if rr["method"] == "OCR": po_unread.append(r.invoice_no); continue
+            if "OCR" in rr["method"]: po_unread.append(r.invoice_no); continue
             indep["R8"][r.invoice_no] = r.amount_usd
         elif r.invoice_no in nopo_led: indep["R8"][r.invoice_no] = r.amount_usd
     n_unverified = sum(1 for r in pop.itertuples() if not glob.glob(f"{DATA}/invoices/*_{r.invoice_no}.pdf") and r.invoice_no not in nopo_led)
     rates = {int(k): v for k, v in json.load(open(f"{DATA}/fx_rates_2026.json"))["gbpusd_monthly_avg"].items()}
     g20 = gl[(gl.account == 1020) & (gl.source != "OPENING")].copy(); g20["pub"] = g20.date.dt.month.map(rates)
-    out20 = g20[g20.pub.isna() | ((g20.fx_rate - g20.pub) / g20.pub * 100).abs().gt(2.0 + 1e-9)]
-    indep["R2"] = {str(r.line_id): (None if pd.isna(r.pub) else round(abs(r.amount_local * (r.fx_rate - r.pub)), 2)) for r in out20.itertuples()}
+    g20["rate"] = pd.to_numeric(g20.fx_rate, errors="coerce")
+    bad_rate = g20.rate.isna() | ~(g20.rate > 0) | ~g20.rate.map(lambda v: pd.notna(v) and abs(v) != float("inf"))
+    usd_bad = ~bad_rate & ((g20.amount_local * g20.rate).round(2) - g20.debit.where(g20.debit > 0, g20.credit)).abs().gt(0.005)
+    not_verified = g20[bad_rate | usd_bad | g20.pub.isna()]   # the reviewer's own data test: these lines cannot be tested for rate
+    t20 = g20[~(bad_rate | usd_bad | g20.pub.isna())]
+    out20 = t20[((t20.rate - t20.pub) / t20.pub * 100).abs().gt(2.0 + 1e-9)]
+    indep["R2"] = {str(r.line_id): round(abs(r.amount_local * (r.rate - r.pub)), 2) for r in out20.itertuples()}
+    r2_nv = sorted(not_verified.line_id.astype(str))
     boa = pd.read_csv(f"{DATA}/bank_boa_operating_2026.csv", parse_dates=["date"])
     c1000 = gl[(gl.account == 1000) & (gl.date <= PERIOD_END)]
     fees = boa[(boa.date.dt.strftime("%Y-%m") == PERIOD) & boa.description.str.contains("ANALYSIS FEE|SERVICE CHARGE|WIRE FEE")]   # the bank's own charges
@@ -364,32 +436,81 @@ else:
                 bad = [a for a in cash_accts if not res_by.get(a, False)]
                 res = "PASS" if not bad else "RETURN"
                 basis = (f"1000 BoA: difference {recd.difference:,.2f}, bank balance = statement, book balance = trial balance; "
-                         f"1020 Barclays: line by line {fxs['gbp_unmatched_lines']} unmatched, closing difference GBP {fxs['gbp_closing_difference']:,.2f}") + (f"; not reconciled: {bad}" if bad else "")
-        elif cid == "R2": res, basis = compare(cid, indep["R2"], maker_items("F6"))
+                         f"1020 Barclays: line by line {fxs['gbp_unmatched_lines']} unmatched, closing difference GBP {fxs['gbp_closing_difference']:,.2f}, opening {fxs['opening']}") + (f"; not reconciled: {bad}" if bad else "")
+        elif cid == "R2":
+            res, basis = compare(cid, indep["R2"], maker_items("F6"))
+            mk_nv = sorted(maker_items("FX"))
+            if r2_nv != mk_nv: res, basis = "RETURN: MAKER MISSED", f"lines the reviewer cannot test for rate {r2_nv}; maker held {mk_nv}"
+            elif r2_nv and not res.startswith("RETURN"): res, basis = "OPEN: FX not verified", basis + f"; rate not verifiable on lines {r2_nv} (held, no correction proposed)"
+            else: basis += f"; {len(g20)} GBP lines tested: rate valid, USD = pounds x rate, benchmark present"
         elif cid == "R3": res, basis = compare(cid, indep["R3"], maker_items("F5"))
         elif cid == "R4": res, basis = compare(cid, indep["R4"], t1_disp); basis += f" (emails dated {PERIOD_END.date() + pd.Timedelta(days=1)} to {REVIEW_DAY.date()})"
-        elif cid == "R5": res, basis = compare(cid, indep["R5"], {k: None for k in maker_items("F3")})
-        elif cid == "R6": res, basis = compare(cid, indep["R6"], {k: None for k in maker_items("F2")})
-        elif cid == "R7": res, basis = compare(cid, indep["R7"], maker_items("F7"))
+        elif cid == "R5": res, basis = compare(cid, indep["R5"], maker_items("F3"))
+        elif cid == "R6": res, basis = compare(cid, indep["R6"], maker_items("F2"))
+        elif cid == "R7":
+            if r7_err: res, basis = "RETURN", f"reviewer could not read the policy: {r7_err}"
+            elif r7_missing: res, basis = "RETURN: MAKER MISSED", f"additions with no maker decision: lines {r7_missing}"
+            else:
+                res, basis = compare(cid, indep["R7"], maker_items("F7"))
+                basis = f"{len(r7)} additions, {len(r7) - len(r7_open)} verified, {len(r7_open)} not verified; " + basis
+                if r7_open and not res.startswith("RETURN"): res, basis = "OPEN: additions not verified", basis + f"; open: {r7_open} (quantity, unit cost or life to confirm)"
         elif cid == "R8":
             res, basis = compare(cid, indep["R8"], maker_items("F8"))
-            basis += (f"; PO unreadable on scans: {po_unread}; {n_unverified} of {len(pop)} December invoices needing a PO have no PO record to test "
-                      "('PO not verified'); approvals not tested")
-        elif cid == "R9":
-            probs = []
+            n_tested = len(pop) - n_unverified
+            basis = (f"{len(pop)} December invoices need a PO: {n_tested} tested on the document or a ledger note, {n_unverified} with no PO record to test ('PO not verified'); "
+                     f"result on the tested ones: {basis}; scanned documents where the two readings disagree, to check by eye: {scans_disagree or 'none'}; approvals not tested (no approval records)")
+        elif cid == "R9":   # each kind of reference has its own test of content; what is only found, not tested, is listed as such
+            probs, levels = [], []
+            refs_of = {f["id"]: f["refs"].split(";") for f in findings}
             for a in adjustments:
-                for part in str(a["support"]).split(";"):
-                    part = part.strip()
-                    if part.endswith(".pdf") and not os.path.exists(f"{DATA}/invoices/{part}"): probs.append(f"{a['id']}: {part} not found")
-                    if re.fullmatch(r"E\d\d", part) and not glob.glob(f"{DATA}/emails/{part}_*"): probs.append(f"{a['id']}: email {part} not found")
-                    if part.startswith("bank ") and part[5:] not in set(boa.bank_txn_id): probs.append(f"{a['id']}: {part} not on the statement")
-                    if part.startswith("GL ") and not set(part[3:].split(" and ")) <= set(gl.doc_ref.astype(str)): probs.append(f"{a['id']}: {part} not in the ledger")
-                    if part.startswith("fx_rate_exceptions.csv"):
-                        if not os.path.exists(f"{t2}/fx_rate_exceptions.csv") or part.split()[-1] not in set(pd.read_csv(f"{t2}/fx_rate_exceptions.csv").line_id.astype(str)): probs.append(f"{a['id']}: FX exception not found")
-                    if part.endswith("policy_v2.md") and not os.path.exists(f"{DATA}/policies/{part}"): probs.append(f"{a['id']}: {part} not found")
+                refs = refs_of.get(a["id"], [])
+                for part in [x.strip() for x in str(a["support"]).split(";") if x.strip()]:
+                    lvl = "existence only"
+                    if part.endswith(".pdf"):
+                        pth = f"{DATA}/invoices/{part}"
+                        if not os.path.exists(pth) or os.path.getsize(pth) == 0: probs.append(f"{a['id']}: {part} missing or empty")
+                        else:
+                            rr = reread(pth)
+                            if rr["invoice_no"] not in refs: probs.append(f"{a['id']}: {part} reads as {rr['invoice_no']}, not {', '.join(refs)}")
+                            else: lvl = "document number"
+                    elif re.fullmatch(r"E\d\d", part):
+                        m = glob.glob(f"{DATA}/emails/{part}_*")
+                        if not m or not open(m[0]).read().strip(): probs.append(f"{a['id']}: email {part} missing or empty")
+                        elif not any(x in open(m[0]).read() for x in refs): probs.append(f"{a['id']}: email {part} does not mention {', '.join(refs)}")
+                        else: lvl = "reference in text"
+                    elif part.startswith("bank "):
+                        bl = boa[boa.bank_txn_id == part[5:]]
+                        if not len(bl): probs.append(f"{a['id']}: {part} not on the statement")
+                        elif cc.cents(abs(bl.amount.iloc[0])) != cc.cents(a["amount"]): probs.append(f"{a['id']}: {part} amount {bl.amount.iloc[0]:,.2f} differs from {a['amount']:,.2f}")
+                        else: lvl = "amount"
+                    elif part.startswith("GL "):
+                        ids = part[3:].split(" and "); gr = gl[gl.doc_ref.astype(str).isin(ids)]
+                        if not set(ids) <= set(gl.doc_ref.astype(str)): probs.append(f"{a['id']}: {part} not in the ledger")
+                        elif not gr.date.dt.year.eq(2026).all(): probs.append(f"{a['id']}: {part} has lines outside 2026")
+                        elif any(cc.cents(v) == cc.cents(a["amount"]) for v in pd.concat([gr.debit, gr.credit])): lvl = "amount"
+                        else: lvl = "in ledger, amount not equal to the entry (computed)"
+                    elif part.startswith("fx_rate_exceptions.csv"):
+                        fx = pd.read_csv(f"{t2}/fx_rate_exceptions.csv") if os.path.exists(f"{t2}/fx_rate_exceptions.csv") else pd.DataFrame(columns=["line_id"])
+                        if part.split()[-1] not in set(fx.line_id.astype(str)): probs.append(f"{a['id']}: FX exception not found")
+                        else: lvl = "line in this attempt's exceptions"
+                    elif "capitalization_policy" in part:
+                        try:
+                            pol = cc.load_cap_policy(f"{DATA}/policies/{part}"); asset = gl[gl.doc_ref.astype(str).isin(refs) & (gl.account == 1500)]
+                            used = cc.policy_in_force([cc.load_cap_policy(x) for x in sorted(glob.glob(f"{DATA}/policies/capitalization_policy_v*.md"))], asset.date.min())
+                            if used["file"] != pol["file"]: probs.append(f"{a['id']}: {part} is not the policy in force at purchase ({used['file']})")
+                            else: lvl = "threshold and effective date read"
+                        except (OSError, ValueError) as e: probs.append(f"{a['id']}: {e}")
+                    elif part == "register_comparison.csv":
+                        if not set(refs) & set(cmp_.invoice_no): probs.append(f"{a['id']}: {part} has no row for {', '.join(refs)}")
+                        else: lvl = "row for the document"
+                    elif not (os.path.exists(f"{DATA}/{part}") or part.startswith("Extractor")): probs.append(f"{a['id']}: {part} not found")
+                    levels.append((a["id"], part, lvl))
                 if not (a["status"].startswith("Proposed") or a["status"].startswith("Rejected")): probs.append(f"{a['id']}: status '{a['status']}'")
+            pd.DataFrame(levels, columns=["entry", "reference", "tested"]).to_csv(f"{OUT}/r9_references.csv", index=False)
+            only = [f"{e}: {p}" for e, p, l in levels if l == "existence only"]
             res = "PASS" if not probs else "RETURN"
-            basis = f"{len(adjustments)} adjustments: every support reference opened and found; all proposed or rejected, none approved or posted" if not probs else "; ".join(probs)
+            basis = (f"{len(levels)} references on {len(adjustments)} adjustments: {len(levels) - len(only)} tested for content (r9_references.csv), "
+                     f"{len(only)} found but not tested ({'; '.join(only) or 'none'}); all proposed or rejected, none approved or posted") if not probs else "; ".join(probs)
             basis += "; evidence needed to post (conditions table) is the controller's"
         elif cid == "R10":
             if run_status.get("T6") != "done": res, basis = "RETURN", "no variances on a verified adjusted trial balance"
@@ -401,7 +522,7 @@ else:
                 mine = {int(r.account): r.v for r in x[x.m].itertuples()}
                 res, basis = compare(cid, {str(k): v for k, v in mine.items()}, {str(int(a)): v for a, v in zip(mat.account, mat.variance)})
                 if res == "AGREES WITH MAKER": res = "PASS"
-                d = pd.read_csv(f"{OUT}/disclosures_{PERIOD}.csv"); need_d = {a["id"] for a in adjustments} | {f["id"] for f in findings if f["type"] in ("F4", "F8", "FE")}
+                d = pd.read_csv(f"{OUT}/disclosures_{PERIOD}.csv"); need_d = {a["id"] for a in adjustments} | {f["id"] for f in findings if f["type"] in ("F4", "F8", "FE", "FP", "FQ", "FX")}
                 if need_d - set(d.item): res, basis = "RETURN", basis + f"; not in the disclosure list: {sorted(need_d - set(d.item))}"
                 else: basis = f"material lines re-derived from the adjusted trial balance: {sorted(mine)}; disclosure list complete ({len(d)} items)"
         elif cid == "R11":
@@ -461,13 +582,15 @@ def profit(a):   # pre-tax effect: a debit to a P&L account reduces profit, a cr
     return round((a["amount"] if cc.acct(a["credit"]) in PL else 0) - (a["amount"] if cc.acct(a["debit"]) in PL else 0), 2)
 
 # verdict, by precedence
-if V == "v1":
+if V == "v1" and bad_ids:
+    verdict, code = "BLOCKED: rejection request matches no proposal; nothing goes to the controller", 3
+elif V == "v1":
     verdict = "APPROVED" if all(r["result"] == "PASS" for r in review) else "RETURNED"
     code = 0
 else:
     blocked = [t for t in ("T1", "T2", "T3", "T4", "T5", "T6") if run_status.get(t) != "done" or not str(control.get(t, "PASS")).startswith("PASS")]
     returned = [r["check"] for r in review if r["result"].startswith("RETURN")] + [r["check"] for r in review if r["check"].startswith("S") and "differ" in r["result"]]
-    open_ = [r["check"] for r in review if r["check"].startswith("S") and "not re-performed" in r["result"]]
+    open_ = [r["check"] for r in review if (r["check"].startswith("S") and "not re-performed" in r["result"]) or r["result"].startswith("OPEN")]
     if blocked: verdict, code = f"BLOCKED: {', '.join(blocked)} failed or did not run; nothing goes to the controller", 3
     elif returned: verdict, code = f"RETURNED: {', '.join(returned)}" + (" (maker missed items)" if any("MISSED" in r["result"] for r in review) else ""), 2
     elif open_: verdict, code = f"OPEN REVIEW: {', '.join(open_)} to complete", 2
@@ -478,7 +601,7 @@ summary = dict(version=V, variant=ARG, tasks={t: dict(run=run_status.get(t), con
                excluded_total=round(sum(a["amount"] for a in adjustments if a["id"] in REJECTED), 2),
                applied_pro_forma_total=round(sum(a["amount"] for a in applied), 2) if control.get("T5") == "PASS" else 0.0,
                approved_total=0.0, posted_total=0.0, posting="none: approval and posting are people's steps (see check_posting.py)",
-               rejected=REJECTED, rejection_reason=REASON, applied_adjustments=len(applied) if control.get("T5") == "PASS" else 0,
+               conditions_before_sign_off=CONDITIONS, rejected=REJECTED, rejected_as_requested=REQUESTED, rejection_reason=REASON, applied_adjustments=len(applied) if control.get("T5") == "PASS" else 0,
                profit_effect_pre_tax=round(sum(profit(a) for a in applied), 2) if control.get("T5") == "PASS" else None,
                security_cases_in_package=len(security), seeded_issues=7,
                seeded_issues_in_package=len(caught & traps) + int(any(f["type"] == "F5" for f in findings)),

@@ -1,8 +1,17 @@
 {
  "month": "2026-12",
+ "cutoff": "2026-12-31",
  "tolerance_pct": 2.0,
  "rate_exceptions": 1,
+ "benchmark_exceptions": 0,
+ "data_exceptions": 0,
+ "new_this_month": 0,
+ "open_from_earlier": 1,
+ "fx_verified": true,
  "gbp_unmatched_lines": 0,
+ "gbp_ambiguous_lines": 0,
+ "opening": "ASSUMED from the statement (no independent opening supplied)",
+ "opening_independent": false,
  "gbp_closing_difference": 0.0,
  "gbp_movement_difference": 0.0,
  "gbp_reconciled": true

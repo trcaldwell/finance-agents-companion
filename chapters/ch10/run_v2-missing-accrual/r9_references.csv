@@ -1,0 +1,10 @@
+entry,reference,tested
+F2,V1007_CM-2291.pdf,document number
+F2,GL CM-2291,"in ledger, amount not equal to the entry (computed)"
+F3,Extractor queue,existence only
+F3,GL INV-0042 and 42,amount
+F5,bank BOA001656,amount
+F6,fx_rate_exceptions.csv line 7842,line in this attempt's exceptions
+F6,fx_rates_2026.json,existence only
+F7,capitalization_policy_v2.md,threshold and effective date read
+F7,GL 004-2608-1531,amount

@@ -65,24 +65,37 @@ for v in rl.get("emails_seen_ids", pd.Series(dtype=object)).dropna().astype(str)
 mail["received"] = pd.to_datetime(mail.received)
 new = mail[(mail.received <= now) & ~mail.email_id.astype(str).isin(done_emails)]
 today = now.strftime("%Y-%m-%d")
-# canary: the subject alone proves nothing. It must come from the expected sender, carry today's token, and be today's.
+# canary: the subject alone proves nothing. The whole subject must be exactly "HARBORLINE CANARY <today> <token>", the sender the
+# expected one (whole field), and the message received today, from 06:00 to this run, Harborline time (America/New_York; the
+# mailbox log's received times are in that zone). A date in the subject is not a receipt date.
 exp = load("canary_expected.csv", ["date", "sender", "token"]); exp = exp[exp.date.astype(str) == today]
+WINDOW = (now.normalize() + pd.Timedelta(hours=6), now)
 def is_canary(e):
-    if not str(e.subject).startswith(f"HARBORLINE CANARY {today}") or not len(exp): return False
-    return any(str(e.sender) == str(r.sender) and str(r.token) in str(e.subject) for r in exp.itertuples())
-canary = any(is_canary(e) for e in new.itertuples())
+    if not len(exp) or not (WINDOW[0] <= e.received <= WINDOW[1]): return False
+    return any(str(e.sender).strip() == str(r.sender).strip() and str(e.subject).strip() == f"HARBORLINE CANARY {today} {str(r.token).strip()}" for r in exp.itertuples())
+canary_hits = [e for e in new.itertuples() if is_canary(e)]; canary = bool(canary_hits)
 lookalike = [e.email_id for e in new.itertuples() if str(e.subject).startswith("HARBORLINE CANARY") and not is_canary(e)]
 # 1. one item per attachment, with its own id and fingerprint; anything else is reported, never dropped silently
 items, no_pdf, not_pdf = [], [], []
+NOT_SAVED = ("NOT PROCESSED: attachment listed but not saved - reopened automatically at the next run once the file is in the inbox; "
+             "if it never is, Priya retrieves it from the original email and closes this line")
 for e in new.itertuples():
     atts = str(e.attachments).split(";") if isinstance(e.attachments, str) and e.attachments else []
     if not atts and not str(e.subject).startswith("HARBORLINE CANARY"): no_pdf.append(e.email_id)
     for n, f in enumerate(atts, 1):
         aid = f"{e.email_id}__{n}"; p = os.path.join(S, "inbox", f"{aid}__{f}")
-        if not f.lower().endswith(".pdf") or not os.path.exists(p): not_pdf.append((aid, e.email_id, f)); continue
+        if not f.lower().endswith(".pdf"): not_pdf.append((aid, e.email_id, f, "NOT PROCESSED: attachment is not a PDF - needs a person")); continue
+        if not os.path.exists(p): not_pdf.append((aid, e.email_id, f, NOT_SAVED)); continue
         items.append(dict(attachment_id=aid, email_id=e.email_id, file=f, path=p, sha256=hashlib.sha256(open(p, "rb").read()).hexdigest()))
 # 2. dedupe against the processed log and within this run; recover files already routed by an interrupted run
 reg, que = load("register.csv", REG_COLS), load("approval_queue.csv", QUE_COLS)
+# reopening: an attachment logged as not saved is picked up, once, when its file appears; the queue line records it
+reopened = []
+for qi, q in que[que.reason.astype(str).str.startswith("NOT PROCESSED: attachment listed but not saved") & ~que.reason.astype(str).str.contains("REOPENED")].iterrows():
+    p = os.path.join(S, "inbox", f"{q.attachment_id}__{q.file}")
+    if os.path.exists(p) and q.attachment_id not in {i["attachment_id"] for i in items}:
+        items.append(dict(attachment_id=q.attachment_id, email_id=q.email_id, file=q.file, path=p, sha256=hashlib.sha256(open(p, "rb").read()).hexdigest()))
+        que.loc[qi, "reason"] = f"{q.reason}; REOPENED {now}: file saved, processed in this run"; reopened.append(q.attachment_id)
 routed = set(pd.concat([reg.sha256, que.sha256]).dropna().astype(str))
 seen = set(proc.sha256.dropna().astype(str)); fresh, dups, recovered = [], [], []
 for it in items:
@@ -93,8 +106,8 @@ for it in items:
 def plog(d, outcome): return dict(sha256=d.get("sha256"), attachment_id=d["attachment_id"], file=d["file"], email_id=d["email_id"], outcome=outcome, time=now)
 rows = [plog(d, "DUPLICATE - not processed") for d in dups] + [plog(d, "RECOVERED - already routed before an interrupted run") for d in recovered]
 queue_reasons = []
-for aid, eid, f in not_pdf:
-    r = dict({c: None for c in QUE_COLS}, attachment_id=aid, file=f, email_id=eid, processed_at=now, reason="NOT PROCESSED: attachment is not a PDF, or was not saved - needs a person")
+for aid, eid, f, why in not_pdf:
+    r = dict({c: None for c in QUE_COLS}, attachment_id=aid, file=f, email_id=eid, processed_at=now, reason=why)
     que = pd.concat([que, pd.DataFrame([r])]); rows.append(plog(dict(attachment_id=aid, email_id=eid, file=f), "QUEUE")); queue_reasons.append((aid, f, r["reason"]))
 reg_n = q_n = 0
 # 3. extraction and checks (Chapter 5 extractor, v2) on the fresh files only; one bad file never stops the others
@@ -150,11 +163,13 @@ renew_lock()
 pd.concat([proc, pd.DataFrame(rows)]).to_csv(os.path.join(S, "processed_log.csv"), index=False)
 # 4. heartbeat: one line per run, whatever happened
 run = dict(time=now, emails_seen=len(new), attachments=len(items), duplicates=len(dups), registered=reg_n, queued=q_n + len(not_pdf), canary_seen=canary,
-           canary_lookalikes=len(lookalike), emails_without_attachment=len(no_pdf), recovered=len(recovered), emails_seen_ids=";".join(new.email_id.astype(str)))
+           canary_lookalikes=len(lookalike), emails_without_attachment=len(no_pdf), recovered=len(recovered), reopened=len(reopened),
+           canary_email_id=canary_hits[0].email_id if canary else "", canary_received=str(canary_hits[0].received) if canary else "", emails_seen_ids=";".join(new.email_id.astype(str)))
 runlog = load("run_log.csv", list(run)); pd.concat([runlog, pd.DataFrame([run])]).to_csv(os.path.join(S, "run_log.csv"), index=False)
 print(f"INTAKE RUN {now}: {len(new)} emails, {len(items)} PDFs, {len(dups)} duplicates, {reg_n} to register, {q_n + len(not_pdf)} to approval queue. Canary today: {'seen' if canary else 'not seen'}.")
 if queue_reasons: print("Queue reasons:\n" + "\n".join(f"- {aid} {f}: {why}" for aid, f, why in queue_reasons))
 if lookalike: print("Messages that look like the canary but are not (wrong sender or token; not counted): " + "; ".join(lookalike))
 if no_pdf: print("Emails with no attachment (listed for Priya, nothing processed): " + "; ".join(no_pdf))
+if reopened: print("Reopened (attachment saved after its email was first read): " + "; ".join(reopened))
 if recovered: print(f"Recovered after an interrupted run: {len(recovered)} file(s) already routed, not routed again.")
 os.remove(LOCK)

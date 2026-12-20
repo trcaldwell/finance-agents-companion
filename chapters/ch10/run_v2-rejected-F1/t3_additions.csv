@@ -1,0 +1,2 @@
+line_id,doc_ref,date,description,amount,quantity,unit_cost,read_as,policy,threshold,decision,reason
+6526,004-2608-1531,2026-08-17,"6 x laptop (Dell Latitude) 3,180 each",19080.0,6,3180.0,N x ... each,capitalization_policy_v2.md,5000.0,EXPENSE,"unit cost 3,180.00 below 5,000 (capitalization_policy_v2.md)"

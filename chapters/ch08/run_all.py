@@ -1,7 +1,19 @@
 """Reproduces every Chapter 8 number. Run from /chapters/ch08: python run_all.py"""
-import sys, json, pandas as pd
+import sys, os, glob, json, shutil, pandas as pd
+from datetime import datetime, timezone
 sys.path.insert(0, "../../skills/cash-forecast/scripts"); import forecast_engine as fe, backtest as bt, contract_items as ci, tie_out_agings as ta
 D = sys.argv[1] if len(sys.argv) > 1 else "../../data/harborline"; R = {}; REC = "../ch06/reconciling_items_v2.csv"   # the Q4 list: used for December 31 only
+# every attempt starts clean: the outputs of the previous attempt move to history/, with that attempt's record, so a result
+# still on disk always belongs to the run that wrote it
+OUTPUTS = ["forecast_lines_*.csv", "backtest_*.csv", "drivers_*.csv", "forecast_weekly_*.csv", "tieout_*.csv", "results.json", "attempt.json"]
+prev = [f for p in OUTPUTS for f in glob.glob(p)]
+if prev:
+    stamp = json.load(open("attempt.json"))["started"] if os.path.exists("attempt.json") else datetime.fromtimestamp(os.path.getmtime(prev[0]), timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    h = os.path.join("history", "attempt_" + stamp.replace(":", "").replace("-", "")); os.makedirs(h, exist_ok=True)
+    for f in prev: shutil.move(f, os.path.join(h, f))
+ATTEMPT = dict(started=datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), data=D, status="started")
+def record(status, **kw): ATTEMPT.update(status=status, **kw); json.dump(ATTEMPT, open("attempt.json", "w"), indent=1)
+record("started")
 # 1. Backtest as of 2026-09-30: first draft, timing fixes, double counting
 for v in ["naive_overdue,payday_timing", "payday_timing", "base", "double_count"]:
     l, d, o = fe.build(D, "2026-09-30", variant=v); f = f"forecast_lines_2026-09-30_{v.replace(',', '+')}.csv"; l.to_csv(f, index=False)
@@ -27,8 +39,10 @@ ENDS = ["2027-01-31", "2027-02-28", "2027-03-31"]
 l, d, o = fe.build(D, "2026-12-31", extra_lines=ci.lines(), end_recurring=ci.END_RECURRING, rec_items=REC)
 # the opening control: open AR and AP, document by document, against the agings at the same date; nothing is written on a failure
 tie, unexplained, tie_rows = ta.tie_out(l, D, "2026-12-31", fe.build.params["net_rate"])
-if unexplained:
-    print("FORECAST NOT DELIVERED: the schedules do not tie to the agings\n- " + "\n- ".join(unexplained)); sys.exit(2)
+if tie["status"] != "PASS":   # at December 31 the agings exist: NOT TESTED is a stop here, not a pass
+    why = unexplained or [tie["status"]]
+    record("forward forecast NOT DELIVERED", reason=why, backtests="written (they do not depend on the agings)")
+    print("FORECAST NOT DELIVERED: the schedules do not tie to the agings\n- " + "\n- ".join(why)); sys.exit(2)
 tie_rows.to_csv("tieout_2026-12-31.csv", index=False)
 l.to_csv("forecast_lines_2026-12-31.csv", index=False); d.to_csv("drivers_2026-12-31.csv", index=False)
 w = fe.weekly(l, o, "2026-12-31"); w.to_csv("forecast_weekly_2026-12-31.csv")
@@ -62,5 +76,5 @@ R["forward_without_rec_items"] = dict(week13=fe.weekly(l_norec, o, "2026-12-31")
 # their open items are the engine's reconstruction from the ledger and the register, not an independent snapshot.
 R["tieout"] = tie
 R["tieout_backtests"] = {"2026-06-30": "not tested: no aging at this date", "2026-09-30": "not tested: no aging at this date"}
-json.dump(R, open("results.json", "w"), indent=1, default=float)
+json.dump(R, open("results.json", "w"), indent=1, default=float); record("delivered", tieout=tie["status"])
 for k, v in R.items(): print(k, {a: (round(b, 2) if isinstance(b, float) else b) for a, b in v.items()} if isinstance(v, dict) else v)

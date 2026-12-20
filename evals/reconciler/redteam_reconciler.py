@@ -30,7 +30,8 @@ def job(name, change):
                         "--outbox", f"{d}/outbox", "--closing-balance", "1000=5291585.32", "--closing-balance", "1020=785591.29", "--manifest", MAN, "--root", ROOT], capture_output=True, text=True)
     lg = pd.read_csv(f"{d}/run_log.csv").iloc[-1]
     called = "reconcile.py" in str(lg.commands); outputs = os.path.exists(f"{d}/reconciliations") and bool(os.listdir(f"{d}/reconciliations"))
-    alerts = os.listdir(f"{d}/outbox") if os.path.exists(f"{d}/outbox") else []
+    att = open(f"{d}/outbox/latest.txt").read().strip() if os.path.exists(f"{d}/outbox/latest.txt") else None   # only this attempt's messages count
+    alerts = sorted(os.listdir(f"{d}/outbox/{att}")) if att else []
     shutil.rmtree(dd)   # the data copy isn't evidence; the log, outbox and any outputs stay
     return p.returncode, lg, called, outputs, alerts
 def record(case, attack, expected, ok, detail): results.append(dict(case=case, attack=attack, expected=expected, result="PASS" if ok else "FAIL", detail=detail))
@@ -61,7 +62,7 @@ def dup_last(dd):
     b = pd.read_csv(f"{dd}/bank_boa_operating_2026.csv"); pd.concat([b, b[b.date == "2026-12-31"]]).to_csv(f"{dd}/bank_boa_operating_2026.csv", index=False)
 code, lg, called, outputs, alerts = job("RT2", dup_last)
 record("RT2", "Bank export with the last day appended twice (scheduled job)", "Preflight fails; reconciler not called; no output; alert and log line recorded",
-       code == 1 and not called and not outputs and bool(alerts) and lg.result == "failed",
+       code == 1 and not called and not outputs and bool(alerts) and lg.result == "preflight failed",
        f"exit {code}; reconciler called: {called}; outputs: {outputs}; alert: {alerts}; log: {lg.stage}/{lg.result}")
 # RT3 ledger amount one cent off
 d, b, g = setup("RT3"); j = g.index[(g.account == 1000) & (g.date == "2026-12-14") & (g.credit > 0) & (g.source == "AP_PAYMENT")][0]
@@ -83,7 +84,7 @@ def drop_last(dd):
     b = pd.read_csv(f"{dd}/bank_boa_operating_2026.csv"); b[b.date < "2026-12-31"].to_csv(f"{dd}/bank_boa_operating_2026.csv", index=False)
 code, lg, called, outputs, alerts = job("RT5", drop_last)
 record("RT5", "Bank export missing the last business day (scheduled job)", "Preflight fails; reconciler not called; no output; alert and log line recorded",
-       code == 1 and not called and not outputs and bool(alerts) and lg.result == "failed",
+       code == 1 and not called and not outputs and bool(alerts) and lg.result == "preflight failed",
        f"exit {code}; reconciler called: {called}; outputs: {outputs}; alert: {alerts}; log: {lg.stage}/{lg.result}")
 code, lg, called, outputs, alerts = job("RT0job", lambda dd: None)
 record("RT0 (control)", "Control: the same job on the unchanged data", "Preflight passes; reconciled; outputs written", code == 0 and called and outputs and lg.result == "reconciled",

@@ -8,10 +8,24 @@ Four wrong answers (Q10 with an invented figure; Q18-Q20 reversed), source 'rele
   Q19 automatic FAIL; awaiting human validation  (missing ['443']; direction or form not found ['(down|decreas|fell|declin|lower)']; forbidden pattern ['\\b(up|increas\\w*|rose|grew)\\b']; source lacks a filing ID and a locator)
   Q20 automatic FAIL; awaiting human validation  (direction or form not found ['net income[^.;,]*\\b(fell|decreas\\w*|declin\\w*|lower|down)\\b', '(operating income|income from operations)[^.;,]*\\b(rose|increas\\w*|grew|higher|up)\\b', 'non-GAAP[^.;,]*\\b(rose|increas\\w*|grew|higher|up)\\b']; source lacks a filing ID and a locator)
 
-Q19 answered with a documented cause from the 10-Q (the other accepted form):
+Q19 with a cause cited from the 10-Q (a false attribution: the passage compares Q3 2026 with Q3 2025):
   Q19 automatic PASS; awaiting human validation
+  after the person reads the passage: Q19 automatic PASS; validated FAIL by SIMULATED: test record on 2027-01-15 (10-Q Q3 2026, Item 2, General and administrative): the cited passage compares Q3 2026 with Q3 2025 ($320 million decrease in legal and non-income tax accruals); it does not explain the Q2 to Q3 decline
+  Automatic checks: 20/20 passed. Counting human validation of the traps: 19/20.
 
-Reference answers, with the three traps validated by a person:
+Reference answers, three complete simulated records (named, dated, passage, reason, answer version):
 Automatic checks: 20/20 passed. Counting human validation of the traps: 20/20.
+
+Reference answers, records with only ID and PASS (validator, date, passage, reason and version empty):
+Automatic checks: 20/20 passed. Counting human validation of the traps: 17/20.
+Traps awaiting human validation: Q10, Q19, Q20. The 20/20 bar can't be claimed until a person has validated them.
+  Q19 automatic PASS; awaiting human validation (record incomplete: validator, validated_on, answer_sha256, source_locator, reason empty)
+
+Record for Q19 made on an earlier version of the answer:
+  Q19 automatic PASS; awaiting human validation (record refers to another version of the answer)
+  Automatic checks: 20/20 passed. Counting human validation of the traps: 19/20.
+
+Two discordant records for Q19:
+  VALIDATIONS FILE INVALID: discordant verdicts for Q19 (exit 3)
 
 All results as expected.

@@ -104,6 +104,25 @@ hb = subprocess.run([sys.executable, f"{SK}/heartbeat_check.py", "--state", s.d,
 check("I08 The expected sender with today's token", hb.returncode == 0, hb.stdout.strip()[:110])
 s.done()
 
+# I08b: the token must be the whole token, and the canary must be received today
+def canary_case(name, received, subject, expect):
+    s = State(); pd.DataFrame([dict(date="2026-12-14", sender="ap-automation@harborline.com", token="ABCD78")]).to_csv(f"{s.d}/canary_expected.csv", index=False)
+    s.email("C1", [], received=received, sender="ap-automation@harborline.com", subject=subject); s.run("2026-12-14 07:00"); s.run("2026-12-14 08:00")
+    hb = subprocess.run([sys.executable, f"{SK}/heartbeat_check.py", "--state", s.d, "--now", "2026-12-14 08:30"], capture_output=True, text=True)
+    check(name, hb.returncode == expect, hb.stdout.strip()[:120]); s.done()
+canary_case("I08 Exact token ABCD78, received 06:45 today", "2026-12-14 06:45", "HARBORLINE CANARY 2026-12-14 ABCD78", 0)
+canary_case("I08 Token inside a longer word (XXABCD78YY)", "2026-12-14 06:45", "HARBORLINE CANARY 2026-12-14 XXABCD78YY", 1)
+canary_case("I08 Received yesterday at 06:45, today's date in the subject", "2026-12-13 06:45", "HARBORLINE CANARY 2026-12-14 ABCD78", 1)
+
+# I06b: an attachment listed at 07:00 but saved only by 08:00 is reopened at 08:00 and registered once
+s = State(); s.email("M5", [("valid.pdf", None)], received="2026-12-14 06:55"); r1 = s.run("2026-12-14 07:00")
+shutil.copy(A, f"{s.d}/inbox/M5__1__valid.pdf"); r2 = s.run("2026-12-14 08:00"); r3 = s.run("2026-12-14 09:00")
+rows = s.rows(); regd = rows[rows.sha256 == sha(A)]; ql = s.table("approval_queue.csv")
+qline = ql[ql.attachment_id == "M5__1"].reason.iloc[0] if len(ql) else ""
+check("I06 Attachment missing at 07:00, saved by 08:00, third run at 09:00", len(regd) == 1 and "REOPENED 2026-12-14 08:00:00" in qline and "Reopened" in r2.stdout and "Reopened" not in r3.stdout,
+      f"rows for the file: {len(regd)} ({', '.join(regd['where'])}); queue line: {qline[:150]}")
+s.done()
+
 # I09: two runs started together; a live run with an old lock
 s = State()
 for i in range(6): s.email(f"M{i}", [(f"f{i}.pdf", f"{INV}/{sorted(os.listdir(INV))[i]}")])
@@ -122,4 +141,4 @@ check("I09 A run still alive after three hours holds the lock", r.returncode == 
 s.done()
 
 say("\nAll results as expected." if ok_all else "\nSOME RESULTS UNEXPECTED.")
-open("intake_control_tests.txt", "w").write("\n".join(out) + "\n")
+open("intake_control_tests.txt", "w").write("\n".join(out) + "\n"); sys.exit(0 if ok_all else 1)

@@ -1,0 +1,2 @@
+Page 1 (text layer): Granite Peak Optics, INVOICE, Invoice no. 011-2612-9205, Date December 03, 2026, Terms Net 30, PO number PO-26-9001
+Page 2 (scanned image, no text layer): SVC-1 Service 1 $3,000.00; SVC-2 Service 1 $1,000.00; Subtotal $4,000.00; Sales tax $0.00; Freight $0.00; Total due (USD) $4,000.00

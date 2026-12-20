@@ -1,0 +1,6 @@
+Email E09 (cited for F1) emptied                                       expected RETURNED  got RETURNED: R4, R9                         OK
+    R9: RETURN: F1: email E09 missing or empty; evidence needed to post (conditions table) is the controller's
+V1007_CM-2291.pdf (cited for F2) replaced by a valid invoice for another transaction expected RETURNED  got RETURNED: R6, R9                         OK
+    R9: RETURN: F2: V1007_CM-2291.pdf reads as 001-2611-1281, not CM-2291; evidence needed to post (conditions table) is the controller's
+
+All results as expected.

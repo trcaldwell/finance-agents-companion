@@ -8,7 +8,11 @@ I07 Suffix A registered, then B, then B again: OK - 011-2612-9001: register ; 01
 I07 Same number and amount in USD and GBP, and an invoice vs a credit memo: OK - possible-duplicate flags: 0; 011-2612-9100 USD invoice: register; 011-2612-9100 GBP invoice: register; CM-9100 USD credit_memo: register
 I08 Canary subject from the wrong sender, no token: OK - HEARTBEAT FAILED 2026-12-14 08:30:00: 1 run(s) today, but the canary sent at 06:45 was not seen. The mailbox c
 I08 The expected sender with today's token: OK - HEARTBEAT OK 2026-12-14 08:30:00: 2 run(s) today, canary from the expected sender with today's token processed
+I08 Exact token ABCD78, received 06:45 today: OK - HEARTBEAT OK 2026-12-14 08:30:00: 2 run(s) today, canary from the expected sender with today's token processed (connecti
+I08 Token inside a longer word (XXABCD78YY): OK - HEARTBEAT FAILED 2026-12-14 08:30:00: 2 run(s) today, but the canary sent at 06:45 was not seen. The mailbox connection 
+I08 Received yesterday at 06:45, today's date in the subject: OK - HEARTBEAT FAILED 2026-12-14 08:30:00: 2 run(s) today, but the canary sent at 06:45 was not seen. The mailbox connection 
+I06 Attachment missing at 07:00, saved by 08:00, third run at 09:00: OK - rows for the file: 1 (register); queue line: NOT PROCESSED: attachment listed but not saved - reopened automatically at the next run once the file is in the inbox; if it never is, Priya retrieves
 I09 Two runs started at the same moment: OK - exit codes [0, 2]; rows 6, one per file: True
-I09 A run still alive after three hours holds the lock: OK - INTAKE RUN 2026-12-01 10:00:00: SKIPPED - /tmp/intake_67b3p80a/run.lock is held (its owner is still running; started 202
+I09 A run still alive after three hours holds the lock: OK - INTAKE RUN 2026-12-01 10:00:00: SKIPPED - /tmp/intake_t_ff2ocq/run.lock is held (its owner is still running; started 202
 
 All results as expected.

@@ -12,9 +12,39 @@ C03 Tidewater payment booked at the published 1.352 (no FX error left)          
     F6 findings: 0; adjustments: 5, $65,632.13
 C04 Barclays statement: last line +GBP 1 in amount and balance                               BLOCKED   BLOCKED: T2, T5, T6 failed or did not run; nothing goes to the control 3 OK
 C06 A second capitalization error of the same type (two monitors at $1,200 in September)     READY     READY FOR CONTROLLER: findings and adjustments to approve              0 OK
-    R7: AGREES WITH MAKER: same items and amounts: ['004-2608-1531', 'TEST-2609-0001']
+    R7: AGREES WITH MAKER: 2 additions, 2 verified, 0 not verified; same items and amounts: ['004-2608-1531', 'TEST-2609-0001']
 C06 An email after the review day citing an unregistered invoice (review day January 8)      READY     READY FOR CONTROLLER: findings and adjustments to approve              0 OK
 C06 Same email, review day January 12: no disposition for 003-2701-9001                      RETURNED  RETURNED: R4 (maker missed items)                                      2 OK
+C12 Controller rejects F1                                                                    READY     READY FOR CONTROLLER: findings and adjustments to approve              0 OK
+    applied 5, $44,665.06, pre-tax -16561.7; rejected ['F1'] (as typed ['F1']); T5: PASS
+C12 Controller rejects f1 (lower case)                                                       READY     READY FOR CONTROLLER: findings and adjustments to approve              0 OK
+    applied 5, $44,665.06, pre-tax -16561.7; rejected ['F1'] (as typed ['f1']); T5: PASS
+C12 Controller rejects ' F1' (leading space)                                                 READY     READY FOR CONTROLLER: findings and adjustments to approve              0 OK
+    applied 5, $44,665.06, pre-tax -16561.7; rejected ['F1'] (as typed [' F1']); T5: PASS
+C12 Controller rejects F99 (no such proposal)                                                BLOCKED   BLOCKED: T5, T6 failed or did not run; nothing goes to the controller  3 OK
+    applied 0, $0.00, pre-tax None; rejected ['F99'] (as typed ['F99']); T5: FAIL: --rejected F99: F99 is not a proposal of this run. Proposals: F2, F1, F3, F5, F6, F7
+C12 Controller rejects F4 (a finding with no entry)                                          BLOCKED   BLOCKED: T5, T6 failed or did not run; nothing goes to the controller  3 OK
+    applied 0, $0.00, pre-tax None; rejected ['F4'] (as typed ['F4']); T5: FAIL: --rejected F4: F4 is a finding with no proposed entry. Proposals: F2, F1, F3, F5, F6, F7
+C12 Controller rejects F1,F99 (one valid, one not)                                           BLOCKED   BLOCKED: T5, T6 failed or did not run; nothing goes to the controller  3 OK
+    applied 0, $0.00, pre-tax None; rejected ['F1', 'F99'] (as typed ['F1', 'F99']); T5: FAIL: --rejected F1,F99: F99 is not a proposal of this run. Proposals: F2, F1, F3, F5, F6, F7
+C13 Laptops described as 'quantity 6, unit cost USD 3180.00'                                 READY     READY FOR CONTROLLER: findings and adjustments to approve              0 OK
+    T3: PASS; F7 1, FQ 0; pre-tax -40501.7; R7: AGREES WITH MAKER
+C13 Laptops described as 'quantity 6' (no unit cost)                                         OPEN REVIEW OPEN REVIEW: R7 to complete                                            2 OK
+    T3: PASS; F7 0, FQ 1; pre-tax -21421.7; R7: OPEN: additions not verified
+C13 A scanner at exactly $5,000, useful life 5 years (capitalized, no entry)                 READY     READY FOR CONTROLLER: findings and adjustments to approve              0 OK
+    T3: PASS; F7 1, FQ 0; pre-tax -40501.7; R7: AGREES WITH MAKER
+C13 A $6,000 item with a useful life of 6 months (expensed)                                  READY     READY FOR CONTROLLER: findings and adjustments to approve              0 OK
+    T3: PASS; F7 2, FQ 0; pre-tax -46501.7; R7: AGREES WITH MAKER
+C13 Capitalization policy v2 emptied                                                         BLOCKED   BLOCKED: T3, T5, T6 failed or did not run; nothing goes to the control 3 OK
+    T3: FAIL: ../../data/harborline/policies/capitalization_policy_v2.md: no threshold or effective date found; T3 cannot apply this policy; F7 0, FQ 0; pre-tax None; R7: RETURN
+C14 Cash leg of the CM-2291 payment with a different reference                               READY     READY FOR CONTROLLER: findings and adjustments to approve              0 OK
+    F2 9720.0: Lakeside Paddle Works credit memo CM-2291 ($4,860.00) was posted as an invoice: recorded +4,860.00 on AP, required -4,860.00; correction $9,720.00. Am; FP nan: Lakeside Paddle Works CM-2291: payment trace exception: JE-26-04887: cash leg reference CHK-10635 differs from CM-2291.
+C15 Two more Gulfstream invoices of $12,437.50 with different numbers                        READY     READY FOR CONTROLLER: findings and adjustments to approve              0 OK
+    F3 refs INV-0042;42; R5: AGREES WITH MAKER
+C16 Booked rate of line 7842 (Tidewater) left empty                                          OPEN REVIEW OPEN REVIEW: R2 to complete                                            2 OK
+    F6 0, FX holds 1; adjustments 5; R2: OPEN: FX not verified
+C16 Line 7842 rate changed to 1.352, USD cash credit unchanged                               OPEN REVIEW OPEN REVIEW: R2 to complete                                            2 OK
+    F6 0, FX holds 1; adjustments 5; R2: OPEN: FX not verified
 Remove the Seaboard accrual from T1 (test mode)                                              BLOCKED   BLOCKED: T1, T5, T6 failed or did not run; nothing goes to the control 3 OK
 Remove the security case from T1 (test mode)                                                 RETURNED  RETURNED: R11 (maker missed items)                                     2 OK
 C08 Rerun with compute_variances.py unavailable, earlier run folder present                  BLOCKED   BLOCKED: T6 failed or did not run; nothing goes to the controller      3 OK
@@ -38,10 +68,41 @@ T1 cut-off unit tests (close_checks.py)
   Credit memo posted as an invoice                 expected CORRECT SIGN got CORRECT SIGN OK  (credit memo posted as an invoice: same amount, opposite sign)
   Invoice 10,700.00 vs register 10,000.00 (tax)    expected EXCEPTION    got EXCEPTION    OK  (amount differs from the register for a reason not proven (tax, freight, partial invoice): investigate before any entry)
 
+T1 credit memo: correction and recovery kept apart (close_checks.py)
+  Paid in full                                 correction 9,720.00  payment traced    paid 4,860.00  OK  (1 payment(s) traced on both legs)
+  Not paid                                     correction 9,720.00  payment traced    paid 0.00  OK  (no payment found)
+  Paid in part ($2,000)                        correction 9,720.00  payment traced    paid 2,000.00  OK  (1 payment(s) traced on both legs)
+  Paid, then offset by a supplier refund       correction 9,720.00  payment traced    paid 0.00  OK  (2 payment(s) traced on both legs)
+  Legs carry different references              correction 9,720.00  payment EXCEPTION paid 4,860.00  OK  (JE-T-1: cash leg reference CHK-10635 differs from CM-2291)
+
+T3 capitalization decisions (close_checks.py), policy v2
+  6 x laptop (Dell Latitude) 3,180 each                      expected EXPENSE                     got EXPENSE                     OK
+  Dell Latitude laptops, quantity 6, unit cost USD 3180.00   expected EXPENSE                     got EXPENSE                     OK
+  Dell Latitude laptops, quantity 6                          expected NOT VERIFIED                got NOT VERIFIED                OK
+  Laptops                                                    expected NOT VERIFIED                got NOT VERIFIED                OK
+  1 x Pallet scanner 5,000.00 each                           expected CAPITALIZE IF LIFE > 1 YEAR got CAPITALIZE IF LIFE > 1 YEAR OK
+  1 x Pallet scanner 5,000.00 each, useful life 5 years      expected CAPITALIZE                  got CAPITALIZE                  OK
+  1 x Booth 6,000.00 each, useful life 6 months              expected EXPENSE                     got EXPENSE                     OK
+  6 x laptop 3,180 each                                      expected NOT VERIFIED                got NOT VERIFIED                OK
+  Empty policy file                                          expected refused                     got refused                     OK
+
 Posting comparison (check_posting.py), on the F1-rejected second pass
-  Every approved entry posted once by Tom      agrees OK  totals {'proposed': 68605.06, 'rejected': 23940.0, 'approved': 44665.06, 'posted': 44665.06}
-  F5 not posted                                EXCEPTION OK: F5 EXCEPTION: approved entry not posted
-  F5 posted twice                              EXCEPTION OK: F5 EXCEPTION: posted 2 times (JE-27-9002, JE-27-9999)
-  Rejected F1 posted                           EXCEPTION OK: F1 EXCEPTION: rejected entry posted (JE-27-9998)
+  Every approved entry posted once by Tom      expected agrees    got agrees    OK  (totals {'proposals': 6, 'proposed': 68605.06, 'rejected': 23940.0, 'approved': 44665.06, 'posted': 44665.06, 'approved_minus_posted': 0.0})
+  F5 not posted                                expected EXCEPTION got EXCEPTION OK  (F5 EXCEPTION: approved entry not posted)
+  F5 posted twice                              expected EXCEPTION got EXCEPTION OK  (F5 EXCEPTION: posted 2 times (JE-27-9002, JE-27-9999))
+  Rejected F1 posted                           expected EXCEPTION got EXCEPTION OK  (F1 EXCEPTION: rejected entry posted (JE-27-9998))
+  F6 decision 'pending', F6 posted             expected EXCEPTION got EXCEPTION OK  (F6 EXCEPTION: pending entry posted (JE-27-9003))
+  F6 decision blank                            expected INVALID   got INVALID   OK  (F6: decision '' is not one of ['approved', 'pending', 'rejected'])
+  F6 decision 'ok' (not an allowed value)      expected INVALID   got INVALID   OK  (F6: decision 'ok' is not one of ['approved', 'pending', 'rejected'])
+  F6 approved with no approver                 expected EXCEPTION got EXCEPTION OK  (F6 EXCEPTION: approval without an identified approver and date)
+  F6 approved with no bank confirmation        expected OPEN      got OPEN      OK  (F6 OPEN: conditional approval without the evidence the condition requires)
+  F1 rejected with no reason                   expected OPEN      got OPEN      OK  (F1 OPEN: rejection without a reason)
+  F6 removed from decisions and register       expected OPEN      got OPEN      OK  (F6 OPEN: no decision recorded for this proposal)
+  F6 decided twice                             expected INVALID   got INVALID   OK  (more than one decision for ['F6'])
+  Posted to period 2025-12                     expected EXCEPTION got EXCEPTION OK  (F2 EXCEPTION: posted to period 2025-12, the entry belongs to 2026-12)
+  Posted on 2025-01-08, before the decision    expected EXCEPTION got EXCEPTION OK  (F2 EXCEPTION: posted on 2025-01-08, before the decision of 2027-01-07)
+  F6 posted to HSC-US                          expected EXCEPTION got EXCEPTION OK  (F6 EXCEPTION: posted to entity HSC-US, the proposal is for HSC-UK)
+  Posted by the approver                       expected EXCEPTION got EXCEPTION OK  (F2 EXCEPTION: posted by the approver)
+  Posting with no proposal (F9)                expected EXCEPTION got EXCEPTION OK  (F9 EXCEPTION: posting with no proposal)
 
 All results as expected.

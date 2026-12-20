@@ -1,248 +1,248 @@
 date,category,amount,basis,kind,month,key,base_date,week
 2027-01-01,Payments: in transit,-11791.56,Payment in transit: Riverbend Coolers LLC 012-2612-1491 (reconciliation),data,,,,1
-2027-01-01,Payments: inventory,-34902.94,open AP 006-2612-1443 due 2027-01-01,data,,,,1
+2027-01-01,Payments: inventory,-34902.94,open AP 006-2612-1443 due 2027-01-01,data,,Gulfstream Electronics Supply|006-2612-1443,,1
 2027-01-01,Payments: operating vendors,-24231.46,recurring Google Ads 2027-01,recurring,2027-01,Google Ads,,1
 2027-01-01,Payments: operating vendors,-68500.0,recurring Bayview Properties LLC 2027-01,recurring,2027-01,Bayview Properties LLC,,1
 2027-01-01,Payments: outstanding checks,-17645.98,Check #10656 written 2026-12-17 (reconciliation),data,,,,1
-2027-01-01,Payments: inventory,-3492.26,open AP 005-2612-1435 due 2027-01-01,data,,,,1
+2027-01-01,Payments: inventory,-3492.26,open AP 005-2612-1435 due 2027-01-01,data,,Summit Trail Apparel LLC|005-2612-1435,,1
 2027-01-01,Receipts: Dealers,8977.16,Deposit in transit: Northshore Outfitters SI-52939 (reconciliation),data,,,,1
 2027-01-01,Payments: in transit,-12319.9,Payment in transit: Ironwood Camp Equipment Co. 008-2611-1335 (reconciliation),data,,,,1
-2027-01-01,Payments: inventory,-9046.04,open AP 011-2612-1483 due 2027-01-01,data,,,,1
-2027-01-01,Payments: inventory,-18343.0,open AP 003-2611-1295 due 2027-01-01,data,,,,1
-2027-01-04,Payments: inventory,-18197.03,open AP 002-2612-1411 due 2027-01-02,data,,,,1
-2027-01-04,Payments: inventory,-35800.84,open AP 001-2612-1404 due 2027-01-03,data,,,,1
-2027-01-04,Payments: inventory,-23892.09,open AP 001-2612-1403 due 2027-01-02,data,,,,1
-2027-01-04,Receipts: Amazon,119545.79,open AR SI-52999,data,,,,1
-2027-01-04,Payments: inventory,-18874.44,open AP 009-2612-1467 due 2027-01-02,data,,,,1
-2027-01-04,Payments: inventory,-12683.1,open AP 003-2611-1296 due 2027-01-02,data,,,,1
-2027-01-04,Receipts: Amazon,84182.28,open AR SI-53039,data,,,,1
+2027-01-01,Payments: inventory,-9046.04,open AP 011-2612-1483 due 2027-01-01,data,,Granite Peak Optics|011-2612-1483,,1
+2027-01-01,Payments: inventory,-18343.0,open AP 003-2611-1295 due 2027-01-01,data,,Northfork Outdoor Gear Co.|003-2611-1295,,1
+2027-01-04,Payments: inventory,-18197.03,open AP 002-2612-1411 due 2027-01-02,data,,Bayline Rope & Rigging LLC|002-2612-1411,,1
+2027-01-04,Payments: inventory,-35800.84,open AP 001-2612-1404 due 2027-01-03,data,,Coastline Marine Components Inc.|001-2612-1404,,1
+2027-01-04,Payments: inventory,-23892.09,open AP 001-2612-1403 due 2027-01-02,data,,Coastline Marine Components Inc.|001-2612-1403,,1
+2027-01-04,Receipts: Amazon,119545.79,open AR SI-52999,data,,Amazon Marketplace|SI-52999,,1
+2027-01-04,Payments: inventory,-18874.44,open AP 009-2612-1467 due 2027-01-02,data,,Harbor Light Fixtures Inc.|009-2612-1467,,1
+2027-01-04,Payments: inventory,-12683.1,open AP 003-2611-1296 due 2027-01-02,data,,Northfork Outdoor Gear Co.|003-2611-1296,,1
+2027-01-04,Receipts: Amazon,84182.28,open AR SI-53039,data,,Amazon Marketplace|SI-53039,,1
 2027-01-04,Payments: outstanding checks,-6689.15,Check #10661 written 2026-12-23 (reconciliation),data,,,,1
 2027-01-04,Payments: outstanding checks,-14388.8,Check #10657 written 2026-12-21 (reconciliation),data,,,,1
 2027-01-04,Payments: operating vendors,-9840.0,recurring Microsoft Corporation 2027-01,recurring,2027-01,Microsoft Corporation,,1
-2027-01-04,Payments: inventory,-60842.04,open AP 008-2611-1336 due 2027-01-03,data,,,,1
-2027-01-04,Payments: operating vendors,-11780.78,open AP 003-2612-1518 due 2027-01-02,data,,,,1
+2027-01-04,Payments: inventory,-60842.04,open AP 008-2611-1336 due 2027-01-03,data,,Ironwood Camp Equipment Co.|008-2611-1336,,1
+2027-01-04,Payments: operating vendors,-11780.78,open AP 003-2612-1518 due 2027-01-02,data,,LedgerLoop ERP Inc.|003-2612-1518,,1
 2027-01-04,Receipts: Web,23353.35,new E-commerce sales 2027-01,new_sales,2027-01,E-commerce,2027-01-01,1
-2027-01-04,Receipts: Dealers,17183.26,open AR SI-52931,data,,,,1
-2027-01-05,Receipts: Dealers,42292.22,open AR SI-52935,data,,,,1
-2027-01-05,Receipts: Dealers,35084.58,open AR SI-52933,data,,,,1
-2027-01-05,Payments: freight,-7777.33,open AP 001-2612-1503 due 2027-01-05,data,,,,1
-2027-01-05,Payments: freight,-11186.68,open AP 002-2612-1509 due 2027-01-05,data,,,,1
-2027-01-06,Receipts: Dealers,65481.67,open AR SI-52898,data,,,,1
-2027-01-06,Payments: inventory,-22976.84,open AP 012-2612-1492 due 2027-01-06,data,,,,1
-2027-01-06,Receipts: Dealers,26332.36,open AR SI-52930,data,,,,1
-2027-01-06,Payments: inventory,-42497.23,open AP 006-2612-1444 due 2027-01-06,data,,,,1
-2027-01-06,Payments: operating vendors,-15000.0,open AP 001-2612-1519 due 2027-01-06,data,,,,1
-2027-01-06,Payments: inventory,-14606.14,open AP 005-2612-1436 due 2027-01-06,data,,,,1
-2027-01-06,Payments: freight,-5152.95,open AP 003-2612-1512 due 2027-01-06,data,,,,1
-2027-01-06,Receipts: Dealers,10469.43,open AR SI-52937,data,,,,1
-2027-01-06,Receipts: Dealers,24310.8,open AR SI-52938,data,,,,1
-2027-01-06,Payments: inventory,-15040.62,open AP 002-2612-1412 due 2027-01-06,data,,,,1
-2027-01-06,Payments: inventory,-12427.56,open AP 009-2612-1468 due 2027-01-06,data,,,,1
-2027-01-06,Payments: inventory,-16071.83,open AP 011-2612-1484 due 2027-01-06,data,,,,1
+2027-01-04,Receipts: Dealers,17183.26,open AR SI-52931,data,,Northshore Outfitters|SI-52931,,1
+2027-01-05,Receipts: Dealers,42292.22,open AR SI-52935,data,,Gulf Coast Chandlery|SI-52935,,1
+2027-01-05,Receipts: Dealers,35084.58,open AR SI-52933,data,,Blue Heron Marina Store|SI-52933,,1
+2027-01-05,Payments: freight,-7777.33,open AP 001-2612-1503 due 2027-01-05,data,,United Parcel Service|001-2612-1503,,1
+2027-01-05,Payments: freight,-11186.68,open AP 002-2612-1509 due 2027-01-05,data,,FedEx Freight|002-2612-1509,,1
+2027-01-06,Receipts: Dealers,65481.67,open AR SI-52898,data,,Tidewater Boat Center|SI-52898,,1
+2027-01-06,Payments: inventory,-22976.84,open AP 012-2612-1492 due 2027-01-06,data,,Riverbend Coolers LLC|012-2612-1492,,1
+2027-01-06,Receipts: Dealers,26332.36,open AR SI-52930,data,,Tidewater Boat Center|SI-52930,,1
+2027-01-06,Payments: inventory,-42497.23,open AP 006-2612-1444 due 2027-01-06,data,,Gulfstream Electronics Supply|006-2612-1444,,1
+2027-01-06,Payments: operating vendors,-15000.0,open AP 001-2612-1519 due 2027-01-06,data,,Northbeam Planning Cloud|001-2612-1519,,1
+2027-01-06,Payments: inventory,-14606.14,open AP 005-2612-1436 due 2027-01-06,data,,Summit Trail Apparel LLC|005-2612-1436,,1
+2027-01-06,Payments: freight,-5152.95,open AP 003-2612-1512 due 2027-01-06,data,,Seaboard Logistics Partners|003-2612-1512,,1
+2027-01-06,Receipts: Dealers,10469.43,open AR SI-52937,data,,Anchor Bay Marine Supply|SI-52937,,1
+2027-01-06,Receipts: Dealers,24310.8,open AR SI-52938,data,,Tidewater Boat Center|SI-52938,,1
+2027-01-06,Payments: inventory,-15040.62,open AP 002-2612-1412 due 2027-01-06,data,,Bayline Rope & Rigging LLC|002-2612-1412,,1
+2027-01-06,Payments: inventory,-12427.56,open AP 009-2612-1468 due 2027-01-06,data,,Harbor Light Fixtures Inc.|009-2612-1468,,1
+2027-01-06,Payments: inventory,-16071.83,open AP 011-2612-1484 due 2027-01-06,data,,Granite Peak Optics|011-2612-1484,,1
 2027-01-07,Receipts: Web,23353.35,new E-commerce sales 2027-01,new_sales,2027-01,E-commerce,2027-01-04,1
-2027-01-07,Payments: inventory,-14371.61,open AP 002-2612-1413 due 2027-01-07,data,,,,1
-2027-01-07,Payments: inventory,-15443.08,open AP 003-2611-1297 due 2027-01-07,data,,,,1
-2027-01-07,Payments: inventory,-24417.2,open AP 006-2612-1445 due 2027-01-07,data,,,,1
-2027-01-07,Payments: inventory,-50876.38,open AP 008-2611-1337 due 2027-01-07,data,,,,1
-2027-01-07,Receipts: Dealers,12891.89,open AR SI-52934,data,,,,1
-2027-01-07,Payments: operating vendors,-44668.38,open AP 001-2612-1520 due 2027-01-07,data,,,,1
-2027-01-08,Payments: inventory,-42447.15,open AP 001-2612-1405 due 2027-01-08,data,,,,2
+2027-01-07,Payments: inventory,-14371.61,open AP 002-2612-1413 due 2027-01-07,data,,Bayline Rope & Rigging LLC|002-2612-1413,,1
+2027-01-07,Payments: inventory,-15443.08,open AP 003-2611-1297 due 2027-01-07,data,,Northfork Outdoor Gear Co.|003-2611-1297,,1
+2027-01-07,Payments: inventory,-24417.2,open AP 006-2612-1445 due 2027-01-07,data,,Gulfstream Electronics Supply|006-2612-1445,,1
+2027-01-07,Payments: inventory,-50876.38,open AP 008-2611-1337 due 2027-01-07,data,,Ironwood Camp Equipment Co.|008-2611-1337,,1
+2027-01-07,Receipts: Dealers,12891.89,open AR SI-52934,data,,Ridgeline Sports Co-op|SI-52934,,1
+2027-01-07,Payments: operating vendors,-44668.38,open AP 001-2612-1520 due 2027-01-07,data,,Brightwave Media Group|001-2612-1520,,1
+2027-01-08,Payments: inventory,-42447.15,open AP 001-2612-1405 due 2027-01-08,data,,Coastline Marine Components Inc.|001-2612-1405,,2
 2027-01-08,Receipts: Web,23353.35,new E-commerce sales 2027-01,new_sales,2027-01,E-commerce,2027-01-05,2
 2027-01-08,Payments: bank fees,-420.4,analysis fee,bank_fee,,,,2
-2027-01-08,Receipts: Dealers,15985.74,open AR SI-52900,data,,,,2
-2027-01-08,Payments: inventory,-14538.67,open AP 005-2612-1437 due 2027-01-08,data,,,,2
-2027-01-08,Payments: inventory,-6976.06,open AP 011-2612-1485 due 2027-01-08,data,,,,2
-2027-01-08,Payments: inventory,-20208.47,open AP 009-2612-1469 due 2027-01-08,data,,,,2
-2027-01-11,Receipts: Amazon,67581.45,open AR SI-53000,data,,,,2
-2027-01-11,Receipts: Dealers,55170.31,open AR SI-52903,data,,,,2
-2027-01-11,Receipts: Dealers,12517.68,open AR SI-52943,data,,,,2
+2027-01-08,Receipts: Dealers,15985.74,open AR SI-52900,data,,Keel & Compass Dealers|SI-52900,,2
+2027-01-08,Payments: inventory,-14538.67,open AP 005-2612-1437 due 2027-01-08,data,,Summit Trail Apparel LLC|005-2612-1437,,2
+2027-01-08,Payments: inventory,-6976.06,open AP 011-2612-1485 due 2027-01-08,data,,Granite Peak Optics|011-2612-1485,,2
+2027-01-08,Payments: inventory,-20208.47,open AP 009-2612-1469 due 2027-01-08,data,,Harbor Light Fixtures Inc.|009-2612-1469,,2
+2027-01-11,Receipts: Amazon,67581.45,open AR SI-53000,data,,Amazon Marketplace|SI-53000,,2
+2027-01-11,Receipts: Dealers,55170.31,open AR SI-52903,data,,Gulf Coast Chandlery|SI-52903,,2
+2027-01-11,Receipts: Dealers,12517.68,open AR SI-52943,data,,Gulf Coast Chandlery|SI-52943,,2
 2027-01-11,Payments: outstanding checks,-40561.23,Check #10664 written 2026-12-28 (reconciliation),data,,,,2
 2027-01-11,Receipts: Web,23353.35,new E-commerce sales 2027-01,new_sales,2027-01,E-commerce,2027-01-08,2
-2027-01-11,Receipts: Amazon,42346.51,open AR SI-53040,data,,,,2
+2027-01-11,Receipts: Amazon,42346.51,open AR SI-53040,data,,Amazon Marketplace|SI-53040,,2
 2027-01-11,Receipts: Web,23353.35,new E-commerce sales 2027-01,new_sales,2027-01,E-commerce,2027-01-07,2
 2027-01-11,Receipts: Web,23353.35,new E-commerce sales 2027-01,new_sales,2027-01,E-commerce,2027-01-06,2
-2027-01-11,Payments: inventory,-20773.96,open AP 003-2611-1298 due 2027-01-11,data,,,,2
+2027-01-11,Payments: inventory,-20773.96,open AP 003-2611-1298 due 2027-01-11,data,,Northfork Outdoor Gear Co.|003-2611-1298,,2
 2027-01-11,Payments: operating vendors,-17593.99,expense reimbursements,reimb,,,,2
 2027-01-11,Payments: outstanding checks,-15101.46,Check #10663 written 2026-12-28 (reconciliation),data,,,,2
-2027-01-11,Receipts: Dealers,48891.48,open AR SI-52947,data,,,,2
-2027-01-11,Receipts: Dealers,6569.18,open AR SI-52905,data,,,,2
-2027-01-11,Payments: inventory,-43180.12,open AP 008-2611-1338 due 2027-01-11,data,,,,2
-2027-01-11,Receipts: Dealers,34534.71,open AR SI-53006,data,,,,2
-2027-01-11,Receipts: Dealers,21344.29,open AR SI-52912,data,,,,2
-2027-01-11,Receipts: Dealers,29059.94,open AR SI-52966,data,,,,2
-2027-01-11,Payments: inventory,-10498.36,open AP 006-2612-1446 due 2027-01-10,data,,,,2
-2027-01-11,Payments: freight,-5164.71,open AP 003-2612-1513 due 2027-01-10,data,,,,2
-2027-01-11,Payments: inventory,-28854.61,open AP 012-2612-1494 due 2027-01-10,data,,,,2
-2027-01-11,Payments: inventory,-11381.37,open AP 012-2612-1493 due 2027-01-09,data,,,,2
-2027-01-11,Receipts: Dealers,45028.9,open AR SI-52952,data,,,,2
-2027-01-11,Receipts: Dealers,26471.03,open AR SI-52909,data,,,,2
-2027-01-11,Receipts: Dealers,31678.91,open AR SI-52950,data,,,,2
-2027-01-11,Receipts: Dealers,40079.2,open AR SI-52907,data,,,,2
-2027-01-11,Receipts: Dealers,43771.9,open AR SI-52946,data,,,,2
-2027-01-11,Receipts: Dealers,57969.21,open AR SI-52948,data,,,,2
-2027-01-11,Receipts: Dealers,12624.66,open AR SI-52906,data,,,,2
-2027-01-11,Receipts: Dealers,42930.21,open AR SI-52945,data,,,,2
-2027-01-12,Payments: freight,-1900.56,open AP 002-2612-1510 due 2027-01-12,data,,,,2
-2027-01-12,Payments: freight,-10602.63,open AP 001-2612-1504 due 2027-01-12,data,,,,2
+2027-01-11,Receipts: Dealers,48891.48,open AR SI-52947,data,,Northshore Outfitters|SI-52947,,2
+2027-01-11,Receipts: Dealers,6569.18,open AR SI-52905,data,,Anchor Bay Marine Supply|SI-52905,,2
+2027-01-11,Payments: inventory,-43180.12,open AP 008-2611-1338 due 2027-01-11,data,,Ironwood Camp Equipment Co.|008-2611-1338,,2
+2027-01-11,Receipts: Dealers,34534.71,open AR SI-53006,data,,Ridgeline Sports Co-op|SI-53006,,2
+2027-01-11,Receipts: Dealers,21344.29,open AR SI-52912,data,,Lakes Region Outdoor|SI-52912,,2
+2027-01-11,Receipts: Dealers,29059.94,open AR SI-52966,data,,Ridgeline Sports Co-op|SI-52966,,2
+2027-01-11,Payments: inventory,-10498.36,open AP 006-2612-1446 due 2027-01-10,data,,Gulfstream Electronics Supply|006-2612-1446,,2
+2027-01-11,Payments: freight,-5164.71,open AP 003-2612-1513 due 2027-01-10,data,,Seaboard Logistics Partners|003-2612-1513,,2
+2027-01-11,Payments: inventory,-28854.61,open AP 012-2612-1494 due 2027-01-10,data,,Riverbend Coolers LLC|012-2612-1494,,2
+2027-01-11,Payments: inventory,-11381.37,open AP 012-2612-1493 due 2027-01-09,data,,Riverbend Coolers LLC|012-2612-1493,,2
+2027-01-11,Receipts: Dealers,45028.9,open AR SI-52952,data,,Lakes Region Outdoor|SI-52952,,2
+2027-01-11,Receipts: Dealers,26471.03,open AR SI-52909,data,,Blue Heron Marina Store|SI-52909,,2
+2027-01-11,Receipts: Dealers,31678.91,open AR SI-52950,data,,Ridgeline Sports Co-op|SI-52950,,2
+2027-01-11,Receipts: Dealers,40079.2,open AR SI-52907,data,,Northshore Outfitters|SI-52907,,2
+2027-01-11,Receipts: Dealers,43771.9,open AR SI-52946,data,,Tidewater Boat Center|SI-52946,,2
+2027-01-11,Receipts: Dealers,57969.21,open AR SI-52948,data,,Keel & Compass Dealers|SI-52948,,2
+2027-01-11,Receipts: Dealers,12624.66,open AR SI-52906,data,,Tidewater Boat Center|SI-52906,,2
+2027-01-11,Receipts: Dealers,42930.21,open AR SI-52945,data,,Anchor Bay Marine Supply|SI-52945,,2
+2027-01-12,Payments: freight,-1900.56,open AP 002-2612-1510 due 2027-01-12,data,,FedEx Freight|002-2612-1510,,2
+2027-01-12,Payments: freight,-10602.63,open AP 001-2612-1504 due 2027-01-12,data,,United Parcel Service|001-2612-1504,,2
 2027-01-12,Payments: outstanding checks,-40374.13,Check #10665 written 2026-12-31 (reconciliation),data,,,,2
-2027-01-13,Payments: inventory,-4961.16,open AP 011-2612-1486 due 2027-01-13,data,,,,2
+2027-01-13,Payments: inventory,-4961.16,open AP 011-2612-1486 due 2027-01-13,data,,Granite Peak Optics|011-2612-1486,,2
 2027-01-13,Payments: operating vendors,-6572.16,recurring Amazon Business 2027-01,recurring,2027-01,Amazon Business,,2
-2027-01-13,Payments: inventory,-12799.68,open AP 009-2612-1470 due 2027-01-13,data,,,,2
-2027-01-13,Payments: inventory,-18674.77,open AP 007-2612-1451 due 2027-01-01,data,,,,2
-2027-01-13,Receipts: Dealers,67902.14,open AR SI-52902,data,,,,2
-2027-01-13,Payments: inventory,-11266.69,open AP 005-2612-1438 due 2027-01-13,data,,,,2
-2027-01-13,Payments: inventory,-27612.34,open AP 002-2612-1414 due 2027-01-13,data,,,,2
-2027-01-13,Receipts: Dealers,6083.15,open AR SI-52942,data,,,,2
-2027-01-13,Payments: inventory,-19519.65,open AP 001-2612-1406 due 2027-01-13,data,,,,2
+2027-01-13,Payments: inventory,-12799.68,open AP 009-2612-1470 due 2027-01-13,data,,Harbor Light Fixtures Inc.|009-2612-1470,,2
+2027-01-13,Payments: inventory,-18674.77,open AP 007-2612-1451 due 2027-01-01,data,,Lakeside Paddle Works|007-2612-1451,,2
+2027-01-13,Receipts: Dealers,67902.14,open AR SI-52902,data,,Ridgeline Sports Co-op|SI-52902,,2
+2027-01-13,Payments: inventory,-11266.69,open AP 005-2612-1438 due 2027-01-13,data,,Summit Trail Apparel LLC|005-2612-1438,,2
+2027-01-13,Payments: inventory,-27612.34,open AP 002-2612-1414 due 2027-01-13,data,,Bayline Rope & Rigging LLC|002-2612-1414,,2
+2027-01-13,Receipts: Dealers,6083.15,open AR SI-52942,data,,Ridgeline Sports Co-op|SI-52942,,2
+2027-01-13,Payments: inventory,-19519.65,open AP 001-2612-1406 due 2027-01-13,data,,Coastline Marine Components Inc.|001-2612-1406,,2
 2027-01-14,Payments: payroll,-482565.04,payroll,payroll,,,,2
 2027-01-14,Payments: payroll,-1255.76,ADP fee,adp_fee,,,,2
 2027-01-14,Receipts: Web,23353.35,new E-commerce sales 2027-01,new_sales,2027-01,E-commerce,2027-01-11,2
-2027-01-14,Payments: inventory,-6476.75,open AP 005-2612-1439 due 2027-01-14,data,,,,2
-2027-01-14,Payments: inventory,-6300.16,open AP 011-2612-1487 due 2027-01-14,data,,,,2
-2027-01-14,Receipts: Dealers,31467.62,open AR SI-52787 (overdue: assumed +7 days),data,,,,2
-2027-01-14,Receipts: Dealers,26112.49,open AR SI-52962,data,,,,2
-2027-01-14,Receipts: Dealers,58809.31,open AR SI-52965,data,,,,2
-2027-01-14,Receipts: Dealers,29849.94,open AR SI-53004,data,,,,2
-2027-01-14,Receipts: Dealers,51318.8,open AR SI-53005,data,,,,2
-2027-01-14,Receipts: Dealers,26593.48,open AR SI-52964,data,,,,2
-2027-01-14,Receipts: Dealers,41427.73,open AR SI-53002,data,,,,2
-2027-01-14,Receipts: Dealers,34584.1,open AR SI-53001,data,,,,2
-2027-01-14,Receipts: Dealers,10057.36,open AR SI-52924 (overdue: assumed +7 days),data,,,,2
-2027-01-14,Receipts: Dealers,37523.61,open AR SI-52961,data,,,,2
-2027-01-15,Payments: inventory,-46848.56,open AP 006-2612-1447 due 2027-01-15,data,,,,3
-2027-01-15,Payments: freight,-10365.76,open AP 003-2612-1514 due 2027-01-15,data,,,,3
-2027-01-15,Receipts: Dealers,18915.45,open AR SI-52911,data,,,,3
+2027-01-14,Payments: inventory,-6476.75,open AP 005-2612-1439 due 2027-01-14,data,,Summit Trail Apparel LLC|005-2612-1439,,2
+2027-01-14,Payments: inventory,-6300.16,open AP 011-2612-1487 due 2027-01-14,data,,Granite Peak Optics|011-2612-1487,,2
+2027-01-14,Receipts: Dealers,31467.62,open AR SI-52787 (overdue: assumed +7 days),data,,Gulf Coast Chandlery|SI-52787,,2
+2027-01-14,Receipts: Dealers,26112.49,open AR SI-52962,data,,Tidewater Boat Center|SI-52962,,2
+2027-01-14,Receipts: Dealers,58809.31,open AR SI-52965,data,,Blue Heron Marina Store|SI-52965,,2
+2027-01-14,Receipts: Dealers,29849.94,open AR SI-53004,data,,Keel & Compass Dealers|SI-53004,,2
+2027-01-14,Receipts: Dealers,51318.8,open AR SI-53005,data,,Blue Heron Marina Store|SI-53005,,2
+2027-01-14,Receipts: Dealers,26593.48,open AR SI-52964,data,,Keel & Compass Dealers|SI-52964,,2
+2027-01-14,Receipts: Dealers,41427.73,open AR SI-53002,data,,Tidewater Boat Center|SI-53002,,2
+2027-01-14,Receipts: Dealers,34584.1,open AR SI-53001,data,,Anchor Bay Marine Supply|SI-53001,,2
+2027-01-14,Receipts: Dealers,10057.36,open AR SI-52924 (overdue: assumed +7 days),data,,Keel & Compass Dealers|SI-52924,,2
+2027-01-14,Receipts: Dealers,37523.61,open AR SI-52961,data,,Anchor Bay Marine Supply|SI-52961,,2
+2027-01-15,Payments: inventory,-46848.56,open AP 006-2612-1447 due 2027-01-15,data,,Gulfstream Electronics Supply|006-2612-1447,,3
+2027-01-15,Payments: freight,-10365.76,open AP 003-2612-1514 due 2027-01-15,data,,Seaboard Logistics Partners|003-2612-1514,,3
+2027-01-15,Receipts: Dealers,18915.45,open AR SI-52911,data,,Gulf Coast Chandlery|SI-52911,,3
 2027-01-15,Receipts: Web,23353.35,new E-commerce sales 2027-01,new_sales,2027-01,E-commerce,2027-01-12,3
-2027-01-15,Receipts: Dealers,18155.84,open AR SI-53008,data,,,,3
-2027-01-15,Payments: inventory,-25279.69,open AP 001-2612-1407 due 2027-01-15,data,,,,3
-2027-01-15,Payments: operating vendors,-31750.0,open AP 002-2612-1535 due 2027-01-03,data,,,,3
-2027-01-15,Payments: inventory,-28367.59,open AP 003-2612-1419 due 2027-01-15,data,,,,3
+2027-01-15,Receipts: Dealers,18155.84,open AR SI-53008,data,,Lakes Region Outdoor|SI-53008,,3
+2027-01-15,Payments: inventory,-25279.69,open AP 001-2612-1407 due 2027-01-15,data,,Coastline Marine Components Inc.|001-2612-1407,,3
+2027-01-15,Payments: operating vendors,-31750.0,open AP 002-2612-1535 due 2027-01-03,data,,Saltwater Creative Studio|002-2612-1535,,3
+2027-01-15,Payments: inventory,-28367.59,open AP 003-2612-1419 due 2027-01-15,data,,Northfork Outdoor Gear Co.|003-2612-1419,,3
 2027-01-15,Payments: operating vendors,-162000.0,Northbeam annual subscription 2027 (C3 Renewal Fees),contract,,Northbeam annual subscription 2027 (C3 Renewal Fees),,3
-2027-01-15,Receipts: Dealers,16163.18,open AR SI-52968,data,,,,3
+2027-01-15,Receipts: Dealers,16163.18,open AR SI-52968,data,,Lakes Region Outdoor|SI-52968,,3
 2027-01-18,Payments: freight,-1328.39,new freight 2027-01 FedEx Freight,new_freight,2027-01,FedEx Freight,2027-01-01,3
-2027-01-18,Receipts: Dealers,31312.48,open AR SI-52963,data,,,,3
-2027-01-18,Receipts: Dealers,30559.18,open AR SI-53003,data,,,,3
-2027-01-18,Payments: inventory,-21285.3,open AP 012-2612-1495 due 2027-01-16,data,,,,3
-2027-01-18,Payments: inventory,-6146.05,open AP 011-2612-1488 due 2027-01-17,data,,,,3
-2027-01-18,Receipts: Dealers,14044.92,open AR SI-53007,data,,,,3
-2027-01-18,Payments: inventory,-18474.66,open AP 009-2612-1471 due 2027-01-16,data,,,,3
-2027-01-18,Payments: inventory,-24255.51,open AP 008-2612-1459 due 2027-01-16,data,,,,3
-2027-01-18,Payments: inventory,-23138.16,open AP 007-2612-1452 due 2027-01-06,data,,,,3
-2027-01-18,Receipts: Dealers,17528.83,open AR SI-52974,data,,,,3
-2027-01-18,Payments: inventory,-8424.76,open AP 005-2612-1440 due 2027-01-17,data,,,,3
-2027-01-18,Receipts: Dealers,8503.12,open AR SI-53014,data,,,,3
-2027-01-18,Payments: inventory,-10402.32,open AP 002-2612-1415 due 2027-01-16,data,,,,3
-2027-01-18,Receipts: Dealers,29142.87,open AR SI-52967,data,,,,3
+2027-01-18,Receipts: Dealers,31312.48,open AR SI-52963,data,,Northshore Outfitters|SI-52963,,3
+2027-01-18,Receipts: Dealers,30559.18,open AR SI-53003,data,,Northshore Outfitters|SI-53003,,3
+2027-01-18,Payments: inventory,-21285.3,open AP 012-2612-1495 due 2027-01-16,data,,Riverbend Coolers LLC|012-2612-1495,,3
+2027-01-18,Payments: inventory,-6146.05,open AP 011-2612-1488 due 2027-01-17,data,,Granite Peak Optics|011-2612-1488,,3
+2027-01-18,Receipts: Dealers,14044.92,open AR SI-53007,data,,Gulf Coast Chandlery|SI-53007,,3
+2027-01-18,Payments: inventory,-18474.66,open AP 009-2612-1471 due 2027-01-16,data,,Harbor Light Fixtures Inc.|009-2612-1471,,3
+2027-01-18,Payments: inventory,-24255.51,open AP 008-2612-1459 due 2027-01-16,data,,Ironwood Camp Equipment Co.|008-2612-1459,,3
+2027-01-18,Payments: inventory,-23138.16,open AP 007-2612-1452 due 2027-01-06,data,,Lakeside Paddle Works|007-2612-1452,,3
+2027-01-18,Receipts: Dealers,17528.83,open AR SI-52974,data,,Ridgeline Sports Co-op|SI-52974,,3
+2027-01-18,Payments: inventory,-8424.76,open AP 005-2612-1440 due 2027-01-17,data,,Summit Trail Apparel LLC|005-2612-1440,,3
+2027-01-18,Receipts: Dealers,8503.12,open AR SI-53014,data,,Ridgeline Sports Co-op|SI-53014,,3
+2027-01-18,Payments: inventory,-10402.32,open AP 002-2612-1415 due 2027-01-16,data,,Bayline Rope & Rigging LLC|002-2612-1415,,3
+2027-01-18,Receipts: Dealers,29142.87,open AR SI-52967,data,,Gulf Coast Chandlery|SI-52967,,3
 2027-01-18,Receipts: Amazon,17865.31,new Marketplace sales 2027-01,new_sales,2027-01,Marketplace,2027-01-01,3
-2027-01-18,Payments: inventory,-30848.32,open AP 004-2612-1428 due 2027-01-06,data,,,,3
+2027-01-18,Payments: inventory,-30848.32,open AP 004-2612-1428 due 2027-01-06,data,,Pacific Hull Coatings Inc.|004-2612-1428,,3
 2027-01-18,Receipts: Web,23353.35,new E-commerce sales 2027-01,new_sales,2027-01,E-commerce,2027-01-15,3
 2027-01-18,Receipts: Web,23353.35,new E-commerce sales 2027-01,new_sales,2027-01,E-commerce,2027-01-14,3
 2027-01-18,Receipts: Web,23353.35,new E-commerce sales 2027-01,new_sales,2027-01,E-commerce,2027-01-13,3
 2027-01-18,Payments: freight,-2469.88,new freight 2027-01 United Parcel Service,new_freight,2027-01,United Parcel Service,2027-01-01,3
-2027-01-19,Payments: inventory,-26602.15,open AP 004-2612-1429 due 2027-01-07,data,,,,3
+2027-01-19,Payments: inventory,-26602.15,open AP 004-2612-1429 due 2027-01-07,data,,Pacific Hull Coatings Inc.|004-2612-1429,,3
 2027-01-19,Payments: freight,-2469.88,new freight 2027-01 United Parcel Service,new_freight,2027-01,United Parcel Service,2027-01-04,3
 2027-01-19,Payments: freight,-1328.39,new freight 2027-01 FedEx Freight,new_freight,2027-01,FedEx Freight,2027-01-04,3
-2027-01-20,Payments: inventory,-30435.68,open AP 012-2612-1496 due 2027-01-20,data,,,,3
-2027-01-20,Payments: inventory,-26252.47,open AP 001-2612-1408 due 2027-01-20,data,,,,3
-2027-01-20,Payments: inventory,-13759.62,open AP 009-2612-1472 due 2027-01-20,data,,,,3
-2027-01-20,Payments: inventory,-18746.08,open AP 007-2612-1453 due 2027-01-08,data,,,,3
-2027-01-20,Payments: inventory,-31694.56,open AP 002-2612-1416 due 2027-01-20,data,,,,3
+2027-01-20,Payments: inventory,-30435.68,open AP 012-2612-1496 due 2027-01-20,data,,Riverbend Coolers LLC|012-2612-1496,,3
+2027-01-20,Payments: inventory,-26252.47,open AP 001-2612-1408 due 2027-01-20,data,,Coastline Marine Components Inc.|001-2612-1408,,3
+2027-01-20,Payments: inventory,-13759.62,open AP 009-2612-1472 due 2027-01-20,data,,Harbor Light Fixtures Inc.|009-2612-1472,,3
+2027-01-20,Payments: inventory,-18746.08,open AP 007-2612-1453 due 2027-01-08,data,,Lakeside Paddle Works|007-2612-1453,,3
+2027-01-20,Payments: inventory,-31694.56,open AP 002-2612-1416 due 2027-01-20,data,,Bayline Rope & Rigging LLC|002-2612-1416,,3
 2027-01-20,Payments: freight,-2469.88,new freight 2027-01 United Parcel Service,new_freight,2027-01,United Parcel Service,2027-01-05,3
 2027-01-20,Payments: freight,-1328.39,new freight 2027-01 FedEx Freight,new_freight,2027-01,FedEx Freight,2027-01-05,3
-2027-01-20,Payments: inventory,-29331.45,open AP 006-2612-1448 due 2027-01-20,data,,,,3
-2027-01-20,Payments: freight,-5398.0,open AP 003-2612-1515 due 2027-01-20,data,,,,3
+2027-01-20,Payments: inventory,-29331.45,open AP 006-2612-1448 due 2027-01-20,data,,Gulfstream Electronics Supply|006-2612-1448,,3
+2027-01-20,Payments: freight,-5398.0,open AP 003-2612-1515 due 2027-01-20,data,,Seaboard Logistics Partners|003-2612-1515,,3
 2027-01-21,Receipts: Web,23353.35,new E-commerce sales 2027-01,new_sales,2027-01,E-commerce,2027-01-18,3
 2027-01-21,Payments: freight,-1328.39,new freight 2027-01 FedEx Freight,new_freight,2027-01,FedEx Freight,2027-01-06,3
-2027-01-21,Receipts: Dealers,47995.01,open AR SI-52972,data,,,,3
-2027-01-21,Receipts: Dealers,24589.79,open AR SI-52970,data,,,,3
+2027-01-21,Receipts: Dealers,47995.01,open AR SI-52972,data,,Keel & Compass Dealers|SI-52972,,3
+2027-01-21,Receipts: Dealers,24589.79,open AR SI-52970,data,,Tidewater Boat Center|SI-52970,,3
 2027-01-21,Payments: freight,-2469.88,new freight 2027-01 United Parcel Service,new_freight,2027-01,United Parcel Service,2027-01-06,3
-2027-01-21,Receipts: Dealers,24710.55,open AR SI-52969,data,,,,3
-2027-01-21,Receipts: Dealers,19116.68,open AR SI-53009,data,,,,3
-2027-01-21,Payments: inventory,-17853.22,open AP 011-2612-1489 due 2027-01-21,data,,,,3
-2027-01-21,Receipts: Dealers,5943.61,open AR SI-53012,data,,,,3
-2027-01-21,Payments: inventory,-5350.77,open AP 005-2612-1441 due 2027-01-21,data,,,,3
-2027-01-21,Payments: inventory,-6977.97,open AP 008-2612-1460 due 2027-01-21,data,,,,3
-2027-01-21,Receipts: Dealers,10740.52,open AR SI-53010,data,,,,3
-2027-01-21,Payments: inventory,-54895.87,open AP 006-2612-1449 due 2027-01-21,data,,,,3
-2027-01-21,Receipts: Dealers,21814.86,open AR SI-52973,data,,,,3
-2027-01-21,Receipts: Dealers,6925.67,open AR SI-53013,data,,,,3
+2027-01-21,Receipts: Dealers,24710.55,open AR SI-52969,data,,Anchor Bay Marine Supply|SI-52969,,3
+2027-01-21,Receipts: Dealers,19116.68,open AR SI-53009,data,,Anchor Bay Marine Supply|SI-53009,,3
+2027-01-21,Payments: inventory,-17853.22,open AP 011-2612-1489 due 2027-01-21,data,,Granite Peak Optics|011-2612-1489,,3
+2027-01-21,Receipts: Dealers,5943.61,open AR SI-53012,data,,Keel & Compass Dealers|SI-53012,,3
+2027-01-21,Payments: inventory,-5350.77,open AP 005-2612-1441 due 2027-01-21,data,,Summit Trail Apparel LLC|005-2612-1441,,3
+2027-01-21,Payments: inventory,-6977.97,open AP 008-2612-1460 due 2027-01-21,data,,Ironwood Camp Equipment Co.|008-2612-1460,,3
+2027-01-21,Receipts: Dealers,10740.52,open AR SI-53010,data,,Tidewater Boat Center|SI-53010,,3
+2027-01-21,Payments: inventory,-54895.87,open AP 006-2612-1449 due 2027-01-21,data,,Gulfstream Electronics Supply|006-2612-1449,,3
+2027-01-21,Receipts: Dealers,21814.86,open AR SI-52973,data,,Blue Heron Marina Store|SI-52973,,3
+2027-01-21,Receipts: Dealers,6925.67,open AR SI-53013,data,,Blue Heron Marina Store|SI-53013,,3
 2027-01-21,Receipts: Amazon,17865.31,new Marketplace sales 2027-01,new_sales,2027-01,Marketplace,2027-01-04,3
-2027-01-21,Payments: inventory,-15496.56,open AP 003-2612-1420 due 2027-01-21,data,,,,3
-2027-01-22,Payments: inventory,-9718.7,open AP 009-2612-1473 due 2027-01-22,data,,,,4
-2027-01-22,Payments: inventory,-14246.44,open AP 001-2612-1409 due 2027-01-22,data,,,,4
-2027-01-22,Payments: inventory,-6299.32,open AP 012-2612-1497 due 2027-01-22,data,,,,4
+2027-01-21,Payments: inventory,-15496.56,open AP 003-2612-1420 due 2027-01-21,data,,Northfork Outdoor Gear Co.|003-2612-1420,,3
+2027-01-22,Payments: inventory,-9718.7,open AP 009-2612-1473 due 2027-01-22,data,,Harbor Light Fixtures Inc.|009-2612-1473,,4
+2027-01-22,Payments: inventory,-14246.44,open AP 001-2612-1409 due 2027-01-22,data,,Coastline Marine Components Inc.|001-2612-1409,,4
+2027-01-22,Payments: inventory,-6299.32,open AP 012-2612-1497 due 2027-01-22,data,,Riverbend Coolers LLC|012-2612-1497,,4
 2027-01-22,Payments: freight,-2469.88,new freight 2027-01 United Parcel Service,new_freight,2027-01,United Parcel Service,2027-01-07,4
-2027-01-22,Receipts: Dealers,2845.25,open AR SI-53016,data,,,,4
-2027-01-22,Payments: inventory,-12577.28,open AP 002-2612-1417 due 2027-01-22,data,,,,4
+2027-01-22,Receipts: Dealers,2845.25,open AR SI-53016,data,,Lakes Region Outdoor|SI-53016,,4
+2027-01-22,Payments: inventory,-12577.28,open AP 002-2612-1417 due 2027-01-22,data,,Bayline Rope & Rigging LLC|002-2612-1417,,4
 2027-01-22,Receipts: Web,23353.35,new E-commerce sales 2027-01,new_sales,2027-01,E-commerce,2027-01-19,4
-2027-01-22,Payments: inventory,-5326.08,open AP 003-2612-1421 due 2027-01-22,data,,,,4
+2027-01-22,Payments: inventory,-5326.08,open AP 003-2612-1421 due 2027-01-22,data,,Northfork Outdoor Gear Co.|003-2612-1421,,4
 2027-01-22,Payments: freight,-1328.39,new freight 2027-01 FedEx Freight,new_freight,2027-01,FedEx Freight,2027-01-07,4
-2027-01-22,Receipts: Dealers,9500.37,open AR SI-52976,data,,,,4
+2027-01-22,Receipts: Dealers,9500.37,open AR SI-52976,data,,Lakes Region Outdoor|SI-52976,,4
 2027-01-22,Receipts: Amazon,17865.31,new Marketplace sales 2027-01,new_sales,2027-01,Marketplace,2027-01-05,4
 2027-01-25,Receipts: Amazon,17865.31,new Marketplace sales 2027-01,new_sales,2027-01,Marketplace,2027-01-07,4
-2027-01-25,Receipts: Dealers,1487.31,open AR SI-53011,data,,,,4
-2027-01-25,Payments: inventory,-21095.55,open AP 009-2612-1474 due 2027-01-24,data,,,,4
-2027-01-25,Payments: inventory,-37917.47,open AP 001-2612-1410 due 2027-01-24,data,,,,4
-2027-01-25,Payments: inventory,-6228.39,open AP 003-2612-1422 due 2027-01-25,data,,,,4
-2027-01-25,Receipts: Dealers,21902.93,open AR SI-52971,data,,,,4
+2027-01-25,Receipts: Dealers,1487.31,open AR SI-53011,data,,Northshore Outfitters|SI-53011,,4
+2027-01-25,Payments: inventory,-21095.55,open AP 009-2612-1474 due 2027-01-24,data,,Harbor Light Fixtures Inc.|009-2612-1474,,4
+2027-01-25,Payments: inventory,-37917.47,open AP 001-2612-1410 due 2027-01-24,data,,Coastline Marine Components Inc.|001-2612-1410,,4
+2027-01-25,Payments: inventory,-6228.39,open AP 003-2612-1422 due 2027-01-25,data,,Northfork Outdoor Gear Co.|003-2612-1422,,4
+2027-01-25,Receipts: Dealers,21902.93,open AR SI-52971,data,,Northshore Outfitters|SI-52971,,4
 2027-01-25,Receipts: Amazon,17865.31,new Marketplace sales 2027-01,new_sales,2027-01,Marketplace,2027-01-06,4
-2027-01-25,Payments: inventory,-12667.16,open AP 004-2612-1430 due 2027-01-13,data,,,,4
-2027-01-25,Payments: inventory,-22050.51,open AP 008-2612-1461 due 2027-01-23,data,,,,4
-2027-01-25,Receipts: Dealers,7972.03,open AR SI-53015,data,,,,4
-2027-01-25,Receipts: Dealers,28952.87,open AR SI-52975,data,,,,4
+2027-01-25,Payments: inventory,-12667.16,open AP 004-2612-1430 due 2027-01-13,data,,Pacific Hull Coatings Inc.|004-2612-1430,,4
+2027-01-25,Payments: inventory,-22050.51,open AP 008-2612-1461 due 2027-01-23,data,,Ironwood Camp Equipment Co.|008-2612-1461,,4
+2027-01-25,Receipts: Dealers,7972.03,open AR SI-53015,data,,Gulf Coast Chandlery|SI-53015,,4
+2027-01-25,Receipts: Dealers,28952.87,open AR SI-52975,data,,Gulf Coast Chandlery|SI-52975,,4
 2027-01-25,Payments: freight,-1328.39,new freight 2027-01 FedEx Freight,new_freight,2027-01,FedEx Freight,2027-01-08,4
-2027-01-25,Payments: inventory,-23958.29,open AP 007-2612-1454 due 2027-01-13,data,,,,4
-2027-01-25,Payments: inventory,-30877.77,open AP 002-2612-1418 due 2027-01-24,data,,,,4
+2027-01-25,Payments: inventory,-23958.29,open AP 007-2612-1454 due 2027-01-13,data,,Lakeside Paddle Works|007-2612-1454,,4
+2027-01-25,Payments: inventory,-30877.77,open AP 002-2612-1418 due 2027-01-24,data,,Bayline Rope & Rigging LLC|002-2612-1418,,4
 2027-01-25,Receipts: Amazon,17865.31,new Marketplace sales 2027-01,new_sales,2027-01,Marketplace,2027-01-08,4
 2027-01-25,Payments: freight,-2469.88,new freight 2027-01 United Parcel Service,new_freight,2027-01,United Parcel Service,2027-01-08,4
-2027-01-25,Payments: inventory,-16691.16,open AP 012-2612-1498 due 2027-01-24,data,,,,4
-2027-01-25,Receipts: Dealers,31798.71,open AR SI-53022,data,,,,4
+2027-01-25,Payments: inventory,-16691.16,open AP 012-2612-1498 due 2027-01-24,data,,Riverbend Coolers LLC|012-2612-1498,,4
+2027-01-25,Receipts: Dealers,31798.71,open AR SI-53022,data,,Ridgeline Sports Co-op|SI-53022,,4
 2027-01-25,Payments: loan,-72000.0,term loan C2,loan,,,,4
-2027-01-25,Receipts: Dealers,20794.75,open AR SI-52982,data,,,,4
-2027-01-25,Payments: operating vendors,-12182.29,open AP 002-2612-1521 due 2027-01-13,data,,,,4
+2027-01-25,Receipts: Dealers,20794.75,open AR SI-52982,data,,Ridgeline Sports Co-op|SI-52982,,4
+2027-01-25,Payments: operating vendors,-12182.29,open AP 002-2612-1521 due 2027-01-13,data,,Saltwater Creative Studio|002-2612-1521,,4
 2027-01-25,Receipts: Web,23353.35,new E-commerce sales 2027-01,new_sales,2027-01,E-commerce,2027-01-20,4
 2027-01-25,Receipts: Web,23353.35,new E-commerce sales 2027-01,new_sales,2027-01,E-commerce,2027-01-22,4
 2027-01-25,Receipts: Web,23353.35,new E-commerce sales 2027-01,new_sales,2027-01,E-commerce,2027-01-21,4
-2027-01-26,Payments: inventory,-16725.47,open AP 007-2612-1455 due 2027-01-14,data,,,,4
+2027-01-26,Payments: inventory,-16725.47,open AP 007-2612-1455 due 2027-01-14,data,,Lakeside Paddle Works|007-2612-1455,,4
 2027-01-26,Payments: freight,-1328.39,new freight 2027-01 FedEx Freight,new_freight,2027-01,FedEx Freight,2027-01-11,4
 2027-01-26,Payments: freight,-2469.88,new freight 2027-01 United Parcel Service,new_freight,2027-01,United Parcel Service,2027-01-11,4
-2027-01-27,Payments: freight,-6417.82,open AP 003-2612-1516 due 2027-01-27,data,,,,4
-2027-01-27,Payments: inventory,-4843.45,open AP 005-2612-1442 due 2027-01-27,data,,,,4
-2027-01-27,Payments: inventory,-19273.74,open AP 011-2612-1490 due 2027-01-27,data,,,,4
+2027-01-27,Payments: freight,-6417.82,open AP 003-2612-1516 due 2027-01-27,data,,Seaboard Logistics Partners|003-2612-1516,,4
+2027-01-27,Payments: inventory,-4843.45,open AP 005-2612-1442 due 2027-01-27,data,,Summit Trail Apparel LLC|005-2612-1442,,4
+2027-01-27,Payments: inventory,-19273.74,open AP 011-2612-1490 due 2027-01-27,data,,Granite Peak Optics|011-2612-1490,,4
 2027-01-27,Payments: freight,-1328.39,new freight 2027-01 FedEx Freight,new_freight,2027-01,FedEx Freight,2027-01-12,4
-2027-01-27,Payments: inventory,-54331.35,open AP 006-2612-1450 due 2027-01-27,data,,,,4
+2027-01-27,Payments: inventory,-54331.35,open AP 006-2612-1450 due 2027-01-27,data,,Gulfstream Electronics Supply|006-2612-1450,,4
 2027-01-27,Payments: freight,-2469.88,new freight 2027-01 United Parcel Service,new_freight,2027-01,United Parcel Service,2027-01-12,4
-2027-01-28,Payments: inventory,-38129.96,open AP 008-2612-1462 due 2027-01-28,data,,,,4
+2027-01-28,Payments: inventory,-38129.96,open AP 008-2612-1462 due 2027-01-28,data,,Ironwood Camp Equipment Co.|008-2612-1462,,4
 2027-01-28,Payments: payroll,-482565.04,payroll,payroll,,,,4
-2027-01-28,Receipts: Dealers,52685.63,open AR SI-53021,data,,,,4
+2027-01-28,Receipts: Dealers,52685.63,open AR SI-53021,data,,Blue Heron Marina Store|SI-53021,,4
 2027-01-28,Payments: payroll,-1255.76,ADP fee,adp_fee,,,,4
-2027-01-28,Payments: inventory,-45919.72,open AP 004-2612-1431 due 2027-01-16,data,,,,4
-2027-01-28,Receipts: Dealers,52469.47,open AR SI-52981,data,,,,4
-2027-01-28,Receipts: Dealers,25392.33,open AR SI-52977,data,,,,4
+2027-01-28,Payments: inventory,-45919.72,open AP 004-2612-1431 due 2027-01-16,data,,Pacific Hull Coatings Inc.|004-2612-1431,,4
+2027-01-28,Receipts: Dealers,52469.47,open AR SI-52981,data,,Blue Heron Marina Store|SI-52981,,4
+2027-01-28,Receipts: Dealers,25392.33,open AR SI-52977,data,,Anchor Bay Marine Supply|SI-52977,,4
 2027-01-28,Receipts: Web,23353.35,new E-commerce sales 2027-01,new_sales,2027-01,E-commerce,2027-01-25,4
-2027-01-28,Receipts: Dealers,14011.12,open AR SI-52978,data,,,,4
-2027-01-28,Receipts: Dealers,25950.69,open AR SI-52980,data,,,,4
-2027-01-28,Receipts: Dealers,56357.93,open AR SI-53018,data,,,,4
-2027-01-28,Receipts: Dealers,60506.5,open AR SI-53017,data,,,,4
+2027-01-28,Receipts: Dealers,14011.12,open AR SI-52978,data,,Tidewater Boat Center|SI-52978,,4
+2027-01-28,Receipts: Dealers,25950.69,open AR SI-52980,data,,Keel & Compass Dealers|SI-52980,,4
+2027-01-28,Receipts: Dealers,56357.93,open AR SI-53018,data,,Tidewater Boat Center|SI-53018,,4
+2027-01-28,Receipts: Dealers,60506.5,open AR SI-53017,data,,Anchor Bay Marine Supply|SI-53017,,4
 2027-01-28,Payments: freight,-2469.88,new freight 2027-01 United Parcel Service,new_freight,2027-01,United Parcel Service,2027-01-13,4
 2027-01-28,Payments: freight,-1328.39,new freight 2027-01 FedEx Freight,new_freight,2027-01,FedEx Freight,2027-01-13,4
-2027-01-28,Receipts: Dealers,51768.4,open AR SI-53020,data,,,,4
+2027-01-28,Receipts: Dealers,51768.4,open AR SI-53020,data,,Keel & Compass Dealers|SI-53020,,4
 2027-01-28,Receipts: Amazon,17865.31,new Marketplace sales 2027-01,new_sales,2027-01,Marketplace,2027-01-11,4
 2027-01-29,Receipts: Web,23353.35,new E-commerce sales 2027-01,new_sales,2027-01,E-commerce,2027-01-26,5
 2027-01-29,Payments: operating vendors,-62255.25,Keel & Compass volume rebate 2026 (C5 s.6.1-6.2),contract,,Keel & Compass volume rebate 2026 (C5 s.6.1-6.2),,5
-2027-01-29,Receipts: Dealers,53888.95,open AR SI-52984,data,,,,5
-2027-01-29,Payments: inventory,-22451.86,open AP 007-2612-1456 due 2027-01-17,data,,,,5
+2027-01-29,Receipts: Dealers,53888.95,open AR SI-52984,data,,Lakes Region Outdoor|SI-52984,,5
+2027-01-29,Payments: inventory,-22451.86,open AP 007-2612-1456 due 2027-01-17,data,,Lakeside Paddle Works|007-2612-1456,,5
 2027-01-29,Payments: freight,-2469.88,new freight 2027-01 United Parcel Service,new_freight,2027-01,United Parcel Service,2027-01-14,5
-2027-01-29,Receipts: Dealers,56191.86,open AR SI-53024,data,,,,5
-2027-01-29,Payments: inventory,-12753.54,open AP 003-2612-1423 due 2027-01-29,data,,,,5
+2027-01-29,Receipts: Dealers,56191.86,open AR SI-53024,data,,Lakes Region Outdoor|SI-53024,,5
+2027-01-29,Payments: inventory,-12753.54,open AP 003-2612-1423 due 2027-01-29,data,,Northfork Outdoor Gear Co.|003-2612-1423,,5
 2027-01-29,Payments: freight,-1328.39,new freight 2027-01 FedEx Freight,new_freight,2027-01,FedEx Freight,2027-01-14,5
 2027-01-29,Receipts: Amazon,17865.31,new Marketplace sales 2027-01,new_sales,2027-01,Marketplace,2027-01-12,5
-2027-02-01,Receipts: Dealers,35701.1,open AR SI-52990,data,,,,5
-2027-02-01,Payments: inventory,-10127.65,open AP 004-2612-1432 due 2027-01-20,data,,,,5
-2027-02-01,Receipts: Dealers,14254.62,open AR SI-53019,data,,,,5
-2027-02-01,Receipts: Dealers,52249.93,open AR SI-53023,data,,,,5
-2027-02-01,Receipts: Dealers,17463.69,open AR SI-52983,data,,,,5
-2027-02-01,Receipts: Dealers,46847.22,open AR SI-52979,data,,,,5
+2027-02-01,Receipts: Dealers,35701.1,open AR SI-52990,data,,Ridgeline Sports Co-op|SI-52990,,5
+2027-02-01,Payments: inventory,-10127.65,open AP 004-2612-1432 due 2027-01-20,data,,Pacific Hull Coatings Inc.|004-2612-1432,,5
+2027-02-01,Receipts: Dealers,14254.62,open AR SI-53019,data,,Northshore Outfitters|SI-53019,,5
+2027-02-01,Receipts: Dealers,52249.93,open AR SI-53023,data,,Gulf Coast Chandlery|SI-53023,,5
+2027-02-01,Receipts: Dealers,17463.69,open AR SI-52983,data,,Gulf Coast Chandlery|SI-52983,,5
+2027-02-01,Receipts: Dealers,46847.22,open AR SI-52979,data,,Northshore Outfitters|SI-52979,,5
 2027-02-01,Receipts: Web,23353.35,new E-commerce sales 2027-01,new_sales,2027-01,E-commerce,2027-01-29,5
 2027-02-01,Payments: operating vendors,-68500.0,recurring Bayview Properties LLC 2027-02,recurring,2027-02,Bayview Properties LLC,,5
 2027-02-01,Receipts: Web,23353.35,new E-commerce sales 2027-01,new_sales,2027-01,E-commerce,2027-01-27,5
@@ -257,12 +257,12 @@ date,category,amount,basis,kind,month,key,base_date,week
 2027-02-01,Payments: inventory,-7308.25,new purchases 2027-01 Gulfstream Electronics Supply,new_purchases,2027-01,Gulfstream Electronics Supply,2027-01-01,5
 2027-02-01,Payments: inventory,-4807.42,new purchases 2027-01 Granite Peak Optics,new_purchases,2027-01,Granite Peak Optics,2027-01-01,5
 2027-02-01,Payments: inventory,-6049.81,new purchases 2027-01 Coastline Marine Components Inc.,new_purchases,2027-01,Coastline Marine Components Inc.,2027-01-01,5
-2027-02-01,Receipts: Dealers,15873.34,open AR SI-53030,data,,,,5
+2027-02-01,Receipts: Dealers,15873.34,open AR SI-53030,data,,Ridgeline Sports Co-op|SI-53030,,5
 2027-02-01,Payments: operating vendors,-24231.46,recurring Google Ads 2027-02,recurring,2027-02,Google Ads,,5
-2027-02-01,Payments: inventory,-63045.17,open AP 008-2612-1463 due 2027-01-31,data,,,,5
-2027-02-01,Payments: operating vendors,-13460.67,open AP 001-2612-1523 due 2027-01-20,data,,,,5
+2027-02-01,Payments: inventory,-63045.17,open AP 008-2612-1463 due 2027-01-31,data,,Ironwood Camp Equipment Co.|008-2612-1463,,5
+2027-02-01,Payments: operating vendors,-13460.67,open AP 001-2612-1523 due 2027-01-20,data,,Mercer & Hale CPAs LLP|001-2612-1523,,5
 2027-02-01,Payments: freight,-1328.39,new freight 2027-01 FedEx Freight,new_freight,2027-01,FedEx Freight,2027-01-15,5
-2027-02-01,Payments: inventory,-54593.72,open AP 008-2612-1464 due 2027-02-01,data,,,,5
+2027-02-01,Payments: inventory,-54593.72,open AP 008-2612-1464 due 2027-02-01,data,,Ironwood Camp Equipment Co.|008-2612-1464,,5
 2027-02-01,Receipts: Web,23353.35,new E-commerce sales 2027-01,new_sales,2027-01,E-commerce,2027-01-28,5
 2027-02-01,Payments: operating vendors,-15591.14,recurring Coastal Power & Light 2027-01,recurring,2027-01,Coastal Power & Light,,5
 2027-02-01,Payments: freight,-1909.22,new freight 2027-01 Seaboard Logistics Partners,new_freight,2027-01,Seaboard Logistics Partners,2027-01-01,5
@@ -271,7 +271,7 @@ date,category,amount,basis,kind,month,key,base_date,week
 2027-02-02,Payments: freight,-2469.88,new freight 2027-01 United Parcel Service,new_freight,2027-01,United Parcel Service,2027-01-18,5
 2027-02-02,Payments: operating vendors,-9840.0,recurring Microsoft Corporation 2027-02,recurring,2027-02,Microsoft Corporation,,5
 2027-02-02,Payments: operating vendors,-11634.21,recurring LedgerLoop ERP Inc. 2027-01,recurring,2027-01,LedgerLoop ERP Inc.,,5
-2027-02-02,Payments: operating vendors,-5768.86,open AP 002-2612-1524 due 2027-01-21,data,,,,5
+2027-02-02,Payments: operating vendors,-5768.86,open AP 002-2612-1524 due 2027-01-21,data,,Dunmore Legal PLLC|002-2612-1524,,5
 2027-02-03,Payments: inventory,-5557.94,new purchases 2027-01 Summit Trail Apparel LLC,new_purchases,2027-01,Summit Trail Apparel LLC,2027-01-04,5
 2027-02-03,Payments: freight,-2469.88,new freight 2027-01 United Parcel Service,new_freight,2027-01,United Parcel Service,2027-01-19,5
 2027-02-03,Payments: freight,-1328.39,new freight 2027-01 FedEx Freight,new_freight,2027-01,FedEx Freight,2027-01-19,5
@@ -279,38 +279,38 @@ date,category,amount,basis,kind,month,key,base_date,week
 2027-02-03,Payments: inventory,-4807.42,new purchases 2027-01 Granite Peak Optics,new_purchases,2027-01,Granite Peak Optics,2027-01-04,5
 2027-02-03,Payments: inventory,-7749.05,new purchases 2027-01 Bayline Rope & Rigging LLC,new_purchases,2027-01,Bayline Rope & Rigging LLC,2027-01-04,5
 2027-02-03,Payments: freight,-1909.22,new freight 2027-01 Seaboard Logistics Partners,new_freight,2027-01,Seaboard Logistics Partners,2027-01-04,5
-2027-02-03,Payments: inventory,-12309.01,open AP 004-2612-1433 due 2027-01-22,data,,,,5
+2027-02-03,Payments: inventory,-12309.01,open AP 004-2612-1433 due 2027-01-22,data,,Pacific Hull Coatings Inc.|004-2612-1433,,5
 2027-02-03,Payments: inventory,-6487.77,new purchases 2027-01 Harbor Light Fixtures Inc.,new_purchases,2027-01,Harbor Light Fixtures Inc.,2027-01-04,5
 2027-02-03,Payments: inventory,-6229.66,new purchases 2027-01 Riverbend Coolers LLC,new_purchases,2027-01,Riverbend Coolers LLC,2027-01-04,5
 2027-02-03,Payments: inventory,-6049.81,new purchases 2027-01 Coastline Marine Components Inc.,new_purchases,2027-01,Coastline Marine Components Inc.,2027-01-04,5
 2027-02-04,Payments: inventory,-7308.25,new purchases 2027-01 Gulfstream Electronics Supply,new_purchases,2027-01,Gulfstream Electronics Supply,2027-01-05,5
-2027-02-04,Payments: inventory,-16688.53,open AP 007-2612-1457 due 2027-01-23,data,,,,5
+2027-02-04,Payments: inventory,-16688.53,open AP 007-2612-1457 due 2027-01-23,data,,Lakeside Paddle Works|007-2612-1457,,5
 2027-02-04,Receipts: Amazon,17865.31,new Marketplace sales 2027-01,new_sales,2027-01,Marketplace,2027-01-18,5
 2027-02-04,Payments: inventory,-4807.42,new purchases 2027-01 Granite Peak Optics,new_purchases,2027-01,Granite Peak Optics,2027-01-05,5
 2027-02-04,Payments: inventory,-6049.81,new purchases 2027-01 Coastline Marine Components Inc.,new_purchases,2027-01,Coastline Marine Components Inc.,2027-01-05,5
 2027-02-04,Payments: inventory,-6487.77,new purchases 2027-01 Harbor Light Fixtures Inc.,new_purchases,2027-01,Harbor Light Fixtures Inc.,2027-01-05,5
 2027-02-04,Payments: inventory,-7749.05,new purchases 2027-01 Bayline Rope & Rigging LLC,new_purchases,2027-01,Bayline Rope & Rigging LLC,2027-01-05,5
 2027-02-04,Payments: freight,-2469.88,new freight 2027-01 United Parcel Service,new_freight,2027-01,United Parcel Service,2027-01-20,5
-2027-02-04,Receipts: Dealers,22080.53,open AR SI-53026,data,,,,5
-2027-02-04,Receipts: Dealers,8013.2,open AR SI-53029,data,,,,5
-2027-02-04,Receipts: Dealers,13571.29,open AR SI-53028,data,,,,5
+2027-02-04,Receipts: Dealers,22080.53,open AR SI-53026,data,,Tidewater Boat Center|SI-53026,,5
+2027-02-04,Receipts: Dealers,8013.2,open AR SI-53029,data,,Blue Heron Marina Store|SI-53029,,5
+2027-02-04,Receipts: Dealers,13571.29,open AR SI-53028,data,,Keel & Compass Dealers|SI-53028,,5
 2027-02-04,Payments: freight,-1328.39,new freight 2027-01 FedEx Freight,new_freight,2027-01,FedEx Freight,2027-01-20,5
 2027-02-04,Receipts: Web,26380.13,new E-commerce sales 2027-02,new_sales,2027-02,E-commerce,2027-02-01,5
-2027-02-04,Receipts: Dealers,12767.83,open AR SI-53025,data,,,,5
+2027-02-04,Receipts: Dealers,12767.83,open AR SI-53025,data,,Anchor Bay Marine Supply|SI-53025,,5
 2027-02-04,Payments: freight,-1909.22,new freight 2027-01 Seaboard Logistics Partners,new_freight,2027-01,Seaboard Logistics Partners,2027-01-05,5
 2027-02-04,Payments: inventory,-5557.94,new purchases 2027-01 Summit Trail Apparel LLC,new_purchases,2027-01,Summit Trail Apparel LLC,2027-01-05,5
-2027-02-04,Receipts: Dealers,18828.62,open AR SI-52989,data,,,,5
-2027-02-04,Receipts: Dealers,25651.36,open AR SI-52988,data,,,,5
+2027-02-04,Receipts: Dealers,18828.62,open AR SI-52989,data,,Blue Heron Marina Store|SI-52989,,5
+2027-02-04,Receipts: Dealers,25651.36,open AR SI-52988,data,,Keel & Compass Dealers|SI-52988,,5
 2027-02-04,Payments: inventory,-6229.66,new purchases 2027-01 Riverbend Coolers LLC,new_purchases,2027-01,Riverbend Coolers LLC,2027-01-05,5
-2027-02-04,Receipts: Dealers,97412.27,open AR SI-52986,data,,,,5
-2027-02-04,Receipts: Dealers,64693.37,open AR SI-52985,data,,,,5
-2027-02-04,Payments: inventory,-15971.35,open AP 003-2612-1424 due 2027-02-04,data,,,,5
+2027-02-04,Receipts: Dealers,97412.27,open AR SI-52986,data,,Tidewater Boat Center|SI-52986,,5
+2027-02-04,Receipts: Dealers,64693.37,open AR SI-52985,data,,Anchor Bay Marine Supply|SI-52985,,5
+2027-02-04,Payments: inventory,-15971.35,open AP 003-2612-1424 due 2027-02-04,data,,Northfork Outdoor Gear Co.|003-2612-1424,,5
 2027-02-05,Payments: freight,-2469.88,new freight 2027-01 United Parcel Service,new_freight,2027-01,United Parcel Service,2027-01-21,6
 2027-02-05,Payments: inventory,-7749.05,new purchases 2027-01 Bayline Rope & Rigging LLC,new_purchases,2027-01,Bayline Rope & Rigging LLC,2027-01-06,6
-2027-02-05,Payments: inventory,-19830.63,open AP 008-2612-1465 due 2027-02-05,data,,,,6
+2027-02-05,Payments: inventory,-19830.63,open AP 008-2612-1465 due 2027-02-05,data,,Ironwood Camp Equipment Co.|008-2612-1465,,6
 2027-02-05,Payments: inventory,-6049.81,new purchases 2027-01 Coastline Marine Components Inc.,new_purchases,2027-01,Coastline Marine Components Inc.,2027-01-06,6
-2027-02-05,Payments: inventory,-18596.91,open AP 007-2612-1458 due 2027-01-24,data,,,,6
-2027-02-05,Receipts: Dealers,60198.92,open AR SI-52992,data,,,,6
+2027-02-05,Payments: inventory,-18596.91,open AP 007-2612-1458 due 2027-01-24,data,,Lakeside Paddle Works|007-2612-1458,,6
+2027-02-05,Receipts: Dealers,60198.92,open AR SI-52992,data,,Lakes Region Outdoor|SI-52992,,6
 2027-02-05,Payments: freight,-1328.39,new freight 2027-01 FedEx Freight,new_freight,2027-01,FedEx Freight,2027-01-21,6
 2027-02-05,Payments: inventory,-4807.42,new purchases 2027-01 Granite Peak Optics,new_purchases,2027-01,Granite Peak Optics,2027-01-06,6
 2027-02-05,Payments: inventory,-6487.77,new purchases 2027-01 Harbor Light Fixtures Inc.,new_purchases,2027-01,Harbor Light Fixtures Inc.,2027-01-06,6
@@ -319,14 +319,14 @@ date,category,amount,basis,kind,month,key,base_date,week
 2027-02-05,Payments: inventory,-5557.94,new purchases 2027-01 Summit Trail Apparel LLC,new_purchases,2027-01,Summit Trail Apparel LLC,2027-01-06,6
 2027-02-05,Receipts: Web,26380.13,new E-commerce sales 2027-02,new_sales,2027-02,E-commerce,2027-02-02,6
 2027-02-05,Payments: freight,-1909.22,new freight 2027-01 Seaboard Logistics Partners,new_freight,2027-01,Seaboard Logistics Partners,2027-01-06,6
-2027-02-05,Payments: inventory,-47804.63,open AP 004-2612-1434 due 2027-01-24,data,,,,6
+2027-02-05,Payments: inventory,-47804.63,open AP 004-2612-1434 due 2027-01-24,data,,Pacific Hull Coatings Inc.|004-2612-1434,,6
 2027-02-05,Payments: inventory,-7308.25,new purchases 2027-01 Gulfstream Electronics Supply,new_purchases,2027-01,Gulfstream Electronics Supply,2027-01-06,6
-2027-02-05,Receipts: Dealers,29161.36,open AR SI-53032,data,,,,6
-2027-02-08,Receipts: Dealers,21479.26,open AR SI-53027,data,,,,6
+2027-02-05,Receipts: Dealers,29161.36,open AR SI-53032,data,,Lakes Region Outdoor|SI-53032,,6
+2027-02-08,Receipts: Dealers,21479.26,open AR SI-53027,data,,Northshore Outfitters|SI-53027,,6
 2027-02-08,Receipts: Web,26380.13,new E-commerce sales 2027-02,new_sales,2027-02,E-commerce,2027-02-03,6
 2027-02-08,Receipts: Web,26380.13,new E-commerce sales 2027-02,new_sales,2027-02,E-commerce,2027-02-04,6
 2027-02-08,Receipts: Web,26380.13,new E-commerce sales 2027-02,new_sales,2027-02,E-commerce,2027-02-05,6
-2027-02-08,Payments: inventory,-7714.94,open AP 003-2612-1426 due 2027-02-08,data,,,,6
+2027-02-08,Payments: inventory,-7714.94,open AP 003-2612-1426 due 2027-02-08,data,,Northfork Outdoor Gear Co.|003-2612-1426,,6
 2027-02-08,Payments: inventory,-5557.94,new purchases 2027-01 Summit Trail Apparel LLC,new_purchases,2027-01,Summit Trail Apparel LLC,2027-01-08,6
 2027-02-08,Payments: inventory,-6229.66,new purchases 2027-01 Riverbend Coolers LLC,new_purchases,2027-01,Riverbend Coolers LLC,2027-01-08,6
 2027-02-08,Payments: inventory,-6487.77,new purchases 2027-01 Harbor Light Fixtures Inc.,new_purchases,2027-01,Harbor Light Fixtures Inc.,2027-01-08,6
@@ -340,15 +340,15 @@ date,category,amount,basis,kind,month,key,base_date,week
 2027-02-08,Payments: inventory,-6049.81,new purchases 2027-01 Coastline Marine Components Inc.,new_purchases,2027-01,Coastline Marine Components Inc.,2027-01-08,6
 2027-02-08,Payments: inventory,-7749.05,new purchases 2027-01 Bayline Rope & Rigging LLC,new_purchases,2027-01,Bayline Rope & Rigging LLC,2027-01-08,6
 2027-02-08,Payments: inventory,-6229.66,new purchases 2027-01 Riverbend Coolers LLC,new_purchases,2027-01,Riverbend Coolers LLC,2027-01-07,6
-2027-02-08,Payments: inventory,-13559.0,open AP 003-2612-1425 due 2027-02-06,data,,,,6
+2027-02-08,Payments: inventory,-13559.0,open AP 003-2612-1425 due 2027-02-06,data,,Northfork Outdoor Gear Co.|003-2612-1425,,6
 2027-02-08,Payments: inventory,-5557.94,new purchases 2027-01 Summit Trail Apparel LLC,new_purchases,2027-01,Summit Trail Apparel LLC,2027-01-07,6
-2027-02-08,Receipts: Dealers,112955.98,open AR SI-52991,data,,,,6
-2027-02-08,Receipts: Dealers,27169.87,open AR SI-52987,data,,,,6
+2027-02-08,Receipts: Dealers,112955.98,open AR SI-52991,data,,Gulf Coast Chandlery|SI-52991,,6
+2027-02-08,Receipts: Dealers,27169.87,open AR SI-52987,data,,Northshore Outfitters|SI-52987,,6
 2027-02-08,Payments: freight,-1909.22,new freight 2027-01 Seaboard Logistics Partners,new_freight,2027-01,Seaboard Logistics Partners,2027-01-07,6
 2027-02-08,Payments: bank fees,-420.4,analysis fee,bank_fee,,,,6
 2027-02-08,Receipts: Amazon,17865.31,new Marketplace sales 2027-01,new_sales,2027-01,Marketplace,2027-01-20,6
 2027-02-08,Payments: freight,-1909.22,new freight 2027-01 Seaboard Logistics Partners,new_freight,2027-01,Seaboard Logistics Partners,2027-01-08,6
-2027-02-08,Receipts: Dealers,13305.6,open AR SI-53031,data,,,,6
+2027-02-08,Receipts: Dealers,13305.6,open AR SI-53031,data,,Gulf Coast Chandlery|SI-53031,,6
 2027-02-08,Receipts: Amazon,17865.31,new Marketplace sales 2027-01,new_sales,2027-01,Marketplace,2027-01-21,6
 2027-02-08,Receipts: Amazon,17865.31,new Marketplace sales 2027-01,new_sales,2027-01,Marketplace,2027-01-22,6
 2027-02-08,Payments: freight,-2469.88,new freight 2027-01 United Parcel Service,new_freight,2027-01,United Parcel Service,2027-01-22,6
@@ -369,7 +369,7 @@ date,category,amount,basis,kind,month,key,base_date,week
 2027-02-10,Payments: inventory,-6487.77,new purchases 2027-01 Harbor Light Fixtures Inc.,new_purchases,2027-01,Harbor Light Fixtures Inc.,2027-01-11,6
 2027-02-11,Payments: inventory,-6487.77,new purchases 2027-01 Harbor Light Fixtures Inc.,new_purchases,2027-01,Harbor Light Fixtures Inc.,2027-01-12,6
 2027-02-11,Receipts: Amazon,17865.31,new Marketplace sales 2027-01,new_sales,2027-01,Marketplace,2027-01-25,6
-2027-02-11,Payments: inventory,-25209.86,open AP 008-2612-1466 due 2027-02-11,data,,,,6
+2027-02-11,Payments: inventory,-25209.86,open AP 008-2612-1466 due 2027-02-11,data,,Ironwood Camp Equipment Co.|008-2612-1466,,6
 2027-02-11,Payments: inventory,-6049.81,new purchases 2027-01 Coastline Marine Components Inc.,new_purchases,2027-01,Coastline Marine Components Inc.,2027-01-12,6
 2027-02-11,Payments: inventory,-4807.42,new purchases 2027-01 Granite Peak Optics,new_purchases,2027-01,Granite Peak Optics,2027-01-12,6
 2027-02-11,Payments: inventory,-7308.25,new purchases 2027-01 Gulfstream Electronics Supply,new_purchases,2027-01,Gulfstream Electronics Supply,2027-01-12,6

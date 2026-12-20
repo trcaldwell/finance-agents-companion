@@ -4,7 +4,7 @@ Companion repository for *The AI Agents for Finance Bible: The Complete and Up-t
 
 Everything in the book was verified in December 2026. Changes since then are in `UPDATES.md`; each file in `platform-map/` shows the date it was last verified.
 
-Nothing here needs to be installed. Download the repository as a ZIP file, unzip it, and upload the files each chapter asks for to Claude or ChatGPT. The Python scripts run in the code environments of both; if you prefer to run them yourself, Python 3.10+ with pandas, openpyxl, and pdfplumber is enough (OCR also needs Tesseract and Poppler).
+Nothing here needs to be installed. Download the repository as a ZIP file, unzip it, and upload the files each chapter asks for to Claude or ChatGPT. The Python scripts run in the code environments of both; if you prefer to run them yourself, Python 3.10+ with pandas, openpyxl, and pdfplumber is enough (OCR also needs Tesseract and Poppler, whose `pdftotext` the Chapter 10 reviewer uses on native PDFs too; regenerating the test documents needs ReportLab and Pillow). The OCR results in the book were obtained with Tesseract 5.3.4 and Poppler 24.02; other versions can read a scan differently, which is why the scripts flag low confidence rather than trust a reading. The Chapter 5 extraction test prints the versions it ran with.
 
 | Folder | Contents |
 |---|---|

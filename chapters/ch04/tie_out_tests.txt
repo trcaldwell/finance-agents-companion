@@ -18,3 +18,18 @@ compensating errors: 5100 +500, 6350 -500 (same profit total): expected FAIL, go
 5100 sign inverted (+47,371.10 -> -47,371.10): expected FAIL, got FAIL -> OK
     - account 5100: table variance -47,371.10 vs 47,371.10
     - table total -9,952.39 vs actual minus budgeted profit -104,694.59
+columns budget, actual and variance_pct removed: expected FAIL, got FAIL -> OK
+    - required column 'budget' missing
+    - required column 'actual' missing
+    - required column 'variance_pct' missing
+
+Calculation file and data changed, table unchanged unless stated (scratch folder; calculation, then tie-out)
+balanced pair: 1100 debit / new account 4999 credit, $200,000: expected calc FAIL, got calc FAIL -> OK
+    - trial balance: account 4999 is not in the chart of accounts (-200,000.00 in 2026-08); classify it before any total is trusted
+calculation file: 4000 percentage set to 999.9: expected tie-out FAIL, got tie-out FAIL -> OK
+    - calculation file differs from the trial balance and budget on account 4000: variance_pct
+calculation file: 4000 budget +999,999: expected tie-out FAIL, got tie-out FAIL -> OK
+    - calculation file differs from the trial balance and budget on account 4000: budget
+budget 4000 removed, no flag: expected calc FAIL, got calc FAIL -> OK
+    - budget: no row for accounts [4000] in 2026-08
+budget 4000 removed, --missing-rows-are-zero with reason, table adjusted: expected PASS, got PASS -> OK

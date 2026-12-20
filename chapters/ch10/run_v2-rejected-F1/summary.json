@@ -36,10 +36,16 @@
  "approved_total": 0.0,
  "posted_total": 0.0,
  "posting": "none: approval and posting are people's steps (see check_posting.py)",
+ "conditions_before_sign_off": [
+  "Barclays GBP opening taken from the statement itself (no prior signed GBP reconciliation in the data): confirm it externally before signing"
+ ],
  "rejected": [
   "F1"
  ],
- "rejection_reason": "Controller: Seaboard's receiving record for December not yet seen; accrual excluded from this pass",
+ "rejected_as_requested": [
+  "F1"
+ ],
+ "rejection_reason": "Services not evidenced in December",
  "applied_adjustments": 5,
  "profit_effect_pre_tax": -16561.7,
  "security_cases_in_package": 1,

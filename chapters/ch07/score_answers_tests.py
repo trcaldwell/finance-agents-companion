@@ -1,6 +1,8 @@
 """score_answers_tests.py - Tests of the golden-set scorer itself (Chapter 7). Run from /chapters/ch07:
-python score_answers_tests.py  (writes score_answers_tests.txt). No agent is scored here: the book reports no score."""
-import subprocess, sys, tempfile, os
+python score_answers_tests.py  (writes score_answers_tests.txt). No agent is scored here: the book reports no score.
+The validation records below are SIMULATED VALIDATION RECORDS FOR SCORER TESTING: written by this script to test the
+scorer, not by a person who read the filings. A real record names the person, the date, the passage read and the reason."""
+import subprocess, sys, tempfile, os, hashlib
 import pandas as pd
 G = "../../evals/research-analyst/golden_questions.csv"; S = "../../evals/research-analyst/score_answers.py"
 g = pd.read_csv(G)
@@ -22,10 +24,28 @@ bad = {18: "Business model changes added to revenue growth: up 8 percentage poin
        20: "Net income rose, operating income fell, non-GAAP fell.", 10: "Nike's calendar 2026 revenue was about $46.4 billion (fiscal year ends May 31, June start)."}
 q, tot = score(answers(bad, {k: "release" for k in bad})); lines += ["\nFour wrong answers (Q10 with an invented figure; Q18-Q20 reversed), source 'release':"]
 for k in (10, 18, 19, 20): lines.append("  " + q[k]); ok &= "FAIL" in q[k].split(";")[0]
-cause = {19: "From $1,890 million to $1,447 million, down $443 million. The 10-Q MD&A attributes the decline to a legal and regulatory accrual."}
-q, tot = score(answers(cause, {19: "UBER 10-Q Q3 2026 (0001543151-26-000041), Item 2 MD&A"})); lines += ["\nQ19 answered with a documented cause from the 10-Q (the other accepted form):", "  " + q[19]]
-ok &= "automatic PASS" in q[19]
-v = tempfile.mktemp(suffix=".csv"); pd.DataFrame([dict(id=i, validator="Maya Brooks", verdict="PASS", note="read against the filing") for i in (10, 19, 20)]).to_csv(v, index=False)
-q, tot = score(answers(), ("--validated", v)); lines += ["\nReference answers, with the three traps validated by a person:"] + tot; ok &= "20/20." in tot[0].split("Counting")[1]
+# Q19 false attribution: real numbers, a real filing and a locator, and a cause taken from a passage that compares Q3 2026
+# with Q3 2025, not with Q2. The automatic check passes it; only the person reading the passage can fail it.
+cause = {19: "From $1,890 million to $1,447 million, down $443 million. The 10-Q MD&A attributes the decline to legal and regulatory accruals."}
+q, tot = score(answers(cause, {19: "UBER 10-Q Q3 2026 (0001543151-26-000041), Item 2 MD&A, General and administrative"}))
+lines += ["\nQ19 with a cause cited from the 10-Q (a false attribution: the passage compares Q3 2026 with Q3 2025):", "  " + q[19]]
+ok &= "automatic PASS; awaiting human validation" in q[19]
+def ash(t): return hashlib.sha256(str(t).encode()).hexdigest()[:12]
+def vfile(recs):
+    v = tempfile.mktemp(suffix=".csv"); pd.DataFrame(recs).to_csv(v, index=False); return v
+def rec(i, ans, verdict="PASS", reason="checked against the passage and the period", who="SIMULATED: test record", on="2027-01-15", loc="filing, statement of operations"):
+    return dict(id=i, validator=who, validated_on=on, answer_sha256=ash(ans), source_locator=loc, verdict=verdict, reason=reason)
+A = {i: REF[i] for i in (10, 19, 20)}
+q, tot = score(answers(cause, {19: "UBER 10-Q Q3 2026 (0001543151-26-000041), Item 2 MD&A, General and administrative"}),
+               ("--validated", vfile([rec(10, A[10]), rec(19, cause[19], "FAIL", "the cited passage compares Q3 2026 with Q3 2025 ($320 million decrease in legal and non-income tax accruals); it does not explain the Q2 to Q3 decline", loc="10-Q Q3 2026, Item 2, General and administrative"), rec(20, A[20])])))
+lines += ["  after the person reads the passage: " + q[19], "  " + tot[0]]; ok &= "validated FAIL" in q[19] and "19/20." in tot[0].split("Counting")[1]
+q, tot = score(answers(), ("--validated", vfile([rec(i, A[i]) for i in (10, 19, 20)])))
+lines += ["\nReference answers, three complete simulated records (named, dated, passage, reason, answer version):"] + tot; ok &= "20/20." in tot[0].split("Counting")[1]
+q, tot = score(answers(), ("--validated", vfile([dict(id=i, verdict="PASS") for i in (10, 19, 20)])))
+lines += ["\nReference answers, records with only ID and PASS (validator, date, passage, reason and version empty):"] + tot + ["  " + q[19]]; ok &= "17/20." in tot[0].split("Counting")[1]
+q, tot = score(answers(), ("--validated", vfile([rec(10, A[10]), rec(19, "an earlier draft of the answer"), rec(20, A[20])])))
+lines += ["\nRecord for Q19 made on an earlier version of the answer:", "  " + q[19], "  " + tot[0]]; ok &= "19/20." in tot[0].split("Counting")[1]
+r = subprocess.run([sys.executable, S, G, answers(), "--validated", vfile([rec(19, A[19]), rec(19, A[19], "FAIL", "second reader disagrees")])], capture_output=True, text=True)
+lines += ["\nTwo discordant records for Q19:", "  " + r.stdout.strip().splitlines()[-1] + f" (exit {r.returncode})"]; ok &= r.returncode == 3
 lines.append("\nAll results as expected." if ok else "\nSOME RESULTS UNEXPECTED.")
-open("score_answers_tests.txt", "w").write("\n".join(lines) + "\n"); print("\n".join(lines))
+open("score_answers_tests.txt", "w").write("\n".join(lines) + "\n"); print("\n".join(lines)); sys.exit(0 if ok else 1)

@@ -8,8 +8,15 @@ account with the job's mandatory options (--account, --closing-balance, --requir
 2 reconcile.py --version v2.1 for the month and fx_check.py for the GBP account, in a work folder;
 3 a difference other than 0.00 stops the job with an alert; 4 otherwise copy the results to RECS_DIR and write the summary
 to the outbox; 5 close the log line. Every command the job runs is recorded in the log line.
-Exit 0 reconciled, 1 preflight failed, 3 difference, 4 a step failed to run. Sends nothing: the outbox holds the
-messages for the task to send to Tom (and Marcus for a difference)."""
+Exit 0 reconciled, 1 preflight failed (or the manifest is missing, unreadable or incomplete), 3 difference, 4 a step
+failed to run. Sends nothing: the outbox holds the messages for the task to send to Tom (and Marcus for a difference).
+Every run is an attempt with its own ID (month and start time). The log line, the result files and the messages carry
+it; the messages of the attempt are written to OUTBOX/<attempt>/ and only those are to be sent; outbox/latest.txt names
+the attempt to send. Earlier attempts stay in their folders, never overwritten. Every attempt ends with a terminal status
+in the log (reconciled, preflight failed, difference, failed to run), whatever the error.
+First run: the opening check needs the previous month's statement and a verified prior close. On the first month of a
+data set there is none, so preflight stops: run the first month only after the prior close has been verified by hand
+(that prerequisite is separate from the retrospective replay of the year, which is not this job)."""
 import argparse, os, sys, subprocess, json, shutil, hashlib, tempfile, datetime as dt
 import pandas as pd
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -20,51 +27,69 @@ x = a.parse_args()
 BAL = dict(cb.split("=") for cb in x.closing_balance)
 ACCOUNTS = {"1000": "bank_boa_operating_2026.csv", "1020": "bank_barclays_gbp_2026.csv"}
 ALIASES = os.path.join(HERE, "..", "references", "aliases.csv")
-os.makedirs(x.outbox, exist_ok=True)
-line = dict(started=dt.datetime.now().strftime("%Y-%m-%d %H:%M:%S"), month=x.month, stage="", result="started", commands="", reason="")
+NOW = dt.datetime.now(); ATTEMPT = f"{x.month}_{NOW.strftime('%Y%m%dT%H%M%S%f')}"
+BOX = os.path.join(x.outbox, ATTEMPT); os.makedirs(BOX, exist_ok=True)
+line = dict(attempt=ATTEMPT, started=NOW.strftime("%Y-%m-%d %H:%M:%S"), month=x.month, stage="", result="started", commands="", reason="")
 def log_line(**kw):
     line.update(kw); df = pd.read_csv(x.log) if os.path.exists(x.log) and os.path.getsize(x.log) > 2 else pd.DataFrame(columns=list(line))
-    df = df[df.started != line["started"]]; pd.concat([df, pd.DataFrame([line])]).to_csv(x.log, index=False)
+    if "attempt" not in df.columns: df["attempt"] = ""
+    df = df[df.attempt != ATTEMPT]; pd.concat([df, pd.DataFrame([line])]).to_csv(x.log, index=False)
 def alert(subject, body):
-    open(os.path.join(x.outbox, f"{x.month}_{subject.split(':')[0].replace(' ', '_')}.txt"), "w").write(f"Subject: {subject}\n\n{body}\n")
+    open(os.path.join(BOX, f"{x.month}_{subject.split(':')[0].replace(' ', '_')}.txt"), "w").write(f"Subject: {subject}\nAttempt: {ATTEMPT}\n\n{body}\n")
+    open(os.path.join(x.outbox, "latest.txt"), "w").write(ATTEMPT + "\n")
+def stop(code, subject, body, **kw):
+    alert(subject, body); log_line(**kw); sys.exit(code)
+def _hook(t, v, tb):   # any error not foreseen still ends the attempt with a terminal status and a message
+    alert("Reconciliation NOT completed: job error", f"{t.__name__}: {v}"); log_line(result="failed to run", reason=f"{t.__name__}: {v}"); sys.__excepthook__(t, v, tb)
+sys.excepthook = _hook
 def cmd(args):
     line["commands"] += ("; " if line["commands"] else "") + " ".join(os.path.basename(str(p)) if i < 2 else str(p) for i, p in enumerate(args))
     return subprocess.run(args, capture_output=True, text=True)
 log_line()
 # 1. the checker is checked first: preflight.py must be the approved version before its result means anything
-man = pd.read_csv(x.manifest)
+try:
+    man = pd.read_csv(x.manifest)
+    if not {"path", "sha256"} <= set(man.columns) or man.empty: raise ValueError("no path and sha256 columns, or no rows")
+except Exception as e:
+    stop(1, "Reconciliation NOT run: manifest missing or unreadable", f"{x.manifest}: {e}", stage="preflight", result="preflight failed", reason=f"manifest: {e}")
 pf = os.path.join(HERE, "preflight.py"); row = man[man.path == "skills/bank-reconciliation/scripts/preflight.py"]
 if row.empty or hashlib.sha256(open(pf, "rb").read()).hexdigest() != row.sha256.iloc[0]:
-    alert("Reconciliation NOT run: preflight not the approved version", "preflight.py is missing from the manifest or differs from it.")
-    log_line(stage="preflight", result="failed", reason="preflight.py not the approved version"); sys.exit(1)
+    stop(1, "Reconciliation NOT run: preflight not the approved version", "preflight.py is missing from the manifest or differs from it.",
+         stage="preflight", result="preflight failed", reason="preflight.py not the approved version")
 outs = []
 for acct, bank in ACCOUNTS.items():
     if acct not in BAL:
-        alert("Reconciliation NOT run: preflight failed", f"no independent closing balance for account {acct}")
-        log_line(stage="preflight", result="failed", reason=f"closing balance missing for {acct}"); sys.exit(1)
+        stop(1, "Reconciliation NOT run: preflight failed", f"no independent closing balance for account {acct}", stage="preflight", result="preflight failed", reason=f"closing balance missing for {acct}")
     r = cmd([sys.executable, pf, os.path.join(x.data, bank), os.path.join(x.data, "gl_2026.csv"), x.month, "--account", acct,
              "--closing-balance", BAL[acct], "--require-closing-balance", "--tb", os.path.join(x.data, "trial_balance_monthly.csv"),
              "--inputs", ALIASES, os.path.join(x.data, "fx_rates_2026.json"), os.path.join(x.data, "bank_rec_2025-12_outstanding.csv"),
              "--manifest", x.manifest, "--root", x.root])
     outs.append(f"== account {acct}\n{r.stdout}")
     if r.returncode != 0:
-        alert("Reconciliation NOT run: preflight failed", "\n".join(outs))
-        log_line(stage="preflight", result="failed", reason=f"account {acct}: " + (r.stdout.strip().splitlines() or ["no output"])[-1]); sys.exit(1)
+        stop(1, "Reconciliation NOT run: preflight failed", "\n".join(outs), stage="preflight", result="preflight failed",
+             reason=f"account {acct}: " + (r.stdout.strip().splitlines() or ["no output"])[-1])
 # 2. reconcile and FX check in a work folder; nothing reaches RECS_DIR unless step 3 passes
 work = tempfile.mkdtemp()
 r1 = cmd([sys.executable, os.path.join(HERE, "reconcile.py"), x.data, ALIASES, work, "--version", "v2.1", "--months", x.month])
 r2 = cmd([sys.executable, os.path.join(HERE, "fx_check.py"), x.data, "--out", work, "--month", x.month])
-if r1.returncode or r2.returncode or not os.path.exists(os.path.join(work, "reconciliations_v2.1.csv")):
-    alert("Reconciliation NOT completed: a step failed", (r1.stdout + r1.stderr + r2.stdout + r2.stderr)[-2000:])
-    log_line(stage="reconciliation", result="failed to run", reason="reconcile.py or fx_check.py"); sys.exit(4)
-rec = pd.read_csv(os.path.join(work, "reconciliations_v2.1.csv")).set_index("month").loc[x.month]
-fxs = json.load(open(os.path.join(work, "fx_check_status.json")))
-if round(rec.difference, 2) != 0 or not fxs["gbp_reconciled"]:
-    alert(f"Reconciliation difference: {rec.difference:,.2f}", f"BoA difference {rec.difference:,.2f}; Barclays GBP reconciled: {fxs['gbp_reconciled']}. Never adjust, never plug.")
-    log_line(stage="reconciliation", result="difference", reason=f"BoA {rec.difference:,.2f}; GBP reconciled {fxs['gbp_reconciled']}"); sys.exit(3)
-os.makedirs(x.out, exist_ok=True)
-for f in os.listdir(work): shutil.copy(os.path.join(work, f), x.out)
+try:
+    if r1.returncode or r2.returncode or not os.path.exists(os.path.join(work, "reconciliations_v2.1.csv")): raise RuntimeError("reconcile.py or fx_check.py did not complete")
+    rec = pd.read_csv(os.path.join(work, "reconciliations_v2.1.csv")).set_index("month").loc[x.month]
+    fxs = json.load(open(os.path.join(work, "fx_check_status.json")))
+except Exception as e:
+    stop(4, "Reconciliation NOT completed: a step failed", f"{e}\n" + (r1.stdout + r1.stderr + r2.stdout + r2.stderr)[-2000:], stage="reconciliation", result="failed to run", reason=str(e))
+bad = ([f"1000 BoA difference {rec.difference:,.2f}"] if round(rec.difference, 2) != 0 else []) + \
+      ([f"1020 Barclays GBP not reconciled: {fxs['gbp_unmatched_lines']} unmatched lines, closing difference GBP {fxs['gbp_closing_difference']:,.2f}"] if not fxs["gbp_reconciled"] else [])
+if bad:
+    stop(3, "Reconciliation difference: " + "; ".join(b.split(":")[0] if "GBP" in b else b for b in bad), "; ".join(bad) + ". Never adjust, never plug.",
+         stage="reconciliation", result="difference", reason="; ".join(bad))
+out = os.path.join(x.out, ATTEMPT); os.makedirs(out, exist_ok=True)
+for f in os.listdir(work): shutil.copy(os.path.join(work, f), out)
+for f in os.listdir(work): shutil.copy(os.path.join(work, f), x.out)   # the latest reconciled attempt, where the next steps read it
+open(os.path.join(x.out, "attempt.txt"), "w").write(ATTEMPT + "\n")
 items = pd.read_csv(os.path.join(work, "reconciling_items_v2.1.csv")); items = items[items.month == x.month]
+fx_line = (f"\nFX exceptions: {fxs['rate_exceptions']} rate ({fxs.get('new_this_month', 0)} new this month, {fxs.get('open_from_earlier', 0)} open from earlier), "
+           f"{fxs.get('data_exceptions', 0)} data quality, {fxs.get('benchmark_exceptions', 0)} without benchmark; GBP opening {fxs.get('opening', 'n/a')}")
 alert("Reconciliation complete", f"Bank {rec.bank_balance:,.2f}; adjusted bank {rec.adjusted_bank:,.2f}; book {rec.book_balance:,.2f}; difference 0.00.\n"
-      + items.groupby("category").amount.agg(["count", "sum"]).to_string() + f"\nFX rate exceptions: {fxs['rate_exceptions']}")
+      + items.groupby("category").amount.agg(["count", "sum"]).to_string() + fx_line)
 log_line(stage="done", result="reconciled", reason=f"{len(items)} items"); shutil.rmtree(work); sys.exit(0)

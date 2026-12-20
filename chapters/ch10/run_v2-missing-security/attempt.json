@@ -1,11 +1,13 @@
 {
- "started": "2026-12-20T01:28:03Z",
+ "started": "2026-12-20T11:41:14Z",
  "variant": "v2-missing-security",
- "rejected": [],
- "reason": "",
+ "period": "2026-12",
  "review_day": "2027-01-08",
+ "rejected": [],
+ "rejected_as_requested": [],
+ "reason": "",
  "data": "../../data/harborline",
- "inputs": {
+ "key_inputs": {
   "gl_2026.csv": "1f0394301abdc791",
   "trial_balance_monthly.csv": "43bb566c6473e1be",
   "budget_2026.csv": "f71b7c1b056188a7",
@@ -16,5 +18,11 @@
   "vendor_master.csv": "bc62b6bc5af355be",
   "extracted_v2.csv": "582e44bd91cc7f5e",
   "register_comparison.csv": "35e90b9e13c8e5d0"
+ },
+ "inventory": {
+  "file": "inputs.csv",
+  "files": 161,
+  "programs": 25,
+  "sha256_16": "8d77f19ca389069e"
  }
 }

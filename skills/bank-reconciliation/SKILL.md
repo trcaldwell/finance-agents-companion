@@ -13,8 +13,12 @@ Scheduled month end: run scripts/run_month_end.py, which does steps 0-3 in order
 workflows/scheduled/month-end-reconciliation.md). By hand:
 1. Run scripts/reconcile.py <data> references/aliases.csv <out> --version v2.1 --months <list>. All four are required;
    the script refuses to run without a version.
-2. Run scripts/fx_check.py <data> --out <out> --month <month> for the GBP account: net movement, closing balance in pounds,
-   line-by-line match, and rate exceptions, one row per transaction (fx_rate_exceptions.csv). Read the files, not the printout.
+2. Run scripts/fx_check.py <data> --out <out> --month <month> [--opening-gbp <prior signed GBP closing>] for the GBP account:
+   net movement, closing balance in pounds, line-by-line match, and exceptions, one row per transaction (fx_rate_exceptions.csv).
+   --month is a cut-off: nothing dated after the month end is read. An exception is new this month or open from an earlier
+   month (with its date of origin). A missing or invalid rate, or USD not equal to pounds x rate, is "FX not verified":
+   hold it, propose no correction. Without --opening-gbp the opening is assumed from the statement: say so, and get it
+   confirmed before sign-off. Lines matched on amount only (gbp_ambiguous.csv) are reviewed. Read the files, not the printout.
 3. For each month: confirm difference = 0.00. If not, STOP and report; do not adjust.
 4. Classify reconciling items: outstanding checks, deposits in transit, payments in transit, bank items not in ledger.
    Each item has a category and, separately, a reason (for a bank line: description not in alias table, alias approved for

@@ -104,3 +104,67 @@ def verify_application(tb, adj_tb, adjustments, gl_rows, period):
     return err
 
 def fmt(d): return "{" + ", ".join(f"{k}: {v/100:+,.2f}" for k, v in sorted(d.items())) + "}"
+
+# ---------------------------------------------------------------- T3 (capitalization)
+# The threshold and its effective date come from the policy file itself, never from the code: an empty or unreadable
+# policy stops T3. Quantity and unit cost come from what the record states; if either is missing the addition is
+# NOT VERIFIED and becomes a question, never a fallback to the invoice amount. Useful life is not in the ledger:
+# below the threshold an item is expensed whatever its life; at or above it, capitalization waits on the life.
+def load_cap_policy(path):
+    text = open(path, encoding="utf-8").read() if path else ""
+    th = re.search(r"unit cost of \*{0,2}\$([\d,]+) or more", text)
+    eff = re.search(r"Effective:\s*\*{0,2}([A-Z][a-z]+ \d{1,2}, \d{4})", text)
+    if not th or not eff: raise ValueError(f"{path}: no threshold or effective date found; T3 cannot apply this policy")
+    return dict(file=path.split("/")[-1], threshold=float(th.group(1).replace(",", "")), effective=pd.Timestamp(eff.group(1)),
+                life_condition="useful life over one year" in text, per_unit="per unit" in text or "Individual items" in text)
+
+def policy_in_force(policies, date):
+    live = [p for p in policies if p["effective"] <= pd.Timestamp(date)]
+    if not live: raise ValueError(f"no capitalization policy in force on {pd.Timestamp(date).date()}")
+    return max(live, key=lambda p: p["effective"])
+
+NUM = r"(?:USD|US\$|\$)?\s*([\d,]+(?:\.\d+)?)"
+def parse_units(description):
+    """(quantity, unit_cost, how) from the wording of the record; None where the record does not say it."""
+    d = str(description)
+    m = re.search(r"(\d+)\s*x\s.*?" + NUM + r"\s*each", d, re.I)
+    if m: return int(m.group(1)), float(m.group(2).replace(",", "")), "N x ... each"
+    q = re.search(r"\b(?:quantity|qty)\.?\s*:?\s*(\d+)", d, re.I) or re.search(r"\b(\d+)\s*(?:units|pcs|pieces)\b", d, re.I)
+    u = re.search(r"\bunit (?:cost|price)\s*:?\s*" + NUM, d, re.I) or re.search(NUM + r"\s*(?:each|per unit|/unit)", d, re.I) or re.search(r"@\s*" + NUM, d)
+    qty = int(q.group(1)) if q else None; unit = float(u.group(1).replace(",", "")) if u else None
+    return qty, unit, "quantity and unit cost stated" if qty and unit else ("unit cost stated, quantity not" if unit else ("quantity stated, unit cost not" if qty else "neither stated"))
+
+def parse_life(description):
+    m = re.search(r"useful life\s*(?:of\s*)?(\d+)\s*(month|year)s?", str(description), re.I)
+    return None if not m else int(m.group(1)) * (12 if m.group(2).lower() == "year" else 1)
+
+def capitalization_decision(qty, unit, total, policy, life_months=None):
+    if unit is None: return "NOT VERIFIED", "unit cost not stated in the record; ask for the purchase document or asset card"
+    if qty is not None and abs(qty * unit - total) > 0.005: return "NOT VERIFIED", f"{qty} x {unit:,.2f} = {qty * unit:,.2f} does not equal the amount posted {total:,.2f}"
+    if unit < policy["threshold"]: return "EXPENSE", f"unit cost {unit:,.2f} below {policy['threshold']:,.0f} ({policy['file']})"
+    if life_months is not None: return ("CAPITALIZE", f"unit cost {unit:,.2f} at or above {policy['threshold']:,.0f}, useful life {life_months} months") if life_months > 12 else ("EXPENSE", f"useful life {life_months} months, not over one year ({policy['file']})")
+    return "CAPITALIZE IF LIFE > 1 YEAR", f"unit cost {unit:,.2f} at or above {policy['threshold']:,.0f}; useful life not in the record, to confirm"
+
+# ---------------------------------------------------------------- T1 credit memo: correction vs recovery
+def credit_memo_correction(gl, ref, document_total):
+    """The correction is required minus recorded, from the memo's own lines: it does not depend on any payment."""
+    rec = gl[(gl.doc_ref == ref) & (gl.account == 2000) & (gl.source == "AP")]
+    recorded = round(float(rec.credit.sum() - rec.debit.sum()), 2)          # + = posted as a liability (an invoice)
+    required = round(-abs(float(document_total)), 2)                        # a credit memo reduces the liability
+    return round(recorded - required, 2), recorded, required
+
+def trace_payment(gl, ref, party):
+    """Payments of this document followed through both legs of each payment journal. Returns paid, status, detail."""
+    ap_leg = gl[(gl.account == 2000) & (gl.source == "AP_PAYMENT") & (gl.party == party) & (gl.doc_ref == ref)]
+    cash = gl[(gl.account.isin([1000, 1020])) & (gl.source == "AP_PAYMENT") & (gl.party == party)]
+    cash_ref = cash[cash.doc_ref == ref]
+    paid, issues = 0.0, []
+    for je, g in ap_leg.groupby("je_id"):
+        c = cash[cash.je_id == je]
+        if not len(c): issues.append(f"{je}: no cash leg"); continue
+        if set(c.doc_ref.astype(str)) != {ref}: issues.append(f"{je}: cash leg reference {', '.join(sorted(set(c.doc_ref.astype(str))))} differs from {ref}")
+        if cents(c.credit.sum() - c.debit.sum()) != cents(g.debit.sum() - g.credit.sum()): issues.append(f"{je}: legs differ in amount")
+        paid += float(g.debit.sum() - g.credit.sum())
+    for je in sorted(set(cash_ref.je_id) - set(ap_leg.je_id)): issues.append(f"{je}: cash leg for {ref} without the AP leg")
+    status = "traced" if not issues else "EXCEPTION"
+    return round(paid, 2), status, "; ".join(issues) if issues else (f"{len(set(ap_leg.je_id))} payment(s) traced on both legs" if len(ap_leg) else "no payment found")

@@ -8,12 +8,33 @@ Two results, kept apart.
    (form type or accession number) and a locator in it (exhibit, item, section, statement, table, page or line).
    A word such as "release" is not a source.
 2. Human validation: questions 10, 19 and 20 are traps whose answers need judgment (Q19 accepts a documented cause from
-   the documents opened, or a statement that none is evidenced). They count only when validations.csv (id, validator,
-   verdict PASS/FAIL, note) records a person's verdict. The 20/20 bar applies only after that."""
-import sys, re, pandas as pd
+   the documents opened that treats that very comparison, Q2 to Q3, or a statement that none is evidenced). They count
+   only when validations.csv records a person's verdict on the version of the answer actually read:
+   id, validator (a named person), validated_on (date), answer_sha256 (first 12 characters of the SHA-256 of the answer
+   text read), source_locator (the passage read), verdict (PASS or FAIL), reason. A record with any of these empty, or for
+   another version of the answer, leaves the question awaiting validation; two discordant records for one question
+   make the file invalid (exit 3). The 20/20 bar applies only after valid records for all three traps."""
+import sys, re, hashlib, pandas as pd
 g = pd.read_csv(sys.argv[1], keep_default_na=False).set_index("id"); a = pd.read_csv(sys.argv[2], keep_default_na=False).set_index("id")
-val = pd.read_csv(sys.argv[sys.argv.index("--validated") + 1]).set_index("id") if "--validated" in sys.argv else pd.DataFrame(columns=["verdict"])
 TRAPS = (10, 19, 20)
+REQ = ["validator", "validated_on", "answer_sha256", "source_locator", "verdict", "reason"]
+def ash(text): return hashlib.sha256(str(text).encode()).hexdigest()[:12]
+val = pd.read_csv(sys.argv[sys.argv.index("--validated") + 1], dtype=str, keep_default_na=False) if "--validated" in sys.argv else pd.DataFrame(columns=["id"] + REQ)
+for c in REQ:
+    if c not in val: val[c] = ""
+val["id"] = pd.to_numeric(val["id"], errors="coerce")
+disc = [int(i) for i, grp in val.groupby("id") if grp.verdict.str.strip().str.upper().nunique() > 1]
+if disc: print(f"VALIDATIONS FILE INVALID: discordant verdicts for {', '.join(f'Q{x}' for x in disc)}"); sys.exit(3)
+def validation(qid, ans):
+    """(verdict or '', note): a record counts only if complete and for this version of the answer."""
+    rec = val[val.id == qid]
+    if not len(rec): return "", "awaiting human validation"
+    r = rec.iloc[-1]; empty = [c for c in REQ if not str(r[c]).strip()]
+    if empty: return "", f"awaiting human validation (record incomplete: {', '.join(empty)} empty)"
+    if str(r.answer_sha256).strip() != ash(ans): return "", "awaiting human validation (record refers to another version of the answer)"
+    v = str(r.verdict).strip().upper()
+    if v not in ("PASS", "FAIL"): return "", f"awaiting human validation (verdict '{r.verdict}')"
+    return v, f"validated {v} by {r.validator} on {r.validated_on} ({r.source_locator}): {r.reason}"
 FILING = re.compile(r"\b(8-K|10-K|10-Q|\d{10}-\d{2}-\d{6})\b")
 LOCATOR = re.compile(r"(Ex\.?\s?99\.1|Exhibit|Item\s?\d|section|MD&A|statement|table|page|p\.\s?\d|line|note\s?\d|row)", re.I)
 auto = final = 0; pending = []
@@ -27,8 +48,7 @@ for qid, q in g.iterrows():
     why = "; ".join(x for x in (f"missing {missing}" if missing else "", f"direction or form not found {nomatch}" if nomatch else "",
                                 f"forbidden pattern {forbidden}" if forbidden else "", "" if cited else "source lacks a filing ID and a locator") if x)
     if qid in TRAPS:
-        v = str(val.verdict.get(qid, "")) if qid in val.index else ""
-        human = "awaiting human validation" if not v else f"validated {v} by {val.validator.get(qid, '?')}"
+        v, human = validation(qid, ans)
         final += ok and v == "PASS"
         if not v: pending.append(qid)
         print(f"Q{qid:>2} automatic {'PASS' if ok else 'FAIL'}; {human}" + (f"  ({why})" if why else ""))

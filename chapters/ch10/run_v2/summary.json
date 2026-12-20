@@ -36,7 +36,11 @@
  "approved_total": 0.0,
  "posted_total": 0.0,
  "posting": "none: approval and posting are people's steps (see check_posting.py)",
+ "conditions_before_sign_off": [
+  "Barclays GBP opening taken from the statement itself (no prior signed GBP reconciliation in the data): confirm it externally before signing"
+ ],
  "rejected": [],
+ "rejected_as_requested": [],
  "rejection_reason": "",
  "applied_adjustments": 6,
  "profit_effect_pre_tax": -40501.7,

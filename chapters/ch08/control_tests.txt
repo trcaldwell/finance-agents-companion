@@ -1,4 +1,17 @@
-F01 AP aging: first Northfork item +$1,000: OK - exit 2; - AP 003-2611-1295 Northfork Outdoor Gear Co.: aging 19,343.00, engine 18,343.00; forward forecast written: False
+F01 AP aging: first Northfork item +$1,000: OK - exit 2; forward forecast in place: False; earlier run kept in history: 1; FORECAST NOT DELIVERED: the schedules do not tie to the agings; - AP Northfork Outdoor Gear Co.|003-2611-1295: aging 19,343.00, engine 18,343.00; - AP total: residual -1,000.00 after the explained differences
+F01 AP aging: first row duplicated (003-2611-1295): OK - exit 2; forward forecast in place: False; earlier run kept in history: 1; FORECAST NOT DELIVERED: the schedules do not tie to the agings; - AP Northfork Outdoor Gear Co.|003-2611-1295: appears 2 times in the aging
+F01 AP aging: second row replaced by a copy of the first: OK - exit 2; forward forecast in place: False; earlier run kept in history: 1; FORECAST NOT DELIVERED: the schedules do not tie to the agings; - AP Northfork Outdoor Gear Co.|003-2611-1295: appears 2 times in the aging; - AP Northfork Outdoor Gear Co.|003-2611-1296: in the engine, not in the aging (12,683.10)
+F07 AR aging: +$0.01 on every dealer and web item: OK - exit 2; forward forecast in place: False; earlier run kept in history: 1; FORECAST NOT DELIVERED: the schedules do not tie to the agings; - AR Gulf Coast Chandlery|SI-52787: aging 31,467.63, expected 31,467.63, engine 31,467.62; - AR Tidewater Boat Center|SI-52898: aging 65,481.68, expected 65,481.68, engine 65,481.67
+F07 AP aging at December 31 missing: OK - exit 2; forward forecast in place: False; earlier run kept in history: 1; FORECAST NOT DELIVERED: the schedules do not tie to the agings; - ap_aging_2026-12-31.csv missing: the tie-out needs both agings
+F01 Base case, earlier outputs present: OK - exit 0; forward forecast in place: True; earlier run kept in history: 1; 
+F01 Invoice number 77 used by two suppliers: OK - PASS: 2 aging documents, 2 engine documents
+F05 Reconciling items: SI-52939 removed: OK - refused: reconciling_items_v2.csv does not match reconciliations_v2.csv for 2026-12: ledger: summary 9 items -149,895.05, detail 8 items -158,872.21. Forecast not built
+F05 Reconciling items: all December items removed: OK - refused: reconciling_items_v2.csv does not match reconciliations_v2.csv for 2026-12: ledger: summary 9 items -149,895.05, detail 0 items +0.00; bank: summary 1 items -454.63, detail 0 items +0.00. Forecast not built
+F05 Reconciling items without their summary file: OK - refused: reconciliations_v2.csv not found: the detail file is used only with the summary of the same reconciliation
+F06 Budget: October 4010 row removed: OK - refused: budget incomplete, forecast not built: budget: no row for accounts [4010] in 2026-10
+F06 Budget: October 4010 amount empty: OK - refused: budget incomplete, forecast not built: budget: empty or non-numeric amount for accounts [4010] in 2026-10
+F06 Budget: October 4010 row duplicated: OK - refused: budget incomplete, forecast not built: budget: duplicate rows for accounts [4010] in 2026-10
+F06 No budget for 2027 and January 2026 sales removed: OK - refused: no budget for 2027-01 and no sales history for 2026-01: forecast not built
 F03 December 11 run with the month-end reconciling items: OK - refused: reconciling items are month-end lists; 2026-12-11 is not a month end. Reconcile at the as-of date, or run without them
 F03 September 11 run, September UK sales doubled: OK - week-13 ending 6,277,812.25 vs 6,277,812.25: the month not yet closed is not read (2026-08)
 F04 Statement file in reverse order: OK - opening 5,291,585.32 vs 5,291,585.32; forecast and September backtest actuals identical

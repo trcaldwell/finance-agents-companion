@@ -1,9 +1,14 @@
 """tie_out.py - Check that the commentary table ties to the trial balance.
 Usage: python tie_out.py 2026-08 commentary_table.csv [data_dir]
-commentary_table.csv: columns account and variance (budget, actual and variance_pct are checked when present),
-one row per material account and exactly one row with account 'OTHER'.
-The base is computed here, independently, from the trial balance and the budget in data_dir; the calculation file
-(variances_<month>.csv) must agree with it too. The checks:
+commentary_table.csv: columns account, budget, actual, variance and variance_pct are all required; one row per material
+account and exactly one row with account 'OTHER' (whose budget, actual and percentage may be blank: only its variance is
+a figure). A missing column fails; a blank percentage is accepted only where the budget is zero.
+The base is computed here, independently, from the trial balance and the budget; the budget is the one named in
+variances_<month>.json when the calculation normalized it (its hash must match), otherwise budget_2026.csv in data_dir.
+The population is checked first, against the chart of accounts: an account the chart does not know stops the tie-out,
+because a total that ties on the known accounts says nothing about the others. The calculation file
+(variances_<month>.csv) must agree with the base on every field: budget, actual, variance, percentage, materiality.
+The checks:
   - structure: one row per account, exactly one OTHER row, every amount a finite number, no empty required field;
   - population: the listed accounts are exactly the material accounts, no more and no fewer;
   - values: budget, actual and variance equal to the base to the cent; the percentage equal to the base within the
@@ -12,8 +17,9 @@ The base is computed here, independently, from the trial balance and the budget 
   - totals: the amounts received in the table (listed lines and 'Other, net', with their profit sign) add up to the
     actual profit minus the budgeted profit; both sides are printed.
 It checks the table only. Run check_narrative.py on the final text, after any edit."""
-import sys, os, math
+import sys, os, math, json, hashlib
 import pandas as pd
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import completeness
 month, table = sys.argv[1], sys.argv[2]
 data = sys.argv[3] if len(sys.argv) > 3 else "."
 def cents(x): return int(round(float(x) * 100))
@@ -23,8 +29,17 @@ def num(x):
     except (TypeError, ValueError): return None
 
 # independent base, from the trial balance and the budget
-tb = pd.read_csv(os.path.join(data, "trial_balance_monthly.csv")); bud = pd.read_csv(os.path.join(data, "budget_2026.csv"))
-coa = pd.read_csv(os.path.join(data, "chart_of_accounts.csv"))
+tb = pd.read_csv(os.path.join(data, "trial_balance_monthly.csv")); coa = pd.read_csv(os.path.join(data, "chart_of_accounts.csv"))
+side = f"variances_{month}.json"; bfile = os.path.join(data, "budget_2026.csv")
+if os.path.exists(side):
+    meta = json.load(open(side))
+    if meta.get("missing_rows_are_zero"):
+        bfile = meta["budget_file"]
+        if not os.path.exists(bfile) or hashlib.sha256(open(bfile, "rb").read()).hexdigest() != meta["budget_sha256"]:
+            print(f"TIE-OUT FAILED\n- the normalized budget named in {side} is missing or changed since the calculation"); sys.exit(1)
+bud = pd.read_csv(bfile)
+pop = completeness.pl_month(tb, bud, coa, month)
+if pop: print("TIE-OUT FAILED\n- " + "\n- ".join(pop)); sys.exit(1)
 base = (bud[bud.period == month][["account", "budget_usd"]].merge(tb[tb.period == month][["account", "period_activity"]], on="account")
         .merge(coa[coa.type.isin(["Revenue", "Expense"])][["account", "type"]], on="account"))
 base["actual"] = base.apply(lambda r: -r.period_activity if r.type == "Revenue" else r.period_activity, axis=1).round(2)
@@ -37,10 +52,15 @@ def impact(r_type, variance): return variance if r_type == "Revenue" else -varia
 problems = []
 v = pd.read_csv(f"variances_{month}.csv").set_index("account")
 for a, r in base.iterrows():
-    if a not in v.index or cents(v.loc[a, "variance"]) != cents(r.variance) or bool(v.loc[a, "material"]) != bool(r.material):
-        problems.append(f"calculation file differs from the trial balance and budget on account {a}")
+    if a not in v.index: problems.append(f"calculation file: account {a} missing"); continue
+    x = v.loc[a]; bad = [k for k in ("budget", "actual", "variance") if num(x[k]) is None or cents(x[k]) != cents(r[k])]
+    if bool(x.material) != bool(r.material): bad.append("material")
+    p_ = num(x.variance_pct)
+    if (r.budget == 0) != (p_ is None) or (p_ is not None and abs(p_ - r.pct_full) > 0.05 + 1e-9): bad.append("variance_pct")
+    if bad: problems.append(f"calculation file differs from the trial balance and budget on account {a}: {', '.join(bad)}")
+for a in sorted(set(v.index) - set(base.index)): problems.append(f"calculation file: account {a} is not a P&L account of the base")
 c = pd.read_csv(table, dtype={"account": str})
-for col in ("account", "variance"):
+for col in ("account", "budget", "actual", "variance", "variance_pct"):
     if col not in c.columns: problems.append(f"required column '{col}' missing")
 if problems: print("TIE-OUT FAILED\n- " + "\n- ".join(problems)); sys.exit(1)
 c["account"] = c.account.astype(str).str.strip()

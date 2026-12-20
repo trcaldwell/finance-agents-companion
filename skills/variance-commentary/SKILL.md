@@ -22,7 +22,12 @@ description: Drafts monthly budget-vs-actual commentary for Harborline's CFO pac
    the listed accounts exactly the material ones, budget/actual/variance to the cent and the percentage within 0.05 points,
    and the received amounts adding up to actual minus budgeted profit. Paste the result, both sides printed.
    compute_variances.py stops on a missing row, an empty amount or a duplicate (exit 2): a zero budget is a number, a
-   missing row is not; --missing-rows-are-zero only when the export's owner confirms it omits zero rows.
+   missing row is not; --missing-rows-are-zero only when the export's owner confirms it omits zero rows, with --reason; it
+   writes budget_<month>_normalized.csv with explicit zeros, and tie_out.py uses the same file (variances_<month>.json).
+   Both scripts first compare every account code in the trial balance and the budget with the chart of accounts
+   (scripts/completeness.py, shared with Chapter 8): an unknown code stops them, listed with its balance. The table needs
+   all five columns (account, budget, actual, variance, variance_pct); the calculation file must agree with the base on
+   every field.
 7. List every NOT_EVIDENCED line and every source conflict under "Flags for reviewer".
 8. Write the paragraph for the CFO. List every figure that does not come from variances_<month>.csv in
    cited_figures_<month>.csv (figure, source file or "calc: <expression>"). Save the find_evidence output as

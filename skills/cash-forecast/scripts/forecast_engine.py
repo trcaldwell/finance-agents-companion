@@ -9,6 +9,7 @@ balance comes from the statement sorted by date and sequence, with the running b
 on the lines before the forecast is used."""
 import sys, os, argparse, numpy as np, pandas as pd
 from pandas.tseries.offsets import BDay
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../variance-commentary/scripts")); import completeness   # the Chapter 4 population check
 
 CHECK_VENDORS = ["Pacific Hull Coatings Inc.", "Lakeside Paddle Works", "Saltwater Creative Studio", "Mercer & Hale CPAs LLP", "Dunmore Legal PLLC"]
 FREIGHT = ["United Parcel Service", "FedEx Freight", "Seaboard Logistics Partners"]
@@ -81,14 +82,20 @@ def build(data, asof, variant="base", scenario="base", horizon_weeks=13, revenue
     rev = {}
     for m in months:
         # order of precedence: scenario override (zero is a value), then the approved budget (zero is a value),
-        # then, only when the month has no budget rows at all, the same month last year (flagged)
+        # then, only when the month has no budget rows at all, the same month last year (flagged). A budgeted month must
+        # have one finite row for each revenue account: a missing or empty row stops the forecast, it never falls back.
+        status, probs = completeness.budget_month(bud, [4000, 4010], m)
         brow = bud[(bud.m == m) & bud.account.isin([4000, 4010])]
         if revenue_override is not None and m in revenue_override:
             total = float(revenue_override[m]); D(f"Revenue {m} (scenario override)", round(total, 2), "override supplied by the user")
-        elif len(brow) and brow.budget_usd.notna().all():
+        elif status == "incomplete":
+            raise ValueError("budget incomplete, forecast not built: " + "; ".join(probs))
+        elif status == "budgeted":
             total = float(brow.budget_usd.sum()); D(f"Revenue {m} (budget, consolidated)", round(total, 2), "budget_2026.csv accounts 4000+4010")
         else:   # beyond the budget year
-            ly = f"{int(m[:4]) - 1}{m[4:]}"; total = sales[sales.period == ly].revenue_usd.sum()
+            ly = f"{int(m[:4]) - 1}{m[4:]}"
+            if not (sales.period == ly).any(): raise ValueError(f"no budget for {m} and no sales history for {ly}: forecast not built")
+            total = sales[sales.period == ly].revenue_usd.sum()
             D(f"Revenue {m} (no budget; same month prior year)", round(total, 2), "sales_by_region_channel_2026.csv")
         rev[m] = {ch: total * us_share * mix[ch] * scen for ch in mix.index}
 
@@ -137,7 +144,7 @@ def build(data, asof, variant="base", scenario="base", horizon_weeks=13, revenue
         dealer = r.party != "Amazon Marketplace" and "web" not in r.party
         pd_ = biz(biz(exp).normalize() + pd.Timedelta(days=late)) if dealer and late else biz(exp)
         L(pd_, "Receipts: " + ("Amazon" if r.party == "Amazon Marketplace" else "Web" if "web" in r.party else "Dealers"),
-          amt, f"open AR {r.doc_ref}" + (" (overdue: assumed +7 days)" if overdue else ""))
+          amt, f"open AR {r.doc_ref}" + (" (overdue: assumed +7 days)" if overdue else ""), key=f"{r.party}|{r.doc_ref}")
     dealer_lag = float(np.average(lag.drop([x for x in lag.index if x in ("Amazon Marketplace", "harborline.com web orders")], errors="ignore")))
     D("Collection days: new dealer invoices (average of dealers)", round(dealer_lag, 1), "derived from dealer medians")
     chan_lag = {"Dealer": dealer_lag, "E-commerce": float(lag.get("harborline.com web orders", 3)), "Marketplace": float(lag.get("Amazon Marketplace", 17))}
@@ -171,10 +178,21 @@ def build(data, asof, variant="base", scenario="base", horizon_weeks=13, revenue
             raise ValueError(f"reconciling items are month-end lists; {A.date()} is not a month end. Reconcile at the as-of date, or run without them")
         ri = pd.read_csv(rec_items, parse_dates=["date"])
         recs = rec_items.replace("reconciling_items_", "reconciliations_")
-        covered = set(pd.read_csv(recs).month) if os.path.exists(recs) else set(ri.month)
-        if A.strftime("%Y-%m") not in covered:
-            raise ValueError(f"{os.path.basename(rec_items)} covers {sorted(covered)}, not {A.strftime('%Y-%m')}: period not covered (not the same as no open items)")
-        ri = ri[(ri.month == A.strftime("%Y-%m")) & (ri.side == "ledger")]
+        if not os.path.exists(recs): raise ValueError(f"{os.path.basename(recs)} not found: the detail file is used only with the summary of the same reconciliation")
+        summ = pd.read_csv(recs); covered = set(summ.month); M = A.strftime("%Y-%m")
+        if M not in covered:
+            raise ValueError(f"{os.path.basename(rec_items)} covers {sorted(covered)}, not {M}: period not covered (not the same as no open items)")
+        # the detail must be the same reconciliation as the summary: count and signed sum on each side, and the summary's own identity
+        s_ = summ[summ.month == M].iloc[0]; det = ri[ri.month == M]; c = lambda x: int(round(float(x) * 100))
+        chk = [("ledger", int(s_.n_ledger_items), s_.ledger_items_not_in_bank), ("bank", int(s_.n_bank_items), s_.bank_items_not_in_ledger)]
+        bad = [f"{side}: summary {n} items {tot:+,.2f}, detail {len(det[det.side == side])} items {det[det.side == side].amount.sum():+,.2f}"
+               for side, n, tot in chk if len(det[det.side == side]) != n or c(det[det.side == side].amount.sum()) != c(tot)]
+        if c(s_.bank_balance + s_.ledger_items_not_in_bank) != c(s_.adjusted_bank) or c(s_.adjusted_bank) != c(s_.adjusted_book) or c(s_.difference) != 0:
+            bad.append("summary does not reconcile on its own")
+        if bad: raise ValueError(f"{os.path.basename(rec_items)} does not match {os.path.basename(recs)} for {M}: " + "; ".join(bad) + ". Forecast not built")
+        D("Reconciling items, ledger side (signed, tied to the summary)", round(float(s_.ledger_items_not_in_bank), 2),
+          f"{os.path.basename(recs)}: {int(s_.n_ledger_items)} items, reconciled balance {s_.adjusted_bank:,.2f}; bank-side items ({int(s_.n_bank_items)}) are already in the statement balance")
+        ri = ri[(ri.month == M) & (ri.side == "ledger")]
         D("Reconciling items carried in", len(ri), f"{rec_items.rsplit('/', 1)[-1]}, {A.strftime('%Y-%m')}, ledger side")
         for r in ri.itertuples():
             if r.category == "Outstanding check":
@@ -188,7 +206,7 @@ def build(data, asof, variant="base", scenario="base", horizon_weeks=13, revenue
         d = max(r.due_date, A + pd.Timedelta(days=1))
         if r.vendor_name in CHECK_VENDORS: d = d + pd.Timedelta(days=clear)
         cat = "Payments: inventory" if r.gl_account == 1200 else "Payments: freight" if r.vendor_name in FREIGHT else "Payments: operating vendors"
-        L(biz(d), cat, -r.open, f"open AP {r.invoice_no} due {r.due_date.date()}")
+        L(biz(d), cat, -r.open, f"open AP {r.invoice_no} due {r.due_date.date()}", key=f"{r.vendor_name}|{r.invoice_no}")
 
     # ---------- new purchases (invoices dated after as-of) ----------
     t3 = ap[(ap.invoice_date > A - pd.DateOffset(months=3)) & (ap.invoice_date <= A) & (ap.currency == "USD")]
