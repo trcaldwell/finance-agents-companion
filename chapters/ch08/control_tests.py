@@ -1,6 +1,6 @@
 """control_tests.py - Tests of the forecast's own controls (Chapter 8). One change per case, on copies.
 Run from /chapters/ch08: python control_tests.py  (writes control_tests.txt)"""
-import os, sys, shutil, subprocess, tempfile
+import os, sys, shutil, subprocess, tempfile, json
 import pandas as pd
 REPO = os.path.abspath("../.."); sys.path.insert(0, f"{REPO}/skills/cash-forecast/scripts")
 import forecast_engine as fe, contract_items as ci
@@ -18,7 +18,7 @@ def sandbox():
     t = tempfile.mkdtemp()
     for p in ["data", "skills"]: shutil.copytree(f"{REPO}/{p}", f"{t}/{p}")
     os.makedirs(f"{t}/chapters/ch06"); shutil.copy(REC, f"{t}/chapters/ch06/"); shutil.copy(REC.replace("reconciling_items_", "reconciliations_"), f"{t}/chapters/ch06/")
-    shutil.copytree(".", f"{t}/chapters/ch08", ignore=shutil.ignore_patterns("*.xlsx", "control_tests*", "history"))
+    shutil.copytree(".", f"{t}/chapters/ch08", ignore=shutil.ignore_patterns("control_tests*", "history"))
     return t
 def run_case(name, change, expect_code=2):
     t = sandbox(); change(t)
@@ -40,6 +40,47 @@ def ar_cent(d):
 run_case("F07 AR aging: +$0.01 on every dealer and web item", lambda t: edit(t, "ar_aging_2026-12-31.csv", ar_cent))
 run_case("F07 AP aging at December 31 missing", lambda t: os.remove(f"{t}/data/harborline/ap_aging_2026-12-31.csv"))
 run_case("F01 Base case, earlier outputs present", lambda t: None, expect_code=0)
+# F05b: a stop of another kind (the reconciliation detail doesn't match its summary) still ends the attempt, and no workbook
+# of an earlier attempt is left where a validated forecast would be
+t = sandbox(); p_ = f"{t}/chapters/ch06/reconciling_items_v2.csv"; d_ = pd.read_csv(p_); d_[d_.month != "2026-12"].to_csv(p_, index=False)
+r = subprocess.run([sys.executable, "run_all.py"], cwd=f"{t}/chapters/ch08", capture_output=True, text=True)
+att = json.load(open(f"{t}/chapters/ch08/attempt.json")); left = sorted(glob.glob(f"{t}/chapters/ch08/forecast_13w_*")) + sorted(glob.glob(f"{t}/chapters/ch08/forecast_lines_2026-12-31.csv"))
+check("F05 December reconciling items removed: attempt record and workbooks", r.returncode != 0 and att["status"] == "FAILED" and not left and bool(glob.glob(f"{t}/chapters/ch08/history/attempt_*/forecast_13w_2026-12-31.xlsx")),
+      f"exit {r.returncode}; attempt status {att['status']} ({att.get('reason', '')[:90]}); workbooks or forward forecast left in place: {len(left)}")
+shutil.rmtree(t)
+
+# F02: the opening must be the reconciliation's bank balance, and both adjusted balances must rebuild
+def rec_or_data(name, data_fn=None, summ_fn=None):
+    t = tempfile.mkdtemp(); shutil.copytree(D, f"{t}/d", ignore=shutil.ignore_patterns("invoices", "emails", "ANSWERS")); shutil.copy(REC, t); sp = REC.replace("reconciling_items_", "reconciliations_"); shutil.copy(sp, t)
+    if data_fn: data_fn(f"{t}/d")
+    if summ_fn: x = pd.read_csv(f"{t}/{os.path.basename(sp)}"); summ_fn(x).to_csv(f"{t}/{os.path.basename(sp)}", index=False)
+    try: fe.build(f"{t}/d", "2026-12-31", extra_lines=ci.lines(), end_recurring=ci.END_RECURRING, rec_items=f"{t}/{os.path.basename(REC)}"); check(name, False, "accepted")
+    except ValueError as e: check(name, True, f"refused: {str(e)[:230]}")
+    shutil.rmtree(t)
+def shift_boa(d):
+    b = pd.read_csv(f"{d}/bank_boa_operating_2026.csv"); b["balance"] = (b.balance + 100000).round(2); b.to_csv(f"{d}/bank_boa_operating_2026.csv", index=False)
+rec_or_data("F02 Every BoA statement balance +$100,000 (continuity intact)", data_fn=shift_boa)
+rec_or_data("F02 December book balance in the summary +$100,000", summ_fn=lambda x: x.assign(book_balance=x.book_balance.where(x.month != "2026-12", x.book_balance + 100000)))
+
+# F03b: the sales history and a new budget account
+def sales_case(name, fn, asof="2026-12-31", file="sales_by_region_channel_2026.csv"):
+    t = tempfile.mkdtemp(); shutil.copytree(D, f"{t}/d", ignore=shutil.ignore_patterns("invoices", "emails", "ANSWERS")); p = f"{t}/d/{file}"; d = pd.read_csv(p); fn(d).to_csv(p, index=False)
+    try: fe.build(f"{t}/d", asof); check(name, False, "accepted")
+    except ValueError as e: check(name, True, f"refused: {str(e)[:200]}")
+    shutil.rmtree(t)
+sales_case("F03 January 2026 Dealer rows removed", lambda d: d[~((d.period == "2026-01") & (d.channel == "Dealer"))])
+sales_case("F03 January 2026 rows present, every amount empty", lambda d: d.assign(revenue_usd=d.revenue_usd.where(d.period != "2026-01")))
+sales_case("F03 October budget: $200,000 on a new account 4999", lambda d: pd.concat([d, pd.DataFrame([dict(period="2026-10", account=4999, budget_usd=200000.0)])]), asof="2026-09-30", file="budget_2026.csv")
+
+# F04: a later month can't stop an earlier forecast; the backtest still checks the actuals it reads
+t = tempfile.mkdtemp(); shutil.copytree(D, f"{t}/d", ignore=shutil.ignore_patterns("invoices", "emails", "ANSWERS"))
+b = pd.read_csv(f"{t}/d/bank_boa_operating_2026.csv"); bad_id = b[b.date == "2026-12-15"].bank_txn_id.iloc[0]; b.loc[b.bank_txn_id == bad_id, "balance"] += 100; b.to_csv(f"{t}/d/bank_boa_operating_2026.csv", index=False)
+l9, _, o9 = fe.build(f"{t}/d", "2026-09-30"); w9 = fe.weekly(l9, o9, "2026-09-30")["Ending balance"].iloc[-1]
+try: fe.actual_weekly(f"{t}/d", "2026-09-30"); act = "accepted"
+except ValueError as e: act = f"refused: {e}"
+check(f"F04 December line {bad_id} balance +$100: September forecast, then its backtest actuals", abs(w9 - 5656327.68) < 0.005 and act.startswith("refused"), f"week-13 ending {w9:,.2f}; actuals: {act[:110]}")
+shutil.rmtree(t)
+
 # the document key: one number used by two suppliers is two documents
 L = pd.DataFrame([dict(basis="open AP 77 due 2027-01-15", amount=-100.0, key="Alpha Co|77"), dict(basis="open AP 77 due 2027-01-20", amount=-250.0, key="Beta LLC|77")])
 t = tempfile.mkdtemp()

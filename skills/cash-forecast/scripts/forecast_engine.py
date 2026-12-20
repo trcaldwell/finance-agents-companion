@@ -29,15 +29,44 @@ def prev_biz(d):
     d = pd.Timestamp(d)
     return d if d.weekday() < 5 else d - BDay(1)
 
-def statement_balance(bank, A):
-    """Closing balance on the statement at A, independent of the file's row order: lines sorted by date and bank
-    sequence, the running balance checked line by line (each balance = previous + amount). A break stops the forecast."""
-    b = bank.sort_values(["date", "bank_txn_id"], kind="stable")
+def statement_continuity(b):
+    """First line where the running balance breaks (balance = previous balance + amount), or None."""
     c = (b.amount * 100).round().astype("int64").values; bal = (b.balance * 100).round().astype("int64").values
     breaks = [i for i in range(1, len(b)) if bal[i] != bal[i - 1] + c[i]]
-    if breaks:
-        raise ValueError(f"statement running balance breaks at {b.iloc[breaks[0]].bank_txn_id}: confirm the bank's sequence before forecasting")
+    return b.iloc[breaks[0]].bank_txn_id if breaks else None
+
+def statement_balance(bank, A, upto=None):
+    """Closing balance on the statement at A, independent of the file's row order: lines sorted by date and bank
+    sequence, the running balance checked line by line (each balance = previous + amount). Only the lines up to the date
+    the caller is entitled to read (upto, default A) are checked, so a later month can't stop an earlier forecast;
+    the backtest checks the actuals it reads separately. A break stops the forecast."""
+    b = bank.sort_values(["date", "bank_txn_id"], kind="stable")
+    b = b[b.date <= pd.Timestamp(upto if upto is not None else A)]
+    brk = statement_continuity(b)
+    if brk:
+        raise ValueError(f"statement running balance breaks at {brk}: confirm the bank's sequence before forecasting")
     return float(b[b.date <= pd.Timestamp(A)].balance.iloc[-1])
+
+SALES_KEY = ["period", "product_line", "channel", "region"]
+def sales_problems(sales, months, data):
+    """The monthly sales file is used for the mix, the US share and the prior-year fallback: each month read must hold
+    every product/channel/region combination of the file exactly once, with a finite amount (an approved zero is a value,
+    an empty cell is missing evidence), and its total must agree with revenue in the trial balance (4000 and 4010) within
+    $1.00, the rounding of the sales file. Stops before any share is derived."""
+    out = []; combos = set(map(tuple, sales[SALES_KEY[1:]].drop_duplicates().values))
+    tbp = os.path.join(data, "trial_balance_monthly.csv"); tb = pd.read_csv(tbp) if os.path.exists(tbp) else None
+    for m in sorted(months):
+        x = sales[sales.period == m]
+        dup = x[x.duplicated(SALES_KEY, keep=False)]
+        if len(dup): out.append(f"{m}: {len(dup)} rows share a product/channel/region key")
+        miss = combos - set(map(tuple, x[SALES_KEY[1:]].values))
+        if miss: out.append(f"{m}: {len(miss)} product/channel/region combinations missing (e.g. {sorted(miss)[0]})")
+        empty = x[~pd.to_numeric(x.revenue_usd, errors="coerce").map(lambda v: pd.notna(v) and np.isfinite(v))]
+        if len(empty): out.append(f"{m}: {len(empty)} rows with no amount")
+        if tb is not None and not len(empty):
+            t = -tb[(tb.period == m) & tb.account.isin([4000, 4010])].period_activity.sum()
+            if abs(round(x.revenue_usd.sum() - t, 2)) > 1.0: out.append(f"{m}: sales total {x.revenue_usd.sum():,.2f} vs revenue in the trial balance {t:,.2f}")
+    return out
 
 def month_end(A): return pd.Timestamp(A) == pd.Timestamp(A) + pd.offsets.MonthEnd(0)
 
@@ -52,6 +81,7 @@ def load(data):
 def build(data, asof, variant="base", scenario="base", horizon_weeks=13, revenue_override=None, extra_lines=None, inv_ratio_override=None, end_recurring=None, rec_items=None):
     A = pd.Timestamp(asof); end = A + pd.Timedelta(days=7 * horizon_weeks)
     g, ap, bank, bud, sales = load(data)
+    COA = pd.read_csv(f"{data}/chart_of_accounts.csv") if os.path.exists(f"{data}/chart_of_accounts.csv") else None
     g = g[g.entity == "HSC-US"]
     drivers, lines = [], []
     def D(name, value, source): drivers.append(dict(driver=name, value=value, source=source))
@@ -71,6 +101,9 @@ def build(data, asof, variant="base", scenario="base", horizon_weeks=13, revenue
     bud["m"] = bud.period
     months = pd.period_range(A + pd.Timedelta(days=1), end, freq="M").astype(str)
     s = sales[sales.period <= last_closed]
+    sp = sales_problems(sales, s.period.unique(), data)
+    if sp: raise ValueError("sales history incomplete, forecast not built: " + "; ".join(sp))
+    D("Sales history checked", int(s.period.nunique()), "months: every product/channel/region combination present once, finite, and the month's total within $1.00 of revenue 4000+4010 in the trial balance")
     us_share = 1 - s[s.region == "UK"].revenue_usd.sum() / s.revenue_usd.sum()
     mix = s[s.region != "UK"].groupby("channel").revenue_usd.sum(); mix = mix / mix.sum()
     D("US share of revenue (YTD)", round(us_share, 4), "sales_by_region_channel_2026.csv, Jan to as-of month")
@@ -84,7 +117,7 @@ def build(data, asof, variant="base", scenario="base", horizon_weeks=13, revenue
         # order of precedence: scenario override (zero is a value), then the approved budget (zero is a value),
         # then, only when the month has no budget rows at all, the same month last year (flagged). A budgeted month must
         # have one finite row for each revenue account: a missing or empty row stops the forecast, it never falls back.
-        status, probs = completeness.budget_month(bud, [4000, 4010], m)
+        status, probs = completeness.budget_month(bud, [4000, 4010], m, COA)
         brow = bud[(bud.m == m) & bud.account.isin([4000, 4010])]
         if revenue_override is not None and m in revenue_override:
             total = float(revenue_override[m]); D(f"Revenue {m} (scenario override)", round(total, 2), "override supplied by the user")
@@ -189,6 +222,13 @@ def build(data, asof, variant="base", scenario="base", horizon_weeks=13, revenue
                for side, n, tot in chk if len(det[det.side == side]) != n or c(det[det.side == side].amount.sum()) != c(tot)]
         if c(s_.bank_balance + s_.ledger_items_not_in_bank) != c(s_.adjusted_bank) or c(s_.adjusted_bank) != c(s_.adjusted_book) or c(s_.difference) != 0:
             bad.append("summary does not reconcile on its own")
+        # the summary must be the one for this statement and this ledger: both sides rebuilt from their components, in cents
+        if (summ.month == M).sum() != 1: bad.append(f"{(summ.month == M).sum()} summary rows for {M} (needs exactly one)")
+        st_bal = statement_balance(bank, A)
+        if c(st_bal) != c(s_.bank_balance): bad.append(f"statement balance at {A.date()} {st_bal:,.2f} is not the reconciliation's bank balance {s_.bank_balance:,.2f}")
+        if c(s_.book_balance) + c(s_.bank_items_not_in_ledger) != c(s_.adjusted_book): bad.append("book side does not rebuild: book balance + bank items is not the adjusted book balance")
+        gl1000 = g[(g.account == 1000) & (g.date <= A)]; led = round(float(gl1000.debit.sum() - gl1000.credit.sum()), 2)
+        if c(led) != c(s_.book_balance): bad.append(f"reconciliation's book balance {s_.book_balance:,.2f} is not account 1000 in the ledger at {A.date()} ({led:,.2f})")
         if bad: raise ValueError(f"{os.path.basename(rec_items)} does not match {os.path.basename(recs)} for {M}: " + "; ".join(bad) + ". Forecast not built")
         D("Reconciling items, ledger side (signed, tied to the summary)", round(float(s_.ledger_items_not_in_bank), 2),
           f"{os.path.basename(recs)}: {int(s_.n_ledger_items)} items, reconciled balance {s_.adjusted_bank:,.2f}; bank-side items ({int(s_.n_bank_items)}) are already in the statement balance")
@@ -293,7 +333,7 @@ def weekly(lines_df, opening, A, horizon_weeks=13):
 def actual_weekly(data, A, horizon_weeks=13):
     A = pd.Timestamp(A); end = A + pd.Timedelta(days=7 * horizon_weeks)
     b = pd.read_csv(f"{data}/bank_boa_operating_2026.csv", parse_dates=["date"]).sort_values(["date", "bank_txn_id"], kind="stable")
-    opening = statement_balance(b, A)
+    opening = statement_balance(b, A, upto=end)   # the actuals: every line read for the backtest is checked too
     b = b[(b.date > A) & (b.date <= end)].copy()
     b["week"] = ((b.date - A).dt.days - 1) // 7 + 1
     w = pd.DataFrame(index=range(1, horizon_weeks + 1))

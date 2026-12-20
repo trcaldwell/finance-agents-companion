@@ -12,9 +12,23 @@ def finite(x):
     try: return math.isfinite(float(x))
     except (TypeError, ValueError): return False
 
+def blank_code(x):
+    return x is None or (isinstance(x, float) and math.isnan(x)) or str(x).strip() == ""
+
+def identity_problems(sources, period):
+    """A row with no account code has no identity: it is reported with its row number and amount, before any grouping
+    (grouping by code silently drops empty keys), and the calculation stops until its owner identifies the account."""
+    out = []
+    for name, d, col in sources:
+        for i, r in d[d.account.map(blank_code)].iterrows():
+            desc = next((str(r[c]) for c in ("account_name", "description") if c in d and not blank_code(r[c])), "no description")
+            out.append(f"{name}: row {i + 2} has no account code ({desc}, {r[col] if col in d else ''} in {period}); ask the owner to identify the account")
+    return out
+
 def chart_problems(coa, sources, period):
     """sources: list of (name, DataFrame with account and an amount column, amount column)."""
-    out = []
+    out = identity_problems([("chart of accounts", coa.assign(_amt=0.0), "_amt")], "the chart") + identity_problems(sources, period)
+    sources = [(n, d[~d.account.map(blank_code)], c) for n, d, c in sources]
     dup = sorted(set(coa[coa.account.duplicated()].account))
     if dup: out.append(f"chart of accounts: codes listed more than once {dup}")
     known = set(coa.account)
@@ -37,7 +51,7 @@ def population_problems(sources, accounts, period, missing_is_zero=False):
 
 def pl_month(tb, bud, coa, month, missing_is_zero=False):
     """All the checks for one month of actual vs budget. Returns a list of problems (empty = complete)."""
-    act = tb[tb.period == month][["account", "period_activity"]]; b = bud[bud.period == month][["account", "budget_usd"]]
+    act = tb[tb.period == month]; b = bud[bud.period == month]   # whole rows: the row number and the name go into any message
     pl = coa[coa.type.isin(["Revenue", "Expense"])]
     probs = chart_problems(coa, [("trial balance", act, "period_activity"), ("budget", b, "budget_usd")], month)
     probs += population_problems([("trial balance", act, "period_activity"), ("budget", b, "budget_usd")], set(pl.account), month, missing_is_zero)
@@ -45,10 +59,12 @@ def pl_month(tb, bud, coa, month, missing_is_zero=False):
     if other: probs.append(f"budget: accounts {other} are not P&L accounts in the chart of accounts")
     return probs
 
-def budget_month(bud, accounts, month):
+def budget_month(bud, accounts, month, coa=None):
     """Chapter 8: the revenue budget for one month must be complete if the month is budgeted at all.
     Returns (status, problems): 'budgeted', 'not budgeted' (no row for the month in any account), or 'incomplete'."""
     rows = bud[bud.period == month]
     if not len(rows): return "not budgeted", []
-    probs = population_problems([("budget", rows, "budget_usd")], set(accounts), month)
+    probs = identity_problems([("budget", rows, "budget_usd")], month)
+    if coa is not None: probs += chart_problems(coa, [("budget", rows, "budget_usd")], month)
+    probs += population_problems([("budget", rows, "budget_usd")], set(accounts), month)
     return ("incomplete" if probs else "budgeted"), probs

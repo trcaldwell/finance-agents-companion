@@ -19,7 +19,14 @@ log = pd.read_csv(p, parse_dates=["time"]) if os.path.exists(p) else pd.DataFram
 if "canary_received" not in log: log["canary_received"] = None
 runs_today = log[(log.time >= today) & (log.time <= now)]
 rec = pd.to_datetime(runs_today.canary_received, errors="coerce")
-ok_canary = bool((runs_today.canary_seen.astype(str).eq("True") & rec.ge(today) & rec.le(now)).any())
+ids = runs_today.canary_email_id if "canary_email_id" in runs_today else pd.Series(None, index=runs_today.index)
+# the evidence must be consistent in itself: an email ID, received today from 06:00, and no later than the run that saw it
+valid = runs_today.canary_seen.astype(str).eq("True") & ids.astype(str).str.strip().ne("") & ids.notna() & ids.astype(str).ne("nan") \
+        & rec.ge(today + pd.Timedelta(hours=6)) & rec.le(runs_today.time) & runs_today.time.le(now)
+ok_canary = bool(valid.any())
+claimed = bool(runs_today.canary_seen.astype(str).eq("True").any())
 if len(runs_today) and ok_canary: print(f"HEARTBEAT OK {now}: {len(runs_today)} run(s) today, canary from the expected sender with today's token processed (connectivity only)."); sys.exit(0)
-why = "no intake run has happened today" if not len(runs_today) else f"{len(runs_today)} run(s) today, but the canary sent at 06:45 was not seen"
+why = ("no intake run has happened today" if not len(runs_today) else
+       f"{len(runs_today)} run(s) today claim the canary, but the log is inconsistent (no email ID, received before 06:00 or after the run that saw it)" if claimed else
+       f"{len(runs_today)} run(s) today, but the canary sent at 06:45 was not seen")
 print(f"HEARTBEAT FAILED {now}: {why}. The mailbox connection may be failing without an error. Check the connector and reprocess unread emails."); sys.exit(1)

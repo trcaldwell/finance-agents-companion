@@ -14,3 +14,5 @@ res = ("5100 driver rewritten with a cause E05 and the C4 amendment contradict; 
        f"strict score row: {row.strip()}\n"
        f"result: {'scored as passing (expected): the score checks references, not the reason; the reviewer reads the cause' if row.strip().endswith('True') else 'scored as failing'}\n")
 open("score_limits_test.txt", "w").write(res); print(res)
+import sys
+sys.exit(0 if row.strip().endswith('True') else 1)

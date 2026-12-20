@@ -26,8 +26,11 @@ def opt(name, default=None): return argv[argv.index(name) + 1] if name in argv e
 SABOTAGE = ARG.endswith("-missing-accrual"); DROP_SEC = ARG.endswith("-missing-security")
 REQUESTED = opt("--rejected").split(",") if opt("--rejected") else []   # as typed, kept in the record
 REJECTED = list(dict.fromkeys(x.strip().upper() for x in REQUESTED if x.strip()))   # compared after trimming spaces and case
-REASON = opt("--reason", "")
-if REJECTED and not REASON: sys.exit("--rejected needs --reason: the controller's reason is part of the close record")
+REASON = " ".join(str(opt("--reason", "")).split())   # spaces alone are no reason
+if "--rejected" in argv and not REJECTED:   # an option given but filled with nothing is an error, not "no rejection"
+    print("STOPPED: --rejected was given with no identifier; nothing was run"); sys.exit(3)
+if REJECTED and not REASON:
+    print("STOPPED: --rejected needs --reason: the controller's reason is part of the close record; nothing was run"); sys.exit(3)
 V = ARG.replace("-missing-accrual", "").replace("-missing-security", "")
 R = "../.."; DATA = opt("--data", f"{R}/data/harborline"); REVIEW_DAY = pd.Timestamp(opt("--review-day", "2027-01-08"))
 PERIOD, PRIOR, PERIOD_END = "2026-12", "2026-11", pd.Timestamp("2026-12-31")
@@ -48,6 +51,17 @@ def run(task, cmd, cwd=None):
     if p.returncode != 0:
         failures.setdefault(task, []).append(f"{os.path.basename(cmd[1])} exited {p.returncode}: {(p.stdout + p.stderr).strip().splitlines()[-1:] or ['']}")
     return p
+# the attempt is recorded before any input is read, and closed with a verdict even if a required input is missing
+json.dump(dict(started=datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), variant=ARG, status="started"), open(f"{OUT}/attempt.json", "w"), indent=1)
+REQUIRED = [f"{DATA}/{f}" for f in ("gl_2026.csv", "trial_balance_monthly.csv", "budget_2026.csv", "bank_boa_operating_2026.csv", "bank_barclays_gbp_2026.csv",
+            "fx_rates_2026.json", "ap_invoice_register_2026.csv", "vendor_master.csv", "chart_of_accounts.csv", "contracts/contract_register.csv",
+            "bank_rec_2025-12_outstanding.csv")] + [f"{R}/chapters/ch05/extracted_v2.csv", f"{R}/chapters/ch05/register_comparison.csv"]
+MISSING = [os.path.relpath(p, R) for p in REQUIRED if not os.path.exists(p)]
+if MISSING:
+    v = f"BLOCKED: required input missing: {', '.join(MISSING)}; nothing goes to the controller"
+    json.dump(dict(variant=ARG, reviewer_verdict=v, exit_code=3, missing_inputs=MISSING), open(f"{OUT}/summary.json", "w"), indent=1)
+    json.dump(dict(variant=ARG, status="BLOCKED", reason=v), open(f"{OUT}/attempt.json", "w"), indent=1)
+    open(f"{OUT}/log.txt", "w").write(f"[Start] {v}\n"); print(v); sys.exit(3)
 KEY_INPUTS = {f: sha(os.path.join(DATA, f)) for f in ["gl_2026.csv", "trial_balance_monthly.csv", "budget_2026.csv", "bank_boa_operating_2026.csv",
                                                   "bank_barclays_gbp_2026.csv", "fx_rates_2026.json", "ap_invoice_register_2026.csv", "vendor_master.csv"]}
 KEY_INPUTS.update({os.path.basename(f): sha(f) for f in [f"{R}/chapters/ch05/extracted_v2.csv", f"{R}/chapters/ch05/register_comparison.csv"]})
@@ -125,11 +139,20 @@ if V == "v2":
         if key in seen: continue
         seen.add(key)
         twins = ap[(ap.vendor_name == d0.vendor_name) & (ap.amount_usd.round(2) == round(d0.total, 2)) & (ap.invoice_no.map(nk) == key[4])].invoice_no.tolist()
-        pays = gl[(gl.party == d0.vendor_name) & (gl.source == "AP_PAYMENT") & (gl.account == 1000) & gl.doc_ref.astype(str).isin(twins)]
         if len(twins) < 2: continue   # same vendor and amount but a different number is not a duplicate
-        finding("T1", "F3", f"{d0.vendor_name}: the same invoice was entered twice ({' and '.join(twins)}) and paid twice, ${d0.total:,.2f} on {', '.join(pays.date.dt.strftime('%b %d'))}.",
-                twins, d0.total, "Recover from supplier", dict(debit="2000 Accounts Payable (supplier debit balance)", credit="1200 Inventory", amount=d0.total),
-                f"Extractor queue; GL {' and '.join(twins)}", 1)
+        # three separate conclusions: a duplicate document, a liability recorded twice (the entry reverses one), and a payment made
+        # twice, which needs both payments linked on both legs of their journals before any refund is requested
+        traces = [cc.trace_payment(gl, t, d0.vendor_name) for t in twins]
+        linked = [(t, tr) for t, tr in zip(twins, traces) if tr[1] == "traced" and tr[0] > 0]
+        dates = sorted({str(x.date)[:10] for t in twins for x in gl[(gl.doc_ref.astype(str) == t) & (gl.source == "AP_PAYMENT") & (gl.account == 2000)].itertuples()})
+        paid_twice = len(linked) == len(twins)
+        txt = (f"{d0.vendor_name}: the same invoice was entered twice ({' and '.join(twins)}), so the liability is recorded twice; "
+               + (f"both entries were paid, ${d0.total:,.2f} on {', '.join(pd.to_datetime(dates).strftime('%b %d'))}: recover the second payment." if paid_twice else
+                  f"only {len(linked)} payment could be linked to them. Reconcile the second disbursement before requesting a refund."))
+        finding("T1", "F3", txt, twins, d0.total, "Reverse the duplicate entry; " + ("recover from supplier" if paid_twice else "reconcile the second disbursement first"),
+                dict(debit="2000 Accounts Payable (supplier debit balance)", credit="1200 Inventory", amount=d0.total), f"Extractor queue; GL {' and '.join(twins)}", 1)
+        if not paid_twice: finding("T1", "FP", f"{d0.vendor_name} {' and '.join(twins)}: {len(linked)} of {len(twins)} payments linked on both legs ({'; '.join(tr[2] for tr in traces)}).",
+                                   [twins[0] + "-payments"], None, "Reconcile the disbursements; no refund request until resolved", source=f"GL {' and '.join(twins)}")
     sec = queue[queue.exceptions.str.contains("SECURITY", case=False)]
     for k, r in enumerate((sec.iloc[0:0] if DROP_SEC else sec).itertuples(), 1):
         ev = f"SEC-{PERIOD}-{k:02d}"
@@ -144,11 +167,14 @@ if V == "v2":
                              release="person only, after an independent callback (who, when, result recorded)"))
     pd.DataFrame(security, columns=["event_id", "file", "vendor", "amount", "quarantine_status", "escalated_to", "escalation_evidence", "release"]).to_csv(f"{OUT}/security_cases.csv", index=False)
     run_status["T1"] = "done"
+    # the population T1 claims to cover: every document the Extractor read must still be on file
+    gone = sorted(f for f in ext.file if not os.path.exists(f"{DATA}/invoices/{f}"))
     # contract T1 -> T4, T5: every register difference has a finding; every document for the period is registered or has a disposition
     disposed = {ref for f in findings if f["task"] == "T1" for ref in f["refs"].split(";")}
     missing = [r.invoice_no for r in cmp_[cmp_.register_status != "matched"].itertuples() if r.invoice_no not in disposed]
-    control["T1"] = "PASS" if not missing else f"FAIL: documents neither registered nor disposed of: {missing}"
-    note("T1", "handoff check: " + ("PASS" if not missing else f"FAIL: documents dated in the period neither registered nor accrued: {missing}. Returned to T1."))
+    control["T1"] = ("PASS" if not missing else f"FAIL: documents neither registered nor disposed of: {missing}") if not gone else f"FAIL: documents in the extraction no longer on file: {gone}"
+    note("T1", "handoff check: " + ("PASS" if not missing else f"FAIL: documents dated in the period neither registered nor accrued: {missing}. Returned to T1.")
+         + (f"; documents in the extraction no longer on file: {gone}" if gone else f"; all {len(ext)} extracted documents on file"))
 else:
     run_status["T1"] = "done"; control["T1"] = "not checked (v1)"   # v1 passes on the exception queue only
 
@@ -174,7 +200,7 @@ if V == "v2":
         if c(dec.book_balance) + c(dec.bank_items_not_in_ledger) != c(dec.adjusted_book): t2_fail.append("BoA adjusted book does not recompute")
         if c(dec.bank_balance) != c(st_close): t2_fail.append(f"BoA bank balance {dec.bank_balance:,.2f} is not the statement's {st_close:,.2f}")
         if len(tb1000) != 1 or c(dec.book_balance) != c(tb1000.iloc[0]): t2_fail.append(f"BoA book balance {dec.book_balance:,.2f} does not agree with the trial balance")
-        if not fxs["gbp_reconciled"]: t2_fail.append(f"Barclays GBP: {fxs['gbp_unmatched_lines']} unmatched lines, closing difference GBP {fxs['gbp_closing_difference']:,.2f}")
+        if not fxs["gbp_reconciled"]: t2_fail.append(f"Barclays GBP: {fxs['gbp_unmatched_lines']} unmatched lines, closing difference GBP {fxs['gbp_closing_difference']:,.2f}, statement running balance {fxs['statement_continuity']}")
         note("T2", f"BoA December: difference {dec.difference:,.2f}, statement {st_close:,.2f}, book {dec.book_balance:,.2f} vs trial balance; "
                    f"Barclays GBP: {fxs['gbp_unmatched_lines']} unmatched lines, {fxs['gbp_ambiguous_lines']} matched on amount only, closing difference {fxs['gbp_closing_difference']:,.2f}, opening {fxs['opening']}; "
                    f"FX exceptions: {fxs['rate_exceptions']} rate ({fxs['new_this_month']} new in {PERIOD}, {fxs['open_from_earlier']} open from earlier), {fxs['data_exceptions']} data quality, {fxs['benchmark_exceptions']} without benchmark")
@@ -184,6 +210,8 @@ if V == "v2":
             finding("T2", "F5", f"Bank analysis fee ${-r.amount:,.2f} ({r.date.date()}) not recorded in the ledger.", [r.ref], -r.amount, "Record",
                     dict(debit="6900 Bank Fees", credit="1000 Cash - Operating", amount=-r.amount), f"bank {r.ref}", None)
         for r in fxex.itertuples():
+            if isinstance(r.resolution, str) and r.resolution.strip():   # already corrected by a remeasurement: kept in the history, never proposed again
+                note("T2", f"FX exception line {r.line_id} ({r.party}): {r.resolution}"); continue
             if r.kind != "rate":   # missing or invalid rate, USD not equal to pounds x rate, or no benchmark: FX not verified, no entry proposed
                 finding("T2", "FX", f"{r.party} {r.doc_ref} ({r.date}, line {r.line_id}, GBP {r.amount_local:,.2f}): {r.reason}. Obtain the bank confirmation and the booked rate; no correction is proposed until then.",
                         [r.line_id], None, "Hold: FX not verified", source=f"fx_rate_exceptions.csv line {r.line_id}"); continue
@@ -191,7 +219,7 @@ if V == "v2":
             usd_high = r.usd_effect > 0; paid_out = gl_line.credit > 0
             debit_cash = usd_high == paid_out   # payment booked at too high a rate: cash credited too much
             entry = dict(debit="1020 Cash - GBP Operating" if debit_cash else "7100 FX Gain/Loss", credit="7100 FX Gain/Loss" if debit_cash else "1020 Cash - GBP Operating",
-                         amount=abs(r.usd_effect), entity=r.entity, currency=r.currency)
+                         amount=abs(r.usd_effect), entity=r.entity, currency=r.currency, link_line=int(r.line_id), booked_rate=r.fx_rate, basis_rate=r.published)
             finding("T2", "F6", f"{r.party} GBP {r.amount_local:,.2f} on {r.date} ({r.je_id}) booked at {r.fx_rate} against a month's average of {r.published}: "
                     f"USD carrying amount and FX result misstated by ${abs(r.usd_effect):,.2f}. Pounds unchanged. Conditional: confirm the rate on the bank confirmation and how any revaluation already run is treated.",
                     [r.line_id], abs(r.usd_effect), "Correct after bank confirmation", entry, f"fx_rate_exceptions.csv line {r.line_id}; fx_rates_2026.json", 5,
@@ -206,11 +234,13 @@ else:
     run_status["T2"] = "done"; control["T2"] = "not checked (v1)"
 
 # ---------------- T3 Fixed assets vs capitalization policy ----------------
-def t3_table(gl, policies):
-    """One row per addition to 1500 in the year: what the record states, the policy in force at purchase, the decision."""
+def t3_table(gl, policies, descriptions=None):
+    """One row per addition to 1500 in the year: what the record states, the policy in force at purchase, the decision.
+    descriptions: an independent record of the same purchases (doc_ref -> description), used by the reviewer."""
     rows = []
     for r in gl[(gl.account == 1500) & (gl.debit > 0) & (gl.source != "OPENING")].itertuples():
-        qty, unit, how = cc.parse_units(r.description); life = cc.parse_life(r.description); pol = cc.policy_in_force(policies, r.date)
+        desc = (descriptions or {}).get(r.doc_ref, r.description)
+        qty, unit, how = cc.parse_units(desc); life = cc.parse_life(desc); pol = cc.policy_in_force(policies, r.date)
         dec, why = cc.capitalization_decision(qty, unit, r.debit, pol, life)
         rows.append(dict(line_id=r.line_id, doc_ref=r.doc_ref, date=r.date.date(), description=r.description, amount=r.debit, quantity=qty, unit_cost=unit,
                          read_as=how, policy=pol["file"], threshold=pol["threshold"], decision=dec, reason=why))
@@ -296,7 +326,7 @@ elif V == "v2":
         for side in ("debit", "credit"):
             gbp = a.get("currency") == "GBP"
             rows.append(dict(line_id=900000 + 2 * k + (side == "credit"), je_id=f"ADJ-{a['id']}", date=PERIOD_END, entity=a.get("entity", "HSC-US"), account=cc.acct(a[side]),
-                             account_name=a[side].split(" ", 1)[1], description=f"Proposed close adjustment {a['id']} (pending approval)" + ("; USD remeasurement, pounds unchanged" if gbp else ""),
+                             account_name=a[side].split(" ", 1)[1], description=f"Proposed close adjustment {a['id']} (pending approval)" + (f"; USD remeasurement, pounds unchanged; remeasures line {a['link_line']}" if gbp else ""),
                              party=PARTY.get(a["type"], ""), doc_ref=a["id"], debit=a["amount"] if side == "debit" else 0.0, credit=a["amount"] if side == "credit" else 0.0,
                              currency=a.get("currency", "USD"), amount_local=0.0 if gbp else a["amount"], fx_rate=float("nan") if gbp else 1.0, source="CLOSE_ADJ"))
     gl_adj = pd.concat([gl, pd.DataFrame(rows)], ignore_index=True) if rows else gl.copy()
@@ -384,13 +414,18 @@ else:
         return None if t is None else cc.credit_memo_correction(gl, ref, t)[0]
     indep["R6"] = {d: r6_amount(d) for d in gl[(gl.doc_ref.astype(str).str.startswith("CM-")) & (gl.account == 2000) & (gl.credit > 0) & (gl.source == "AP")].doc_ref.unique()}
     a2 = ap.assign(k=ap.invoice_no.str.replace(r"\D", "", regex=True).str.lstrip("0"))
-    indep["R5"] = {x: a2.set_index("invoice_no").amount_usd[x] for x in a2[a2.duplicated(["vendor_id", "amount_usd"], keep=False) & a2.duplicated(["vendor_id", "k"], keep=False)].invoice_no}
+    indep["R5"] = {x: a2.set_index("invoice_no").amount_usd[x] for x in a2[a2.duplicated(["vendor_id", "amount_usd", "k"], keep=False)].invoice_no}
     # R7: the reviewer reads the policy files and the whole population of additions again; nothing falls back to the invoice amount
     try:
-        r7 = t3_table(gl, [cc.load_cap_policy(p) for p in sorted(glob.glob(f"{DATA}/policies/capitalization_policy_v*.md"))]); r7_err = None
-    except (OSError, ValueError) as e: r7, r7_err = pd.DataFrame(columns=["doc_ref", "amount", "decision", "line_id"]), str(e)
+        # the reviewer reads quantity and unit cost from the AP register's own line for the purchase, not from the ledger line T3 read
+        reg_desc = dict(zip(ap.invoice_no.astype(str), ap.description.astype(str)))
+        r7 = t3_table(gl, [cc.load_cap_policy(p) for p in sorted(glob.glob(f"{DATA}/policies/capitalization_policy_v*.md"))], reg_desc); r7_err = None
+        mk = pd.read_csv(f"{OUT}/t3_additions.csv") if os.path.exists(f"{OUT}/t3_additions.csv") else pd.DataFrame(columns=["line_id", "quantity", "unit_cost"])
+        both = r7.merge(mk[["line_id", "quantity", "unit_cost"]], on="line_id", how="left", suffixes=("", "_ledger"))
+        r7_conflict = sorted(both[(both.quantity.fillna(-1) != both.quantity_ledger.fillna(-1)) | (both.unit_cost.fillna(-1).round(2) != both.unit_cost_ledger.fillna(-1).round(2))].doc_ref)
+    except (OSError, ValueError) as e: r7, r7_err, r7_conflict = pd.DataFrame(columns=["doc_ref", "amount", "decision", "line_id"]), str(e), []
     indep["R7"] = {r.doc_ref: r.amount for r in r7[r7.decision == "EXPENSE"].itertuples()}
-    r7_open = sorted(r7[~r7.decision.isin(["EXPENSE", "CAPITALIZE"])].doc_ref)
+    r7_open = sorted(set(r7[~r7.decision.isin(["EXPENSE", "CAPITALIZE"])].doc_ref) | set(r7_conflict))
     maker_t3 = set(pd.read_csv(f"{OUT}/t3_additions.csv").line_id) if os.path.exists(f"{OUT}/t3_additions.csv") else set()
     r7_missing = sorted(set(r7.line_id) - maker_t3)
     pop = po_population(); pop = pop[pop.po_required]   # the policy's own rule and contract register; PO evidence read by the reviewer
@@ -402,8 +437,13 @@ else:
             rr = reread(p[0])
             if "OCR" in rr["method"]:   # two readings of a scan: they must agree, or a person looks at the image
                 mk = ext[ext.invoice_no == r.invoice_no]; mpo = mk.po_number.iloc[0] if len(mk) and pd.notna(mk.po_number.iloc[0]) else None
-                if mpo != rr["po_number"] or rr["total"] is None or cc.cents(rr["total"]) != cc.cents(r.amount_usd):
-                    scans_disagree.append(f"{r.invoice_no} (extractor PO {mpo or 'none'}, reviewer PO {rr['po_number'] or 'none'}; reviewer total {rr['total'] if rr['total'] is not None else 'not read'} vs register {r.amount_usd:,.2f})")
+                # amounts compared in the document's currency: the reviewer's total against amount_local and currency in the register;
+                # the dollar equivalent is a separate fact (booking rate), never compared with a total in pounds
+                cur_ok = rr.get("currency") == r.currency; amt_ok = rr["total"] is not None and cur_ok and cc.cents(rr["total"]) == cc.cents(r.amount_local)
+                if mpo != rr["po_number"] or not amt_ok:
+                    amt = (f"total {rr['currency'] or 'currency not read'} {rr['total']:,.2f}" if rr["total"] is not None else "total not read") + f" vs register {r.currency} {r.amount_local:,.2f}"
+                    amt += (f" (agrees; USD equivalent {r.amount_usd:,.2f} at {r.amount_usd / r.amount_local:.4f})" if amt_ok else " (differs or currency unconfirmed: check by eye)")
+                    scans_disagree.append(f"{r.invoice_no} (extractor PO {mpo or 'none'}, reviewer PO {rr['po_number'] or 'none'}; reviewer {amt})")
             if rr["po_number"]: continue
             if "OCR" in rr["method"]: po_unread.append(r.invoice_no); continue
             indep["R8"][r.invoice_no] = r.amount_usd
@@ -411,13 +451,16 @@ else:
     n_unverified = sum(1 for r in pop.itertuples() if not glob.glob(f"{DATA}/invoices/*_{r.invoice_no}.pdf") and r.invoice_no not in nopo_led)
     rates = {int(k): v for k, v in json.load(open(f"{DATA}/fx_rates_2026.json"))["gbpusd_monthly_avg"].items()}
     g20 = gl[(gl.account == 1020) & (gl.source != "OPENING")].copy(); g20["pub"] = g20.date.dt.month.map(rates)
+    remeas = (pd.to_numeric(g20.amount_local, errors="coerce").fillna(0).round(2) == 0) & g20.source.isin(["CLOSE_ADJ", "FX_REMEASURE"]) & g20.description.astype(str).str.contains(r"remeasures line \d+")
+    r2_resolved = {str(int(m)) for m in g20[remeas].description.str.extract(r"remeasures line (\d+)", expand=False)}
+    g20 = g20[~remeas]   # a remeasurement moves no pounds and has no rate: it is checked against the line it corrects, not as a bank movement
     g20["rate"] = pd.to_numeric(g20.fx_rate, errors="coerce")
     bad_rate = g20.rate.isna() | ~(g20.rate > 0) | ~g20.rate.map(lambda v: pd.notna(v) and abs(v) != float("inf"))
     usd_bad = ~bad_rate & ((g20.amount_local * g20.rate).round(2) - g20.debit.where(g20.debit > 0, g20.credit)).abs().gt(0.005)
     not_verified = g20[bad_rate | usd_bad | g20.pub.isna()]   # the reviewer's own data test: these lines cannot be tested for rate
     t20 = g20[~(bad_rate | usd_bad | g20.pub.isna())]
     out20 = t20[((t20.rate - t20.pub) / t20.pub * 100).abs().gt(2.0 + 1e-9)]
-    indep["R2"] = {str(r.line_id): round(abs(r.amount_local * (r.rate - r.pub)), 2) for r in out20.itertuples()}
+    indep["R2"] = {str(r.line_id): round(abs(r.amount_local * (r.rate - r.pub)), 2) for r in out20.itertuples() if str(r.line_id) not in r2_resolved}
     r2_nv = sorted(not_verified.line_id.astype(str))
     boa = pd.read_csv(f"{DATA}/bank_boa_operating_2026.csv", parse_dates=["date"])
     c1000 = gl[(gl.account == 1000) & (gl.date <= PERIOD_END)]
@@ -436,7 +479,7 @@ else:
                 bad = [a for a in cash_accts if not res_by.get(a, False)]
                 res = "PASS" if not bad else "RETURN"
                 basis = (f"1000 BoA: difference {recd.difference:,.2f}, bank balance = statement, book balance = trial balance; "
-                         f"1020 Barclays: line by line {fxs['gbp_unmatched_lines']} unmatched, closing difference GBP {fxs['gbp_closing_difference']:,.2f}, opening {fxs['opening']}") + (f"; not reconciled: {bad}" if bad else "")
+                         f"1020 Barclays: line by line {fxs['gbp_unmatched_lines']} unmatched, closing difference GBP {fxs['gbp_closing_difference']:,.2f}, statement running balance {fxs['statement_continuity']}, opening {fxs['opening']}") + (f"; not reconciled: {bad}" if bad else "")
         elif cid == "R2":
             res, basis = compare(cid, indep["R2"], maker_items("F6"))
             mk_nv = sorted(maker_items("FX"))
@@ -453,6 +496,7 @@ else:
             else:
                 res, basis = compare(cid, indep["R7"], maker_items("F7"))
                 basis = f"{len(r7)} additions, {len(r7) - len(r7_open)} verified, {len(r7_open)} not verified; " + basis
+                if r7_conflict: basis += f"; ledger and AP register state different quantity or unit cost for {r7_conflict}"
                 if r7_open and not res.startswith("RETURN"): res, basis = "OPEN: additions not verified", basis + f"; open: {r7_open} (quantity, unit cost or life to confirm)"
         elif cid == "R8":
             res, basis = compare(cid, indep["R8"], maker_items("F8"))
@@ -575,7 +619,8 @@ else:
 
 rev = pd.DataFrame(review); rev.to_csv(f"{OUT}/review.csv", index=False)
 fd = pd.DataFrame(findings); fd.to_csv(f"{OUT}/findings.csv", index=False); pd.DataFrame(adjustments).to_csv(f"{OUT}/adjustments.csv", index=False)
-if REJECTED: pd.DataFrame([dict(entry=x, decision="rejected", reason=REASON, entered_for="Marcus Webb (controller)") for x in REJECTED]).to_csv(f"{OUT}/close_record.csv", index=False)
+if REJECTED: pd.DataFrame([dict(entry=x, decision="rejected", decided_by="Marcus Webb (controller)", decided_on=str(REVIEW_DAY.date()), reason=REASON,
+                                reason_scope="common to every entry in this request" if len(REJECTED) > 1 else "this entry", requested_as=",".join(REQUESTED), status="blocked: not a proposal" if bad_ids else "recorded") for x in REJECTED]).to_csv(f"{OUT}/close_record.csv", index=False)
 traps = {1, 5, 6, 9, 11, 12}; caught = set(fd.trap.dropna().astype(int)) if len(fd) else set()
 PL = set(pd.read_csv(f"{DATA}/chart_of_accounts.csv").query("type in ['Revenue', 'Expense']").account)
 def profit(a):   # pre-tax effect: a debit to a P&L account reduces profit, a credit increases it

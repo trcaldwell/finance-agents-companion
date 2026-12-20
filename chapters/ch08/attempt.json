@@ -1,6 +1,7 @@
 {
- "started": "2026-12-20T10:54:00Z",
+ "started": "2026-12-20T12:35:34Z",
  "data": "../../data/harborline",
  "status": "delivered",
- "tieout": "PASS"
+ "tieout": "PASS",
+ "workbook": "build and audit it from this attempt: build_workbook.py, then audit_workbook.py"
 }

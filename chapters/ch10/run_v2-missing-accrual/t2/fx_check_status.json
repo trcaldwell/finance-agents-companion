@@ -8,11 +8,14 @@
  "new_this_month": 0,
  "open_from_earlier": 1,
  "fx_verified": true,
+ "remeasurements": 0,
+ "rate_exceptions_resolved": 0,
  "gbp_unmatched_lines": 0,
  "gbp_ambiguous_lines": 0,
  "opening": "ASSUMED from the statement (no independent opening supplied)",
  "opening_independent": false,
  "gbp_closing_difference": 0.0,
  "gbp_movement_difference": 0.0,
+ "statement_continuity": "line by line",
  "gbp_reconciled": true
 }

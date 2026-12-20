@@ -57,3 +57,9 @@ def econ(gldf, bkdf):
 a = econ(base_gl, base_bank); b = econ(base_gl.sample(frac=1, random_state=7), base_bank.sample(frac=1, random_state=11))
 lines.append(f"Permutation of both input files (Harborline Q4): reconciliations identical = {a[0] == b[0]}; bank lines matched {a[1]} vs {b[1]} -> {'OK' if a == b else 'MISMATCH'}")
 open("rule_tests.txt", "w").write("\n".join(lines) + "\n"); print("\n".join(lines))
+
+# the suite fails when any case does: the report names it, the exit code says it
+import sys as _sys
+_bad = [l for l in lines if "MISMATCH" in l or "UNEXPECTED" in l]
+if _bad: print(f"{len(_bad)} unexpected result(s)")
+_sys.exit(1 if _bad else 0)

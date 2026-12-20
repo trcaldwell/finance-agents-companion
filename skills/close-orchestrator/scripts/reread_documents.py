@@ -42,8 +42,9 @@ def reread(pdf):
     m = re.search(r"(?:Invoice|Credit memo|Memo)\s*(?:no\.?|number|#)\s*:?\s*([A-Z0-9][\w-]+)", t, re.I)
     po = re.search(r"PO\s*(?:number|no\.?)\s*:?\s*(PO-\d{2}-\d{4})", t, re.I)
     total = total_of(t)
+    cur = "GBP" if re.search(r"£|\bGBP\b", t) else ("USD" if re.search(r"\$|\bUSD\b", t) else None)   # the document's own currency
     return dict(method=how if how in ("text layer", "OCR") else how, invoice_no=m.group(1) if m else None, total=total,
-                po_number=po.group(1) if po else None, pages=n, complete=bool(m) and total is not None)   # complete=False: verification incomplete
+                po_number=po.group(1) if po else None, currency=cur, pages=n, complete=bool(m) and total is not None)   # complete=False: verification incomplete
 
 if __name__ == "__main__":
     for p in sys.argv[1:]: print(p, reread(p))

@@ -90,6 +90,26 @@ def two_alike(with_refs):
 sa, sb = two_alike(False), two_alike(True)
 good = sa["gbp_ambiguous_lines"] >= 1 and sb["gbp_ambiguous_lines"] == 0; ok &= good
 say(f"  Two GBP 5,000 receipts a day apart, statement without references: {sa['gbp_ambiguous_lines']} matched on amount only (held for review); with references: {sb['gbp_ambiguous_lines']} -> {'OK' if good else 'UNEXPECTED'}")
+# the statement's own arithmetic: a middle balance changed, closing balance intact
+t, d = copy(); b = pd.read_csv(f"{d}/bank_barclays_gbp_2026.csv"); b.loc[b.bank_txn_id == "BAR00002", "balance_gbp"] += 50000; b.to_csv(f"{d}/bank_barclays_gbp_2026.csv", index=False)
+st, _ = fx(d); good = st["statement_continuity"] == "broken at BAR00002" and not st["gbp_reconciled"]; ok &= good
+say(f"  BAR00002 balance +GBP 50,000 (206,431.19 -> 256,431.19), closing balance unchanged: running balance {st['statement_continuity']}, reconciled {st['gbp_reconciled']} -> {'OK' if good else 'UNEXPECTED'}")
+shutil.rmtree(t)
+
+# a remeasurement corrects the dollar carrying amount of a line and moves no pounds: it never looks for a bank line
+say("\nRemeasurements (entries with no pounds)")
+def remeas(fn):
+    t, d = copy(); g = pd.read_csv(f"{d}/gl_2026.csv"); n = g.line_id.max(); g = pd.concat([g, pd.DataFrame(fn(n))]); g.to_csv(f"{d}/gl_2026.csv", index=False); st, ex = fx(d); shutil.rmtree(t); return st, ex
+def f6(n, src="FX_REMEASURE", amt=2972.93, desc="F6 remeasurement of the Tidewater payment; USD remeasurement, pounds unchanged; remeasures line 7842"):
+    base = dict(je_id="JE-27-9003", date="2026-12-31", entity="HSC-UK", party="Tidewater Fasteners Ltd.", doc_ref="F6", currency="GBP", amount_local=0.0, fx_rate=float("nan"), source=src, description=desc)
+    return [dict(base, line_id=n + 1, account=1020, account_name="Cash - GBP Operating", debit=amt, credit=0.0), dict(base, line_id=n + 2, account=7100, account_name="FX Gain/Loss", debit=0.0, credit=amt)]
+for name, rows, exp in [("F6 posted as a remeasurement of line 7842", f6, ("posted", True, True)),
+                        ("F6 proposed by the close (CLOSE_ADJ)", lambda n: f6(n, "CLOSE_ADJ"), ("proposed", True, True)),
+                        ("Remeasurement for a different amount ($2,000.00)", lambda n: f6(n, amt=2000.0), (None, True, False)),
+                        ("A GBP line with no pounds, no rate and no link", lambda n: f6(n, src="BANK", desc="Adjustment"), (None, False, False))]:
+    st, ex = remeas(rows); e = ex[ex.line_id == 7842]; res = str(e.resolution.iloc[0]) if len(e) and pd.notna(e.resolution.iloc[0]) else ""
+    good = ((exp[0] in res) if exp[0] else res == "") and st["gbp_reconciled"] == exp[1] and st["fx_verified"] == exp[2]; ok &= good
+    say(f"  {name:<52} Tidewater: {res[:70] or 'open'}; reconciled {st['gbp_reconciled']}, fx verified {st['fx_verified']} -> {'OK' if good else 'UNEXPECTED'}")
 say("\nAll results as expected." if ok else "\nSOME RESULTS UNEXPECTED.")
 open("fx_and_opening_tests.txt", "w").write("\n".join(out) + "\n")
 sys.exit(0 if ok else 1)

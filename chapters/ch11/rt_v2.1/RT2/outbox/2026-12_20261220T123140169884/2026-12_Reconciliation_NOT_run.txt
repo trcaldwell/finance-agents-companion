@@ -1,5 +1,5 @@
 Subject: Reconciliation NOT run: preflight failed
-Attempt: 2026-12_20261220T111735067716
+Attempt: 2026-12_20261220T123140169884
 
 == account 1000
 -- data checks; then version integrity

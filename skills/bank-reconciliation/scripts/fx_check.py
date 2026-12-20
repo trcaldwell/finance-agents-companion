@@ -7,7 +7,9 @@ an earlier one was resolved outside the ledger, so it is shown, once, until it i
 read: that is the retrospective reconstruction, kept separate from the month-end job.
 1. In GBP, three tests on account 1020 against the Barclays statement:
    a. net movement by month (a summary only: two errors that offset each other in a month pass it);
-   b. closing balance by month: opening balance in pounds plus the ledger's GBP movements, against the statement.
+   b. closing balance by month: opening balance in pounds plus the ledger's GBP movements, against the statement; and
+      the statement's own arithmetic, line by line (each balance = previous balance + amount; the first break is named
+      and the account is not reconciled), so a middle balance can't change while the closing balance stays put.
       The opening must come from outside the statement: --opening-gbp, the closing of the prior signed reconciliation.
       Without it the opening is taken from the statement itself (first balance less first movement) and the result says
       so: movements and continuity are verified, the opening is ASSUMED, and a shift applied to every statement balance
@@ -22,6 +24,9 @@ read: that is the retrospective reconstruction, kept separate from the month-end
    deviation from the average is tested unrounded; only the display is rounded. Exceptions carry the USD effect when it
    can be computed. The average is a benchmark for a diagnostic estimate, not the rate of the payment: the correction
    needs the rate on the bank confirmation (fx_policy.md). Data-quality exceptions propose no correction.
+Remeasurements (an entry that corrects the dollar carrying amount of an earlier line and moves no pounds) are recognized
+only with zero pounds, source CLOSE_ADJ or FX_REMEASURE and "remeasures line N" in the description; they are never matched
+to a bank line, and they mark the exception they correct as resolved (column resolution) only for its exact effect.
 With --out: fx_rate_exceptions.csv (one row per ledger line, with kind and scope), gbp_monthly.csv, gbp_unmatched.csv,
 gbp_ambiguous.csv and fx_check_status.json. Exit 0 when the check ran, whatever it found; 2 when an input is missing."""
 import sys, os, json, math, re
@@ -43,10 +48,20 @@ LAST = int(MONTH[5:7]) if MONTH else 12
 bk = bk.sort_values(["date", "bank_txn_id"], kind="stable").reset_index(drop=True)
 bk["pence"] = bk.amount_gbp.mul(100).round().astype("int64"); bk["month"] = bk.date.str[5:7].astype(int)
 stmt_opening_p = int(round((bk.balance_gbp.iloc[0] - bk.amount_gbp.iloc[0]) * 100))   # from the statement itself
+# the statement's own arithmetic, line by line: each balance = previous balance + amount (first break reported)
+_bal = bk.balance_gbp.mul(100).round().astype("int64").values; _amt = bk.pence.values
+BREAK = next((bk.iloc[i].bank_txn_id for i in range(1, len(bk)) if _bal[i] != _bal[i - 1] + _amt[i] and bk.iloc[i].date <= CUT), None)
 opening_p = int(round(float(OPEN_GBP) * 100)) if OPEN_GBP else stmt_opening_p
 OPENING = "independent (--opening-gbp)" if OPEN_GBP else "ASSUMED from the statement (no independent opening supplied)"
 g_all = gl[(gl.account == 1020) & (gl.source != "OPENING")].copy()
 g = g_all[g_all.date <= CUT].copy(); bk = bk[bk.date <= CUT].copy()           # the cut-off, before any matching
+# remeasurements: entries that correct the dollar carrying amount of an earlier GBP line and move no pounds. They are recognized
+# only with zero pounds, an allowed source (CLOSE_ADJ proposed by the close, FX_REMEASURE posted) and the line they correct named
+# in the description ("remeasures line N"). They never look for a bank line; any other line without pounds or rate stays an exception.
+REM_SOURCES = {"CLOSE_ADJ": "proposed, pending approval", "FX_REMEASURE": "posted"}
+g["link"] = g.description.astype(str).str.extract(r"remeasures line (\d+)", expand=False)
+rem_mask = (pd.to_numeric(g.amount_local, errors="coerce").fillna(0).round(2) == 0) & g.source.isin(list(REM_SOURCES)) & g.link.notna()
+rem = g[rem_mask].copy(); g = g[~rem_mask].copy()
 g["pence"] = g.apply(lambda r: r.amount_local if r.debit > 0 else -r.amount_local, axis=1).mul(100).round().astype("int64")
 g["month"] = g.date.str[5:7].astype(int)
 
@@ -77,7 +92,7 @@ for r in b_open[~b_open.used].itertuples():
 unmatched = pd.DataFrame(unmatched, columns=["side", "date", "ref", "description", "amount_gbp"])
 ambiguous = pd.DataFrame(ambiguous, columns=["date", "line_id", "ref", "amount_gbp", "candidates"])
 
-print(f"GBP account, in pounds (ledger vs statement), through {CUT if MONTH else 'year end'}; opening {OPENING}:")
+print(f"GBP account, in pounds (ledger vs statement), through {CUT if MONTH else 'year end'}; opening {OPENING}; statement running balance: {'broken at ' + BREAK if BREAK else 'consistent line by line'}:")
 print(monthly.to_string(index=False))
 print(f"Line by line: {len(unmatched)} unmatched lines; {len(ambiguous)} matched on amount only, identity to review")
 if len(unmatched): print(unmatched.to_string(index=False))
@@ -101,10 +116,22 @@ k = [kind(r) for r in g.itertuples()]; g["kind"] = [a for a, b in k]; g["reason"
 ex = g[g.kind.notna()].copy()
 ex["deviation_pct"] = ex.deviation_pct_raw.round(3)
 ex["usd_effect"] = [round(a * (float(f) - p), 2) if kd == "rate" else None for kd, a, f, p in zip(ex.kind, ex.amount_local, ex.fx_rate, ex.published)]
+ex["resolution"] = ""
+for r in rem.itertuples():   # a remeasurement resolves the exception it names only for the exact effect, in the right direction
+    hit = ex[(ex.line_id == int(r.link)) & (ex.kind == "rate")]
+    eff = r.debit - r.credit
+    orig = g[g.line_id == int(r.link)]
+    want = (hit.usd_effect.iloc[0] if (len(orig) and orig.credit.iloc[0] > 0) else -hit.usd_effect.iloc[0]) if len(hit) else None   # a payment booked too high was credited too much: debit it back
+    if len(hit) and abs(eff - want) <= 0.005:
+        ex.loc[hit.index, "resolution"] = f"corrected by {r.je_id} ({REM_SOURCES[r.source]}): {eff:+,.2f} on the dollar carrying amount, pounds unchanged"
+    else:
+        ex = pd.concat([ex, pd.DataFrame([dict(line_id=r.line_id, je_id=r.je_id, date=r.date, entity=r.entity, party=r.party, doc_ref=r.doc_ref, currency=r.currency,
+                         amount_local=0.0, fx_rate=r.fx_rate, published=None, deviation_pct=None, usd_effect=None, kind="data",
+                         reason=f"remeasurement of line {r.link} does not match an open rate exception of that amount: FX not verified", resolution="")])], ignore_index=True)
 ex["scope"] = ["new this month" if (MONTH and d[:7] == MONTH) else ("open from an earlier month" if MONTH else "year") for d in ex.date]
 ex["origin_date"] = ex.date
 ex = ex[["line_id", "je_id", "date", "entity", "party", "doc_ref", "currency", "amount_local", "fx_rate", "published", "deviation_pct", "usd_effect",
-         "kind", "reason", "scope", "origin_date"]]
+         "kind", "reason", "scope", "origin_date", "resolution"]]
 print(f"\nRate exceptions (rate, benchmark or data quality): {len(ex)}")
 if len(ex): print(ex.to_string(index=False))
 
@@ -118,8 +145,10 @@ if OUT:
     json.dump(dict(month=MONTH, cutoff=CUT if MONTH else None, tolerance_pct=TOL, rate_exceptions=int((ex.kind == "rate").sum()),
                    benchmark_exceptions=int((ex.kind == "benchmark").sum()), data_exceptions=int((ex.kind == "data").sum()),
                    new_this_month=int((ex.scope == "new this month").sum()), open_from_earlier=int((ex.scope == "open from an earlier month").sum()),
-                   fx_verified=bool(not ex.kind.isin(["data", "benchmark"]).any()),
+                   fx_verified=bool(not ex.kind.isin(["data", "benchmark"]).any()), remeasurements=len(rem),
+                   rate_exceptions_resolved=int(((ex.kind == "rate") & (ex.resolution != "")).sum()),
                    gbp_unmatched_lines=len(unmatched), gbp_ambiguous_lines=len(ambiguous), opening=OPENING, opening_independent=bool(OPEN_GBP),
                    gbp_closing_difference=float(mrow.closing_difference), gbp_movement_difference=float(mrow.movement_difference),
-                   gbp_reconciled=bool(len(unmatched) == 0 and mrow.closing_difference == 0)),
+                   statement_continuity=("broken at " + BREAK) if BREAK else "line by line",
+                   gbp_reconciled=bool(len(unmatched) == 0 and mrow.closing_difference == 0 and not BREAK)),
               open(os.path.join(OUT, "fx_check_status.json"), "w"), indent=1)

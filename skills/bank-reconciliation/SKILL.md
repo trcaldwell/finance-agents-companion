@@ -18,7 +18,9 @@ workflows/scheduled/month-end-reconciliation.md). By hand:
    --month is a cut-off: nothing dated after the month end is read. An exception is new this month or open from an earlier
    month (with its date of origin). A missing or invalid rate, or USD not equal to pounds x rate, is "FX not verified":
    hold it, propose no correction. Without --opening-gbp the opening is assumed from the statement: say so, and get it
-   confirmed before sign-off. Lines matched on amount only (gbp_ambiguous.csv) are reviewed. Read the files, not the printout.
+   confirmed before sign-off. Lines matched on amount only (gbp_ambiguous.csv) are reviewed. The statement's running balance is checked line by line
+   (statement_continuity). A remeasurement (no pounds, source CLOSE_ADJ or FX_REMEASURE, "remeasures line N") is never matched
+   to the bank; it resolves the exception it names, for its exact effect. Read the files, not the printout.
 3. For each month: confirm difference = 0.00. If not, STOP and report; do not adjust.
 4. Classify reconciling items: outstanding checks, deposits in transit, payments in transit, bank items not in ledger.
    Each item has a category and, separately, a reason (for a bank line: description not in alias table, alias approved for

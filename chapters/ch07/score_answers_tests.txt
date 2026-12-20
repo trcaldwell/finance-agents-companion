@@ -3,10 +3,10 @@ Automatic checks: 20/20 passed. Counting human validation of the traps: 17/20.
 Traps awaiting human validation: Q10, Q19, Q20. The 20/20 bar can't be claimed until a person has validated them.
 
 Four wrong answers (Q10 with an invented figure; Q18-Q20 reversed), source 'release':
-  Q10 automatic FAIL; awaiting human validation  (forbidden pattern ['\\$\\s?\\d|\\d[\\d,.]*\\s?(billion|million|bn)\\b']; source lacks a filing ID and a locator)
-  Q18 FAIL  (direction or form not found ['(reduc|lower|negative|decreas|cut|weigh|−\\s?8|-\\s?8)']; forbidden pattern ['\\b(up|increas\\w*|add\\w*|boost\\w*|rais\\w*)\\b[^.;]{0,20}\\b8\\b']; source lacks a filing ID and a locator)
-  Q19 automatic FAIL; awaiting human validation  (missing ['443']; direction or form not found ['(down|decreas|fell|declin|lower)']; forbidden pattern ['\\b(up|increas\\w*|rose|grew)\\b']; source lacks a filing ID and a locator)
-  Q20 automatic FAIL; awaiting human validation  (direction or form not found ['net income[^.;,]*\\b(fell|decreas\\w*|declin\\w*|lower|down)\\b', '(operating income|income from operations)[^.;,]*\\b(rose|increas\\w*|grew|higher|up)\\b', 'non-GAAP[^.;,]*\\b(rose|increas\\w*|grew|higher|up)\\b']; source lacks a filing ID and a locator)
+  Q10 automatic FAIL; awaiting human validation  (forbidden pattern ['\\$\\s?\\d|\\d[\\d,.]*\\s?(billion|million|bn)\\b']; source lacks a filing ID and a locator; source does not belong to NKE alone)
+  Q18 FAIL  (direction or form not found ['(reduc|lower|negative|decreas|cut|weigh|−\\s?8|-\\s?8)']; forbidden pattern ['\\b(up|increas\\w*|add\\w*|boost\\w*|rais\\w*)\\b[^.;]{0,20}\\b8\\b']; source lacks a filing ID and a locator; source does not belong to UBER alone)
+  Q19 automatic FAIL; awaiting human validation  (missing ['443']; direction or form not found ['(down|decreas|fell|declin|lower)']; forbidden pattern ['\\b(up|increas\\w*|rose|grew)\\b']; source lacks a filing ID and a locator; source does not belong to UBER alone)
+  Q20 automatic FAIL; awaiting human validation  (direction or form not found ['net income[^.;,]*\\b(fell|decreas\\w*|declin\\w*|lower|down)\\b', '(operating income|income from operations)[^.;,]*\\b(rose|increas\\w*|grew|higher|up)\\b', 'non-GAAP[^.;,]*\\b(rose|increas\\w*|grew|higher|up)\\b']; source lacks a filing ID and a locator; source does not belong to UBER alone)
 
 Q19 with a cause cited from the 10-Q (a false attribution: the passage compares Q3 2026 with Q3 2025):
   Q19 automatic PASS; awaiting human validation
@@ -22,10 +22,22 @@ Traps awaiting human validation: Q10, Q19, Q20. The 20/20 bar can't be claimed u
   Q19 automatic PASS; awaiting human validation (record incomplete: validator, validated_on, answer_sha256, source_locator, reason empty)
 
 Record for Q19 made on an earlier version of the answer:
-  Q19 automatic PASS; awaiting human validation (record refers to another version of the answer)
+  Q19 automatic PASS; awaiting human validation (record refers to another version of the answer or its source)
   Automatic checks: 20/20 passed. Counting human validation of the traps: 19/20.
 
 Two discordant records for Q19:
   VALIDATIONS FILE INVALID: discordant verdicts for Q19 (exit 3)
+
+Q19's source replaced by the Nike filing, answer text unchanged, records as before:
+  Q19 automatic FAIL; awaiting human validation (record refers to another version of the answer or its source)  (source does not belong to UBER alone)
+  Automatic checks: 19/20 passed. Counting human validation of the traps: 19/20.
+
+The Nike filing cited for every answer from 11 to 20:
+  flagged for the wrong issuer: Q11, Q12, Q13, Q14, Q15, Q16, Q17, Q18, Q19, Q20
+  Automatic checks: 10/20 passed. Counting human validation of the traps: 10/20.
+
+The three records dated 'not a date':
+  Q19 automatic PASS; awaiting human validation (validated_on 'not a date' is not a valid date)
+  Automatic checks: 20/20 passed. Counting human validation of the traps: 17/20.
 
 All results as expected.

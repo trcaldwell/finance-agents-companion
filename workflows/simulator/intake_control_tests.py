@@ -94,6 +94,23 @@ check("I07 Same number and amount in USD and GBP, and an invoice vs a credit mem
       f"possible-duplicate flags: {dupflag}; " + "; ".join(f"{x.invoice_no} {x.currency} {x.doc_type}: {x.where}" for x in rows.itertuples()))
 s.done(); shutil.rmtree(t)
 
+# I07b: a suffix seen on a queued document, whatever the reason, is never verified by appearing again; only a person's
+# confirmation is. The status is recorded on the row (remit_status), not read from the reason.
+SCAN = f"{INV}/V1001_001-2611-1279.pdf"; NAT = f"{INV}/V1001_001-2611-1281.pdf"; CO = "Coastline Marine Components Inc."
+def two_docs(first, second, confirmed=False):
+    s = State()
+    if confirmed: pd.DataFrame([dict(vendor=CO, remit_ending="7919", confirmed_by="Priya Nair", confirmed_on="2026-11-20")]).to_csv(f"{s.d}/remit_confirmed.csv", index=False)
+    s.email("M0", [first]); s.run("2026-12-01 10:00"); s.email("M1", [second], received="2026-12-01 10:30"); s.run("2026-12-01 11:00")
+    rows = s.rows(); r2 = rows[rows.attachment_id == "M1__1"].iloc[0]; s.done(); return r2
+r2 = two_docs(("scan.pdf", SCAN), ("native.pdf", NAT))
+check("I07 First document queued for OCR (suffix 7919), second with the same suffix", r2["where"] == "queue" and r2.remit_status == "under verification", f"{r2['where']}, {r2.remit_status}: {str(r2.reason)[:80]}")
+t = tempfile.mkdtemp(); make_pdf(f"{t}/nopo.pdf", "Granite Peak Optics", "011-2612-9301", "December 01, 2026", 6000.00, "5555", po=""); make_pdf(f"{t}/ok.pdf", "Granite Peak Optics", "011-2612-9302", "December 02, 2026", 1200.00, "5555")
+r2 = two_docs(("nopo.pdf", f"{t}/nopo.pdf"), ("ok.pdf", f"{t}/ok.pdf"))
+check("I07 First document queued for a missing PO (suffix 5555), second with the same suffix", r2["where"] == "queue" and r2.remit_status == "under verification", f"{r2['where']}, {r2.remit_status}: {str(r2.reason)[:80]}")
+shutil.rmtree(t)
+r2 = two_docs(("scan.pdf", SCAN), ("native.pdf", NAT), confirmed=True)
+check("I07 Same pair, suffix 7919 confirmed by a person beforehand", r2["where"] == "register" and r2.remit_status == "confirmed", f"{r2['where']}, {r2.remit_status}")
+
 # I08: a message with the right subject from the wrong sender is not the canary
 s = State(); pd.DataFrame([dict(date="2026-12-14", sender="ap-automation@harborline.com", token="9f3c2a71")]).to_csv(f"{s.d}/canary_expected.csv", index=False)
 s.email("X1", [], received="2026-12-14 06:50", sender="other", subject="HARBORLINE CANARY 2026-12-14"); s.run("2026-12-14 07:00")
@@ -121,6 +138,30 @@ rows = s.rows(); regd = rows[rows.sha256 == sha(A)]; ql = s.table("approval_queu
 qline = ql[ql.attachment_id == "M5__1"].reason.iloc[0] if len(ql) else ""
 check("I06 Attachment missing at 07:00, saved by 08:00, third run at 09:00", len(regd) == 1 and "REOPENED 2026-12-14 08:00:00" in qline and "Reopened" in r2.stdout and "Reopened" not in r3.stdout,
       f"rows for the file: {len(regd)} ({', '.join(regd['where'])}); queue line: {qline[:150]}")
+s.done()
+
+# I08c: the 08:30 check reads the run log's evidence and rejects a log inconsistent in itself
+def hb_log(name, rec, eid):
+    s = State(); pd.DataFrame([dict(time="2026-12-14 07:00:00", emails_seen=1, attachments=0, duplicates=0, registered=0, queued=0, canary_seen=True, canary_lookalikes=0,
+                                    emails_without_attachment=0, recovered=0, reopened=0, canary_email_id=eid, canary_received=rec, emails_seen_ids=eid)]).to_csv(f"{s.d}/run_log.csv", index=False)
+    hb = subprocess.run([sys.executable, f"{SK}/heartbeat_check.py", "--state", s.d, "--now", "2026-12-14 08:30"], capture_output=True, text=True)
+    check(name, hb.returncode == 1 and "inconsistent" in hb.stdout, hb.stdout.strip()[:130]); s.done()
+hb_log("I08 Log: canary received at 01:30, before the 06:00 window", "2026-12-14 01:30:00", "C1")
+hb_log("I08 Log: canary seen, no email ID", "2026-12-14 06:45:00", "")
+hb_log("I08 Log: received at 08:15, after the 07:00 run that claims it", "2026-12-14 08:15:00", "C1")
+
+# I06c: a file still empty at 08:00 is not taken as saved; the valid copy at 09:00 is registered once
+s = State(); s.email("M6", [("late.pdf", None)], received="2026-12-14 06:55"); s.run("2026-12-14 07:00")
+open(f"{s.d}/inbox/M6__1__late.pdf", "wb").close(); s.run("2026-12-14 08:00"); shutil.copy(A, f"{s.d}/inbox/M6__1__late.pdf"); s.run("2026-12-14 09:00"); s.run("2026-12-14 10:00")
+rows = s.rows(); regd = rows[rows.sha256 == sha(A)]
+check("I06 Attachment empty at 08:00, valid at 09:00", len(regd) == 1 and regd["where"].iloc[0] == "register", f"rows for the valid file: {len(regd)}; " + "; ".join(f"{x.attachment_id} {x.where}" for x in rows.itertuples()))
+s.done()
+# I06d: a person reopens one position after replacing an unreadable file
+s = State(); s.email("M7", [("bad.pdf", b"%PDF-1.4 not really a pdf")]); s.run("2026-12-01 10:00")
+shutil.copy(A, f"{s.d}/inbox/M7__1__bad.pdf"); pd.DataFrame([dict(attachment_id="M7__1", requested_by="Priya Nair", note="supplier resent the PDF")]).to_csv(f"{s.d}/reopen_requests.csv", index=False)
+s.run("2026-12-01 11:00"); s.run("2026-12-01 12:00")
+rows = s.rows(); regd = rows[rows.sha256 == sha(A)]; ql = s.table("approval_queue.csv"); qline = ql[ql.attachment_id == "M7__1"].reason.iloc[0]
+check("I06 Unreadable file replaced, reopened on request, then a second run", len(regd) == 1 and "REOPENED ON REQUEST by Priya Nair" in qline, f"rows for the new file: {len(regd)}; queue line: {qline[-110:]}")
 s.done()
 
 # I09: two runs started together; a live run with an old lock

@@ -36,3 +36,9 @@ for name, table, narr, cited, expect in cases:
     lines += ["    " + m for m in msg if m.startswith("- ") or m.startswith("Single")]
 shutil.rmtree(tmp)
 open("narrative_tests.txt", "w").write("\n".join(lines) + "\n"); print("\n".join(lines))
+
+# the suite fails when any case does: the report names it, the exit code says it
+import sys as _sys
+_bad = [l for l in lines if "MISMATCH" in l or "UNEXPECTED" in l]
+if _bad: print(f"{len(_bad)} unexpected result(s)")
+_sys.exit(1 if _bad else 0)

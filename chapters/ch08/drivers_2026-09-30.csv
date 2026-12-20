@@ -1,5 +1,6 @@
 driver,value,source
 Last closed month used for monthly files,2026-09,as-of date
+Sales history checked,9,"months: every product/channel/region combination present once, finite, and the month's total within $1.00 of revenue 4000+4010 in the trial balance"
 US share of revenue (YTD),0.89,"sales_by_region_channel_2026.csv, Jan to as-of month"
 Channel mix: Dealer,0.62,"sales_by_region_channel_2026.csv, US regions, YTD"
 Channel mix: E-commerce,0.2,"sales_by_region_channel_2026.csv, US regions, YTD"

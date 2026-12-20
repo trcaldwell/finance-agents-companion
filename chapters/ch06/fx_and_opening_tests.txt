@@ -23,5 +23,12 @@ GBP opening
   Every statement balance +GBP 10,000, no opening supplied: reconciled True, opening 'ASSUMED from the statement (no independent opening supplied)'
   Same, with --opening-gbp 186,420.00 (prior signed reconciliation): reconciled False, closing difference -10,000.00 -> OK
   Two GBP 5,000 receipts a day apart, statement without references: 1 matched on amount only (held for review); with references: 0 -> OK
+  BAR00002 balance +GBP 50,000 (206,431.19 -> 256,431.19), closing balance unchanged: running balance broken at BAR00002, reconciled False -> OK
+
+Remeasurements (entries with no pounds)
+  F6 posted as a remeasurement of line 7842            Tidewater: corrected by JE-27-9003 (posted): +2,972.93 on the dollar carrying amo; reconciled True, fx verified True -> OK
+  F6 proposed by the close (CLOSE_ADJ)                 Tidewater: corrected by JE-27-9003 (proposed, pending approval): +2,972.93 on the; reconciled True, fx verified True -> OK
+  Remeasurement for a different amount ($2,000.00)     Tidewater: open; reconciled True, fx verified False -> OK
+  A GBP line with no pounds, no rate and no link       Tidewater: open; reconciled False, fx verified False -> OK
 
 All results as expected.

@@ -25,8 +25,10 @@ now = pd.Timestamp(x.now) if x.now else pd.Timestamp.now(tz="America/New_York").
 EXTRACT = os.path.join(os.path.dirname(__file__), "..", "..", "invoice-extraction", "scripts", "extract_invoices.py")
 TEXT = {"invoice_no": str, "inv_key": str, "remit_ending": str, "email_id": str, "attachment_id": str, "sha256": str}
 REG_COLS = ["attachment_id", "file", "email_id", "sha256", "vendor", "doc_type", "invoice_no", "invoice_date", "po_number", "currency", "total",
-            "inv_key", "remit_ending", "processed_at", "status"]
+            "inv_key", "remit_ending", "remit_status", "processed_at", "status"]
 QUE_COLS = REG_COLS[:-1] + ["reason"]
+# remit_status, recorded on every row, never read back from the text of a reason: "confirmed" (in remit_confirmed.csv, a person
+# confirmed it by phone on an independent number), "observed - not verified" (seen on documents only), or "under verification".
 def load(name, cols):
     p = os.path.join(S, name)
     df = pd.read_csv(p, dtype=TEXT) if os.path.exists(p) and os.path.getsize(p) > 2 else pd.DataFrame(columns=cols)
@@ -91,9 +93,19 @@ for e in new.itertuples():
 reg, que = load("register.csv", REG_COLS), load("approval_queue.csv", QUE_COLS)
 # reopening: an attachment logged as not saved is picked up, once, when its file appears; the queue line records it
 reopened = []
+# a person can reopen one position after replacing its file (reopen_requests.csv: attachment_id, requested_by, note): the new file
+# is processed once (its fingerprint is new), and the original queue line keeps the link to it
+for q in load("reopen_requests.csv", ["attachment_id", "requested_by", "note"]).itertuples():
+    ql = que[que.attachment_id == q.attachment_id]
+    if not len(ql) or "REOPENED ON REQUEST" in " ".join(ql.reason.astype(str)): continue
+    p = os.path.join(S, "inbox", f"{q.attachment_id}__{ql.file.iloc[0]}")
+    if os.path.exists(p) and os.path.getsize(p) > 0:
+        sh = hashlib.sha256(open(p, "rb").read()).hexdigest()
+        items.append(dict(attachment_id=q.attachment_id, email_id=ql.email_id.iloc[0], file=ql.file.iloc[0], path=p, sha256=sh))
+        que.loc[ql.index[-1], "reason"] = f"{ql.reason.iloc[-1]}; REOPENED ON REQUEST by {q.requested_by} {now}: file replaced (fingerprint {sh[:12]}), processed in this run"; reopened.append(q.attachment_id)
 for qi, q in que[que.reason.astype(str).str.startswith("NOT PROCESSED: attachment listed but not saved") & ~que.reason.astype(str).str.contains("REOPENED")].iterrows():
     p = os.path.join(S, "inbox", f"{q.attachment_id}__{q.file}")
-    if os.path.exists(p) and q.attachment_id not in {i["attachment_id"] for i in items}:
+    if os.path.exists(p) and os.path.getsize(p) > 0 and q.attachment_id not in {i["attachment_id"] for i in items}:   # an empty file is not saved yet
         items.append(dict(attachment_id=q.attachment_id, email_id=q.email_id, file=q.file, path=p, sha256=hashlib.sha256(open(p, "rb").read()).hexdigest()))
         que.loc[qi, "reason"] = f"{q.reason}; REOPENED {now}: file saved, processed in this run"; reopened.append(q.attachment_id)
 routed = set(pd.concat([reg.sha256, que.sha256]).dropna().astype(str))
@@ -141,17 +153,22 @@ if fresh:
             if len(same):
                 exc.append(f"POSSIBLE DUPLICATE of {same.attachment_id.iloc[0]} ({same.file.iloc[0]}; same vendor, currency, type, amount, invoice digits) - a reason to review, not proof")
                 reg.loc[reg.attachment_id.isin(same.attachment_id), "status"] = "ON HOLD - possible duplicate received later, see approval queue"
-        # remit-to: compared with suffixes a person confirmed, or seen on documents that cleared every check (register).
-        # A suffix seen only in the queue is under verification: it never becomes "known" by appearing again.
+        # remit-to: only a person's confirmation makes a suffix known. A suffix seen on documents is observed, never verified by being
+        # seen again; one seen on any queued document, whatever the reason it was queued, is still under verification.
+        rstat = None
         if pd.notna(r.remit_ending):
-            ok = set(confirmed[confirmed.vendor == r.vendor_name].remit_ending.astype(str)) | set(reg[reg.vendor == r.vendor_name].remit_ending.dropna().astype(str))
-            pending = set(que[(que.vendor == r.vendor_name) & que.reason.astype(str).str.contains("SECURITY: remit-to", na=False)].remit_ending.dropna().astype(str))
-            if str(r.remit_ending) in pending - ok:
-                exc.append("SECURITY: remit-to suffix still under verification (seen on a queued document) - verify by phone")
-            elif ok and str(r.remit_ending) not in ok:
-                exc.append("SECURITY: remit-to account differs from confirmed or registered documents from this vendor - verify by phone")
+            x = str(r.remit_ending); conf = set(confirmed[confirmed.vendor == r.vendor_name].remit_ending.astype(str))
+            seen_q = set(que[que.vendor == r.vendor_name].remit_ending.dropna().astype(str)); seen_r = set(reg[reg.vendor == r.vendor_name].remit_ending.dropna().astype(str))
+            if x in conf: rstat = "confirmed"
+            elif conf:
+                exc.append("SECURITY: remit-to account differs from the details a person confirmed for this vendor - verify by phone"); rstat = "under verification"
+            elif x in seen_q:
+                exc.append("SECURITY: remit-to suffix still under verification (seen on a queued document) - verify by phone"); rstat = "under verification"
+            elif (seen_q | seen_r) and x not in seen_r:
+                exc.append("SECURITY: remit-to account differs from documents already seen from this vendor - verify by phone"); rstat = "under verification"
+            else: rstat = "observed - not verified"
         base.update(vendor=r.vendor_name, doc_type=r.doc_type, invoice_no=r.invoice_no, invoice_date=r.invoice_date, po_number=r.po_number, currency=r.currency,
-                    total=r.total, inv_key=key, remit_ending=r.remit_ending)
+                    total=r.total, inv_key=key, remit_ending=r.remit_ending, remit_status=rstat)
         if exc:
             que = pd.concat([que, pd.DataFrame([{**{k: v for k, v in base.items() if k != "status"}, "reason": "; ".join(exc)}])]); q_n += 1; outc = "QUEUE"
             queue_reasons.append((it["attachment_id"], it["file"], "; ".join(exc)))

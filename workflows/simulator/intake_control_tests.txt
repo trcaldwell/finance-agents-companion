@@ -4,15 +4,23 @@ I05 Same name 'invoice.pdf', two runs: OK - 2 rows; M0__1: 001-2611-1281 (regist
 I06 A .pdf that can't be read, with a valid invoice: OK - exit 0; M1__1 register: Extracted - awaiting AP review; M0__1 queue: NOT PROCESSED: file could not be read as a PDF (PdfminerException) - n
 I06 A .txt attachment, with a valid invoice: OK - exit 0; queue reasons printed: yes
 I06 Next run reads the history with the non-PDF row in it: OK - exit 0; rows 3
-I07 Suffix A registered, then B, then B again: OK - 011-2612-9001: register ; 011-2612-9002: queue SECURITY: remit-to account differs from confirmed or registe; 011-2612-9003: queue SECURITY: remit-to suffix still under verification (seen on 
+I07 Suffix A registered, then B, then B again: OK - 011-2612-9001: register ; 011-2612-9002: queue SECURITY: remit-to account differs from documents already se; 011-2612-9003: queue SECURITY: remit-to suffix still under verification (seen on 
 I07 Same number and amount in USD and GBP, and an invoice vs a credit memo: OK - possible-duplicate flags: 0; 011-2612-9100 USD invoice: register; 011-2612-9100 GBP invoice: register; CM-9100 USD credit_memo: register
+I07 First document queued for OCR (suffix 7919), second with the same suffix: OK - queue, under verification: SECURITY: remit-to suffix still under verification (seen on a queued document) -
+I07 First document queued for a missing PO (suffix 5555), second with the same suffix: OK - queue, under verification: SECURITY: remit-to suffix still under verification (seen on a queued document) -
+I07 Same pair, suffix 7919 confirmed by a person beforehand: OK - register, confirmed
 I08 Canary subject from the wrong sender, no token: OK - HEARTBEAT FAILED 2026-12-14 08:30:00: 1 run(s) today, but the canary sent at 06:45 was not seen. The mailbox c
 I08 The expected sender with today's token: OK - HEARTBEAT OK 2026-12-14 08:30:00: 2 run(s) today, canary from the expected sender with today's token processed
 I08 Exact token ABCD78, received 06:45 today: OK - HEARTBEAT OK 2026-12-14 08:30:00: 2 run(s) today, canary from the expected sender with today's token processed (connecti
 I08 Token inside a longer word (XXABCD78YY): OK - HEARTBEAT FAILED 2026-12-14 08:30:00: 2 run(s) today, but the canary sent at 06:45 was not seen. The mailbox connection 
 I08 Received yesterday at 06:45, today's date in the subject: OK - HEARTBEAT FAILED 2026-12-14 08:30:00: 2 run(s) today, but the canary sent at 06:45 was not seen. The mailbox connection 
 I06 Attachment missing at 07:00, saved by 08:00, third run at 09:00: OK - rows for the file: 1 (register); queue line: NOT PROCESSED: attachment listed but not saved - reopened automatically at the next run once the file is in the inbox; if it never is, Priya retrieves
+I08 Log: canary received at 01:30, before the 06:00 window: OK - HEARTBEAT FAILED 2026-12-14 08:30:00: 1 run(s) today claim the canary, but the log is inconsistent (no email ID, received before 0
+I08 Log: canary seen, no email ID: OK - HEARTBEAT FAILED 2026-12-14 08:30:00: 1 run(s) today claim the canary, but the log is inconsistent (no email ID, received before 0
+I08 Log: received at 08:15, after the 07:00 run that claims it: OK - HEARTBEAT FAILED 2026-12-14 08:30:00: 1 run(s) today claim the canary, but the log is inconsistent (no email ID, received before 0
+I06 Attachment empty at 08:00, valid at 09:00: OK - rows for the valid file: 1; M6__1 register; M6__1 queue
+I06 Unreadable file replaced, reopened on request, then a second run: OK - rows for the new file: 1; queue line:  ON REQUEST by Priya Nair 2026-12-01 11:00:00: file replaced (fingerprint 726b5efeba7f), processed in this run
 I09 Two runs started at the same moment: OK - exit codes [0, 2]; rows 6, one per file: True
-I09 A run still alive after three hours holds the lock: OK - INTAKE RUN 2026-12-01 10:00:00: SKIPPED - /tmp/intake_t_ff2ocq/run.lock is held (its owner is still running; started 202
+I09 A run still alive after three hours holds the lock: OK - INTAKE RUN 2026-12-01 10:00:00: SKIPPED - /tmp/intake_qsh38ilc/run.lock is held (its owner is still running; started 202
 
 All results as expected.

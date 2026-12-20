@@ -41,10 +41,10 @@ def scratch(change_data=None, change_calc=None, change_table=None, calc_args=())
     tbl = base.copy(); tbl = change_table(tbl) if change_table else tbl; tbl.to_csv(f"{w}/t.csv", index=False)
     rt = subprocess.run([sys.executable, os.path.abspath(T), "2026-08", f"{w}/t.csv", d], cwd=w, capture_output=True, text=True) if rc.returncode == 0 else None
     shutil.rmtree(w); return rc, rt
-def orphan(d):
+def orphan(d, code=4999):
     t = pd.read_csv(f"{d}/trial_balance_monthly.csv"); row = t[(t.period == "2026-08") & (t.account == 1100)].iloc[0].to_dict()
     t.loc[(t.period == "2026-08") & (t.account == 1100), ["period_activity", "ending_balance"]] += 200000
-    t = pd.concat([t, pd.DataFrame([dict(row, account=4999, account_name="New revenue", period_activity=-200000.0, ending_balance=-200000.0, )])])
+    t = pd.concat([t, pd.DataFrame([dict(row, account=code, account_name="New revenue", period_activity=-200000.0, ending_balance=-200000.0, )])])
     t.to_csv(f"{d}/trial_balance_monthly.csv", index=False)
 def no4000(d):
     b = pd.read_csv(f"{d}/budget_2026.csv"); b[~((b.period == "2026-08") & (b.account == 4000))].to_csv(f"{d}/budget_2026.csv", index=False)
@@ -52,6 +52,7 @@ def table_4000_zero_budget(t):
     a = float(t.loc[t.account == "4000", "actual"].iloc[0]); t.loc[t.account == "4000", ["budget", "variance", "variance_pct"]] = [0.0, a, None]
     return t
 groups = [("balanced pair: 1100 debit / new account 4999 credit, $200,000", dict(change_data=orphan), "calc FAIL"),
+          ("balanced pair: 1100 debit / revenue row with no account code, $200,000", dict(change_data=lambda d: orphan(d, None)), "calc FAIL"),
           ("calculation file: 4000 percentage set to 999.9", dict(change_calc=lambda v: v.assign(variance_pct=v.variance_pct.where(v.account != 4000, 999.9))), "tie-out FAIL"),
           ("calculation file: 4000 budget +999,999", dict(change_calc=lambda v: v.assign(budget=v.budget.where(v.account != 4000, v.budget + 999999))), "tie-out FAIL"),
           ("budget 4000 removed, no flag", dict(change_data=no4000), "calc FAIL"),
@@ -63,4 +64,13 @@ for name, kw, expect in groups:
     got = "calc FAIL" if rc.returncode else ("tie-out FAIL" if rt.returncode else "PASS"); ok &= got == expect
     msg = [m for m in ((rc.stdout if rc.returncode else rt.stdout).splitlines()) if m.startswith("- ")][:2]
     lines.append(f"{name}: expected {expect}, got {got} -> {'OK' if got == expect else 'MISMATCH'}"); lines += ["    " + m for m in msg]
+# the independent check on its own: the published calculation file, data with the unidentified rows
+for name, code in (("tie-out alone, new account 4999", 4999), ("tie-out alone, row with no account code", None)):
+    w = tempfile.mkdtemp(); d = os.path.join(w, "data"); shutil.copytree(DATA, d, ignore=shutil.ignore_patterns("invoices", "emails", "ANSWERS")); orphan(d, code)
+    shutil.copy("variances_2026-08.csv", w); base.to_csv(f"{w}/t.csv", index=False)
+    rt = subprocess.run([sys.executable, os.path.abspath(T), "2026-08", f"{w}/t.csv", d], cwd=w, capture_output=True, text=True); shutil.rmtree(w)
+    got = "tie-out FAIL" if rt.returncode else "PASS"; ok &= got == "tie-out FAIL"
+    lines.append(f"{name}: expected tie-out FAIL, got {got} -> {'OK' if got == 'tie-out FAIL' else 'MISMATCH'}"); lines += ["    " + m for m in rt.stdout.splitlines() if m.startswith("- ")][:1]
+lines.append("\nAll results as expected." if ok and not any("MISMATCH" in l for l in lines) else "\nSOME RESULTS UNEXPECTED.")
 open("tie_out_tests.txt", "w").write("\n".join(lines) + "\n"); print("\n".join(lines))
+sys.exit(0 if ok and not any("MISMATCH" in l for l in lines) else 1)

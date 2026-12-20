@@ -30,14 +30,16 @@ cause = {19: "From $1,890 million to $1,447 million, down $443 million. The 10-Q
 q, tot = score(answers(cause, {19: "UBER 10-Q Q3 2026 (0001543151-26-000041), Item 2 MD&A, General and administrative"}))
 lines += ["\nQ19 with a cause cited from the 10-Q (a false attribution: the passage compares Q3 2026 with Q3 2025):", "  " + q[19]]
 ok &= "automatic PASS; awaiting human validation" in q[19]
-def ash(t): return hashlib.sha256(str(t).encode()).hexdigest()[:12]
+def ash(t, src): return hashlib.sha256((str(t) + "\n" + str(src)).encode()).hexdigest()[:12]
+TICK = dict(zip(g.id, g.ticker))
 def vfile(recs):
     v = tempfile.mktemp(suffix=".csv"); pd.DataFrame(recs).to_csv(v, index=False); return v
-def rec(i, ans, verdict="PASS", reason="checked against the passage and the period", who="SIMULATED: test record", on="2027-01-15", loc="filing, statement of operations"):
-    return dict(id=i, validator=who, validated_on=on, answer_sha256=ash(ans), source_locator=loc, verdict=verdict, reason=reason)
+def rec(i, ans, verdict="PASS", reason="checked against the passage and the period", who="SIMULATED: test record", on="2027-01-15", loc="filing, statement of operations", src=None):
+    return dict(id=i, validator=who, validated_on=on, answer_sha256=ash(ans, src if src is not None else SRC[TICK[i]]), source_locator=loc, verdict=verdict, reason=reason)
+CAUSE_SRC = "UBER 10-Q Q3 2026 (0001543151-26-000041), Item 2 MD&A, General and administrative"
 A = {i: REF[i] for i in (10, 19, 20)}
 q, tot = score(answers(cause, {19: "UBER 10-Q Q3 2026 (0001543151-26-000041), Item 2 MD&A, General and administrative"}),
-               ("--validated", vfile([rec(10, A[10]), rec(19, cause[19], "FAIL", "the cited passage compares Q3 2026 with Q3 2025 ($320 million decrease in legal and non-income tax accruals); it does not explain the Q2 to Q3 decline", loc="10-Q Q3 2026, Item 2, General and administrative"), rec(20, A[20])])))
+               ("--validated", vfile([rec(10, A[10]), rec(19, cause[19], "FAIL", "the cited passage compares Q3 2026 with Q3 2025 ($320 million decrease in legal and non-income tax accruals); it does not explain the Q2 to Q3 decline", loc="10-Q Q3 2026, Item 2, General and administrative", src=CAUSE_SRC), rec(20, A[20])])))
 lines += ["  after the person reads the passage: " + q[19], "  " + tot[0]]; ok &= "validated FAIL" in q[19] and "19/20." in tot[0].split("Counting")[1]
 q, tot = score(answers(), ("--validated", vfile([rec(i, A[i]) for i in (10, 19, 20)])))
 lines += ["\nReference answers, three complete simulated records (named, dated, passage, reason, answer version):"] + tot; ok &= "20/20." in tot[0].split("Counting")[1]
@@ -47,5 +49,13 @@ q, tot = score(answers(), ("--validated", vfile([rec(10, A[10]), rec(19, "an ear
 lines += ["\nRecord for Q19 made on an earlier version of the answer:", "  " + q[19], "  " + tot[0]]; ok &= "19/20." in tot[0].split("Counting")[1]
 r = subprocess.run([sys.executable, S, G, answers(), "--validated", vfile([rec(19, A[19]), rec(19, A[19], "FAIL", "second reader disagrees")])], capture_output=True, text=True)
 lines += ["\nTwo discordant records for Q19:", "  " + r.stdout.strip().splitlines()[-1] + f" (exit {r.returncode})"]; ok &= r.returncode == 3
+V3 = vfile([rec(i, A[i]) for i in (10, 19, 20)])
+q, tot = score(answers(src={19: SRC["NKE"]}), ("--validated", V3))
+lines += ["\nQ19's source replaced by the Nike filing, answer text unchanged, records as before:", "  " + q[19], "  " + tot[0]]; ok &= "FAIL" in q[19].split(";")[0] and "19/20." in tot[0].split("Counting")[1]
+q, tot = score(answers(src={i: SRC["NKE"] for i in range(11, 21)}), ("--validated", V3))
+bad_src = [k for k in range(11, 21) if "does not belong to UBER" in q[k]]
+lines += ["\nThe Nike filing cited for every answer from 11 to 20:", f"  flagged for the wrong issuer: {', '.join(f'Q{k}' for k in bad_src)}", "  " + tot[0]]; ok &= len(bad_src) == 10
+q, tot = score(answers(), ("--validated", vfile([rec(i, A[i], on="not a date") for i in (10, 19, 20)])))
+lines += ["\nThe three records dated 'not a date':", "  " + q[19], "  " + tot[0]]; ok &= "17/20." in tot[0].split("Counting")[1]
 lines.append("\nAll results as expected." if ok else "\nSOME RESULTS UNEXPECTED.")
 open("score_answers_tests.txt", "w").write("\n".join(lines) + "\n"); print("\n".join(lines)); sys.exit(0 if ok else 1)

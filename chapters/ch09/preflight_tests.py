@@ -51,7 +51,15 @@ cases = [("1 Complete export, no independent balance", [f"{D}/bank_boa_operating
          ("9a GBP account, independent balance given", [f"{D}/bank_barclays_gbp_2026.csv"], ["--account", "1020", "--closing-balance", gbp_close, "--require-closing-balance"] + TB),
          ("9b GBP account, independent balance omitted", [f"{D}/bank_barclays_gbp_2026.csv"], ["--account", "1020", "--require-closing-balance"] + TB)]
 m = pd.read_csv("../ch12/manifest.csv"); m.loc[m.path.str.contains("aliases"), "sha256"] = "0" * 64; m.to_csv("/tmp/manifest_tampered.csv", index=False)
+# expected exit code per case: 0 the preflight passes (case 1 passes with a warning: no independent balance to confirm the
+# file), 1 it stops. The suite itself exits 1 if any case differs, and says which.
+EXPECT = {"1": 0, "2": 0, "3": 1, "4": 1, "5a": 0, "5b": 1, "6a": 0, "6b": 1, "6c": 1, "6d": 1, "6e": 1, "6f": 1, "10": 1, "7": 1, "8": 1, "9a": 0, "9b": 1}
+bad = []
 for name, bank, extra in cases:
     glf = bank[1] if len(bank) > 1 else f"{D}/gl_2026.csv"
     r = subprocess.run([sys.executable, P, bank[0], glf, "2026-12"] + extra, capture_output=True, text=True)
-    print(f"== {name}: exit {r.returncode}\n{r.stdout}")
+    exp = EXPECT[name.split()[0]]
+    if r.returncode != exp: bad.append(name)
+    print(f"== {name}: exit {r.returncode} (expected {exp}{'' if r.returncode == exp else ', UNEXPECTED'})\n{r.stdout}")
+print("All results as expected." if not bad else f"SOME RESULTS UNEXPECTED: {bad}")
+sys.exit(1 if bad else 0)

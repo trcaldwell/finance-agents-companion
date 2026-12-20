@@ -1,7 +1,7 @@
-entry,decision,decided_by,decided_on,reason,evidence
-F2,approved,Marcus Webb,2027-01-07,,
-F1,rejected,Marcus Webb,2027-01-07,Services not evidenced in December,
-F3,approved,Marcus Webb,2027-01-07,,
-F5,approved,Marcus Webb,2027-01-07,,
-F6,approved,Marcus Webb,2027-01-07,,bank confirmation BOA-GBP-2026-12-31 reviewed
-F7,approved,Marcus Webb,2027-01-07,,
+entry,decision,decided_by,decided_on,reason,evidence,confirmed_rate
+F2,approved,Marcus Webb,2027-01-07,,,
+F1,rejected,Marcus Webb,2027-01-07,Services not evidenced in December,,
+F3,approved,Marcus Webb,2027-01-07,,,
+F5,approved,Marcus Webb,2027-01-07,,,
+F6,approved,Marcus Webb,2027-01-07,,"SIMULATED: Barclays confirmation of the October 1, 2026 GBP payment to Tidewater (ledger line 7842); reviewed by Marcus Webb 2027-01-07",1.352
+F7,approved,Marcus Webb,2027-01-07,,,

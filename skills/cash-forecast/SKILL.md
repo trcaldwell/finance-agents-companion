@@ -14,15 +14,19 @@ description: Builds and updates Harborline's driver-based 13-week cash forecast 
 1. Run scripts/forecast_engine.py for the as-of date. Read drivers_<asof>.csv: every driver has a value and a source. On a
    mid-month date it uses monthly files for closed months only and refuses month-end reconciling items; reconciling items
    are accepted only for a month the file covers (otherwise "period not covered"), and only with the summary of the same
-   reconciliation: count and signed sum on each side must match it, or the forecast isn't built. The opening balance comes from the
-   statement sorted by date and sequence, running balance checked.
+   reconciliation: count and signed sum on each side must match it, the statement balance must equal its bank balance and its book
+   balance account 1000 at the date, and both adjusted balances must rebuild, or the forecast isn't built. The opening balance comes from the
+   statement sorted by date and sequence, running balance checked up to the as-of date (the backtest checks the actuals it reads).
+   Every month of sales history used (mix, US share, prior-year fallback) must hold every product/channel/region combination once,
+   with an amount, and agree with revenue in the trial balance within $1.00.
 2. Tie out before the forecast is used: scripts/tie_out_agings.py, document by document and in total. Open AR = AR aging
    (US entity; Amazon net of the modelled fee, shown as its own line; over 90 days listed); open AP = AP aging excluding GBP
    vendors. Document key = counterparty | number; a key twice in an aging is an error; amounts to the cent, no tolerance;
    after the explained differences the residual on each side must be zero. Any unexplained difference stops the run before
    the forward forecast is written (backtests are written first). At December 31 both agings are required. No aging at
    the date (backtests): say "internal reconstruction, not tested against an aging". Each run of chapters/ch08/run_all.py
-   moves the previous outputs to history/ with their attempt record.
+   moves the previous outputs, workbooks and audits included, to history/ with their attempt record, and ends with a terminal status
+   (delivered, not delivered, FAILED). Build, recalculate and audit the workbook again after a delivered run.
 3. Read the contracts for items in the 13 weeks; write them in scripts/contract_items.py with clause and date rule. List items checked that fall outside the window.
 4. Build the workbook with scripts/build_workbook.py; recalculate; run scripts/audit_workbook.py <workbook> <recalc script>
    --engine results.json. Every check must pass; a check that couldn't recalculate is "NOT RUN", never a pass: formulas,

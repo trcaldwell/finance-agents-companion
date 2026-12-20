@@ -1,5 +1,5 @@
 """build_workbook.py - Writes the 13-week forecast as an Excel model with live formulas.
-Usage (from chapters/ch08): python ../../skills/cash-forecast/scripts/build_workbook.py ../../data/harborline 2026-12-31 out.xlsx [--paste-values]
+Usage (from chapters/ch08): python ../../skills/cash-forecast/scripts/build_workbook.py ../../data/harborline 2026-12-31 out.xlsx [--paste-values-from recalculated.xlsx]
 Sheets: README, Inputs (blue = input, yellow = needs approval), Contracts, Schedule (one row per cash movement), Forecast, Assumption Log.
 --paste-values writes the same workbook with every formula replaced by its value: the Break It version."""
 import sys, argparse, pandas as pd

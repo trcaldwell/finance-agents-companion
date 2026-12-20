@@ -16,3 +16,9 @@ for i, x in enumerate(cases, 1):
     lines.append(f"{x:+.3f}: engine {e:+.2f}, workbook ROUND {w:+.2f} -> {'OK' if w is not None and abs(e - w) < 1e-9 else 'MISMATCH'}")
 lines.append(f"Python's built-in round(1.005, 2) = {round(1.005, 2)}: why the engine doesn't use it")
 open("rounding_tests.txt", "w").write("\n".join(lines) + "\n"); print("\n".join(lines))
+
+# the suite fails when any case does: the report names it, the exit code says it
+import sys as _sys
+_bad = [l for l in lines if "MISMATCH" in l or "UNEXPECTED" in l]
+if _bad: print(f"{len(_bad)} unexpected result(s)")
+_sys.exit(1 if _bad else 0)

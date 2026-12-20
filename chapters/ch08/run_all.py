@@ -5,7 +5,10 @@ sys.path.insert(0, "../../skills/cash-forecast/scripts"); import forecast_engine
 D = sys.argv[1] if len(sys.argv) > 1 else "../../data/harborline"; R = {}; REC = "../ch06/reconciling_items_v2.csv"   # the Q4 list: used for December 31 only
 # every attempt starts clean: the outputs of the previous attempt move to history/, with that attempt's record, so a result
 # still on disk always belongs to the run that wrote it
-OUTPUTS = ["forecast_lines_*.csv", "backtest_*.csv", "drivers_*.csv", "forecast_weekly_*.csv", "tieout_*.csv", "results.json", "attempt.json"]
+# the workbooks and their audits are built from the same engine, so they belong to an attempt too: they move with it, and are
+# built and audited again after a run that delivers (build_workbook.py, audit_workbook.py)
+OUTPUTS = ["forecast_lines_*.csv", "backtest_*.csv", "drivers_*.csv", "forecast_weekly_*.csv", "tieout_*.csv", "results.json", "attempt.json",
+           "forecast_13w_*.xlsx", "forecast_13w_*_audit.json"]
 prev = [f for p in OUTPUTS for f in glob.glob(p)]
 if prev:
     stamp = json.load(open("attempt.json"))["started"] if os.path.exists("attempt.json") else datetime.fromtimestamp(os.path.getmtime(prev[0]), timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -14,6 +17,9 @@ if prev:
 ATTEMPT = dict(started=datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), data=D, status="started")
 def record(status, **kw): ATTEMPT.update(status=status, **kw); json.dump(ATTEMPT, open("attempt.json", "w"), indent=1)
 record("started")
+def _hook(t, v, tb):   # any error ends the attempt with a terminal status, never a record left at "started"
+    record("FAILED", reason=f"{t.__name__}: {v}", forward_forecast="not delivered"); sys.__excepthook__(t, v, tb)
+sys.excepthook = _hook
 # 1. Backtest as of 2026-09-30: first draft, timing fixes, double counting
 for v in ["naive_overdue,payday_timing", "payday_timing", "base", "double_count"]:
     l, d, o = fe.build(D, "2026-09-30", variant=v); f = f"forecast_lines_2026-09-30_{v.replace(',', '+')}.csv"; l.to_csv(f, index=False)
@@ -76,5 +82,5 @@ R["forward_without_rec_items"] = dict(week13=fe.weekly(l_norec, o, "2026-12-31")
 # their open items are the engine's reconstruction from the ledger and the register, not an independent snapshot.
 R["tieout"] = tie
 R["tieout_backtests"] = {"2026-06-30": "not tested: no aging at this date", "2026-09-30": "not tested: no aging at this date"}
-json.dump(R, open("results.json", "w"), indent=1, default=float); record("delivered", tieout=tie["status"])
+json.dump(R, open("results.json", "w"), indent=1, default=float); record("delivered", tieout=tie["status"], workbook="build and audit it from this attempt: build_workbook.py, then audit_workbook.py")
 for k, v in R.items(): print(k, {a: (round(b, 2) if isinstance(b, float) else b) for a, b in v.items()} if isinstance(v, dict) else v)

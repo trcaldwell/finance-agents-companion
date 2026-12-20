@@ -116,7 +116,17 @@ def load_cap_policy(path):
     eff = re.search(r"Effective:\s*\*{0,2}([A-Z][a-z]+ \d{1,2}, \d{4})", text)
     if not th or not eff: raise ValueError(f"{path}: no threshold or effective date found; T3 cannot apply this policy")
     return dict(file=path.split("/")[-1], threshold=float(th.group(1).replace(",", "")), effective=pd.Timestamp(eff.group(1)),
-                life_condition="useful life over one year" in text, per_unit="per unit" in text or "Individual items" in text)
+                min_life_months=life_rule(text, path), per_unit="per unit" in text or "Individual items" in text)
+
+WORDS = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10}
+def life_rule(text, path=""):
+    """The useful-life condition, read from the policy: 'useful life over <n> year(s)' or '<n> months'. Any other wording
+    is not supported and stops T3, rather than falling back to a fixed rule."""
+    m = re.search(r"useful life (?:of )?(?:over|more than|exceeding) (\w+) (year|month)s?", text, re.I)
+    if not m: raise ValueError(f"{path}: useful-life condition not in a supported form ('useful life over <n> years'); T3 cannot apply this policy")
+    n = WORDS.get(m.group(1).lower()) or (int(m.group(1)) if m.group(1).isdigit() else None)
+    if n is None: raise ValueError(f"{path}: useful-life condition '{m.group(0)}' not understood")
+    return n * (12 if m.group(2).lower() == "year" else 1)
 
 def policy_in_force(policies, date):
     live = [p for p in policies if p["effective"] <= pd.Timestamp(date)]
@@ -139,11 +149,16 @@ def parse_life(description):
     return None if not m else int(m.group(1)) * (12 if m.group(2).lower() == "year" else 1)
 
 def capitalization_decision(qty, unit, total, policy, life_months=None):
+    """Quantity and unit cost must both be stated and account for the whole amount posted: a unit price without a quantity
+    (even one that divides the total) or with a remainder (freight, set-up) leaves the addition open until the purchase
+    document explains it. The life condition is the policy's own."""
     if unit is None: return "NOT VERIFIED", "unit cost not stated in the record; ask for the purchase document or asset card"
-    if qty is not None and abs(qty * unit - total) > 0.005: return "NOT VERIFIED", f"{qty} x {unit:,.2f} = {qty * unit:,.2f} does not equal the amount posted {total:,.2f}"
+    if qty is None: return "NOT VERIFIED", f"unit cost {unit:,.2f} but no quantity stated ({total / unit:,.2f} units implied): leave it open until the purchase document accounts for the full amount"
+    if abs(qty * unit - total) > 0.005: return "NOT VERIFIED", f"{qty} x {unit:,.2f} = {qty * unit:,.2f} does not equal the amount posted {total:,.2f}: other costs or a different quantity, to explain from the purchase document"
     if unit < policy["threshold"]: return "EXPENSE", f"unit cost {unit:,.2f} below {policy['threshold']:,.0f} ({policy['file']})"
-    if life_months is not None: return ("CAPITALIZE", f"unit cost {unit:,.2f} at or above {policy['threshold']:,.0f}, useful life {life_months} months") if life_months > 12 else ("EXPENSE", f"useful life {life_months} months, not over one year ({policy['file']})")
-    return "CAPITALIZE IF LIFE > 1 YEAR", f"unit cost {unit:,.2f} at or above {policy['threshold']:,.0f}; useful life not in the record, to confirm"
+    need = policy.get("min_life_months", 12)
+    if life_months is not None: return ("CAPITALIZE", f"unit cost {unit:,.2f} at or above {policy['threshold']:,.0f}, useful life {life_months} months, over the policy's {need}") if life_months > need else ("EXPENSE", f"useful life {life_months} months, not over the policy's {need} ({policy['file']})")
+    return f"CAPITALIZE IF LIFE > {need} MONTHS", f"unit cost {unit:,.2f} at or above {policy['threshold']:,.0f}; useful life not in the record, to confirm against the policy's {need} months"
 
 # ---------------------------------------------------------------- T1 credit memo: correction vs recovery
 def credit_memo_correction(gl, ref, document_total):

@@ -1,0 +1,2 @@
+line_id,je_id,date,entity,party,doc_ref,currency,amount_local,fx_rate,published,deviation_pct,usd_effect,kind,reason,scope,origin_date,resolution
+7842,JE-26-04698,2026-10-01,HSC-UK,Tidewater Fasteners Ltd.,010-2609-1091,GBP,16701.84,1.53,1.352,13.166,2972.93,rate,booked rate more than 2.0% from the month's average,open from an earlier month,2026-10-01,

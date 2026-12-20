@@ -36,6 +36,9 @@ rep["cells_inputs"] = sum(1 for r in range(2, f["Inputs"].max_row + 1) if not is
 rep["schedule_imported_rows"] = sum(1 for r in range(2, S.max_row + 1) if S.cell(r, 2).value == "data")
 rep["schedule_rows"] = S.max_row - 1
 ENGINE = sys.argv[sys.argv.index("--engine") + 1] if "--engine" in sys.argv else None
+# the engine results must come from a delivered attempt (chapters/ch08/attempt.json next to results.json)
+ATT = os.path.join(os.path.dirname(os.path.abspath(ENGINE)), "attempt.json") if ENGINE else None
+ATTEMPT = json.load(open(ATT)) if ATT and os.path.exists(ATT) else {}
 RECALC_OK = os.path.exists(recalc)
 def recalc_copy(edit):
     """A recalculated copy after edit(workbook); None if the recalculation could not run."""
@@ -84,6 +87,8 @@ if ENGINE and all(scen_books.values()):
             wbv = Fv.cell(mrow + 1 + k, 2).value; ev = eng[key[sc]]["month_ends"][e]
             if wbv is None or abs(wbv - ev) > 0.005: diffs.append(f"{sc} {e}: workbook {wbv} vs engine {ev:,.2f}")
     rep["month_ends_vs_engine"] = "PASS: 9 month-end balances (3 scenarios x 3 months) agree with the engine" if not diffs else "FAIL: " + "; ".join(diffs)
+    rep["engine_attempt"] = f"{ATTEMPT.get('started', 'unknown')}: {ATTEMPT.get('status', 'no attempt record')}"
+    if ATTEMPT.get("status") != "delivered": rep["month_ends_vs_engine"] = "FAIL: the engine results are not from a delivered attempt (" + rep["engine_attempt"] + ")"
 else: rep["month_ends_vs_engine"] = "NOT RUN: needs --engine results.json and a working recalculation"
 # 7. threshold: warning level at the lowest month-end balance, then one cent below it
 if ends[-1] is not None and RECALC_OK:
