@@ -24,13 +24,21 @@ workflows/scheduled/month-end-reconciliation.md). By hand:
    Bank confirmations (fx_confirmations.csv: line_id, confirmed_rate, evidence, confirmed_by, confirmed_on; optional
    confirmation_id, supersedes) are read first. A usable one sets the correction rate and is compared with the booked
    dollars even when the rate passes the 2% screen: the screen flags unusual rates, the confirmation documents the payment.
-   The file needs its five columns: without one of them it is reported as unreadable and nothing in it is used (a file
-   with its header and no rows is simply no confirmation). Dated after the evidence day: outside the run even if
-   incomplete, listed as not counted. Incomplete, dated before the payment, or two at different rates for one line with
+   Order of the tests. (1) The export is readable: a file of zero bytes, of blanks only, that can't be parsed, or without
+   one of its five columns is reported as a file that can't be read and nothing in it is used; that is not evidence
+   that there are no confirmations: request the export again (a file with its header and no rows is simply no
+   confirmation). (2) Each record names a GBP bank movement: one that doesn't is reported on its own row and keeps the
+   review open, whatever its date. (3) For a linked movement, a record dated after the evidence day is outside the run
+   even if incomplete, listed as not counted. (4) Only then the other evidence fields. Incomplete, dated before the payment, or two at different rates for one line with
    neither replacing the other: hold the line. Replacement is by ID: the later record names in supersedes the
-   confirmation_id it replaces; a chain leaves its last link; a record that supersedes itself, an unknown ID, an older
+   confirmation_id it replaces, and both records need a permanent confirmation_id. A row number locates a record in
+   this export and is never an ID: a supersedes that names "row N", or a record with no ID that supersedes another,
+   holds the line in either order. IDs are text, compared exactly as written ('00057' is not '57'; 'NA' is an ID);
+   the only form refused as an ID is "row N" itself.
+   A chain leaves its last link; a record that supersedes itself, an unknown ID, an older
    record "replacing" a newer one, or a cycle holds the line and names the IDs. The order of the rows never decides.
-   Report the confirmation applied by its ID (confirmation_id, or "row N") and the ones set aside, with the reason.
+   Report the confirmation applied by its confirmation_id (a single confirmation with no ID is used and reported as
+   "row N", for locating it only) and the ones set aside, with the reason.
    Naming no GBP cash line: reported on its own row. Line IDs are whole numbers, written without decimals. Without a confirmation the month's average is used, as illustrative.
    A missing or invalid rate, or USD not equal to pounds x rate, is "FX not verified": hold it, propose no correction.
    Without --opening-gbp the opening is assumed from the statement: say so, and get it confirmed before sign-off. Lines

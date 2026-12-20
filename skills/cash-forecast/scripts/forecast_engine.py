@@ -1,7 +1,7 @@
 """forecast_engine.py - Driver-based 13-week cash forecast for Harborline's operating account (Bank of America).
 Every driver is derived from data available on the as-of date and written to drivers_<asof>.csv with its source.
 Usage: python forecast_engine.py DATA_DIR AS_OF [--variant base|double_count] [--scenario base|downside|late_dealers|downside_inconsistent]
-Scenarios: downside = new sales and new purchases 15% lower; late_dealers = every dealer receipt, open or new, 10 days later (LATE_DEALER_DAYS).
+Scenarios: downside = receipts from new sales, new inventory purchases and the freight tied to those sales 15% lower; late_dealers = every dealer receipt, open or new, 10 days later (LATE_DEALER_DAYS).
 Outputs: forecast_lines_<asof>.csv (one row per expected cash movement), forecast_weekly_<asof>.csv, drivers_<asof>.csv
 Data available on the as-of date: dated lines (ledger, register, statement) up to the as-of date; monthly files (sales)
 for closed months only; reconciling items only for a month-end as-of date and a month the file covers. The opening
@@ -155,8 +155,13 @@ def build(data, asof, variant="base", scenario="base", horizon_weeks=13, revenue
     last_closed = A.strftime("%Y-%m") if month_end(A) else (A - pd.offsets.MonthEnd(1)).strftime("%Y-%m")
     D("Last closed month used for monthly files", last_closed, "as-of date" + ("" if month_end(A) else " is mid-month: current month excluded"))
     # ---------- revenue forecast (USD, US entity) ----------
-    bud["m"] = bud.period
     months = pd.period_range(A + pd.Timedelta(days=1), end, freq="M").astype(str)
+    # the budget's period labels are read before any month is declared "not budgeted": a month that can't be read is not
+    # evidence that no budget exists. A forecast month written another way (2027-1, a stray space) or a row with no readable
+    # period stops the forecast with its file lines; only a month with no row in any spelling falls back on last year.
+    bp = completeness.period_problems(bud, "budget", list(months))
+    if bp: raise ValueError("budget periods unreadable, forecast not built: " + "; ".join(bp) + ". A month that can't be read is not evidence that no budget exists")
+    bud["m"] = bud.period.astype(str)
     sp, s = sales_problems(sales, [last_closed], data)
     if sp: raise ValueError("sales history incomplete, forecast not built: " + "; ".join(sp))
     sales = s   # from here on only the validated rows exist: the months of the calendar, each read once
@@ -170,7 +175,7 @@ def build(data, asof, variant="base", scenario="base", horizon_weeks=13, revenue
     late = LATE_DEALER_DAYS if scenario == "late_dealers" else 0
     if late: D("Late dealers: extra collection days", late, f"scenario = {scenario}")
     D("Scenario revenue factor", scen, f"scenario = {scenario}")
-    rev = {}
+    rev, rev_source = {}, {}   # rev_source: where each month's revenue came from, carried to the workbook with the value
     for m in months:
         # order of precedence: scenario override (zero is a value), then the approved budget (zero is a value),
         # then, only when the month has no budget rows at all, the same month last year (flagged). A budgeted month must
@@ -179,15 +184,18 @@ def build(data, asof, variant="base", scenario="base", horizon_weeks=13, revenue
         brow = bud[(bud.m == m) & bud.account.isin([4000, 4010])]
         if revenue_override is not None and m in revenue_override:
             total = float(revenue_override[m]); D(f"Revenue {m} (scenario override)", round(total, 2), "override supplied by the user")
+            rev_source[m] = ("override", "Scenario override supplied by the user")
         elif status == "incomplete":
             raise ValueError("budget incomplete, forecast not built: " + "; ".join(probs))
         elif status == "budgeted":
             total = float(brow.budget_usd.sum()); D(f"Revenue {m} (budget, consolidated)", round(total, 2), "budget_2026.csv accounts 4000+4010")
+            rev_source[m] = ("budget", f"Approved revenue budget for {m}, accounts 4000 and 4010 (budget_2026.csv)")
         else:   # beyond the budget year
             ly = f"{int(m[:4]) - 1}{m[4:]}"
             if not (sales.period == ly).any(): raise ValueError(f"no budget for {m} and no sales history for {ly}: forecast not built")
             total = sales[sales.period == ly].revenue_usd.sum()
-            D(f"Revenue {m} (no budget; same month prior year)", round(total, 2), "sales_by_region_channel_2026.csv")
+            D(f"Revenue {m} (no budget; same month prior year)", round(total, 2), f"sales_by_region_channel_2026.csv, {ly}; budget_2026.csv has no row for {m} in any spelling (period labels checked)")
+            rev_source[m] = ("prior year", f"No budget rows for {m}: actual sales of {ly} (sales_by_region_channel_2026.csv)")
         rev[m] = {ch: total * us_share * mix[ch] * scen for ch in mix.index}
 
     # ---------- receipts ----------
@@ -376,7 +384,7 @@ def build(data, asof, variant="base", scenario="base", horizon_weeks=13, revenue
         L(biz(st + pd.Timedelta(days=9)), "Payments: operating vendors", ex, "expense reimbursements", kind="reimb")
         L(biz(st + pd.Timedelta(days=7)), "Payments: bank fees", fee, "analysis fee", kind="bank_fee")
 
-    params = dict(rev=rev, rev_total={m: sum(v.values()) / scen / us_share for m, v in rev.items()}, us_share=us_share, mix=mix.to_dict(), net_rate=net_rate, chan_lag=chan_lag,
+    params = dict(rev=rev, rev_source=rev_source, rev_total={m: sum(v.values()) / scen / us_share for m, v in rev.items()}, us_share=us_share, mix=mix.to_dict(), net_rate=net_rate, chan_lag=chan_lag,
                   inv_ratio=inv_ratio, fr_ratio=fr_ratio, inv_share=(inv.groupby("vendor_name").amount_usd.sum() / inv.amount_usd.sum()).to_dict(),
                   fr_share=(fr.groupby("vendor_name").amount_usd.sum() / fr.amount_usd.sum()).to_dict(), terms=terms.to_dict(), clear=clear,
                   payroll=pr, adp_fee=pf, reimb=ex, bank_fee=fee, scenario=scenario, scen=scen, late=late)

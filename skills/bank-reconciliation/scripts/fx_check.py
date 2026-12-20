@@ -32,10 +32,15 @@ confirmation of January 6 serves a review of January 8 and a later one is listed
 confirmation dated before its payment, incomplete, or naming no GBP cash line holds the line; so do two confirmations of
 one line at different rates, in whatever order they are written, unless one names the other in its supersedes column
 (with confirmation_id) and is not dated before it: a chain leaves its last link, while a record that supersedes itself,
-an ID that isn't a usable confirmation of the line, or a cycle holds the line and names the IDs. A file without its
-required columns is reported as such and nothing in it is used. A record dated after the evidence day is outside the run
-even if incomplete: listed, not applied. The confirmation applied is recorded by ID (confirmation_id, or "row N" of the
-file), with those excluded and why (columns confirmation_id, confirmations_excluded). A usable confirmation is compared with the booked dollars even when
+an ID that isn't a usable confirmation of the line, or a cycle holds the line and names the IDs. The export is
+read first: a file of zero bytes, of blanks only, unparsable, or without its required columns is reported as such and
+nothing in it is used (an export that can't be read is not evidence that there are no confirmations). Then each record
+must name a GBP bank movement: one that doesn't is reported on its own and keeps the review open, whatever its date. For
+a linked movement, a record dated after the evidence day is outside the run even if incomplete: listed, not applied.
+IDs are text and are compared exactly ('00057' is not '57'; 'NA' is an ID); any text is an ID except the form "row N",
+which is refused as an ID because it is how a record without one is located. The confirmation applied is recorded by its
+confirmation_id; one with no ID is recorded as "row N", which says where it sits in this export and is never accepted in
+supersedes: to replace a confirmation, both records need permanent IDs (columns confirmation_id, confirmations_excluded). A usable confirmation is compared with the booked dollars even when
 the rate passes the 2% screen: the screen flags unusual rates, the confirmation documents the payment.
 Remeasurements (an entry that corrects the dollar carrying amount of an earlier line and moves no pounds) are recognized
 only with source CLOSE_ADJ or FX_REMEASURE and "remeasures line N at rate R" in the description; they are never matched
@@ -147,60 +152,79 @@ def required(o, rate):   # dollars to add to the cash carrying amount so the lin
 CONF, HOLD, NOT_COUNTED, ORPHANS, EXCLUDED = {}, {}, [], [], {}
 cp = os.path.join(DATA, "fx_confirmations.csv")
 CONF_REQUIRED = ["line_id", "confirmed_rate", "evidence", "confirmed_by", "confirmed_on"]
+def read_confirmations(path):
+    """(table or None, problem or None). The export is read before anything else is asked of it. A file of zero bytes or of
+    blanks only, or one that can't be parsed, is not "no confirmations": the export failed, and the answer is to request it
+    again. A file with its header and no rows is the ordinary case of no confirmation. IDs are text from end to end: '00057'
+    is not '57', and 'NA' is an ID, not a missing value."""
+    try:
+        raw = open(path, "rb").read()
+        if not raw.strip(): return None, "is empty (0 bytes or blanks only): the export can't be read, which is not evidence that there are no confirmations; request it again"
+        cf = pd.read_csv(path, dtype=str, keep_default_na=False)
+    except Exception as e:
+        return None, f"can't be read ({type(e).__name__}: {str(e)[:80]}): not evidence that there are no confirmations; request the export again"
+    lacking = [c for c in CONF_REQUIRED if c not in cf.columns]
+    if lacking: return None, f"lacks the column(s) {', '.join(lacking)}: no confirmation can be read from it"
+    for col in ("confirmation_id", "supersedes"):
+        if col not in cf: cf[col] = ""
+    return cf, None
 def live_confirmations(rows):
-    """rows: the usable confirmations of one line (dicts with id, rate, on, supersedes). Returns (live rows, problem or None).
-    A row is replaced when another usable row of the same line names its ID in supersedes and is not dated before it. A row
-    naming itself, an ID that isn't a usable confirmation of the line, a row dated before the one it replaces, or a cycle
-    (A replaces B, B replaces A) leaves no order that can be trusted: the line is held and the IDs are named. A chain
-    A <- B <- C leaves C. The order of the rows in the file plays no part."""
-    ids = [x["id"] for x in rows]; by = {x["id"]: x for x in rows}
+    """rows: the usable confirmations of one line (dicts with id, explicit, label, rate, on, supersedes). Returns (live rows,
+    problem or None). A row is replaced when another usable row of the same line names its ID in supersedes and is not
+    dated before it. A replacement needs a permanent ID on both records: "row N" only says where a record sits in this
+    export, and changes when the export is sorted, so it is used in messages and never accepted as the ID a record replaces
+    or as the ID of a record that replaces another. A row naming itself, an ID that isn't a usable confirmation of the line,
+    a row dated before the one it replaces, or a cycle (A replaces B, B replaces A) leaves no order that can be trusted: the
+    line is held and the records are named. A chain A <- B <- C leaves C. The order of the rows in the file plays no part."""
+    ids = [x["label"] for x in rows]; by = {x["id"]: x for x in rows if x["explicit"]}
     if len(set(ids)) != len(ids): return [], "confirmation_id used twice: " + ", ".join(sorted({i for i in ids if ids.count(i) > 1}))
-    for x in sorted(rows, key=lambda x: x["id"]):
+    for x in sorted(rows, key=lambda x: x["label"]):
         t = x["supersedes"]
         if not t: continue
+        if not x["explicit"]: return [], f"a record with no confirmation_id supersedes '{t}': to replace a confirmation, both records need permanent IDs"
         if t == x["id"]: return [], f"confirmation {x['id']} supersedes itself"
-        if t not in by: return [], f"confirmation {x['id']} supersedes '{t}', which is not a usable confirmation of this line"
-    for x in sorted(rows, key=lambda x: x["id"]):   # a cycle: following supersedes from x comes back to a record already seen
-        seen, t = [x["id"]], x["supersedes"]
+        if t not in by:
+            if re.fullmatch(r"row \d+", t): return [], f"confirmation {x['id']} supersedes '{t}': a row number locates a record in this export, it is not an ID; give both records permanent IDs"
+            return [], f"confirmation {x['id']} supersedes '{t}', which is not a usable confirmation of this line"
+    for x in sorted(rows, key=lambda x: x["label"]):   # a cycle: following supersedes from x comes back to a record already seen
+        seen, t = [x["label"]], x["supersedes"]
         while t:
             if t in seen: return [], "supersedes cycle among confirmations " + ", ".join(sorted(seen))
             seen.append(t); t = by[t]["supersedes"]
-    for x in sorted(rows, key=lambda x: x["id"]):
+    for x in sorted(rows, key=lambda x: x["label"]):
         t = x["supersedes"]
         if t and by[t]["on"] > x["on"]: return [], f"confirmation {x['id']} ({x['on'].date()}) is dated before {t} ({by[t]['on'].date()}), which it claims to replace"
     replaced = {x["supersedes"] for x in rows if x["supersedes"]}
-    return [x for x in rows if x["id"] not in replaced], None
+    return [x for x in rows if not (x["explicit"] and x["id"] in replaced)], None
 if os.path.exists(cp):
-    cf = pd.read_csv(cp, dtype=str, keep_default_na=False); usable = {}
-    lacking = [c for c in CONF_REQUIRED if c not in cf.columns]
-    if lacking:   # the file can't be read as confirmations at all: nothing in it is used, and the check says which columns are missing
-        ORPHANS.append(f"lacks the column(s) {', '.join(lacking)}: no confirmation can be read from it"); cf = cf.iloc[0:0]
-        for c in lacking: cf[c] = ""
-    for col in ("confirmation_id", "supersedes"):
-        if col not in cf: cf[col] = ""
+    cf, problem = read_confirmations(cp); usable = {}
+    if problem: ORPHANS.append(problem); cf = pd.DataFrame(columns=CONF_REQUIRED + ["confirmation_id", "supersedes"])
+    # the order of the tests on a record: first, does it name a GBP bank movement (if not, it is reported on its own and the
+    # review stays open, whatever its date); then, for a linked movement, is it dated after the evidence day (then it is
+    # outside this run, listed and never applied, whatever else it lacks); only then the other evidence fields.
     for n, r in enumerate(cf.itertuples(), start=2):
-        cid = r.confirmation_id.strip() or f"row {n}"
+        cid = r.confirmation_id.strip(); label = cid or f"row {n}"
         lid = int(r.line_id) if re.fullmatch(r"\d+", r.line_id.strip()) and int(r.line_id) > 0 else None
         on = pd.to_datetime(r.confirmed_on.strip(), format="%Y-%m-%d", errors="coerce")
-        if lid is None or lid not in g_all.line_id.values: ORPHANS.append(f"{cid} (row {n}): line '{r.line_id}' is not a GBP cash line of the ledger"); continue
-        if lid in set(rem.line_id): ORPHANS.append(f"{cid} (row {n}): line {lid} is a remeasurement, not a bank movement"); continue
-        if lid not in cash.index: NOT_COUNTED.append(f"{cid} (row {n}): line {lid} is dated after the cut-off"); continue
-        # a record dated after the evidence day is outside this run whatever else it lacks: it is listed, never applied, and
-        # doesn't hold the line. Only a record that claims to be evidence for this run is tested for completeness.
+        if lid is None or lid not in g_all.line_id.values: ORPHANS.append(f"{label} (row {n}): line '{r.line_id}' is not a GBP cash line of the ledger"); continue
+        if lid in set(rem.line_id): ORPHANS.append(f"{label} (row {n}): line {lid} is a remeasurement, not a bank movement"); continue
+        if lid not in cash.index: NOT_COUNTED.append(f"{label} (row {n}): line {lid} is dated after the cut-off"); continue
         if pd.notna(on) and on.strftime("%Y-%m-%d") > EVID:
-            NOT_COUNTED.append(f"{cid} (row {n}): line {lid}, dated {on.date()}, after the evidence day {EVID}"); EXCLUDED.setdefault(lid, []).append(f"{cid} dated {on.date()}, after the evidence day"); continue
+            NOT_COUNTED.append(f"{label} (row {n}): line {lid}, dated {on.date()}, after the evidence day {EVID}"); EXCLUDED.setdefault(lid, []).append(f"{label} dated {on.date()}, after the evidence day"); continue
+        if re.fullmatch(r"row \d+", cid):   # the one form an ID can't take: it is how this check names a record that has no ID
+            HOLD.setdefault(lid, []).append(f"confirmation_id '{cid}' (row {n}) has the form of a row label, which only locates a record in an export: give the record a permanent ID"); continue
         if not (valid(r.confirmed_rate) and r.evidence.strip() and r.confirmed_by.strip() and pd.notna(on)):
-            HOLD.setdefault(lid, []).append(f"{cid} (row {n}) incomplete (rate, evidence, who, date)"); continue
-        if on.strftime("%Y-%m-%d") < str(cash.loc[lid].date): HOLD.setdefault(lid, []).append(f"{cid} (row {n}) dated {on.date()}, before the line's date {cash.loc[lid].date}"); continue
-        usable.setdefault(lid, []).append(dict(rate=float(r.confirmed_rate), evidence=r.evidence.strip(), by=r.confirmed_by.strip(), on=on, id=cid, supersedes=r.supersedes.strip()))
+            HOLD.setdefault(lid, []).append(f"{label} (row {n}) incomplete (rate, evidence, who, date)"); continue
+        if on.strftime("%Y-%m-%d") < str(cash.loc[lid].date): HOLD.setdefault(lid, []).append(f"{label} (row {n}) dated {on.date()}, before the line's date {cash.loc[lid].date}"); continue
+        usable.setdefault(lid, []).append(dict(rate=float(r.confirmed_rate), evidence=r.evidence.strip(), by=r.confirmed_by.strip(), on=on, id=cid, explicit=bool(cid), label=label, supersedes=r.supersedes.strip()))
     for lid, rows in usable.items():
         live, problem = live_confirmations(rows)
         if problem: HOLD.setdefault(lid, []).append(problem); continue
-        for x in sorted(rows, key=lambda x: x["id"]):
-            if x not in live: EXCLUDED.setdefault(lid, []).append(f"{x['id']} ({x['rate']:g}, {x['on'].date()}) superseded by " + sorted(y["id"] for y in rows if y["supersedes"] == x["id"])[0])
+        for x in sorted(rows, key=lambda x: x["label"]):
+            if x not in live: EXCLUDED.setdefault(lid, []).append(f"{x['label']} ({x['rate']:g}, {x['on'].date()}) superseded by " + sorted(y["id"] for y in rows if y["supersedes"] == x["id"])[0])
         if len({x["rate"] for x in live}) > 1:   # two usable records at different rates, neither replacing the other
-            HOLD.setdefault(lid, []).append("conflicting confirmations (" + ", ".join(f"{x['id']}: {x['rate']:g}" for x in sorted(live, key=lambda x: x["id"])) + "): none is documented as replacing the other")
-        elif lid not in HOLD: x = sorted(live, key=lambda x: (x["on"], x["id"]))[-1]; CONF[lid] = dict(x, on=str(x["on"].date()))
+            HOLD.setdefault(lid, []).append("conflicting confirmations (" + ", ".join(f"{x['label']}: {x['rate']:g}" for x in sorted(live, key=lambda x: x["label"])) + "): none is documented as replacing the other")
+        elif lid not in HOLD: x = sorted(live, key=lambda x: (x["on"], x["label"]))[-1]; CONF[lid] = dict(x, on=str(x["on"].date()), id=x["label"])
 # a usable confirmation is compared with the booked payment even inside the screen
 for lid, c in CONF.items():
     o = cash.loc[lid]

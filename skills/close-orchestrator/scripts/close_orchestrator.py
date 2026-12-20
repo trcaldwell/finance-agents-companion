@@ -213,7 +213,7 @@ if V == "v2":
     t2_fail = []
     if "T2" not in failures:
         rec = pd.read_csv(need[0]); items = pd.read_csv(need[1], parse_dates=["date"]); fxs = json.load(open(need[3]))
-        fxex = pd.read_csv(need[2])
+        fxex = pd.read_csv(need[2], converters={"confirmation_id": str, "confirmations_excluded": str})   # an ID is text: read as written, never as a number or a missing value
         dec = rec[rec.month == PERIOD].iloc[0]
         boa = pd.read_csv(f"{DATA}/bank_boa_operating_2026.csv").sort_values(["date", "bank_txn_id"], kind="stable")
         st_close = boa[boa.date <= str(PERIOD_END.date())].balance.iloc[-1]
@@ -252,7 +252,7 @@ if V == "v2":
                         [lid], None, "Hold: FX not verified", source=f"fx_rate_exceptions.csv line {lid}"); continue
             resid = float(r.residual); confirmed = str(r.rate_source).startswith("bank confirmation")
             entry = dict(debit="1020 Cash - GBP Operating" if resid > 0 else "7100 FX Gain/Loss", credit="7100 FX Gain/Loss" if resid > 0 else "1020 Cash - GBP Operating",
-                         amount=abs(resid), entity=r.entity, currency=r.currency, link_line=lid, booked_rate=r.fx_rate, basis_rate=r.correction_rate, confirmation_id=r.confirmation_id if confirmed else None,
+                         amount=abs(resid), entity=r.entity, currency=r.currency, link_line=lid, booked_rate=r.fx_rate, basis_rate=r.correction_rate, confirmation_id=str(r.confirmation_id) if confirmed else None,
                          link_amount_local=r.amount_local, link_direction="payment" if gl[gl.line_id == r.line_id].credit.iloc[0] > 0 else "receipt")
             finding("T2", "F6", f"{r.party} GBP {r.amount_local:,.2f} on {r.date} ({r.je_id}) booked at {r.fx_rate}; at {r.correction_rate} ({r.rate_source}) "
                     f"the USD carrying amount and FX result are misstated by ${abs(resid):,.2f}. Pounds unchanged."
@@ -540,42 +540,47 @@ else:
     # r2_conf: line -> rate; r2_live: line -> the record in force (id, rate, date); r2_excl: line -> records set aside, and why.
     confp = f"{DATA}/fx_confirmations.csv"; r2_conf, r2_live, r2_excl, per = {}, {}, {}, {}
     def _in_force(rows):
-        """(the records of one line still in force, problem or None). A record naming itself, an ID that isn't a usable record
-        of the line, a record older than the one it replaces, or a cycle can't be put in order: the line is held."""
-        ids = [x["id"] for x in rows]; by = {x["id"]: x for x in rows}
-        if len(set(ids)) != len(ids): return [], "an ID used twice"
+        """(the records of one line still in force, problem or None). A replacement needs a permanent ID on both records: a
+        record with no ID can't replace another, and "row N" is never accepted as the ID replaced. A record naming itself, an
+        ID that isn't a usable record of the line, a record older than the one it replaces, or a cycle can't be put in
+        order: the line is held."""
+        labels = [x["label"] for x in rows]; by = {x["id"]: x for x in rows if x["id"]}
+        if len(set(labels)) != len(labels): return [], "an ID used twice"
         for x in rows:
-            if x["sup"] and (x["sup"] == x["id"] or x["sup"] not in by): return [], f"{x['id']} supersedes {x['sup']!r}"
+            if x["sup"] and (not x["id"] or x["sup"] == x["id"] or x["sup"] not in by): return [], f"{x['label']} supersedes {x['sup']!r}"
         for x in rows:
-            seen, t = {x["id"]}, x["sup"]
+            seen, t = {x["label"]}, x["sup"]
             while t:
                 if t in seen: return [], "a supersedes cycle"
                 seen.add(t); t = by[t]["sup"]
         if any(x["sup"] and by[x["sup"]]["on"] > x["on"] for x in rows): return [], "a record older than the one it replaces"
         gone = {x["sup"] for x in rows if x["sup"]}
-        return [x for x in rows if x["id"] not in gone], None
+        return [x for x in rows if not (x["id"] and x["id"] in gone)], None
     if os.path.exists(confp):
-        cf = pd.read_csv(confp, dtype=str, keep_default_na=False)
-        if any(c not in cf.columns for c in ("line_id", "confirmed_rate", "evidence", "confirmed_by", "confirmed_on")):
-            r2_hold.add("fx_confirmations.csv"); cf = cf.iloc[0:0]        # not a file of confirmations: nothing in it is used
-            for c in ("line_id", "confirmed_rate", "evidence", "confirmed_by", "confirmed_on"): cf[c] = ""
+        need_cols = ("line_id", "confirmed_rate", "evidence", "confirmed_by", "confirmed_on")
+        try:   # an export of zero bytes, of blanks only, or that can't be parsed is not "no confirmations": the review is held on the file
+            cf = pd.read_csv(confp, dtype=str, keep_default_na=False) if open(confp, "rb").read().strip() else None
+        except Exception: cf = None
+        if cf is None or any(c not in cf.columns for c in need_cols):
+            r2_hold.add("fx_confirmations.csv"); cf = pd.DataFrame(columns=list(need_cols))        # not a readable file of confirmations: nothing in it is used
         for col in ("confirmation_id", "supersedes"):
             if col not in cf: cf[col] = ""
         for n, c in enumerate(cf.itertuples(), start=2):
-            cid = c.confirmation_id.strip() or f"row {n}"
+            cid = c.confirmation_id.strip(); label = cid or f"row {n}"   # IDs are text: '00057' is not '57', 'NA' is an ID
             lid = int(c.line_id) if re.fullmatch(r"\d+", str(c.line_id).strip()) else None
-            if lid is None or lid not in L20.index: r2_hold.add("fx_confirmations.csv"); continue
+            if lid is None or lid not in L20.index: r2_hold.add("fx_confirmations.csv"); continue   # names no GBP movement: reported on its own, whatever its date
             rt = pd.to_numeric(c.confirmed_rate, errors="coerce"); on = pd.to_datetime(str(c.confirmed_on).strip(), format="%Y-%m-%d", errors="coerce")
             if L20.loc[lid].date > PERIOD_END: continue
-            if pd.notna(on) and on > REVIEW_DAY: r2_excl.setdefault(lid, []).append(f"{cid} dated {on.date()}, after the review day"); continue   # outside the review, complete or not
+            if pd.notna(on) and on > REVIEW_DAY: r2_excl.setdefault(lid, []).append(f"{label} dated {on.date()}, after the review day"); continue   # outside the review, complete or not
+            if re.fullmatch(r"row \d+", cid): r2_hold.add(str(lid)); continue   # a row label is not an ID
             if not (pd.notna(rt) and 0 < rt < float("inf") and c.evidence.strip() and c.confirmed_by.strip() and pd.notna(on)) or on < L20.loc[lid].date: r2_hold.add(str(lid)); continue
-            per.setdefault(lid, []).append(dict(id=cid, rate=float(rt), on=on, sup=c.supersedes.strip()))
+            per.setdefault(lid, []).append(dict(id=cid, label=label, rate=float(rt), on=on, sup=c.supersedes.strip()))
         for lid, rows in per.items():
             live, problem = _in_force(rows)
             if problem or len({x["rate"] for x in live}) > 1: r2_hold.add(str(lid)); continue   # no order to trust, or two rates in force
             for x in rows:
-                if x not in live: r2_excl.setdefault(lid, []).append(f"{x['id']} ({x['rate']:g}, {x['on'].date()}) superseded")
-            if str(lid) not in r2_hold: x = sorted(live, key=lambda x: (x["on"], x["id"]))[-1]; r2_conf[lid] = x["rate"]; r2_live[lid] = x
+                if x not in live: r2_excl.setdefault(lid, []).append(f"{x['label']} ({x['rate']:g}, {x['on'].date()}) superseded")
+            if str(lid) not in r2_hold: x = sorted(live, key=lambda x: (x["on"], x["label"]))[-1]; r2_conf[lid] = x["rate"]; r2_live[lid] = dict(x, id=x["label"])
     g20["rate"] = pd.to_numeric(g20.fx_rate, errors="coerce")
     bad_rate = g20.rate.isna() | ~(g20.rate > 0) | ~g20.rate.map(lambda v: pd.notna(v) and abs(v) != float("inf"))
     usd_bad = ~bad_rate & ((g20.amount_local * g20.rate).round(2) - g20.debit.where(g20.debit > 0, g20.credit)).abs().gt(0.005)
@@ -702,9 +707,9 @@ else:
                         ll = a.get("link_line"); ll = int(ll) if ll is not None and pd.notna(ll) and float(ll).is_integer() else None
                         live = r2_live.get(ll)
                         if live is None: probs.append(f"{a['id']}: no bank confirmation in force on the review day for line {ll} in {part}")
-                        elif str(a.get("confirmation_id")) != live["id"]: probs.append(f"{a['id']}: the entry cites confirmation {a.get('confirmation_id')}; the one in force for line {ll} on the review day is {live['id']}")
+                        elif a.get("confirmation_id") is None or str(a.get("confirmation_id")) != live["id"]: probs.append(f"{a['id']}: the entry cites confirmation {a.get('confirmation_id')!r}; the one in force for line {ll} on the review day is {live['id']!r}")
                         elif abs(live["rate"] - float(a["basis_rate"])) > 1e-9: probs.append(f"{a['id']}: confirmation {live['id']} states {live['rate']:g}, the entry uses {a['basis_rate']}")
-                        else: lvl = f"confirmation {live['id']} in force on the review day: line {ll}, dated {live['on'].date()}, rate {live['rate']:g}" + (f"; set aside: {'; '.join(r2_excl[ll])}" if r2_excl.get(ll) else "")
+                        else: lvl = f"confirmation {live['id']} in force on the review day, matched to the entry by line {ll}, ID and rate {live['rate']:g}; dated {live['on'].date()} in the bank record" + (f"; set aside: {'; '.join(r2_excl[ll])}" if r2_excl.get(ll) else "")
                     elif part == "register_comparison.csv":
                         if not set(refs) & set(cmp_.invoice_no): probs.append(f"{a['id']}: {part} has no row for {', '.join(refs)}")
                         else: lvl = "row for the document"

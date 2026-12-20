@@ -23,7 +23,7 @@ def main(data, asof, out, paste=False):
         "Harborline Supply Co. - 13-week cash forecast (Bank of America operating account)",
         f"As of {A.date()}. Built by the Cash Forecaster agent from data files listed in Inputs, column C.",
         "Blue text = input. Yellow fill = assumption that needs approval (see Assumption Log). Black = formula. Green = link to another sheet.",
-        "Change the scenario in Inputs!B5: Base, Downside (new sales and new purchases 15% lower) or Late dealers (every dealer receipt 10 days later).",
+        "Change the scenario in Inputs!B5: Base, Downside (receipts from new sales, new inventory purchases and the freight tied to those sales 15% lower) or Late dealers (every dealer receipt 10 days later).",
         "Every amount computed in Schedule is rounded to the cent, as in the engine, so the workbook and the engine give the same totals.",
         "Schedule holds one row per expected cash movement. Rows marked 'data' are open invoices and checks from the ledger, with their document reference.",
         "Forecast sums Schedule by week and category. Ending balance = opening + receipts + payments, every week.",
@@ -46,7 +46,7 @@ def main(data, asof, out, paste=False):
     inp("Covenant screen: warning level", 2000000.0, "Charter escalation: tell the CFO at or below this month-end balance", MONEY)
     inp("Scenario", "Base", "Choose Base, Downside or Late dealers", approve=True)
     dv = DataValidation(type="list", formula1='"Base,Downside,Late dealers"'); I.add_data_validation(dv); dv.add(ref["Scenario"].split("!")[1].replace("$", ""))
-    inp("Downside revenue factor", 0.85, "Downside = revenue 15% below base; applies to new sales and new purchases only", "0.00", approve=True)
+    inp("Downside revenue factor", 0.85, "Downside = revenue 15% below base; reduces receipts from new sales, new inventory purchases and the freight tied to those sales; existing invoices, payroll, rent, debt service and fixed contract payments unchanged", "0.00", approve=True)
     inp("Scenario factor (used)", f'=IF({ref["Scenario"]}="Downside",{ref["Downside revenue factor"]},1)', "Formula", "0.00", formula=True)
     inp("Late dealers: extra collection days", float(fe.LATE_DEALER_DAYS), "Late dealers = every dealer receipt, open invoices and new sales, this many days later", "0", approve=True)
     inp("Dealer delay (used)", f'=IF({ref["Scenario"]}="Late dealers",{ref["Late dealers: extra collection days"]},0)', "Formula", "0", formula=True)
@@ -58,7 +58,7 @@ def main(data, asof, out, paste=False):
     inp("Inventory purchases / HSC-US revenue", P["inv_ratio"], "AP register, last 3 months. Seasonal: see Assumption Log", "0.0000", approve=True)
     inp("Freight invoices / HSC-US revenue", P["fr_ratio"], "AP register, last 3 months", "0.0000")
     for m, tot in P["rev_total"].items():
-        inp(f"Revenue {m} (consolidated)", tot, "No 2027 budget yet: same month of 2026 (sales_by_region_channel_2026.csv)" if m >= "2027" else "budget_2026.csv", MONEY, approve=True)
+        inp(f"Revenue {m} (consolidated)", tot, P["rev_source"][m][1], MONEY, approve=True)   # the source the engine actually used for this month, not one inferred from the year
         st = pd.Period(m).start_time; en = pd.Period(m).end_time.normalize()
         inp(f"Business days {m}", f"=NETWORKDAYS(DATE({st.year},{st.month},{st.day}),DATE({en.year},{en.month},{en.day}))", "Formula", "0", formula=True)
     for v, sh in P["inv_share"].items(): inp(f"Inventory share: {v}", sh, "AP register, last 3 months", "0.0000")
@@ -167,11 +167,18 @@ def main(data, asof, out, paste=False):
     # ---------------- Assumption Log ----------------
     L = wb.create_sheet("Assumption Log")
     L.append(["#", "Assumption", "Why it matters", "Owner", "Approved by", "Date"]); [setattr(c, "font", BOLD) for c in L[1]]
+    # the first assumption is written from the months actually estimated, and from the first week each flow moves in this run
+    src = P["rev_source"]; by = lambda kind: [m for m in src if src[m][0] == kind]
+    parts = ([f"{', '.join(by('prior year'))}: revenue = actual sales of the same month a year earlier (no budget rows for those months)"] if by("prior year") else []) \
+          + ([f"{', '.join(by('budget'))}: approved revenue budget, accounts 4000 and 4010"] if by("budget") else []) \
+          + ([f"{', '.join(by('override'))}: scenario override"] if by("override") else [])
+    wk = lambda kind: (lambda x: int(x.week.min()) if len(x) else None)(lines[lines.kind == kind])
+    first = [f"{label} first in week {wk(kind)}" for kind, label in (("new_sales", "receipts from new sales"), ("new_freight", "freight payments"), ("new_purchases", "inventory payments")) if wk(kind)]
     for k, (a, why, own) in enumerate([
-        ("2027 revenue = same month of 2026 (no 2027 budget yet)", "Drives new-sales receipts and new purchases from week 3 on", "Maya Brooks"),
+        ("; ".join(parts), "Drives " + ", ".join(first) + " (weeks as in this run)", "Maya Brooks"),
         ("Inventory purchases = 3-month trailing ratio to revenue", "Purchases are seasonal; backtest shows the ratio rose from 0.50 (Jul-Sep) to 0.61 (Oct-Dec)", "Maya Brooks"),
         ("Dealer collection days = average of customer medians", "Largest receipts driver; slow payers move weeks", "Tom Okafor"),
-        ("Downside = revenue -15%; purchases cut in step; open invoices unchanged", "Defines the downside the CFO reviews", "Elaine Park"),
+        ("Downside = revenue -15%: receipts from new sales, new inventory purchases and the freight tied to those sales fall in step; open invoices, payroll, rent, debt service and fixed contract payments unchanged", "Defines the downside the CFO reviews", "Elaine Park"),
         ("Late dealers = every dealer receipt 10 days later; nothing else changes", "Tests the largest receipts driver without changing sales", "Elaine Park"),
         ("Bayview CAM shortfall = landlord's estimate ($18,420.00); replace with the statement due January 29, 2027", "An estimate until the statement arrives", "Marcus Webb"),
         ("Contract items per Contracts sheet; Northbeam monthly fee ends Dec 2026", "Three items worth $242,675.25 in weeks 3-7", "Marcus Webb"),

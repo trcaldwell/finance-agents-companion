@@ -81,4 +81,22 @@ Remeasurements and bank confirmations for line 7842, read at the review of Janua
   The same file: line IDs in fx_rate_exceptions.csv                            written as whole numbers (7842, never 7842.0) -> OK
   A confirmation naming line 999999 (no such GBP cash line)                    reported on its own row, FX not verified; line 7842 unchanged -> OK
 
+Confirmation IDs, replacements and the export itself (line 7842, review of January 8, 2027)
+  ID '00057' in the bank record                                                written '00057' in fx_rate_exceptions.csv, residual 3,006.34 -> OK
+  ID '57' in the bank record                                                   written '57' in fx_rate_exceptions.csv, residual 3,006.34 -> OK
+  ID 'NA' in the bank record                                                   written 'NA' in fx_rate_exceptions.csv, residual 3,006.34 -> OK
+  ID 'BARC/2027-01-0114A' in the bank record                                   written 'BARC/2027-01-0114A' in fx_rate_exceptions.csv, residual 3,006.34 -> OK
+  No ID (1.53, Jan 6), then B (1.3500, Jan 7, supersedes 'row 2')              held, no rate applied: a row number locates a record in this export, it is not an ID; give bo -> OK
+  The same two records: B, then the one with no ID                             held, no rate applied: a row number locates a record in this export, it is not an ID; give bo -> OK
+  A (1.53, Jan 6), then a record with no ID that supersedes A                  held, no rate applied: a record with no confirmation_id supersedes 'A': to replace a confirma -> OK
+  The same two records in the other order                                      held, no rate applied: a record with no confirmation_id supersedes 'A': to replace a confirma -> OK
+  One confirmation whose ID is typed as row 5                                  held: a row label is not an ID -> OK
+  One confirmation with no ID and no replacement (1.3500)                      used, recorded as 'row 2', residual 3,006.34 -> OK
+  The export is a file of zero bytes                                           reported on the file, nothing used, FX not verified; line 7842 conditional -> OK  (fx_confirmations.csv is empty (0 bytes or blanks only): the export can't be read, which is not )
+  The export holds blanks and line ends only                                   reported on the file, nothing used, FX not verified; line 7842 conditional -> OK  (fx_confirmations.csv is empty (0 bytes or blanks only): the export can't be read, which is not )
+  The export has a row with more fields than its header                        reported on the file, nothing used, FX not verified; line 7842 conditional -> OK  (fx_confirmations.csv can't be read (ParserError: Error tokenizing data. C error: Expected 7 fie)
+  The export is not text (a workbook saved with a .csv name)                   reported on the file, nothing used, FX not verified; line 7842 conditional -> OK  (fx_confirmations.csv can't be read (UnicodeDecodeError: 'utf-8' codec can't decode byte 0xff in)
+  A record for line 999999 dated Feb 1 (after the review)                      names no GBP movement: reported on its own, review kept open whatever its date -> OK
+  A record with no line number dated Feb 1 (after the review)                  names no GBP movement: reported on its own, review kept open whatever its date -> OK
+
 All results as expected.

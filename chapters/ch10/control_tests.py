@@ -286,6 +286,44 @@ def _(d): confirm_rows(d, ("X", 1.35, "2027-01-06", "", 999999)); return orchest
 def _(d): confirm_rows(d, ("D", 1.53, "2027-02-01", "", 7842, "")); return orchestrate(d, "v2")
 @case("C19 Two movements confirmed at 1.35: line 7842 and line 10494", "READY")
 def _(d): confirm_rows(d, ("P", 1.35, "2027-01-06", ""), ("Q", 1.35, "2027-01-06", "", 10494)); return orchestrate(d, "v2")
+# IDs are text from the bank record to R9 (C20), a row number is not an ID (C21), and an export that can't be read is a
+# controlled outcome on the file (C22)
+def conf_id(cid): return ("READY", lambda d: (confirm_rows(d, (cid, 1.35, "2027-01-06", "")), orchestrate(d, "v2"))[1])
+for cid in ("00057", "57", "NA", "BARC/2027-01-0114A"):
+    CASES.append((f"C20 Bank confirms 1.3500 with confirmation_id {cid!r}", *conf_id(cid)))
+@case("C20 Two movements: line 7842 confirmed by '00057', line 10494 by 'Q-7'", "READY")
+def _(d): confirm_rows(d, ("00057", 1.35, "2027-01-06", ""), ("Q-7", 1.35, "2027-01-06", "", 10494)); return orchestrate(d, "v2")
+@case("C20 The bank record is '00057'; the maker's file cites '57' (fx_check.py altered in the copy)", "RETURNED")
+def _(d):
+    confirm_rows(d, ("00057", 1.35, "2027-01-06", ""))
+    with open(f"{d}/skills/bank-reconciliation/scripts/fx_check.py", "a") as f:   # the copy's T2 now loses the zeros, as a careless import would
+        f.write('\n_p = os.path.join(OUT, "fx_rate_exceptions.csv"); _t = open(_p).read().replace(",00057,", ",57,"); open(_p, "w").write(_t)\n')
+    return orchestrate(d, "v2")
+cU6, cBrow = ("", 1.53, "2027-01-06", ""), ("B", 1.35, "2027-01-07", "row 2")
+@case("C21 No ID (1.53, Jan 6) and B (1.3500, Jan 7, supersedes 'row 2'): rows no ID, B", "OPEN REVIEW")
+def _(d): confirm_rows(d, cU6, cBrow); return orchestrate(d, "v2")
+@case("C21 The same two records: rows B, no ID", "OPEN REVIEW")
+def _(d): confirm_rows(d, cBrow, cU6); return orchestrate(d, "v2")
+@case("C21 A (1.53, Jan 6) and a record with no ID that supersedes A (1.3500, Jan 7)", "OPEN REVIEW")
+def _(d): confirm_rows(d, cA, ("", 1.35, "2027-01-07", "A")); return orchestrate(d, "v2")
+@case("C21 One confirmation whose ID is typed as 'row 5' (1.3500)", "OPEN REVIEW")
+def _(d): confirm_rows(d, ("row 5", 1.35, "2027-01-06", "")); return orchestrate(d, "v2")
+@case("C21 One confirmation with no ID and no replacement (1.3500)", "READY")
+def _(d): confirm_rows(d, ("", 1.35, "2027-01-06", "")); return orchestrate(d, "v2")
+def conf_bytes(d, b): open(f"{d}/data/harborline/fx_confirmations.csv", "wb").write(b)
+CONF_HEAD = b"confirmation_id,line_id,confirmed_rate,evidence,confirmed_by,confirmed_on,supersedes\n"
+@case("C22 fx_confirmations.csv is a file of zero bytes", "OPEN REVIEW")
+def _(d): conf_bytes(d, b""); return orchestrate(d, "v2")
+@case("C22 fx_confirmations.csv holds blanks and line ends only", "OPEN REVIEW")
+def _(d): conf_bytes(d, b"  \n\n \t\n"); return orchestrate(d, "v2")
+@case("C22 fx_confirmations.csv has a row with more fields than its header", "OPEN REVIEW")
+def _(d): conf_bytes(d, CONF_HEAD + b"B,7842,1.35,SIMULATED: advice,Marcus Webb,2027-01-06,\nC,7842,1.35,SIMULATED: advice,Marcus Webb,2027-01-06,,extra,extra\n"); return orchestrate(d, "v2")
+@case("C22 fx_confirmations.csv is not text (a workbook saved with a .csv name)", "OPEN REVIEW")
+def _(d): conf_bytes(d, b"PK\x03\x04\x14\x00\x06\x00\x08\x00\x00\x00!\x00\xff\xfe\x9c\x81\x00\x00"); return orchestrate(d, "v2")
+@case("C22 A complete record for line 999999 dated Feb 1, after the review: no movement named", "OPEN REVIEW")
+def _(d): confirm_rows(d, ("X", 1.35, "2027-02-01", "", 999999)); return orchestrate(d, "v2")
+@case("C22 A complete record with no line number dated Feb 1, after the review", "OPEN REVIEW")
+def _(d): confirm_rows(d, ("X", 1.35, "2027-02-01", "", "")); return orchestrate(d, "v2")
 @case("C18 Confirmation file without who confirmed it", "OPEN REVIEW")
 def _(d): confirm(d, 1.35); edit_csv(f"{d}/data/harborline/fx_confirmations.csv", lambda c: c.assign(confirmed_by="")); return orchestrate(d, "v2")
 @case("C16 Booked rate of line 7842 (Tidewater) left empty", "OPEN REVIEW")
@@ -348,13 +386,13 @@ for name, expect, fn in CASES:
         say(f"    material lines: {', '.join(s['material_lines'])}; applied pro forma ${s['applied_pro_forma_total']:,.2f}; R10 recomputed from the adjusted trial balance")
     if name.startswith("C03"):
         f6 = pd.read_csv(f"{out}/findings.csv"); say(f"    F6 findings: {int((f6.type == 'F6').sum())}; adjustments: {s['adjustments']}, ${s['proposed_total']:,.2f}")
-    if name.startswith(("C16", "C17", "C18", "C19")) and "tasks" in s and os.path.exists(f"{out}/review.csv") and os.path.exists(f"{out}/variances_2026-12.csv"):
+    if name.startswith(("C16", "C17", "C18", "C19", "C20", "C21", "C22")) and "tasks" in s and os.path.exists(f"{out}/review.csv") and os.path.exists(f"{out}/variances_2026-12.csv"):
         fd = pd.read_csv(f"{out}/findings.csv"); r = pd.read_csv(f"{out}/review.csv").set_index("check"); va = pd.read_csv(f"{out}/variances_2026-12.csv").set_index("account")
         f6a = fd[fd.type == "F6"].amount.sum()
         say(f"    F6 {int((fd.type == 'F6').sum())}" + (f" (${f6a:,.2f})" if f6a else "") + f", FX holds {int((fd.type == 'FX').sum())}; adjustments {s['adjustments']}, effect of the proposals {s['profit_effect_pre_tax']:+,.2f}; "
             f"7100 variance after T6 {va.variance.get(7100, 0):+,.2f}; R2: {r.loc['R2', 'result']}")
         C17.append((name, s['adjustments'], s['profit_effect_pre_tax'], round(float(va.variance.get(7100, 0)), 2), int((fd.type == 'F6').sum())))
-        aj = pd.read_csv(f"{out}/adjustments.csv") if os.path.exists(f"{out}/adjustments.csv") else pd.DataFrame(columns=["type", "debit", "amount"])
+        aj = pd.read_csv(f"{out}/adjustments.csv", converters={"confirmation_id": str}) if os.path.exists(f"{out}/adjustments.csv") else pd.DataFrame(columns=["type", "debit", "amount"])   # the ID as written, never retyped
         f6r = aj[aj.type == "F6"]; cond = " | ".join(s.get("conditions_before_sign_off", []))
         want = {"C17 F6 already posted (FX_REMEASURE), ledger and trial": lambda: "no bank confirmation of that rate is on file" in cond and len(f6r) == 0,
                 "C17 F6 only proposed in the ledger": lambda: "pro forma proposal" in cond and len(f6r) == 0,
@@ -373,11 +411,30 @@ for name, expect, fn in CASES:
                 "C19 A record of Feb 1 with no name": lambda: len(f6r) == 1 and abs(f6r.amount.iloc[0] - 2972.93) < 0.005 and int((fd.type == "FX").sum()) == 0,
                 "C19 Two movements": lambda: len(f6r) == 2 and sorted(round(x, 2) for x in f6r.amount) == [51.69, 3006.34] and s["adjustments"] == 7 and abs(s["profit_effect_pre_tax"] + 40519.98) < 0.005
                                               and str(f6r[f6r.amount.round(2) == 51.69].debit.iloc[0]).startswith("7100") and r.loc["R9", "result"] == "PASS"}
+        def id_ok(cid, line=7842, amt=3006.34):   # one ID, the same text in the bank record, in T2's file, in the proposal and in R9's evidence
+            src = pd.read_csv(f"{d}/data/harborline/fx_confirmations.csv", dtype=str, keep_default_na=False); t2f = pd.read_csv(f"{out}/t2/fx_rate_exceptions.csv", dtype=str, keep_default_na=False)
+            r9l_ = pd.read_csv(f"{out}/r9_references.csv"); pr = f6r[f6r.link_line.astype(float) == line]
+            return (cid in set(src[src.line_id == str(line)].confirmation_id) or cid.startswith("row ")) and t2f[t2f.line_id == str(line)].confirmation_id.iloc[0] == cid and len(pr) == 1 \
+                and pr.confirmation_id.iloc[0] == cid and abs(pr.amount.iloc[0] - amt) < 0.005 and r.loc["R9", "result"] == "PASS" and any(f"confirmation {cid} in force" in str(x) for x in r9l_.tested)
+        fxf = " ".join(fd[fd.type == "FX"].finding.astype(str)); held = lambda *words: len(f6r[f6r.status.astype(str).str.contains("confirmed by the bank")]) == 0 and all(w in fxf for w in words)
+        want.update({f"C20 Bank confirms 1.3500 with confirmation_id {c!r}": (lambda c=c: id_ok(c) and abs(s["profit_effect_pre_tax"] + 40468.29) < 0.005) for c in ("00057", "57", "NA", "BARC/2027-01-0114A")})
+        want.update({"C20 Two movements": lambda: id_ok("00057") and id_ok("Q-7", 10494, 51.69) and s["adjustments"] == 7 and abs(s["profit_effect_pre_tax"] + 40519.98) < 0.005,
+                     "C20 The bank record is '00057'": lambda: r.loc["R9", "result"] != "PASS" and "'57'" in str(r.loc["R9", "basis"]) and "'00057'" in str(r.loc["R9", "basis"]),
+                     "C21 No ID (1.53, Jan 6) and B": lambda: held("a row number locates a record"), "C21 The same two records: rows B, no ID": lambda: held("a row number locates a record"),
+                     "C21 A (1.53, Jan 6) and a record with no ID": lambda: held("a record with no confirmation_id supersedes 'A'"),
+                     "C21 One confirmation whose ID is typed as 'row 5'": lambda: held("has the form of a row label"),
+                     "C21 One confirmation with no ID": lambda: id_ok("row 2") and abs(s["profit_effect_pre_tax"] + 40468.29) < 0.005,
+                     "C22 fx_confirmations.csv is a file of zero bytes": lambda: held("fx_confirmations.csv is empty", "not evidence that there are no confirmations"),
+                     "C22 fx_confirmations.csv holds blanks": lambda: held("fx_confirmations.csv is empty"),
+                     "C22 fx_confirmations.csv has a row with more fields": lambda: held("fx_confirmations.csv can't be read"),
+                     "C22 fx_confirmations.csv is not text": lambda: held("fx_confirmations.csv can't be read"),
+                     "C22 A complete record for line 999999 dated Feb 1": lambda: held("999999", "is not a GBP cash line"),
+                     "C22 A complete record with no line number": lambda: held("is not a GBP cash line")})
         B_ok = lambda: len(f6r) == 1 and abs(f6r.amount.iloc[0] - 3006.34) < 0.005 and str(f6r.confirmation_id.iloc[0]) == "B" and r.loc["R9", "result"] == "PASS" and abs(s["profit_effect_pre_tax"] + 40468.29) < 0.005
         for k, fn in want.items():
             if name.startswith(k):
                 g_ = bool(fn()); ok &= g_; say(f"    expected detail ({'sign-off condition recorded, no new F6' if k.startswith('C17') else 'F6 entry, side and amount, or none'}): {'OK' if g_ else 'UNEXPECTED'}")
-                if k.startswith("C19"):
+                if k.startswith(("C19", "C20", "C21", "C22")):
                     r9l = pd.read_csv(f"{out}/r9_references.csv"); cf_ = r9l[r9l.reference == "fx_confirmations.csv"].tested
                     say(f"    R9: {r.loc['R9', 'result']}" + (f"; {cf_.iloc[0]}" if len(cf_) else "") + "; FX holds: " + (" | ".join(x[:150] for x in fd[fd.type == 'FX'].finding) or "none"))
     if name.startswith(("C12", "C13", "C14", "C15")) and "tasks" in s:
@@ -515,8 +572,23 @@ F5 = adjs[adjs.id == "F5"].iloc[0]; noF6 = dec[dec.entry != "F6"]
 GL0 = pd.read_csv(f"{HERE}/../../data/harborline/gl_2026.csv")
 def gl7842(**kv):
     g = GL0.copy()
-    for k, v in kv.items(): g.loc[g.line_id == 7842, k] = v
+    for k, v in kv.items(): g[k] = g[k].astype(object); g.loc[g.line_id == 7842, k] = v   # the cell as an export would carry it
     return g
+def more_lines(negative=False, acct9999=False, split=False):
+    """F6's journal with more than its two lines: a duplicate pair and a pair that undoes it, or the debit split in two."""
+    reg = register(dec); f6 = reg[reg.entry == "F6"]
+    if split:   # the debit line posted as two lines of half the amount each (one cent apart if the amount is odd): totals by account unchanged
+        i = f6[f6.debit > 0].index[0]; half = round(reg.loc[i, "debit"] / 2, 2); second = reg.loc[[i]].assign(debit=round(reg.loc[i, "debit"] - half, 2)); reg.loc[i, "debit"] = half
+        return pd.concat([reg, second], ignore_index=True)
+    if acct9999 and negative:   # the audit's variant: the duplicate pair and its negative copy, all four on account 9999
+        extra = pd.concat([f6, f6.assign(debit=-f6.debit, credit=-f6.credit)]).assign(account=9999); return pd.concat([reg, extra], ignore_index=True)
+    if acct9999:   # four lines on another account that offset each other: totals by account unchanged
+        a = f6.iloc[[0, 0]].assign(account=9999); a2 = a.copy(); a2["debit"], a2["credit"] = a.credit.values, a.debit.values
+        b = f6.iloc[[1, 1]].assign(account=9999); b2 = b.copy(); b2["debit"], b2["credit"] = b.credit.values, b.debit.values
+        extra = pd.concat([a.iloc[[0]], a2.iloc[[0]], b.iloc[[0]], b2.iloc[[0]]])
+    elif negative: extra = pd.concat([f6, f6.assign(debit=-f6.debit, credit=-f6.credit)])
+    else: rev = f6.copy(); rev["debit"], rev["credit"] = f6.credit.values, f6.debit.values; extra = pd.concat([f6, rev])
+    return pd.concat([reg, extra], ignore_index=True)
 INV = padj(debit="7100 FX Gain/Loss", credit="1020 Cash - GBP Operating")
 P155 = padj(debit="7100 FX Gain/Loss", credit="1020 Cash - GBP Operating", amount=334.03, basis_rate=1.55)
 pt = [("Every approved entry posted once by Tom", dec, good, "agrees"),
@@ -580,7 +652,18 @@ pt = [("Every approved entry posted once by Tom", dec, good, "agrees"),
       ("Ledger line 7842 with source OPENING", dec, good, "EXCEPTION", None, gl7842(source="OPENING")),
       ("Bank confirms 1.35200001: the same entry to the cent (compared through the amount)", mod("F6", confirmed_rate=1.35200001), good, "agrees"),
       ("F6 decided by 'Marcus Webb (controller)', posted by 'Marcus Webb'", mod("F6", decided_by="Marcus Webb (controller)"), setrow(register(dec), "F6", posted_by="Marcus Webb"), "EXCEPTION"),
-      ("F6 decided by 'Marcus Webb', posted by 'Tom Okafor (staff accountant)'", dec, setrow(register(dec), "F6", posted_by="Tom Okafor (staff accountant)"), "agrees")]
+      ("F6 decided by 'Marcus Webb', posted by 'Tom Okafor (staff accountant)'", dec, setrow(register(dec), "F6", posted_by="Tom Okafor (staff accountant)"), "agrees"),
+      ("Ledger line 7842 with account 1020.9", dec, good, "EXCEPTION", None, gl7842(account=1020.9)),
+      ("Ledger line 7842 with no account", dec, good, "EXCEPTION", None, gl7842(account=float("nan"))),
+      ("F6 proposal currency EUR, ledger line GBP", dec, good, "EXCEPTION", padj(currency="EUR")),
+      ("Ledger line 7842 dated 2027-01-12, after the period being closed", dec, good, "EXCEPTION", None, gl7842(date="2027-01-12")),
+      ("F5 (bank fee) posted on January 8 for period 2026-12, as in the sample", dec, good, "agrees"),
+      ("F6 posted twice in JE-27-9003 with a copy of opposite sign (negative amounts)", dec, more_lines(negative=True), "INVALID"),
+      ("F6 posted twice in JE-27-9003 and reversed once (three pairs of lines)", dec, more_lines(), "EXCEPTION"),
+      ("Four more lines in JE-27-9003 for F6 on account 9999: a pair and its negative copy", dec, more_lines(acct9999=True, negative=True), "INVALID"),
+      ("Four more lines in JE-27-9003 for F6 on account 9999, offsetting each other", dec, more_lines(acct9999=True), "EXCEPTION"),
+      ("F6's debit posted as two lines of half the amount (totals by account agree)", dec, more_lines(split=True), "EXCEPTION"),
+      ("F6 debit amount left empty", dec, setrow(register(dec), "F6", first=True, debit=float("nan")), "INVALID")]
 def fxl(ids): return cc.fx_exception_listed(pd.DataFrame(dict(line_id=ids)), "7842")
 for name, ids, exp in [("fx_rate_exceptions.csv lists 7842", [7842], True), ("lists 7842.0 beside a row with no line", [7842.0, float("nan")], True),
                        ("lists 7842.5", [7842.5], False), ("lists only another line", [10494], False), ("lists nothing", [], False)]:

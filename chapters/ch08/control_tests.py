@@ -1,5 +1,7 @@
 """control_tests.py - Tests of the forecast's own controls (Chapter 8). One change per case, on copies.
-Run from /chapters/ch08: python control_tests.py  (writes control_tests.txt)"""
+Run from /chapters/ch08: python control_tests.py  (writes control_tests.txt)
+The tests don't depend on what was run before them: each sandbox that needs "the workbook of an earlier attempt" is given
+one (a fixture file under the workbook's name) when this folder has none, as after run_all.py, which archives the workbooks."""
 import os, sys, shutil, subprocess, tempfile, json
 import pandas as pd
 REPO = os.path.abspath("../.."); sys.path.insert(0, f"{REPO}/skills/cash-forecast/scripts")
@@ -19,6 +21,8 @@ def sandbox():
     for p in ["data", "skills"]: shutil.copytree(f"{REPO}/{p}", f"{t}/{p}")
     os.makedirs(f"{t}/chapters/ch06"); shutil.copy(REC, f"{t}/chapters/ch06/"); shutil.copy(REC.replace("reconciling_items_", "reconciliations_"), f"{t}/chapters/ch06/")
     shutil.copytree(".", f"{t}/chapters/ch08", ignore=shutil.ignore_patterns("control_tests*", "history"))
+    wbk = f"{t}/chapters/ch08/forecast_13w_2026-12-31.xlsx"   # the earlier attempt's workbook the cases start from: this folder's, or a fixture
+    if not os.path.exists(wbk): open(wbk, "wb").write(b"fixture: stands for the workbook of an earlier attempt (control_tests.py)")
     return t
 def run_case(name, change, expect_code=2):
     t = sandbox(); change(t)
@@ -157,6 +161,60 @@ try: fe.build(f"{t}/d", "2026-12-31"); check("F07 October to December 2026 sales
 except ValueError as e: check("F07 October to December 2026 sales and revenue at zero", all(m in str(e) for m in ["purchase ratios undefined", "2026-10 to 2026-12", "HSC-US revenue", "Assumption Log"]), f"refused: {str(e)[:230]}")
 except Exception as e: check("F07 October to December 2026 sales and revenue at zero", False, f"crashed: {type(e).__name__}: {e}")
 shutil.rmtree(t)
+# F01d (audit 9): a budget month that can't be read is not a missing budget. A 2027 budget arrives: January 2026's rows copied
+# as January 2027 (file lines 230 onwards), with the period written right, then wrong; then the same with the
+# two revenue accounts at zero. Forward forecast as published (contracts and reconciling items included), no override.
+import build_workbook as bw
+from openpyxl import load_workbook
+def budget27(per="2027-01", zero=False, only=None, extra=None):
+    def f(b):
+        j = b[b.period == "2026-01"].copy(); j["period"] = per
+        if only is not None: j = j[j.account.isin(only)]
+        if zero: j.loc[j.account.isin([4000, 4010]), "budget_usd"] = 0.0
+        return pd.concat([b, j] + ([extra(b)] if extra else []), ignore_index=True)
+    return f
+def fwd(fn):   # (driver name, January revenue, week 13) or the refusal
+    t = tempfile.mkdtemp(); shutil.copytree(D, f"{t}/d", ignore=shutil.ignore_patterns("invoices", "emails", "ANSWERS")); p = f"{t}/d/budget_2026.csv"; fn(pd.read_csv(p)).to_csv(p, index=False)
+    try:
+        l, dr, o = fe.build(f"{t}/d", "2026-12-31", extra_lines=ci.lines(), end_recurring=ci.END_RECURRING, rec_items=REC)
+        j = pd.DataFrame(dr); j = j[j.driver.str.startswith("Revenue 2027-01")].iloc[0]
+        return j.driver, float(j.value), float(fe.weekly(l, o, "2026-12-31")["Ending balance"].iloc[-1]), None
+    except ValueError as e: return None, None, None, str(e)
+    finally: shutil.rmtree(t)
+for name, fn, exp in [("F01 No 2027 budget (the published case)", lambda b: b, ("no budget; same month prior year", 2755170.00, 4057985.22)),
+                      ("F01 January 2027 budget, period '2027-01'", budget27(), ("budget, consolidated", 2722500.00, 4048823.97)),
+                      ("F01 January 2027 budget with revenue accounts at zero, period '2027-01'", budget27(zero=True), ("budget, consolidated", 0.00, 3285338.10)),
+                      ("F01 A June 2026 row written '2026-6' (a readable month outside the forecast months)", lambda b: pd.concat([b, b[b.period == "2026-06"].iloc[[0]].assign(period="2026-6")], ignore_index=True), ("no budget; same month prior year", 2755170.00, 4057985.22))]:
+    drv, val, w13, err = fwd(fn); good = err is None and exp[0] in drv and abs(val - exp[1]) < 0.005 and abs(w13 - exp[2]) < 0.005
+    check(name, good, f"{drv}: {val:,.2f}; week 13 {w13:,.2f}" if err is None else f"refused: {err[:200]}")
+for name, fn, must in [("F01 The same budget, every row written '2027-1'", budget27("2027-1"), ["write 2027-01 another way", "'2027-1'", "file lines 230", "accounts 4000, 4010", "not evidence that no budget exists"]),
+                       ("F01 The same budget, every row written '2027-01 ' (trailing space)", budget27("2027-01 "), ["write 2027-01 another way", "'2027-01 '", "file lines 230"]),
+                       ("F01 The zero budget, every row written '2027-1'", budget27("2027-1", zero=True), ["write 2027-01 another way", "'2027-1'", "accounts 4000, 4010"]),
+                       ("F01 Regular January 2027 budget plus a second 4000 row written '2027-1'", budget27(extra=lambda b: b[(b.period == "2026-01") & (b.account == 4000)].assign(period="2027-1")), ["write 2027-01 another way", "accounts 4000 also have a row written 2027-01, a duplicate"]),
+                       ("F01 One budget row with period '2027-00'", budget27(extra=lambda b: b.iloc[[0]].assign(period="2027-00")), ["no period or an impossible one", "'2027-00'", "can't be placed in time"]),
+                       ("F01 One budget row with no period", budget27(extra=lambda b: b.iloc[[0]].assign(period=None)), ["no period or an impossible one", "can't be placed in time"])]:
+    drv, val, w13, err = fwd(fn)
+    check(name, err is not None and all(m in err for m in must), f"refused: {err[:300]}" if err else f"ACCEPTED: {drv}: {val:,.2f}; week 13 {w13:,.2f}")
+t = sandbox(); p_ = f"{t}/data/harborline/budget_2026.csv"; budget27("2027-1", zero=True)(pd.read_csv(p_)).to_csv(p_, index=False)
+r = subprocess.run([sys.executable, "run_all.py"], cwd=f"{t}/chapters/ch08", capture_output=True, text=True); att = json.load(open(f"{t}/chapters/ch08/attempt.json"))
+check("F01 The zero budget written '2027-1', full run (run_all.py)", r.returncode != 0 and att["status"] == "FAILED" and "2027-01 another way" in att.get("reason", "") and not os.path.exists(f"{t}/chapters/ch08/forecast_lines_2026-12-31.csv"),
+      f"exit {r.returncode}; attempt {att['status']}; forward forecast delivered: {os.path.exists(f'{t}/chapters/ch08/forecast_lines_2026-12-31.csv')}")
+shutil.rmtree(t)
+# F02 (audit 9): the workbook cites, month by month, the source the engine used. A budget for January 2027 only.
+def wb_sources(fn):
+    t = tempfile.mkdtemp(); shutil.copytree(D, f"{t}/d", ignore=shutil.ignore_patterns("invoices", "emails", "ANSWERS")); p = f"{t}/d/budget_2026.csv"; fn(pd.read_csv(p)).to_csv(p, index=False)
+    bw.main(f"{t}/d", "2026-12-31", f"{t}/w.xlsx"); w = load_workbook(f"{t}/w.xlsx"); shutil.rmtree(t)
+    inputs = {r[0].value: (r[1].value, r[2].value) for r in w["Inputs"].iter_rows(min_row=2) if r[0].value}; log1 = [c.value for c in w["Assumption Log"][2]]
+    return inputs, log1
+for name, fn, jan_val, jan_src in [("F02 Workbook, no 2027 budget (the published case)", lambda b: b, 2755170.00, "No budget rows for 2027-01: actual sales of 2026-01"),
+                                   ("F02 Workbook, budget for January 2027 only", budget27(), 2722500.00, "Approved revenue budget for 2027-01, accounts 4000 and 4010"),
+                                   ("F02 Workbook, January 2027 budget with revenue at zero", budget27(zero=True), 0.00, "Approved revenue budget for 2027-01, accounts 4000 and 4010")]:
+    inputs, log1 = wb_sources(fn); v, src = inputs["Revenue 2027-01 (consolidated)"]; feb, mar = inputs["Revenue 2027-02 (consolidated)"][1], inputs["Revenue 2027-03 (consolidated)"][1]
+    budgeted = "Approved" in jan_src
+    good = (abs(float(v) - jan_val) < 0.005 and src.startswith(jan_src) and feb.startswith("No budget rows for 2027-02: actual sales of 2026-02") and mar.startswith("No budget rows for 2027-03: actual sales of 2026-03")
+            and ("2027-01: approved revenue budget" in log1[1]) == budgeted and ("2027-01" in log1[1].split(": revenue = actual sales")[0]) != budgeted
+            and "receipts from new sales first in week 1" in log1[2] and "inventory payments first in week 5" in log1[2])
+    check(name, good, f"January {float(v):,.2f}, source: {src[:62]}; February: {feb[:50]}; Assumption 1: {log1[1][:150]} | {log1[2][:120]}")
 TBF = "trial_balance_monthly.csv"; jan = lambda d, a: (d.period == "2026-01") & (d.account == a)
 named("F10 Trial balance, January: account 4010 recoded 4000 (two rows of 4000, none of 4010)", lambda d: d.assign(account=d.account.where(~jan(d, 4010), 4000)), ["2026-01: revenue account 4000 has 2 rows", "2026-01: revenue account 4010 has 0 rows"], file=TBF)
 def one_row(d):

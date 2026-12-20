@@ -191,6 +191,45 @@ say(f"  {'The same file: line IDs in fx_rate_exceptions.csv':<76} written as who
 e = ex[ex.line_id.isna()]
 good = len(e) == 1 and "is not a GBP cash line" in e.reason.iloc[0] and not st["fx_verified"] and ex[ex.line_id == 7842].status.iloc[0] == "open"; ok &= good
 say(f"  {'A confirmation naming line 999999 (no such GBP cash line)':<76} reported on its own row, FX not verified; line 7842 unchanged -> {'OK' if good else 'UNEXPECTED'}")
+# IDs are text from the bank record to the exceptions file; a row number is a place in this export, not an ID; an export
+# that can't be read is not a file with no confirmations
+say("\nConfirmation IDs, replacements and the export itself (line 7842, review of January 8, 2027)")
+def conf_run(write):   # write(path) creates fx_confirmations.csv; returns status, the 7842 row, the rows with no line, and the ID as written in the file
+    t, d = copy(); write(f"{d}/fx_confirmations.csv"); st, ex, o = fx(d, extra=("--evidence-through", "2027-01-08"), keep=True)
+    raw = pd.read_csv(f"{o}/fx_rate_exceptions.csv", dtype=str, keep_default_na=False); shutil.rmtree(t); shutil.rmtree(o)
+    m = ex[ex.line_id == 7842].iloc[0]; rid = raw[raw.line_id == "7842"].confirmation_id.iloc[0]
+    return st, m, ex[ex.line_id.isna()], rid
+rows = lambda *r: (lambda path: pd.DataFrame([x for y in r for x in y]).to_csv(path, index=False))
+for cid in ("00057", "57", "NA", "BARC/2027-01-0114A"):
+    st, m, orphans, rid = conf_run(rows(C(1.35, confirmation_id=cid, supersedes="")))
+    good = rid == cid and abs(float(m.residual) - 3006.34) < 0.005 and st["fx_verified"] and st["confirmations_used"] == 1; ok &= good
+    say(f"  {'ID ' + repr(cid) + ' in the bank record':<76} written {rid!r} in fx_rate_exceptions.csv, residual {float(m.residual):,.2f} -> {'OK' if good else 'UNEXPECTED'}")
+U6 = C(1.53, on="2027-01-06"); B7 = C(1.35, on="2027-01-07", confirmation_id="B", supersedes="row 2")
+for name, rr, want in (("No ID (1.53, Jan 6), then B (1.3500, Jan 7, supersedes 'row 2')", (U6, B7), "a row number locates a record in this export, it is not an ID"),
+                       ("The same two records: B, then the one with no ID", (B7, U6), "a row number locates a record in this export, it is not an ID"),
+                       ("A (1.53, Jan 6), then a record with no ID that supersedes A", (C(1.53, confirmation_id="A", supersedes=""), C(1.35, on="2027-01-07", supersedes="A")), "a record with no confirmation_id supersedes 'A'"),
+                       ("The same two records in the other order", (C(1.35, on="2027-01-07", supersedes="A"), C(1.53, confirmation_id="A", supersedes="")), "a record with no confirmation_id supersedes 'A'")):
+    st, m, orphans, rid = conf_run(rows(*rr))
+    good = want in str(m.reason) and m.kind == "data" and not st["fx_verified"] and st["confirmations_used"] == 0 and rid == ""; ok &= good
+    say(f"  {name:<76} held, no rate applied: {str(m.reason)[str(m.reason).find(want[:12]):][:70]} -> {'OK' if good else 'UNEXPECTED'}")
+st, m, orphans, rid = conf_run(rows(C(1.35, confirmation_id="row 5", supersedes="")))
+good = "has the form of a row label" in str(m.reason) and not st["fx_verified"] and st["confirmations_used"] == 0; ok &= good
+say(f"  {'One confirmation whose ID is typed as row 5':<76} held: a row label is not an ID -> {'OK' if good else 'UNEXPECTED'}")
+st, m, orphans, rid = conf_run(rows(C(1.35)))
+good = rid == "row 2" and abs(float(m.residual) - 3006.34) < 0.005 and st["fx_verified"]; ok &= good
+say(f"  {'One confirmation with no ID and no replacement (1.3500)':<76} used, recorded as {rid!r}, residual {float(m.residual):,.2f} -> {'OK' if good else 'UNEXPECTED'}")
+def bytes_(b): return lambda path: open(path, "wb").write(b)
+HEAD = b"confirmation_id,line_id,confirmed_rate,evidence,confirmed_by,confirmed_on,supersedes\n"
+for name, w, want in (("The export is a file of zero bytes", bytes_(b""), "is empty"), ("The export holds blanks and line ends only", bytes_(b"  \n\n \t\n"), "is empty"),
+                      ("The export has a row with more fields than its header", bytes_(HEAD + b"B,7842,1.35,SIMULATED: advice,Marcus Webb,2027-01-06,\nC,7842,1.35,SIMULATED: advice,Marcus Webb,2027-01-06,,extra,extra\n"), "can't be read"),
+                      ("The export is not text (a workbook saved with a .csv name)", bytes_(b"PK\x03\x04\x14\x00\x06\x00\x08\x00\x00\x00!\x00\xff\xfe\x9c\x81\x00\x00"), "")):
+    st, m, orphans, rid = conf_run(w); why = orphans.reason.iloc[0] if len(orphans) else ""
+    good = len(orphans) == 1 and want in why and "fx_confirmations.csv" in why and not st["fx_verified"] and st["confirmations_used"] == 0 and abs(float(m.residual) - 2972.93) < 0.005 and m.status == "open"; ok &= good
+    say(f"  {name:<76} reported on the file, nothing used, FX not verified; line 7842 conditional -> {'OK' if good else 'UNEXPECTED'}  ({why[:95]})")
+for name, rr in (("A record for line 999999 dated Feb 1 (after the review)", C(1.35, line=999999, on="2027-02-01")), ("A record with no line number dated Feb 1 (after the review)", C(1.35, line="", on="2027-02-01"))):
+    st, m, orphans, rid = conf_run(rows(rr)); why = orphans.reason.iloc[0] if len(orphans) else ""
+    good = len(orphans) == 1 and "is not a GBP cash line" in why and not st["fx_verified"] and st["confirmations_not_counted"] == []; ok &= good
+    say(f"  {name:<76} names no GBP movement: reported on its own, review kept open whatever its date -> {'OK' if good else 'UNEXPECTED'}")
 say("\nAll results as expected." if ok else "\nSOME RESULTS UNEXPECTED.")
 open("fx_and_opening_tests.txt", "w").write("\n".join(out) + "\n")
 sys.exit(0 if ok else 1)

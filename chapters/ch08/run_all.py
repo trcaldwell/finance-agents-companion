@@ -1,4 +1,11 @@
-"""Reproduces every Chapter 8 number. Run from /chapters/ch08: python run_all.py"""
+"""Reproduces the engine's Chapter 8 numbers (backtests, scenarios, forward forecast, tie-out: results.json and the CSV files).
+Run from /chapters/ch08: python run_all.py
+It reads the data and contracts in /data/harborline and the reconciliation files in /chapters/ch06, and it archives the
+earlier outputs in history/, the workbooks and their audits included, so that no workbook of an earlier attempt is left
+beside new results. The workbooks are then made again, in three separate steps (see /skills/cash-forecast/SKILL.md):
+  python ../../skills/cash-forecast/scripts/build_workbook.py ../../data/harborline 2026-12-31 forecast_13w_2026-12-31.xlsx
+  recalculate the workbook (Excel, or LibreOffice through a recalculation script)
+  python ../../skills/cash-forecast/scripts/audit_workbook.py forecast_13w_2026-12-31.xlsx <recalc script> --engine results.json"""
 import sys, os, glob, json, shutil, pandas as pd
 from datetime import datetime, timezone
 sys.path.insert(0, "../../skills/cash-forecast/scripts"); import forecast_engine as fe, backtest as bt, contract_items as ci, tie_out_agings as ta

@@ -11,7 +11,10 @@ proposals.csv:  id, debit, credit, amount, status, entity (blank = HSC-US); an F
                 the reverse when it was booked at fewer. A proposal with the two accounts the other way round is refused
                 even if the register repeats it. With --ledger, link_line must be the GBP cash line it claims to be (account
                 1020, currency GBP, not an opening or remeasurement line, same entity, pounds, booked rate, the dollars on the
-                payment's side only and equal to pounds x booked rate to the cent). Without it
+                payment's side only and equal to pounds x booked rate to the cent, dated on or before the end of the period
+                being closed; the account is read as written, so 1020.9 or an empty account is refused, and each mismatch is
+                named). A currency stated in the proposal must be GBP. The date tested is the original payment's: the day a
+                correction is posted is a different fact, tested against the decision. Without it
                 this script can't tell line 7842 from line 1: the identity of the line was verified upstream, by T2 and
                 R2 on the run that wrote adjustments.csv, and the comparison says that it was not checked here.
 decisions.csv:  entry, decision, decided_by, decided_on, reason, evidence, confirmed_rate
@@ -30,12 +33,17 @@ posting_register.csv: je_id, entry, account, debit, credit, posted_by, posted_on
                 holds, agree on person, date, period and entity. One journal can hold several entries of the same entity;
                 the detail key is (je_id, entry).
 Checks, entry by entry: one decision per proposal; nothing posted unless approved; each approved entry posted exactly
-once, on its two accounts, for its amount, in the accounting period and entity of the proposal, not on a day before
+once, as the two lines the lab's entries have (one debit line and one credit line, each with one finite positive amount
+on one side), on its two accounts, for its amount, in the accounting period and entity of the proposal, not on a day before
 the decision, by someone other than the approver. People are compared on a normalized name (case and spaces ignored).
 The sample compares names: a role label can make the same person look like two different users ("Marcus Webb" and
 "Marcus Webb (controller)"), so a posting whose poster and approver differ only by a label in parentheses is an exception for a
 person to resolve: the names are never treated as the same person on that basis, and never as two; in a live process compare verified user IDs and keep job titles in a
-separate field. A confirmed rate is compared through the amount it gives, to the cent: 1.352 and 1.35200001 are the same entry;
+separate field. A confirmed rate is compared through the amount it gives, to the cent: 1.352 and 1.35200001 are the same entry.
+The comparison is by line for the lab's two-line entries: a journal with further lines for the same entry (a duplicate and
+its reversal, a split, lines that offset on another account) is an exception for a person even when its totals by account
+agree, and a negative or two-sided amount is invalid input. Another organization may allow splits and reversals in one
+journal: then compare totals by account, and review those lines separately;
 the register records days, not times, so the order is proven to the day only, and the proposals carry no date of
 their own, so a decision is tested against the period end, not against the day the run proposed it. A posting with no proposal is an exception.
 Then approved (complete approvals only: one still missing its evidence or rate is open) and posted totals. The file of decisions is a record of decisions, not their evidence: the bank
@@ -71,7 +79,7 @@ def whole(x):   # a line ID: a positive whole number, finite
 def is_fx(pr):   # by schema, not by the status word
     return (str(getattr(pr, "currency", "") or "").strip().upper() == "GBP" or not blank(getattr(pr, "link_line", None))
             or 1020 in (acct(pr.debit), acct(pr.credit)))
-def fx_schema(pr, gl=None):
+def fx_schema(pr, gl=None, period_end=None):
     """The FX proposal's own fields, or what is missing or inconsistent in them."""
     drc = str(getattr(pr, "link_direction", "") or "").strip().lower()
     f = dict(line=whole(getattr(pr, "link_line", None)), local=rate(getattr(pr, "link_amount_local", None)), direction=drc if drc in ("payment", "receipt") else None,
@@ -79,6 +87,8 @@ def fx_schema(pr, gl=None):
     miss = [k for k, v in (("link_line (a positive whole number)", f["line"]), ("link_direction (payment or receipt)", f["direction"]), ("link_amount_local", f["local"]),
                            ("booked_rate", f["booked"]), ("basis_rate", f["basis"])) if v is None]
     if miss: return f, miss
+    cur = str(getattr(pr, "currency", "") or "").strip().upper()
+    if cur not in ("", "NAN", "GBP"): miss.append(f"currency (the proposal states {cur}; a remeasurement of the GBP cash account is in GBP)")
     if cents(fx_amount(f["local"], f["booked"], f["basis"])) != cents(pr.amount):
         miss.append(f"amount ({pr.amount:,.2f} does not follow from its rates: {fx_amount(f['local'], f['booked'], f['basis']):,.2f})")
     want = (1020, 7100) if fx_signed(f["local"], f["booked"], f["basis"], f["direction"]) > 0 else (7100, 1020)
@@ -90,13 +100,21 @@ def fx_schema(pr, gl=None):
         else:
             o = o.iloc[0]; entity = "HSC-US" if blank(getattr(pr, "entity", None)) else pr.entity
             active, other = (o.credit, o.debit) if f["direction"] == "payment" else (o.debit, o.credit)   # a payment credits cash, a receipt debits it
-            okl = (int(o.account) == 1020 and str(o.source) not in ("OPENING", "CLOSE_ADJ", "FX_REMEASURE") and str(o.entity) == str(entity)
-                   and str(o.currency).strip().upper() == "GBP"
-                   and cents(o.amount_local) == cents(f["local"]) and rate(o.fx_rate) is not None and abs(float(o.fx_rate) - f["booked"]) < 1e-9
-                   and num(active) is not None and num(other) is not None and float(active) > 0 and cents(other) == 0
-                   and cents(active) == cents(round(f["local"] * f["booked"], 2)))   # the dollars booked are pounds x booked rate, to the cent
-            if not okl: miss.append(f"link_line {f['line']} is not the GBP cash line the proposal describes (ledger: account {o.account}, {o.entity}, {o.currency} {o.amount_local} at {o.fx_rate}, "
-                                    f"debit {o.debit} credit {o.credit}, {o.source}; expected GBP {f['local']} at {f['booked']} = {round(f['local'] * f['booked'], 2):,.2f} on the {'credit' if f['direction'] == 'payment' else 'debit'} side only)")
+            side = "credit" if f["direction"] == "payment" else "debit"; when = day(str(o.date)[:10]) if "date" in o.index else None
+            # each fact about the ledger line is tested on the value as written, and each failure is named: an account of 1020.9
+            # is not 1020, an empty account is a missing account, and the payment being corrected can't be dated after the period
+            why = [w for w, bad in [
+                (f"account '{'' if blank(o.account) else o.account}' is {'missing' if blank(o.account) else 'not the GBP cash account 1020'}", code(o.account) != 1020),
+                (f"source {o.source} is not a bank movement", str(o.source) in ("OPENING", "CLOSE_ADJ", "FX_REMEASURE")),
+                (f"entity {o.entity}, the proposal is for {entity}", str(o.entity) != str(entity)),
+                (f"currency {o.currency}, not GBP", str(o.currency).strip().upper() != "GBP"),
+                (f"pounds {o.amount_local}, the proposal says {f['local']}", num(o.amount_local) is None or cents(o.amount_local) != cents(f["local"])),
+                (f"booked rate {o.fx_rate}, the proposal says {f['booked']}", rate(o.fx_rate) is None or abs(float(o.fx_rate) - f["booked"]) >= 1e-9),
+                (f"debit {o.debit} credit {o.credit}: a {f['direction']} has {round(f['local'] * f['booked'], 2):,.2f} (pounds x booked rate) on the {side} side only",
+                 num(active) is None or num(other) is None or not float(active) > 0 or cents(other) != 0 or cents(active) != cents(round(f["local"] * f["booked"], 2))),
+                (f"date '{o.date if 'date' in o.index else ''}' is {'not a date' if when is None else 'after ' + (str(period_end.date()) if period_end is not None else '') + ', the end of the period being closed'}",
+                 when is None or (period_end is not None and when > period_end))] if bad]
+            if why: miss.append(f"link_line {f['line']} is not the GBP cash line the proposal describes ({'; '.join(why)})")
     return f, miss
 
 def validate(prop, dec, post):
@@ -115,6 +133,11 @@ def validate(prop, dec, post):
         if miss: errs.append(f"posting register line {i + 2}: {', '.join(miss)} empty")
         elif day(r.posted_on) is None: errs.append(f"posting register line {i + 2}: posted_on '{r.posted_on}' is not a valid date")
         elif code(r.account) is None: errs.append(f"posting register line {i + 2}: account '{r.account}' is not a four-digit account code")
+        else:   # one amount per line, finite and positive, on one side: a reversal is its own line on the other side, never a negative amount
+            dv, cv = num(r.debit) if "debit" in post else None, num(r.credit) if "credit" in post else None
+            if dv is None or cv is None or not (math.isfinite(dv) and math.isfinite(cv)): errs.append(f"posting register line {i + 2}: debit '{r.get('debit', '')}' and credit '{r.get('credit', '')}' must both be numbers (0 for the side not used)")
+            elif dv < 0 or cv < 0: errs.append(f"posting register line {i + 2}: negative amount ({dv if dv < 0 else cv:,.2f}); a reversal is posted as its own line on the other side")
+            elif (dv > 0) == (cv > 0): errs.append(f"posting register line {i + 2}: a line has an amount on one side only (debit {dv:,.2f}, credit {cv:,.2f})")
     for r in prop.itertuples():
         for side in ("debit", "credit"):
             if code(str(getattr(r, side)).split()[0] if not blank(getattr(r, side)) else "") is None: errs.append(f"proposal {r.id}: {side} account '{getattr(r, side)}' has no four-digit code")
@@ -138,7 +161,7 @@ def compare(prop, dec, post, period="2026-12", gl=None):
             res = "OPEN: no decision recorded for this proposal" + (f"; posted ({', '.join(jes)})" if lines else ""); dcs = ""
         else:
             d = D.loc[pr.id]; dcs = str(d.decision).strip()
-            fx = is_fx(pr); f, miss = fx_schema(pr, gl) if fx else ({}, [])
+            fx = is_fx(pr); f, miss = fx_schema(pr, gl, PERIOD_END) if fx else ({}, [])
             conditional = fx or "conditional" in str(pr.status).lower()
             confirmed = rate(d.get("confirmed_rate"))
             posted_txt = f" ({', '.join(jes)})" if lines else ""
@@ -166,9 +189,15 @@ def compare(prop, dec, post, period="2026-12", gl=None):
                 dr, cr = defaultdict(int), defaultdict(int)
                 for p in lines: dr[code(p.account)] += cents(p.debit); cr[code(p.account)] += cents(p.credit)
                 when = min(day(p.posted_on) for p in lines); pers = {str(p.period) for p in lines}; ents = {str(p.entity) for p in lines}
+                shape = sorted((code(p.account), "debit" if float(p.debit) > 0 else "credit", cents(p.debit) + cents(p.credit)) for p in lines)
                 if len(jes) > 1: res = f"EXCEPTION: posted {len(jes)} times ({', '.join(jes)})"
                 elif {k: v for k, v in dr.items() if v} != {acct(pr.debit): cents(pr.amount)} or {k: v for k, v in cr.items() if v} != {acct(pr.credit): cents(pr.amount)}:
                     res = "EXCEPTION: posted accounts or amounts differ from the approved entry"
+                elif shape != sorted([(acct(pr.debit), "debit", cents(pr.amount)), (acct(pr.credit), "credit", cents(pr.amount))]):
+                    # the totals by account agree, but the journal holds more than the entry's two lines (a duplicate with its reversal, a split,
+                    # lines that offset on another account): the lab's entry is two lines, and anything else is a person's to review
+                    res = (f"EXCEPTION: posted with {len(lines)} lines in {', '.join(jes)} where the approved entry has two (one debit, one credit); the totals by account agree, "
+                           "so review the reversals, splits or offsetting lines before concluding that the entry was posted only once")
                 elif pers != {period}: res = f"EXCEPTION: posted to period {', '.join(sorted(pers))}, the entry belongs to {period}"
                 elif ents != {entity}: res = f"EXCEPTION: posted to entity {', '.join(sorted(ents))}, the proposal is for {entity}"
                 elif when < day(d.decided_on): res = f"EXCEPTION: posted on {when.date()}, before the decision of {day(d.decided_on).date()}"

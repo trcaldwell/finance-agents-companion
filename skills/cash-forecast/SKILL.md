@@ -41,7 +41,11 @@ description: Builds and updates Harborline's driver-based 13-week cash forecast 
    Revenue precedence: scenario override (zero is a value), approved budget (zero is a value), and only for a month with no
    budget rows, the same month last year (flagged), if that month exists. A budgeted month must be complete (one finite row
    per revenue account: the Chapter 4 completeness check); a missing, empty or duplicate row stops the forecast.
-5. Scenarios: Downside changes revenue only. New sales receipts and new purchases move with it; invoices already issued and contractual payments don't. Late dealers moves every dealer receipt, open invoices and new sales, 10 days later and changes nothing else. Run the move test on every scenario.
+   Before last year's sales are used for any month, the budget file's period labels are checked: a label that isn't
+   YYYY-MM (2027-1, '2027-01 ', 2027-00, blank) stops the forecast, naming the file lines, because a month that can't be
+   read is not evidence that no budget exists. The workbook's Inputs sheet and Assumption Log name the source actually
+   used, month by month (override, budget, or prior year with its month).
+5. Scenarios: Downside changes revenue only. Receipts from new sales, new inventory purchases and the freight tied to those sales move with it; invoices already issued and contractual payments don't. The first weeks affected depend on terms and lead times: read them from the Schedule (in the sample: week 1, week 5 and week 3). Late dealers moves every dealer receipt, open invoices and new sales, 10 days later and changes nothing else. Run the move test on every scenario.
    Rounding: drivers keep full precision; each cash movement is rounded to the cent, in the engine and in the workbook (ROUND), so both give the same totals.
 6. Commentary for the CFO: ending balance, lowest balance and its week, month-end headroom on the operating account (a screen: the covenant figure is the controller's, from all accounts, on the agreement's definition), the three largest items, and every assumption awaiting approval. Estimates (for example a landlord's estimated CAM shortfall) are labeled and replaced when the document arrives.
 7. Each month: backtest the forecast made 13 weeks earlier (scripts/backtest.py); log MAPE and bias by week and the category differences.
