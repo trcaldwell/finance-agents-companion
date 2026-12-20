@@ -1,0 +1,6 @@
+group,bank_lines,ledger_lines,bank_amount,ledger_amount,max_date_gap_days,counterparty,result
+1145,BOA001692,9918,-8726.44,-8726.44,1,Gulfstream Electronics Supply,agrees
+1428,BOA001731,10142,16015.27,16015.27,0,,agrees
+1435,BOA001794,10509;10511,38302.91,38302.91,0,,agrees
+1164,BOA001729,10124,-7264.21,-7264.21,1,Summit Trail Apparel LLC,agrees
+1134,BOA001677,9837,-26150.39,-26150.39,1,Coastline Marine Components Inc.,agrees

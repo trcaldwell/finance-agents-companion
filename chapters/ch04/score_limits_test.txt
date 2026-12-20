@@ -1,0 +1,3 @@
+5100 driver rewritten with a cause E05 and the C4 amendment contradict; evidence codes unchanged
+strict score row: 2026-08     5100     True       True     True          True  True
+result: scored as passing (expected): the score checks references, not the reason; the reviewer reads the cause

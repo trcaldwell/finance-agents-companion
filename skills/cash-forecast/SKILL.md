@@ -11,10 +11,21 @@ description: Builds and updates Harborline's driver-based 13-week cash forecast 
 - Contracts: the clause, not a summary of it. Every contract item records the clause and how the date was derived.
 
 ## Procedure
-1. Run scripts/forecast_engine.py for the as-of date. Read drivers_<asof>.csv: every driver has a value and a source.
-2. Tie out before forecasting: open AR in the forecast = AR aging (US entity, Amazon at net); open AP = AP aging excluding GBP vendors. Stop if either differs.
+1. Run scripts/forecast_engine.py for the as-of date. Read drivers_<asof>.csv: every driver has a value and a source. On a
+   mid-month date it uses monthly files for closed months only and refuses month-end reconciling items; reconciling items
+   are accepted only for a month the file covers (otherwise "period not covered"). The opening balance comes from the
+   statement sorted by date and sequence, running balance checked.
+2. Tie out before the forecast is used: scripts/tie_out_agings.py, document by document and in total. Open AR = AR aging
+   (US entity; Amazon net of the modelled fee, shown as its own line; over 90 days listed); open AP = AP aging excluding GBP
+   vendors. Any unexplained difference stops the run before anything is written. No aging at the date (backtests): say
+   "internal reconstruction, not tested against an aging".
 3. Read the contracts for items in the 13 weeks; write them in scripts/contract_items.py with clause and date rule. List items checked that fall outside the window.
-4. Build the workbook with scripts/build_workbook.py; recalculate; run scripts/audit_workbook.py. All four checks must pass.
+4. Build the workbook with scripts/build_workbook.py; recalculate; run scripts/audit_workbook.py <workbook> <recalc script>
+   --engine results.json. Every check must pass; a check that couldn't recalculate is "NOT RUN", never a pass: formulas,
+   identity, move test, the Schedule summed outside the workbook against every Forecast cell, the nine month-end balances
+   against the engine, and the warning-level threshold test.
+   Revenue precedence: scenario override (zero is a value), approved budget (zero is a value), and only for a month with no
+   budget rows, the same month last year (flagged).
 5. Scenarios: Downside changes revenue only. New sales receipts and new purchases move with it; invoices already issued and contractual payments don't. Late dealers moves every dealer receipt, open invoices and new sales, 10 days later and changes nothing else. Run the move test on every scenario.
    Rounding: drivers keep full precision; each cash movement is rounded to the cent, in the engine and in the workbook (ROUND), so both give the same totals.
 6. Commentary for the CFO: ending balance, lowest balance and its week, month-end headroom on the operating account (a screen: the covenant figure is the controller's, from all accounts, on the agreement's definition), the three largest items, and every assumption awaiting approval. Estimates (for example a landlord's estimated CAM shortfall) are labeled and replaced when the document arrives.

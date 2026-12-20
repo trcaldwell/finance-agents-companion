@@ -1,18 +1,19 @@
-  month  account  present  amount_ok  type_ok  evidence_ok  pass
-2026-08     4000     True       True     True         True  True
-2026-08     4010     True       True     True         True  True
-2026-08     5000     True       True     True         True  True
-2026-08     5100     True       True     True         True  True
-2026-08     6200     True       True     True         True  True
-2026-08     6300     True       True     True         True  True
-2026-08     6350     True       True     True         True  True
-2026-09     4000     True       True     True         True  True
-2026-09     5000     True       True     True         True  True
-2026-09     5100     True       True     True         True  True
-2026-09     6200     True       True     True         True  True
-2026-09     6300     True       True     True         True  True
-2026-09     6350     True       True     True         True  True
-2026-09     6500     True       True     True         True  True
-2026-12     6300     True       True     True         True  True
+  month  account  present  amount_ok  type_ok  refs_present  pass
+2026-08     4000     True       True     True          True  True
+2026-08     4010     True       True     True          True  True
+2026-08     5000     True       True     True          True  True
+2026-08     5100     True       True     True          True  True
+2026-08     6200     True       True     True          True  True
+2026-08     6300     True       True     True          True  True
+2026-08     6350     True       True     True          True  True
+2026-09     4000     True       True     True          True  True
+2026-09     5000     True       True     True          True  True
+2026-09     5100     True       True     True          True  True
+2026-09     6200     True       True     True          True  True
+2026-09     6300     True       True     True          True  True
+2026-09     6350     True       True     True          True  True
+2026-09     6500     True       True     True          True  True
+2026-12     6300     True       True     True          True  True
 
 Rubric: strict (sufficient source per claim). PASSED 15 of 15
+Scored: amount, driver type, required evidence references present. Not scored: whether the stated cause is right.

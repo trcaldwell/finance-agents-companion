@@ -170,11 +170,22 @@
  "tieout": {
   "ar_aging": 3372591.32,
   "ar_uk": 192861.91,
-  "ar_us": 3179729.4099999997,
-  "engine_ar_net": 3124378.3399999994,
-  "amazon_fee": null,
-  "ap_aging": 2344511.2499999995,
+  "ar_over_90": 0.0,
+  "ar_us_gross": 3179729.41,
+  "amazon_gross": 369007.1,
+  "amazon_net": 313656.03,
+  "dealers_web": 2810722.31,
+  "engine_ar_net": 3124378.34,
+  "ap_aging": 2344511.25,
   "ap_gbp_vendor": 114259.66,
-  "engine_ap": 2230251.59
+  "engine_ap": 2230251.59,
+  "amazon_fee_modelled": -55351.07,
+  "ap_expected": 2230251.59,
+  "ap_unexplained": 0.0,
+  "status": "PASS"
+ },
+ "tieout_backtests": {
+  "2026-06-30": "not tested: no aging at this date",
+  "2026-09-30": "not tested: no aging at this date"
  }
 }

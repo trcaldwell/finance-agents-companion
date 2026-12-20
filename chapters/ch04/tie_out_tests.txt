@@ -1,0 +1,20 @@
+intact table: expected PASS, got PASS -> OK
+4000 variance -141,075.01 -> -141,074.01: expected FAIL, got FAIL -> OK
+    - account 4000: table variance -141,074.01 vs -141,075.01
+    - table total -104,693.59 vs actual minus budgeted profit -104,694.59
+4000 percentage -5.0 -> 999.9: expected FAIL, got FAIL -> OK
+    - account 4000: table % 999.9 vs computed -5.0
+4000 variance cell empty: expected FAIL, got FAIL -> OK
+    - row 4000: variance is empty or not a number ('nan')
+    - account 4000: variance is empty or not a number
+    - table total 36,380.42 vs actual minus budgeted profit -104,694.59
+4000 budget +999,999: expected FAIL, got FAIL -> OK
+    - account 4000: table budget 3,821,499.00 vs 2,821,500.00
+second OTHER row of zero: expected FAIL, got FAIL -> OK
+    - 2 'Other, net' rows (needs exactly one)
+compensating errors: 5100 +500, 6350 -500 (same profit total): expected FAIL, got FAIL -> OK
+    - account 5100: table variance 47,871.10 vs 47,371.10
+    - account 6350: table variance 18,695.65 vs 19,195.65
+5100 sign inverted (+47,371.10 -> -47,371.10): expected FAIL, got FAIL -> OK
+    - account 5100: table variance -47,371.10 vs 47,371.10
+    - table total -9,952.39 vs actual minus budgeted profit -104,694.59

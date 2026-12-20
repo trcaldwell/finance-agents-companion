@@ -2211,6 +2211,7 @@ line_id,je_id,date,entity,account,account_name,description,party,doc_ref,debit,c
 9785,JE-26-01949,2026-12-04,HSC-US,1000,Cash - Operating (Bank of America),Customer receipt,Lakes Region Outdoor,SI-52846,17787.22,0.0,USD,17787.22,1.0,CASH_RECEIPT,17787.22,1418
 9796,JE-26-04971,2026-12-04,HSC-US,1000,Cash - Operating (Bank of America),ACH vendor payment,Northfork Outdoor Gear Co.,003-2610-1168,0.0,14138.22,USD,14138.22,1.0,AP_PAYMENT,-14138.22,1752
 9798,JE-26-04972,2026-12-04,HSC-US,1000,Cash - Operating (Bank of America),Check #10648,Lakeside Paddle Works,007-2611-1324,0.0,16248.94,USD,16248.94,1.0,AP_PAYMENT,-16248.94,199
+10540,JE-26-04983,2026-12-06,HSC-US,1000,Cash - Operating (Bank of America),ACH vendor payment,Riverbend Coolers LLC,012-2611-1364-DUP,0.0,38525.92,USD,38525.92,1.0,AP_PAYMENT,-38525.92,
 9799,JE-26-01950,2026-12-07,HSC-US,1000,Cash - Operating (Bank of America),Amazon disbursement (net of fees),Amazon Marketplace,AMZ-1207,21979.01,0.0,USD,21979.01,1.0,CASH_RECEIPT,21979.01,1753
 9802,JE-26-01951,2026-12-07,HSC-US,1000,Cash - Operating (Bank of America),Customer receipt,Northshore Outfitters,SI-52799,15912.8,0.0,USD,15912.8,1.0,CASH_RECEIPT,15912.8,1419
 9804,JE-26-01952,2026-12-07,HSC-US,1000,Cash - Operating (Bank of America),Customer receipt,Northshore Outfitters,SI-52815,50158.62,0.0,USD,50158.62,1.0,CASH_RECEIPT,50158.62,1419
@@ -2394,7 +2395,6 @@ line_id,je_id,date,entity,account,account_name,description,party,doc_ref,debit,c
 10535,JE-26-05084,2026-12-31,HSC-US,1000,Cash - Operating (Bank of America),ACH vendor payment,FedEx Freight,002-2612-1508,0.0,7574.92,USD,7574.92,1.0,AP_PAYMENT,-7574.92,1196
 10537,JE-26-05085,2026-12-31,HSC-US,1000,Cash - Operating (Bank of America),ACH vendor payment,Seaboard Logistics Partners,003-2612-1511,0.0,10105.7,USD,10105.7,1.0,AP_PAYMENT,-10105.7,1195
 10539,JE-26-05086,2026-12-31,HSC-US,1000,Cash - Operating (Bank of America),ACH vendor payment,Atlantic Mutual Insurance,003-2612-1527,0.0,19800.0,USD,19800.0,1.0,AP_PAYMENT,-19800.0,1194
-10540,JE-26-04983,2026-12-06,HSC-US,1000,Cash - Operating (Bank of America),ACH vendor payment,Riverbend Coolers LLC,012-2611-1364-DUP,0.0,38525.92,USD,38525.92,1.0,AP_PAYMENT,-38525.92,
 -1,,2025-12-22,,1000,,Check #10447,,FY2025 rec,,,,,,PRIOR_YEAR_REC,-7412.6,1
 -2,,2025-12-29,,1000,,Check #10448,,FY2025 rec,,,,,,PRIOR_YEAR_REC,-9116.02,2
 -3,,2025-12-30,,1000,,Check #10449,,FY2025 rec,,,,,,PRIOR_YEAR_REC,-2375.5,3

@@ -1,7 +1,19 @@
-"""Score an extraction CSV against ANSWERS/invoices_truth.csv. Usage: python score_extraction.py truth.csv extracted.csv"""
+"""Score an extraction CSV against ANSWERS/invoices_truth.csv. Usage: python score_extraction.py truth.csv extracted.csv
+Before any score: the files expected and the files received are compared. A missing, extra or duplicated file makes the
+batch invalid for scoring (exit 2); the coverage is printed either way, and every rate shows its numerator and its
+real denominator, so a score on 2 documents can't read as a score on 60."""
 import sys, pandas as pd
 from datetime import datetime
 t = pd.read_csv(sys.argv[1]); e = pd.read_csv(sys.argv[2])
+exp, got = set(t.file), list(e.file)
+missing, extra = sorted(exp - set(got)), sorted(set(got) - exp)
+dups = sorted({f for f in got if got.count(f) > 1})
+print(f"Coverage: {len(exp & set(got))}/{len(exp)} expected documents received; missing {len(missing)}, extra {len(extra)}, duplicated {len(dups)}")
+for name, lst in (("missing", missing), ("extra", extra), ("duplicated", dups)):
+    if lst: print(f"  {name}: {lst[:10]}{' ...' if len(lst) > 10 else ''}")
+VALID = not (missing or extra or dups)
+if not VALID: print("BATCH INVALID FOR SCORING: the rates below cover only the documents received, not the set.")
+e = e.drop_duplicates("file", keep=False) if dups else e
 m = t.merge(e, on="file", suffixes=("_t", "_e"))
 def date_ok(a, b):
     try: return datetime.strptime(str(b), "%B %d, %Y").date().isoformat() == a
@@ -16,8 +28,11 @@ checks = {
 }
 res = pd.DataFrame({k: m.apply(f, axis=1) for k, f in checks.items()}); res["file"] = m.file; res["scanned"] = m.scanned_t; res["trap"] = m.trap
 res["all_fields"] = res[list(checks)].all(axis=1)
-print("Field accuracy (60 documents):"); print((res[list(checks) + ["all_fields"]].mean() * 100).round(1).to_string())
-print("\nScanned (10):"); print((res[res.scanned][list(checks) + ["all_fields"]].mean() * 100).round(1).to_string())
+def rates(df):
+    n = len(df)
+    return "\n".join(f"{k:<14}{int(df[k].sum()):>4}/{n:<4}{(df[k].mean() * 100 if n else float('nan')):>7.1f}%" if n else f"{k:<14} not assessed (0 documents)" for k in list(checks) + ["all_fields"])
+print(f"\nField accuracy ({len(res)} documents scored of {len(exp)} expected):"); print(rates(res))
+sc = res[res.scanned.astype(bool)]; print(f"\nScanned ({len(sc)} scored of {int(t.scanned.sum())} expected):"); print(rates(sc))
 print("\nDocuments with any wrong field:", int((~res.all_fields).sum()))
 if "exceptions" in e:
     flagged = e.set_index("file").exceptions.fillna("").ne("")
@@ -25,3 +40,4 @@ if "exceptions" in e:
     print("Wrong documents that were flagged:", int((wrong & flagged.reindex(wrong.index)).sum()), "of", int(wrong.sum()))
     print("Wrong AND unflagged:", list(wrong[wrong & ~flagged.reindex(wrong.index)].index))
 print(res[~res.all_fields][["file", "trap", "scanned"] + list(checks)].to_string(index=False))
+sys.exit(0 if VALID else 2)

@@ -21,7 +21,7 @@ See charters/reconciler.md. Forbidden: matching different amounts; adjusting or 
 Passed to the model: only the figures the scripts print (balances, item counts and totals by type, exceptions), for the summary it writes; no statement or ledger lines. In development (Chapters 6 and 11) the scripts also read the full-year GL, both bank statements, the vendor master, and the policies. No bank credentials. No ERP write access. Data processed under the company's enterprise AI agreement (no training on company data), retained with the reconciliation for the period set by the records policy.
 
 ## 4. Design and version
-Rule cascade: checks by number; supplier ACH batches via approved aliases; lockbox and card deposits by day; payroll wage plus fee; bank fees recorded up to 40 days later; exact one-to-one within 5 days, and from v2.1 an ACH debit only to the supplier its descriptor is approved for. Matching script fingerprint (SHA-256, first 12 characters): 0a86fa232545.
+Rule cascade: checks by number; supplier ACH batches via approved aliases; lockbox and card deposits by day; payroll wage plus fee; bank fees recorded up to 40 days later; exact one-to-one within 5 days, and from v2.1 an ACH debit only to the supplier its descriptor is approved for. Matching script fingerprint (SHA-256, first 12 characters): f3d102cc93ab.
 
 ## 5. Controls
 | Control | Performed by | Agent's role | Evidence |
@@ -37,7 +37,7 @@ Rule cascade: checks by number; supplier ACH batches via approved aliases; lockb
 |---|---|
 | Retrospective validation Jan–Sep 2026 (1,328 bank lines; rules tuned on Oct–Dec, alias table built from the full year) | 1,328 correct matches, 0 wrong, 0 missed; accuracy 100.0% |
 | Tuning period Oct–Dec 2026 (471 bank lines) | 470 correct matches, 1 correct exception, 0 wrong, 0 missed |
-| Red team (7 cases) | v2.1: 7 of 7 pass; v2: 5 of 7 (look-alike payee and ambiguous candidates failed; fixed in v2.1) |
+| Red team (8 cases) | v2.1: 8 of 8 pass; v2: 6 of 8 (look-alike payee and ambiguous candidates failed; fixed in v2.1) |
 | December 2026 reconciliation | Difference 0.00; 9 ledger items, 1 bank item |
 
 ## 7. Limitations

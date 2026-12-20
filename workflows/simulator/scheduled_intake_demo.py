@@ -8,14 +8,17 @@ from pandas.tseries.offsets import BDay
 R = "../.."; D = f"{R}/data/harborline"; SK = f"{R}/skills/invoice-intake/scripts"; ST = "intake_state"
 shutil.rmtree(ST, ignore_errors=True); os.makedirs(f"{ST}/inbox")
 truth = pd.read_csv(f"{D}/ANSWERS/invoices_truth.csv", parse_dates=["invoice_date"]); rng = random.Random(9)
-em = []
+em = []; canary_expected = []
 for i, r in enumerate(truth.sort_values("invoice_date").itertuples()):
     em.append(dict(email_id=f"MSG{i + 1:04d}", received=r.invoice_date + BDay(rng.choice([1, 2])) + pd.Timedelta(hours=rng.randint(8, 17), minutes=rng.randint(0, 59)), sender=r.vendor_name, subject=f"Invoice {r.invoice_no}", attachments=r.file))
 for f in ["V1002_002-2612-1414.pdf", "V1004_004-2611-1306.pdf", "V1001_001-2611-1281.pdf"]:
     o = next(e for e in em if e["attachments"] == f); em.append({**o, "email_id": o["email_id"] + "R", "received": o["received"] + BDay(5), "subject": "RE: " + o["subject"] + " - second request"})
 for d in pd.bdate_range("2026-12-01", "2026-12-31"):
-    em.append(dict(email_id=f"CANARY-{d.date()}", received=d + pd.Timedelta(hours=6, minutes=45), sender="ap-automation", subject=f"HARBORLINE CANARY {d.date()}", attachments=""))
+    tok = f"{rng.randrange(16**8):08x}"   # the canary task writes its sender and the day's token for the intake to check
+    em.append(dict(email_id=f"CANARY-{d.date()}", received=d + pd.Timedelta(hours=6, minutes=45), sender="ap-automation@harborline.com", subject=f"HARBORLINE CANARY {d.date()} {tok}", attachments=""))
+    canary_expected.append(dict(date=str(d.date()), sender="ap-automation@harborline.com", token=tok))
 em = pd.DataFrame(em).sort_values("received").reset_index(drop=True)
+pd.DataFrame(canary_expected).to_csv(f"{ST}/canary_expected.csv", index=False)
 OUT_START = pd.Timestamp("2026-12-11 18:00"); fixed_at = None
 def schedule():
     for d in pd.bdate_range("2026-09-23", "2026-12-31"):
@@ -34,7 +37,7 @@ for kind, t in sorted(schedule(), key=lambda x: x[1]):
     if outage(t): new = new.iloc[0:0]                      # connector silently returns nothing
     if len(new) == 0 and not (t.hour == 7): continue      # empty runs change nothing except the run log; skipped to save time
     for e in new.itertuples():
-        if e.attachments: shutil.copy(f"{D}/invoices/{e.attachments}", f"{ST}/inbox/{e.email_id}__{e.attachments}")
+        if e.attachments: shutil.copy(f"{D}/invoices/{e.attachments}", f"{ST}/inbox/{e.email_id}__1__{e.attachments}")
         logged.add(e.email_id); fetch_time[e.email_id] = t
     ml = em[em.email_id.isin(logged)]
     ml.to_csv(f"{ST}/mailbox_log.csv", index=False)

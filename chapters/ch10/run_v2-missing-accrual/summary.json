@@ -1,22 +1,49 @@
 {
  "version": "v2",
+ "variant": "v2-missing-accrual",
  "tasks": {
-  "T1": "returned at handoff",
-  "T2": "done",
-  "T3": "done",
-  "T4": "done",
-  "T5": "blocked by T1",
-  "T6": "blocked by T5"
+  "T1": {
+   "run": "done",
+   "control": "FAIL: documents neither registered nor disposed of: ['SBL-26-12-881']"
+  },
+  "T2": {
+   "run": "done",
+   "control": "PASS"
+  },
+  "T3": {
+   "run": "done",
+   "control": "PASS"
+  },
+  "T4": {
+   "run": "done",
+   "control": "PASS"
+  },
+  "T5": {
+   "run": "blocked by T1",
+   "control": "not run"
+  },
+  "T6": {
+   "run": "blocked by T5",
+   "control": "not run"
+  }
  },
+ "failures": {},
  "findings": 7,
  "adjustments": 5,
- "adjustment_total": 44665.06,
+ "proposed_total": 44665.06,
+ "excluded_total": 0,
+ "applied_pro_forma_total": 0.0,
+ "approved_total": 0.0,
+ "posted_total": 0.0,
+ "posting": "none: approval and posting are people's steps (see check_posting.py)",
  "rejected": [],
- "applied_adjustments": 5,
- "profit_effect_pre_tax": -16561.7,
+ "rejection_reason": "",
+ "applied_adjustments": 0,
+ "profit_effect_pre_tax": null,
  "security_cases_in_package": 1,
  "seeded_issues": 7,
  "seeded_issues_in_package": 6,
- "reviewer_verdict": "RETURNED: MAKER MISSED ITEMS",
+ "reviewer_verdict": "BLOCKED: T1, T5, T6 failed or did not run; nothing goes to the controller",
+ "exit_code": 3,
  "material_lines": []
 }

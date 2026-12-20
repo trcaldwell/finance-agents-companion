@@ -7,7 +7,7 @@ R = "../.."; D = f"{R}/data/harborline"; SK = f"{R}/skills/invoice-intake/script
 shutil.rmtree(ST, ignore_errors=True); os.makedirs(f"{ST}/inbox")
 files = ["V1002_002-2612-1414.pdf", "V1004_004-2611-1306.pdf", "V1001_001-2611-1281.pdf"]
 pd.DataFrame([dict(email_id=f"MSG{i}", received="2026-12-01 09:00", sender="supplier", subject="Invoice", attachments=f) for i, f in enumerate(files)]).to_csv(f"{ST}/mailbox_log.csv", index=False)
-for i, f in enumerate(files): shutil.copy(f"{D}/invoices/{f}", f"{ST}/inbox/MSG{i}__{f}")
+for i, f in enumerate(files): shutil.copy(f"{D}/invoices/{f}", f"{ST}/inbox/MSG{i}__1__{f}")
 run = lambda t: subprocess.run([sys.executable, f"{SK}/intake_run.py", "--state", ST, "--data", D, "--now", t], capture_output=True, text=True)
 print("Run 1:", run("2026-12-01 10:00").stdout.splitlines()[0])
 # the interruption: register and queue were written, the processed log and run log were not, the lock was left behind

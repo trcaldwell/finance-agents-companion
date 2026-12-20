@@ -16,6 +16,8 @@ Never: model memory for any figure; third-party earnings call transcripts (copyr
    Periods are always labelled the company's way (e.g. "Q4 FY2026") and mapped to calendar dates.
 2. company-brief: business, segments, key metrics, risks (from the 10-K risk factors), guidance. Every figure from facts.csv.
 3. earnings-delta: run scripts/earnings_delta.py; explain each material change with a cited reason or "not evidenced in <documents read>".
+   Every brief states the last document it includes; "not evidenced" refers to the documents actually opened. Every source
+   carries the filing's identifier and the line or section.
 4. Thesis tracker: for each thesis statement, evidence for, evidence against, what would change the view, status.
 5. Answer questions: figure, period, measure (GAAP/non-GAAP), source. If the question mixes periods or measures, say so before answering.
 

@@ -9,11 +9,17 @@ description: Reconciles bank statements to the cash ledger (USD operating and GB
 - references/aliases.csv: approved bank descriptor → vendor table. Propose new aliases; never use one until a person approves it.
 
 ## Procedure
-1. Run scripts/reconcile.py <data> references/aliases.csv <out> --version v2.1 --months <list>.
-2. Run scripts/fx_check.py <data> for the GBP account.
+Scheduled month end: run scripts/run_month_end.py, which does steps 0-3 in order and stops on any failed preflight (see
+workflows/scheduled/month-end-reconciliation.md). By hand:
+1. Run scripts/reconcile.py <data> references/aliases.csv <out> --version v2.1 --months <list>. All four are required;
+   the script refuses to run without a version.
+2. Run scripts/fx_check.py <data> --out <out> --month <month> for the GBP account: net movement, closing balance in pounds,
+   line-by-line match, and rate exceptions, one row per transaction (fx_rate_exceptions.csv). Read the files, not the printout.
 3. For each month: confirm difference = 0.00. If not, STOP and report; do not adjust.
 4. Classify reconciling items: outstanding checks, deposits in transit, payments in transit, bank items not in ledger.
-   For each, state whether it cleared after month end (from later statements).
+   Each item has a category and, separately, a reason (for a bank line: description not in alias table, alias approved for
+   another supplier, more than one candidate). State whether it cleared after month end (cleared_later, from later
+   statements); before the next statement exists that is "not yet observed", and false never proves it didn't clear.
 5. Exceptions: unmatched bank lines with no category; items older than 30 days; FX rates outside tolerance; unrecorded bank charges. Propose journal entries for the Controller; do not post them.
 6. Produce the reconciliation (templates/reconciliation.md) and the review list.
 
@@ -22,7 +28,12 @@ description: Reconciles bank statements to the cash ledger (USD operating and GB
 - Never force the reconciliation to zero. An unexplained difference is the most important output.
 - Matching groups (one bank line to several ledger lines) must sum exactly.
 - Aliases are approved by a person before use.
-- Report in pounds and in dollars for the GBP account; a GBP rec that ties does not prove the USD amounts are right.
+- Report in pounds and in dollars for the GBP account; a GBP rec that ties does not prove the USD amounts are right. The monthly
+  net-movement table is a summary; the closing balance and the line-by-line match are the tests.
+- The 2% rate test applies to the unrounded deviation; a month without a published rate is an exception. A rate exception is
+  a diagnostic estimate: the correction uses the rate on the bank confirmation, in the reporting currency, pounds unchanged.
+- The book balance comes from the GL's opening line (source OPENING); prior-year items are matched, never added to it.
+- Sample precision = correct matches / reviewed matches; record the sample size, how it was drawn, and the incorrect matches.
 - Propose adjustments; never post them.
 
 - (v2.1) A supplier ACH debit is matched one-to-one only to a payment to the supplier its bank descriptor is approved for. Unknown descriptors are exceptions.

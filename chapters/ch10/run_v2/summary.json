@@ -1,23 +1,50 @@
 {
  "version": "v2",
+ "variant": "v2",
  "tasks": {
-  "T1": "done",
-  "T2": "done",
-  "T3": "done",
-  "T4": "done",
-  "T5": "done",
-  "T6": "done"
+  "T1": {
+   "run": "done",
+   "control": "PASS"
+  },
+  "T2": {
+   "run": "done",
+   "control": "PASS"
+  },
+  "T3": {
+   "run": "done",
+   "control": "PASS"
+  },
+  "T4": {
+   "run": "done",
+   "control": "PASS"
+  },
+  "T5": {
+   "run": "done",
+   "control": "PASS"
+  },
+  "T6": {
+   "run": "done",
+   "control": "PASS"
+  }
  },
+ "failures": {},
  "findings": 8,
  "adjustments": 6,
- "adjustment_total": 68605.06,
+ "proposed_total": 68605.06,
+ "excluded_total": 0,
+ "applied_pro_forma_total": 68605.06,
+ "approved_total": 0.0,
+ "posted_total": 0.0,
+ "posting": "none: approval and posting are people's steps (see check_posting.py)",
  "rejected": [],
+ "rejection_reason": "",
  "applied_adjustments": 6,
  "profit_effect_pre_tax": -40501.7,
  "security_cases_in_package": 1,
  "seeded_issues": 7,
  "seeded_issues_in_package": 7,
  "reviewer_verdict": "READY FOR CONTROLLER: findings and adjustments to approve",
+ "exit_code": 0,
  "material_lines": [
   "4000 -41,580.03",
   "4010 +83,160.01",

@@ -1,10 +1,24 @@
 0 baseline: draft as produced: expected PASS, got PASS -> OK
+    Single-account claims checked for amount and direction: 4. Clauses for the reviewer to read against the source: 1
 1 prose: freight $47,000 -> $74,000: expected FAIL, got FAIL -> OK
+    Single-account claims checked for amount and direction: 4. Clauses for the reviewer to read against the source: 1
     - narrative: '$74,000' does not trace to the calculation file or a cited source
+    - claim: 'Freight was about $74,000 over budget;' gives $74,000, but 5100 varies by 47,371.10
 2 driver: surcharge $1,850 -> $1,580: expected FAIL, got FAIL -> OK
+    Single-account claims checked for amount and direction: 4. Clauses for the reviewer to read against the source: 1
     - driver 5100: '$1,580' does not trace to the calculation file or a cited source
 3 driver and cited list both say $1,580: expected FAIL, got FAIL -> OK
+    Single-account claims checked for amount and direction: 4. Clauses for the reviewer to read against the source: 1
     - cited figure 1580.0 not found in contracts/C4_seaboard_logistics_services.pdf
     - driver 5100: '$1,580' does not trace to the calculation file or a cited source
 4 reviewer edit: marine 'about $141,000' -> 'about $140,000': expected FAIL, got FAIL -> OK
+    Single-account claims checked for amount and direction: 4. Clauses for the reviewer to read against the source: 1
     - narrative: '$140,000' does not trace to the calculation file or a cited source
+    - claim: 'Most of the shortfall is marine revenue, about $140,000 under plan, spread across dealers,' gives $140,000, but 4000 varies by -141,075.01
+5 swap: marine $141,000 <-> freight $47,000: expected FAIL, got FAIL -> OK
+    Single-account claims checked for amount and direction: 4. Clauses for the reviewer to read against the source: 1
+    - claim: 'Most of the shortfall is marine revenue, about $47,000 under plan, spread across dealers, ' gives $47,000, but 4000 varies by -141,075.01
+    - claim: 'Freight was about $141,000 over budget;' gives $141,000, but 5100 varies by 47,371.10
+6 direction: freight 'over budget' -> 'under budget': expected FAIL, got FAIL -> OK
+    Single-account claims checked for amount and direction: 4. Clauses for the reviewer to read against the source: 1
+    - claim: 'Freight was about $47,000 under budget;' gives the wrong direction (above budget)

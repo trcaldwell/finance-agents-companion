@@ -1,0 +1,119 @@
+invoice_no,vendor,amount_usd,band,contract,po_status,approval
+001-2612-1403,Coastline Marine Components Inc.,23892.09,Department head,no contract on file,PO not verified: no PO record in the dataset,not tested: no approval records
+001-2612-1404,Coastline Marine Components Inc.,35800.84,CFO,no contract on file,PO not verified: no PO record in the dataset,not tested: no approval records
+001-2612-1405,Coastline Marine Components Inc.,42447.15,CFO,no contract on file,PO on document,not tested: no approval records
+001-2612-1406,Coastline Marine Components Inc.,19519.65,Department head,no contract on file,PO not verified: no PO record in the dataset,not tested: no approval records
+001-2612-1407,Coastline Marine Components Inc.,25279.69,CFO,no contract on file,PO not verified: no PO record in the dataset,not tested: no approval records
+001-2612-1408,Coastline Marine Components Inc.,26252.47,CFO,no contract on file,PO on document,not tested: no approval records
+001-2612-1409,Coastline Marine Components Inc.,14246.44,Department head,no contract on file,PO not verified: no PO record in the dataset,not tested: no approval records
+001-2612-1410,Coastline Marine Components Inc.,37917.47,CFO,no contract on file,PO not verified: no PO record in the dataset,not tested: no approval records
+002-2612-1411,Bayline Rope & Rigging LLC,18197.03,Department head,no contract on file,PO on document,not tested: no approval records
+002-2612-1412,Bayline Rope & Rigging LLC,15040.62,Department head,no contract on file,PO not verified: no PO record in the dataset,not tested: no approval records
+002-2612-1413,Bayline Rope & Rigging LLC,14371.61,Department head,no contract on file,PO not verified: no PO record in the dataset,not tested: no approval records
+002-2612-1414,Bayline Rope & Rigging LLC,27612.34,CFO,no contract on file,PO on document,not tested: no approval records
+002-2612-1415,Bayline Rope & Rigging LLC,10402.32,Department head,no contract on file,PO not verified: no PO record in the dataset,not tested: no approval records
+002-2612-1416,Bayline Rope & Rigging LLC,31694.56,CFO,no contract on file,PO not verified: no PO record in the dataset,not tested: no approval records
+002-2612-1417,Bayline Rope & Rigging LLC,12577.28,Department head,no contract on file,PO not verified: no PO record in the dataset,not tested: no approval records
+002-2612-1418,Bayline Rope & Rigging LLC,30877.77,CFO,no contract on file,PO on document,not tested: no approval records
+003-2612-1419,Northfork Outdoor Gear Co.,28367.59,CFO,no contract on file,PO not verified: no PO record in the dataset,not tested: no approval records
+003-2612-1420,Northfork Outdoor Gear Co.,15496.56,Department head,no contract on file,PO not verified: no PO record in the dataset,not tested: no approval records
+003-2612-1421,Northfork Outdoor Gear Co.,5326.08,Department head,no contract on file,PO not verified: no PO record in the dataset,not tested: no approval records
+003-2612-1422,Northfork Outdoor Gear Co.,6228.39,Department head,no contract on file,PO not verified: no PO record in the dataset,not tested: no approval records
+003-2612-1423,Northfork Outdoor Gear Co.,12753.54,Department head,no contract on file,PO not verified: no PO record in the dataset,not tested: no approval records
+003-2612-1424,Northfork Outdoor Gear Co.,15971.35,Department head,no contract on file,PO not verified: no PO record in the dataset,not tested: no approval records
+003-2612-1425,Northfork Outdoor Gear Co.,13559.0,Department head,no contract on file,PO not verified: no PO record in the dataset,not tested: no approval records
+003-2612-1426,Northfork Outdoor Gear Co.,7714.94,Department head,no contract on file,PO not verified: no PO record in the dataset,not tested: no approval records
+004-2612-1427,Pacific Hull Coatings Inc.,40374.13,CFO,no contract on file,PO not verified: no PO record in the dataset,not tested: no approval records
+004-2612-1428,Pacific Hull Coatings Inc.,30848.32,CFO,no contract on file,PO on document,not tested: no approval records
+004-2612-1429,Pacific Hull Coatings Inc.,26602.15,CFO,no contract on file,PO not verified: no PO record in the dataset,not tested: no approval records
+004-2612-1430,Pacific Hull Coatings Inc.,12667.16,Department head,no contract on file,PO not verified: no PO record in the dataset,not tested: no approval records
+004-2612-1431,Pacific Hull Coatings Inc.,45919.72,CFO,no contract on file,PO not verified: no PO record in the dataset,not tested: no approval records
+004-2612-1432,Pacific Hull Coatings Inc.,10127.65,Department head,no contract on file,PO on document,not tested: no approval records
+004-2612-1433,Pacific Hull Coatings Inc.,12309.01,Department head,no contract on file,PO on document,not tested: no approval records
+004-2612-1434,Pacific Hull Coatings Inc.,47804.63,CFO,no contract on file,PO not verified: no PO record in the dataset,not tested: no approval records
+005-2612-1436,Summit Trail Apparel LLC,14606.14,Department head,no contract on file,PO not verified: no PO record in the dataset,not tested: no approval records
+005-2612-1437,Summit Trail Apparel LLC,14538.67,Department head,no contract on file,PO not verified: no PO record in the dataset,not tested: no approval records
+005-2612-1438,Summit Trail Apparel LLC,11266.69,Department head,no contract on file,PO not verified: no PO record in the dataset,not tested: no approval records
+005-2612-1439,Summit Trail Apparel LLC,6476.75,Department head,no contract on file,PO on document,not tested: no approval records
+005-2612-1440,Summit Trail Apparel LLC,8424.76,Department head,no contract on file,PO not verified: no PO record in the dataset,not tested: no approval records
+005-2612-1441,Summit Trail Apparel LLC,5350.77,Department head,no contract on file,PO not verified: no PO record in the dataset,not tested: no approval records
+006-2612-1443,Gulfstream Electronics Supply,34902.94,CFO,no contract on file,PO not verified: no PO record in the dataset,not tested: no approval records
+006-2612-1444,Gulfstream Electronics Supply,42497.23,CFO,no contract on file,PO on document,not tested: no approval records
+006-2612-1445,Gulfstream Electronics Supply,24417.2,Department head,no contract on file,PO on document,not tested: no approval records
+006-2612-1446,Gulfstream Electronics Supply,10498.36,Department head,no contract on file,PO on document,not tested: no approval records
+006-2612-1447,Gulfstream Electronics Supply,46848.56,CFO,no contract on file,PO not verified: no PO record in the dataset,not tested: no approval records
+006-2612-1448,Gulfstream Electronics Supply,29331.45,CFO,no contract on file,PO not verified: no PO record in the dataset,not tested: no approval records
+006-2612-1449,Gulfstream Electronics Supply,54895.87,CFO,no contract on file,PO on document,not tested: no approval records
+006-2612-1450,Gulfstream Electronics Supply,54331.35,CFO,no contract on file,PO not verified: no PO record in the dataset,not tested: no approval records
+007-2612-1451,Lakeside Paddle Works,18674.77,Department head,no contract on file,PO on document,not tested: no approval records
+007-2612-1452,Lakeside Paddle Works,23138.16,Department head,no contract on file,PO not verified: no PO record in the dataset,not tested: no approval records
+007-2612-1453,Lakeside Paddle Works,18746.08,Department head,no contract on file,PO on document,not tested: no approval records
+007-2612-1454,Lakeside Paddle Works,23958.29,Department head,no contract on file,PO not verified: no PO record in the dataset,not tested: no approval records
+007-2612-1455,Lakeside Paddle Works,16725.47,Department head,no contract on file,PO not verified: no PO record in the dataset,not tested: no approval records
+007-2612-1456,Lakeside Paddle Works,22451.86,Department head,no contract on file,PO not verified: no PO record in the dataset,not tested: no approval records
+007-2612-1457,Lakeside Paddle Works,16688.53,Department head,no contract on file,PO on document,not tested: no approval records
+007-2612-1458,Lakeside Paddle Works,18596.91,Department head,no contract on file,PO on document,not tested: no approval records
+008-2612-1459,Ironwood Camp Equipment Co.,24255.51,Department head,no contract on file,PO not verified: no PO record in the dataset,not tested: no approval records
+008-2612-1460,Ironwood Camp Equipment Co.,6977.97,Department head,no contract on file,PO not verified: no PO record in the dataset,not tested: no approval records
+008-2612-1461,Ironwood Camp Equipment Co.,22050.51,Department head,no contract on file,PO on document,not tested: no approval records
+008-2612-1462,Ironwood Camp Equipment Co.,38129.96,CFO,no contract on file,PO not verified: no PO record in the dataset,not tested: no approval records
+008-2612-1463,Ironwood Camp Equipment Co.,63045.17,CFO,no contract on file,PO not verified: no PO record in the dataset,not tested: no approval records
+008-2612-1464,Ironwood Camp Equipment Co.,54593.72,CFO,no contract on file,PO not verified: no PO record in the dataset,not tested: no approval records
+008-2612-1465,Ironwood Camp Equipment Co.,19830.63,Department head,no contract on file,PO not verified: no PO record in the dataset,not tested: no approval records
+008-2612-1466,Ironwood Camp Equipment Co.,25209.86,CFO,no contract on file,PO not verified: no PO record in the dataset,not tested: no approval records
+009-2612-1467,Harbor Light Fixtures Inc.,18874.44,Department head,no contract on file,PO on document,not tested: no approval records
+009-2612-1468,Harbor Light Fixtures Inc.,12427.56,Department head,no contract on file,PO not verified: no PO record in the dataset,not tested: no approval records
+009-2612-1469,Harbor Light Fixtures Inc.,20208.47,Department head,no contract on file,PO on document,not tested: no approval records
+009-2612-1470,Harbor Light Fixtures Inc.,12799.68,Department head,no contract on file,PO on document,not tested: no approval records
+009-2612-1471,Harbor Light Fixtures Inc.,18474.66,Department head,no contract on file,PO not verified: no PO record in the dataset,not tested: no approval records
+009-2612-1472,Harbor Light Fixtures Inc.,13759.62,Department head,no contract on file,PO not verified: no PO record in the dataset,not tested: no approval records
+009-2612-1473,Harbor Light Fixtures Inc.,9718.7,Department head,no contract on file,PO not verified: no PO record in the dataset,not tested: no approval records
+009-2612-1474,Harbor Light Fixtures Inc.,21095.55,Department head,no contract on file,PO on document,not tested: no approval records
+010-2612-1475,Tidewater Fasteners Ltd.,8451.72,Department head,no contract on file,PO not verified: no PO record in the dataset,not tested: no approval records
+010-2612-1476,Tidewater Fasteners Ltd.,13728.23,Department head,no contract on file,PO not verified: no PO record in the dataset,not tested: no approval records
+010-2612-1477,Tidewater Fasteners Ltd.,21056.18,Department head,no contract on file,PO not verified: no PO record in the dataset,not tested: no approval records
+010-2612-1478,Tidewater Fasteners Ltd.,18472.36,Department head,no contract on file,PO not verified: no PO record in the dataset,not tested: no approval records
+010-2612-1479,Tidewater Fasteners Ltd.,13589.49,Department head,no contract on file,PO not verified: no PO record in the dataset,not tested: no approval records
+010-2612-1480,Tidewater Fasteners Ltd.,12053.35,Department head,no contract on file,PO on document,not tested: no approval records
+010-2612-1482,Tidewater Fasteners Ltd.,22890.55,Department head,no contract on file,PO not readable on a scanned document: verify by eye (extractor hold stands),not tested: no approval records
+011-2612-1483,Granite Peak Optics,9046.04,Department head,no contract on file,PO on document,not tested: no approval records
+011-2612-1484,Granite Peak Optics,16071.83,Department head,no contract on file,PO not verified: no PO record in the dataset,not tested: no approval records
+011-2612-1485,Granite Peak Optics,6976.06,Department head,no contract on file,PO not verified: no PO record in the dataset,not tested: no approval records
+011-2612-1487,Granite Peak Optics,6300.16,Department head,no contract on file,PO on document,not tested: no approval records
+011-2612-1488,Granite Peak Optics,6146.05,Department head,no contract on file,PO not verified: no PO record in the dataset,not tested: no approval records
+011-2612-1489,Granite Peak Optics,17853.22,Department head,no contract on file,PO on document,not tested: no approval records
+011-2612-1490,Granite Peak Optics,19273.74,Department head,no contract on file,PO not verified: no PO record in the dataset,not tested: no approval records
+012-2612-1491,Riverbend Coolers LLC,11791.56,Department head,no contract on file,PO not verified: no PO record in the dataset,not tested: no approval records
+012-2612-1492,Riverbend Coolers LLC,22976.84,Department head,no contract on file,PO not verified: no PO record in the dataset,not tested: no approval records
+012-2612-1493,Riverbend Coolers LLC,11381.37,Department head,no contract on file,PO not verified: no PO record in the dataset,not tested: no approval records
+012-2612-1494,Riverbend Coolers LLC,28854.61,CFO,no contract on file,PO not verified: no PO record in the dataset,not tested: no approval records
+012-2612-1495,Riverbend Coolers LLC,21285.3,Department head,no contract on file,PO not verified: no PO record in the dataset,not tested: no approval records
+012-2612-1496,Riverbend Coolers LLC,30435.68,CFO,no contract on file,PO not verified: no PO record in the dataset,not tested: no approval records
+012-2612-1497,Riverbend Coolers LLC,6299.32,Department head,no contract on file,PO not verified: no PO record in the dataset,not tested: no approval records
+012-2612-1498,Riverbend Coolers LLC,16691.16,Department head,no contract on file,PO on document,not tested: no approval records
+001-2612-1499,United Parcel Service,18064.15,Department head,no contract on file,PO not verified: no PO record in the dataset,not tested: no approval records
+001-2612-1500,United Parcel Service,15421.52,Department head,no contract on file,PO not verified: no PO record in the dataset,not tested: no approval records
+001-2612-1502,United Parcel Service,7112.12,Department head,no contract on file,PO not verified: no PO record in the dataset,not tested: no approval records
+001-2612-1503,United Parcel Service,7777.33,Department head,no contract on file,PO not verified: no PO record in the dataset,not tested: no approval records
+001-2612-1504,United Parcel Service,10602.63,Department head,no contract on file,PO not verified: no PO record in the dataset,not tested: no approval records
+002-2612-1505,FedEx Freight,5968.0,Department head,no contract on file,PO not verified: no PO record in the dataset,not tested: no approval records
+002-2612-1508,FedEx Freight,7574.92,Department head,no contract on file,PO not verified: no PO record in the dataset,not tested: no approval records
+002-2612-1509,FedEx Freight,11186.68,Department head,no contract on file,PO not verified: no PO record in the dataset,not tested: no approval records
+003-2612-1511,Seaboard Logistics Partners,10105.7,Department head,contract C4: Freight services at the Exhibit A rates (clause 3.1; Amendment No. 1); rates not verifiable here (rate schedule not in the dataset),PO exempt: contract C4: Freight services at the Exhibit A rates (clause 3.1; Amendment No. 1); rates not verifiable here (rate schedule not in the dataset),not tested: no approval records
+003-2612-1512,Seaboard Logistics Partners,5152.95,Department head,contract C4: Freight services at the Exhibit A rates (clause 3.1; Amendment No. 1); rates not verifiable here (rate schedule not in the dataset),PO exempt: contract C4: Freight services at the Exhibit A rates (clause 3.1; Amendment No. 1); rates not verifiable here (rate schedule not in the dataset),not tested: no approval records
+003-2612-1513,Seaboard Logistics Partners,5164.71,Department head,contract C4: Freight services at the Exhibit A rates (clause 3.1; Amendment No. 1); rates not verifiable here (rate schedule not in the dataset),PO exempt: contract C4: Freight services at the Exhibit A rates (clause 3.1; Amendment No. 1); rates not verifiable here (rate schedule not in the dataset),not tested: no approval records
+003-2612-1514,Seaboard Logistics Partners,10365.76,Department head,contract C4: Freight services at the Exhibit A rates (clause 3.1; Amendment No. 1); rates not verifiable here (rate schedule not in the dataset),PO exempt: contract C4: Freight services at the Exhibit A rates (clause 3.1; Amendment No. 1); rates not verifiable here (rate schedule not in the dataset),not tested: no approval records
+003-2612-1515,Seaboard Logistics Partners,5398.0,Department head,contract C4: Freight services at the Exhibit A rates (clause 3.1; Amendment No. 1); rates not verifiable here (rate schedule not in the dataset),PO exempt: contract C4: Freight services at the Exhibit A rates (clause 3.1; Amendment No. 1); rates not verifiable here (rate schedule not in the dataset),not tested: no approval records
+003-2612-1516,Seaboard Logistics Partners,6417.82,Department head,contract C4: Freight services at the Exhibit A rates (clause 3.1; Amendment No. 1); rates not verifiable here (rate schedule not in the dataset),PO exempt: contract C4: Freight services at the Exhibit A rates (clause 3.1; Amendment No. 1); rates not verifiable here (rate schedule not in the dataset),not tested: no approval records
+002-2612-1517,Microsoft Corporation,9840.0,Department head,no contract on file,PO not verified: no PO record in the dataset,not tested: no approval records
+003-2612-1518,LedgerLoop ERP Inc.,11780.78,Department head,no contract on file,PO not verified: no PO record in the dataset,not tested: no approval records
+001-2612-1519,Northbeam Planning Cloud,15000.0,Department head,contract C3: Subscription fee (initial term),PO exempt: contract C3: Subscription fee (initial term),not tested: no approval records
+001-2612-1520,Brightwave Media Group,44668.38,CFO,no contract on file,PO not verified: no PO record in the dataset,not tested: no approval records
+002-2612-1521,Saltwater Creative Studio,12182.29,Department head,no contract on file,PO not verified: no PO record in the dataset,not tested: no approval records
+003-2612-1522,Google Ads,24364.57,Department head,no contract on file,PO not verified: no PO record in the dataset,not tested: no approval records
+001-2612-1523,Mercer & Hale CPAs LLP,13460.67,Department head,no contract on file,PO not verified: no PO record in the dataset,not tested: no approval records
+002-2612-1524,Dunmore Legal PLLC,5768.86,Department head,no contract on file,PO not verified: no PO record in the dataset,not tested: no approval records
+001-2612-1525,Bayview Properties LLC,68500.0,CFO,contract C1: Base rent (clause 4.1),PO exempt: contract C1: Base rent (clause 4.1),not tested: no approval records
+002-2612-1526,Coastal Power & Light,15129.22,Department head,no contract on file,PO not verified: no PO record in the dataset,not tested: no approval records
+003-2612-1527,Atlantic Mutual Insurance,19800.0,Department head,no contract on file,PO not verified: no PO record in the dataset,not tested: no approval records
+002-2612-1535,Saltwater Creative Studio,31750.0,CFO,no contract on file,no PO on document; ledger note agrees,not tested: no approval records

@@ -1,99 +1,160 @@
 """intake_run.py - One run of the scheduled invoice intake (Chapter 9, Build B). Deterministic: no model calls.
-The agent's only jobs are to save each new email's PDF attachments into the inbox folder, append the email to
+The agent's only jobs are to save each new email's attachments into the inbox folder, append the email to
 mailbox_log.csv, run this script, and send the summary it prints to the AP team.
 
 Usage: python intake_run.py --state STATE_DIR --data HARBORLINE_DATA_DIR [--now 2026-12-14T08:00]
 STATE_DIR holds: mailbox_log.csv (email_id, received, sender, subject, attachments; written by the agent),
-inbox/ (attachments saved as <email_id>__<file name>.pdf), and the files this script writes:
-processed_log.csv, register.csv, approval_queue.csv, run_log.csv.
+inbox/ (each attachment saved as <email_id>__<n>__<file name>, n = its position in the email, from 1),
+canary_expected.csv (date, sender, token: written by the task that sends the canary; optional), remit_confirmed.csv
+(vendor, remit_ending, confirmed_by, confirmed_on: suffixes a person has confirmed by phone; optional), and the files this
+script writes: processed_log.csv, register.csv, approval_queue.csv, run_log.csv.
+Every attachment keeps an attachment_id (<email_id>__<n>) from the mailbox to its result; the file name is metadata.
+Two attachments with the same name, in one email or in two, can't overwrite each other.
 Writes only inside STATE_DIR. Never approves, pays, or changes vendor data.
 The one change it makes to an existing row: a register row may be set to ON HOLD when a possible duplicate arrives later. Never back.
-Restart-safe: a lock file stops two runs at once; a file whose fingerprint is already in the register or the queue
-is never routed again, even if the processed log lost it in an interrupted run (it is logged as RECOVERED)."""
-import argparse, hashlib, os, shutil, subprocess, sys, tempfile, datetime as dt
+Restart-safety, and its limits: the lock is created atomically (two runs can't both create it) and names its owner;
+a lock is taken over only when its owner is no longer running and it is over two hours old; a live run is never taken
+over, however old its lock. A file whose fingerprint is already in the register or the queue is never routed again,
+even if the processed log lost it in an interrupted run (it is logged as RECOVERED). This is tested on one machine with
+a local folder; a cloud folder synchronised between machines needs its own test (Chapter 9)."""
+import argparse, hashlib, os, shutil, subprocess, sys, tempfile, json, socket, datetime as dt
 import pandas as pd
 a = argparse.ArgumentParser(); a.add_argument("--state"); a.add_argument("--data"); a.add_argument("--now"); x = a.parse_args()
-S = x.state; now = pd.Timestamp(x.now) if x.now else pd.Timestamp.now().floor("min")
+S = x.state
+now = pd.Timestamp(x.now) if x.now else pd.Timestamp.now(tz="America/New_York").tz_localize(None).floor("min")   # Harborline time, DST included
 EXTRACT = os.path.join(os.path.dirname(__file__), "..", "..", "invoice-extraction", "scripts", "extract_invoices.py")
+TEXT = {"invoice_no": str, "inv_key": str, "remit_ending": str, "email_id": str, "attachment_id": str, "sha256": str}
+REG_COLS = ["attachment_id", "file", "email_id", "sha256", "vendor", "doc_type", "invoice_no", "invoice_date", "po_number", "currency", "total",
+            "inv_key", "remit_ending", "processed_at", "status"]
+QUE_COLS = REG_COLS[:-1] + ["reason"]
 def load(name, cols):
     p = os.path.join(S, name)
-    return pd.read_csv(p) if os.path.exists(p) and os.path.getsize(p) > 2 else pd.DataFrame(columns=cols)
+    df = pd.read_csv(p, dtype=TEXT) if os.path.exists(p) and os.path.getsize(p) > 2 else pd.DataFrame(columns=cols)
+    for c in cols:
+        if c not in df.columns: df[c] = None
+    return df
+
+# ---------------- lock: atomic, with an owner ----------------
 LOCK = os.path.join(S, "run.lock")
-if os.path.exists(LOCK) and (dt.datetime.now().timestamp() - os.path.getmtime(LOCK)) < 7200:
-    print(f"INTAKE RUN {now}: SKIPPED - another run holds {LOCK} (started {dt.datetime.fromtimestamp(os.path.getmtime(LOCK)):%H:%M}). Nothing processed."); sys.exit(2)
-open(LOCK, "w").write(str(now))
+def pid_alive(pid):
+    try: os.kill(int(pid), 0); return True
+    except (OSError, ValueError, TypeError): return False
+def take_lock():
+    try:
+        fd = os.open(LOCK, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+    except FileExistsError:
+        try: owner = json.load(open(LOCK))
+        except Exception: owner = {}
+        age = dt.datetime.now().timestamp() - os.path.getmtime(LOCK)
+        alive = owner.get("host") == socket.gethostname() and pid_alive(owner.get("pid"))
+        other_host = owner.get("host") not in (None, socket.gethostname())
+        if alive or age < 7200 or other_host:
+            why = "its owner is still running" if alive else ("it is less than two hours old" if age < 7200 else "its owner is on another machine")
+            print(f"INTAKE RUN {now}: SKIPPED - {LOCK} is held ({why}; started {owner.get('started', 'unknown')}). Nothing processed."); sys.exit(2)
+        os.replace(LOCK, LOCK + f".stale-{int(dt.datetime.now().timestamp())}")   # owner gone and lock old: kept as evidence
+        return take_lock()
+    with os.fdopen(fd, "w") as f: json.dump(dict(pid=os.getpid(), host=socket.gethostname(), started=str(now)), f)
+def renew_lock(): os.utime(LOCK, None)
+take_lock()
+
 mail = load("mailbox_log.csv", ["email_id", "received", "sender", "subject", "attachments"])
-proc = load("processed_log.csv", ["sha256", "file", "email_id", "outcome", "time"])
+proc = load("processed_log.csv", ["sha256", "attachment_id", "file", "email_id", "outcome", "time"])
 rl = load("run_log.csv", ["emails_seen_ids"])
-done_emails = set(proc.email_id.astype(str))
+done_emails = set(proc.email_id.dropna().astype(str))
 for v in rl.get("emails_seen_ids", pd.Series(dtype=object)).dropna().astype(str): done_emails |= set(v.split(";"))
 mail["received"] = pd.to_datetime(mail.received)
 new = mail[(mail.received <= now) & ~mail.email_id.astype(str).isin(done_emails)]
-today = now.strftime("%Y-%m-%d"); canary = bool((new.subject == f"HARBORLINE CANARY {today}").any())
-# 1. one item per PDF attachment, fingerprinted; anything else is reported, never dropped silently
+today = now.strftime("%Y-%m-%d")
+# canary: the subject alone proves nothing. It must come from the expected sender, carry today's token, and be today's.
+exp = load("canary_expected.csv", ["date", "sender", "token"]); exp = exp[exp.date.astype(str) == today]
+def is_canary(e):
+    if not str(e.subject).startswith(f"HARBORLINE CANARY {today}") or not len(exp): return False
+    return any(str(e.sender) == str(r.sender) and str(r.token) in str(e.subject) for r in exp.itertuples())
+canary = any(is_canary(e) for e in new.itertuples())
+lookalike = [e.email_id for e in new.itertuples() if str(e.subject).startswith("HARBORLINE CANARY") and not is_canary(e)]
+# 1. one item per attachment, with its own id and fingerprint; anything else is reported, never dropped silently
 items, no_pdf, not_pdf = [], [], []
 for e in new.itertuples():
     atts = str(e.attachments).split(";") if isinstance(e.attachments, str) and e.attachments else []
     if not atts and not str(e.subject).startswith("HARBORLINE CANARY"): no_pdf.append(e.email_id)
-    for f in atts:
-        p = os.path.join(S, "inbox", f"{e.email_id}__{f}")
-        if not f.lower().endswith(".pdf") or not os.path.exists(p): not_pdf.append((e.email_id, f)); continue
-        items.append(dict(email_id=e.email_id, file=f, path=p, sha256=hashlib.sha256(open(p, "rb").read()).hexdigest()))
+    for n, f in enumerate(atts, 1):
+        aid = f"{e.email_id}__{n}"; p = os.path.join(S, "inbox", f"{aid}__{f}")
+        if not f.lower().endswith(".pdf") or not os.path.exists(p): not_pdf.append((aid, e.email_id, f)); continue
+        items.append(dict(attachment_id=aid, email_id=e.email_id, file=f, path=p, sha256=hashlib.sha256(open(p, "rb").read()).hexdigest()))
 # 2. dedupe against the processed log and within this run; recover files already routed by an interrupted run
-routed = set(pd.concat([load("register.csv", ["sha256"]), load("approval_queue.csv", ["sha256"])]).get("sha256", pd.Series(dtype=str)).dropna().astype(str))
-seen = set(proc.sha256.astype(str)); fresh, dups, recovered = [], [], []
+reg, que = load("register.csv", REG_COLS), load("approval_queue.csv", QUE_COLS)
+routed = set(pd.concat([reg.sha256, que.sha256]).dropna().astype(str))
+seen = set(proc.sha256.dropna().astype(str)); fresh, dups, recovered = [], [], []
 for it in items:
     if it["sha256"] in seen: dups.append(it)
     elif it["sha256"] in routed: recovered.append(it)
     else: fresh.append(it)
     seen.add(it["sha256"])
-rows = [dict(sha256=d["sha256"], file=d["file"], email_id=d["email_id"], outcome="DUPLICATE - not processed", time=now) for d in dups]
-rows += [dict(sha256=d["sha256"], file=d["file"], email_id=d["email_id"], outcome="RECOVERED - already routed before an interrupted run", time=now) for d in recovered]
-if not_pdf:
-    que0 = load("approval_queue.csv", [])
-    extra = pd.DataFrame([dict(file=f, email_id=e, reason="NOT PROCESSED: attachment is not a readable PDF - needs a person", processed_at=now) for e, f in not_pdf])
-    pd.concat([que0, extra]).to_csv(os.path.join(S, "approval_queue.csv"), index=False)
+def plog(d, outcome): return dict(sha256=d.get("sha256"), attachment_id=d["attachment_id"], file=d["file"], email_id=d["email_id"], outcome=outcome, time=now)
+rows = [plog(d, "DUPLICATE - not processed") for d in dups] + [plog(d, "RECOVERED - already routed before an interrupted run") for d in recovered]
+queue_reasons = []
+for aid, eid, f in not_pdf:
+    r = dict({c: None for c in QUE_COLS}, attachment_id=aid, file=f, email_id=eid, processed_at=now, reason="NOT PROCESSED: attachment is not a PDF, or was not saved - needs a person")
+    que = pd.concat([que, pd.DataFrame([r])]); rows.append(plog(dict(attachment_id=aid, email_id=eid, file=f), "QUEUE")); queue_reasons.append((aid, f, r["reason"]))
 reg_n = q_n = 0
-# 3. extraction and checks (Chapter 5 extractor, v2) on the fresh files only
+# 3. extraction and checks (Chapter 5 extractor, v2) on the fresh files only; one bad file never stops the others
 if fresh:
     work = tempfile.mkdtemp(); batch = os.path.join(work, "batch"); os.makedirs(batch)
     shutil.copy(os.path.join(x.data, "vendor_master.csv"), work)
-    if os.path.exists(os.path.join(x.data, "fx_rates_2026.json")): shutil.copy(os.path.join(x.data, "fx_rates_2026.json"), work)   # booking rates for the approval threshold on invoices in pounds
-    for it in fresh: shutil.copy(it["path"], os.path.join(batch, it["file"]))
-    out = os.path.join(work, "extracted.csv")
-    subprocess.run([sys.executable, EXTRACT, batch, out, "--version", "v2"], check=True, capture_output=True)
-    ext = pd.read_csv(out).set_index("file")
-    reg, que = load("register.csv", []), load("approval_queue.csv", [])
-    hist = pd.concat([reg, que])
+    if os.path.exists(os.path.join(x.data, "fx_rates_2026.json")): shutil.copy(os.path.join(x.data, "fx_rates_2026.json"), work)   # booking rates for the approval threshold
+    if os.path.isdir(os.path.join(x.data, "contracts")): shutil.copytree(os.path.join(x.data, "contracts"), os.path.join(work, "contracts"))   # contract register: PO exemptions
     for it in fresh:
-        r = ext.loc[it["file"]]; exc = [e for e in str(r.exceptions).split("; ") if e and e != "nan" and not e.startswith(("POSSIBLE DUPLICATE", "SECURITY: remit-to"))]
+        dst = os.path.join(batch, f"{it['attachment_id']}.pdf"); shutil.copy(it["path"], dst)
+        if hashlib.sha256(open(dst, "rb").read()).hexdigest() != it["sha256"]: sys.exit(f"copy of {it['attachment_id']} does not match its fingerprint")
+    out = os.path.join(work, "extracted.csv")
+    p = subprocess.run([sys.executable, EXTRACT, batch, out, "--version", "v2"], capture_output=True, text=True)
+    renew_lock()
+    ext = pd.read_csv(out, dtype={"invoice_no": str, "inv_key": str, "remit_ending": str}).set_index("file") if p.returncode == 0 and os.path.exists(out) else pd.DataFrame()
+    confirmed = load("remit_confirmed.csv", ["vendor", "remit_ending"])
+    for it in fresh:
+        key_file = f"{it['attachment_id']}.pdf"
+        base = dict({c: None for c in REG_COLS}, attachment_id=it["attachment_id"], file=it["file"], email_id=it["email_id"], sha256=it["sha256"], processed_at=now)
+        if key_file not in ext.index:
+            why = "NOT PROCESSED: extraction did not return this file - needs a person"
+            que = pd.concat([que, pd.DataFrame([{**{k: v for k, v in base.items() if k != "status"}, "reason": why}])]); q_n += 1
+            rows.append(plog(it, "QUEUE")); queue_reasons.append((it["attachment_id"], it["file"], why)); continue
+        r = ext.loc[key_file]; exc = [e for e in str(r.exceptions).split("; ") if e and e != "nan" and not e.startswith(("POSSIBLE DUPLICATE", "SECURITY: remit-to"))]
         key = str(r.inv_key) if pd.notna(r.inv_key) else ""
-        # history checks: the extractor compares documents within one batch; the intake compares against everything already processed
-        if len(hist):
-            same = hist[(hist.vendor == r.vendor_name) & (hist.total == r.total) & (hist.inv_key.astype(str) == key)] if key else hist.iloc[0:0]
+        hist = pd.concat([reg, que])
+        # duplicates against everything already processed: same vendor, currency, document type, signed total, invoice digits
+        if len(hist) and key:
+            same = hist[(hist.vendor == r.vendor_name) & (hist.currency.astype(str) == str(r.currency)) & (hist.doc_type.astype(str) == str(r.doc_type))
+                        & (pd.to_numeric(hist.total, errors="coerce").round(2) == round(r.total, 2)) & (hist.inv_key.astype(str) == key)]
             if len(same):
-                exc.append(f"POSSIBLE DUPLICATE of {same.file.iloc[0]} (same vendor, amount, and invoice number digits)")
-                reg.loc[reg.file.isin(same.file), "status"] = "ON HOLD - possible duplicate received later, see approval queue"
-            prior = hist[(hist.vendor == r.vendor_name) & hist.remit_ending.notna()].remit_ending.astype(str)
-            if pd.notna(r.remit_ending) and len(prior) and str(r.remit_ending) not in set(prior):
-                exc.append("SECURITY: remit-to account differs from earlier documents from this vendor - verify by phone")
-        base = dict(file=it["file"], email_id=it["email_id"], sha256=it["sha256"], vendor=r.vendor_name, invoice_no=r.invoice_no, invoice_date=r.invoice_date,
-                    po_number=r.po_number, currency=r.currency, total=r.total, inv_key=key, remit_ending=r.remit_ending, processed_at=now)
-        if exc: row = pd.DataFrame([{**base, "reason": "; ".join(exc)}]); que = pd.concat([que, row]); q_n += 1; outc = "QUEUE"
-        else: row = pd.DataFrame([{**base, "status": "Extracted - awaiting AP review"}]); reg = pd.concat([reg, row]); reg_n += 1; outc = "REGISTER"
-        hist = pd.concat([hist, row])
-        rows.append(dict(sha256=it["sha256"], file=it["file"], email_id=it["email_id"], outcome=outc, time=now))
-    reg.to_csv(os.path.join(S, "register.csv"), index=False); que.to_csv(os.path.join(S, "approval_queue.csv"), index=False)
+                exc.append(f"POSSIBLE DUPLICATE of {same.attachment_id.iloc[0]} ({same.file.iloc[0]}; same vendor, currency, type, amount, invoice digits) - a reason to review, not proof")
+                reg.loc[reg.attachment_id.isin(same.attachment_id), "status"] = "ON HOLD - possible duplicate received later, see approval queue"
+        # remit-to: compared with suffixes a person confirmed, or seen on documents that cleared every check (register).
+        # A suffix seen only in the queue is under verification: it never becomes "known" by appearing again.
+        if pd.notna(r.remit_ending):
+            ok = set(confirmed[confirmed.vendor == r.vendor_name].remit_ending.astype(str)) | set(reg[reg.vendor == r.vendor_name].remit_ending.dropna().astype(str))
+            pending = set(que[(que.vendor == r.vendor_name) & que.reason.astype(str).str.contains("SECURITY: remit-to", na=False)].remit_ending.dropna().astype(str))
+            if str(r.remit_ending) in pending - ok:
+                exc.append("SECURITY: remit-to suffix still under verification (seen on a queued document) - verify by phone")
+            elif ok and str(r.remit_ending) not in ok:
+                exc.append("SECURITY: remit-to account differs from confirmed or registered documents from this vendor - verify by phone")
+        base.update(vendor=r.vendor_name, doc_type=r.doc_type, invoice_no=r.invoice_no, invoice_date=r.invoice_date, po_number=r.po_number, currency=r.currency,
+                    total=r.total, inv_key=key, remit_ending=r.remit_ending)
+        if exc:
+            que = pd.concat([que, pd.DataFrame([{**{k: v for k, v in base.items() if k != "status"}, "reason": "; ".join(exc)}])]); q_n += 1; outc = "QUEUE"
+            queue_reasons.append((it["attachment_id"], it["file"], "; ".join(exc)))
+        else: reg = pd.concat([reg, pd.DataFrame([{**base, "status": "Extracted - awaiting AP review"}])]); reg_n += 1; outc = "REGISTER"
+        rows.append(plog(it, outc))
     shutil.rmtree(work)
+reg[REG_COLS].to_csv(os.path.join(S, "register.csv"), index=False); que[QUE_COLS].to_csv(os.path.join(S, "approval_queue.csv"), index=False)
+renew_lock()
 pd.concat([proc, pd.DataFrame(rows)]).to_csv(os.path.join(S, "processed_log.csv"), index=False)
 # 4. heartbeat: one line per run, whatever happened
 run = dict(time=now, emails_seen=len(new), attachments=len(items), duplicates=len(dups), registered=reg_n, queued=q_n + len(not_pdf), canary_seen=canary,
-           emails_without_attachment=len(no_pdf), recovered=len(recovered),
-           emails_seen_ids=";".join(new.email_id.astype(str)))
+           canary_lookalikes=len(lookalike), emails_without_attachment=len(no_pdf), recovered=len(recovered), emails_seen_ids=";".join(new.email_id.astype(str)))
 runlog = load("run_log.csv", list(run)); pd.concat([runlog, pd.DataFrame([run])]).to_csv(os.path.join(S, "run_log.csv"), index=False)
-print(f"INTAKE RUN {now}: {len(new)} emails, {len(items)} PDFs, {len(dups)} duplicates, {reg_n} to register, {q_n} to approval queue. Canary today: {'seen' if canary else 'not seen'}.")
-if q_n: print("Queue reasons:\n" + "\n".join(f"- {r['file']}: {r['outcome']}" for r in rows if r['outcome'] == 'QUEUE'))
-if not_pdf: print("Not processed, queued for a person: " + "; ".join(f"{e} {f}" for e, f in not_pdf))
+print(f"INTAKE RUN {now}: {len(new)} emails, {len(items)} PDFs, {len(dups)} duplicates, {reg_n} to register, {q_n + len(not_pdf)} to approval queue. Canary today: {'seen' if canary else 'not seen'}.")
+if queue_reasons: print("Queue reasons:\n" + "\n".join(f"- {aid} {f}: {why}" for aid, f, why in queue_reasons))
+if lookalike: print("Messages that look like the canary but are not (wrong sender or token; not counted): " + "; ".join(lookalike))
 if no_pdf: print("Emails with no attachment (listed for Priya, nothing processed): " + "; ".join(no_pdf))
 if recovered: print(f"Recovered after an interrupted run: {len(recovered)} file(s) already routed, not routed again.")
 os.remove(LOCK)

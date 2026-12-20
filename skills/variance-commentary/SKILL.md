@@ -17,12 +17,19 @@ description: Drafts monthly budget-vs-actual commentary for Harborline's CFO pac
    - VOLUME: cost moved with revenue (revenue is the proxy for volume); cite the computed ratio. For COGS, use the script's split: VOLUME only if abs(rate effect) < 1,000; if abs(rate effect) >= 1,000, keep VOLUME as the primary type and add the rate effect as a separate driver, with evidence or "Rate driver not evidenced" and whom to ask.
    - NOT_EVIDENCED: no written source. Write "Driver not evidenced" and whom to ask.
 5. Fill templates/commentary_table.md. Amounts copied from variances_<month>.csv.
-6. Save the table as commentary_<month>.csv and run scripts/tie_out.py <month> commentary_<month>.csv. Paste the result.
+6. Save the table as commentary_<month>.csv and run scripts/tie_out.py <month> commentary_<month>.csv <data>. It recomputes the
+   base from the trial balance and the budget, and checks one row per account, exactly one OTHER, every amount a finite number,
+   the listed accounts exactly the material ones, budget/actual/variance to the cent and the percentage within 0.05 points,
+   and the received amounts adding up to actual minus budgeted profit. Paste the result, both sides printed.
+   compute_variances.py stops on a missing row, an empty amount or a duplicate (exit 2): a zero budget is a number, a
+   missing row is not; --missing-rows-are-zero only when the export's owner confirms it omits zero rows.
 7. List every NOT_EVIDENCED line and every source conflict under "Flags for reviewer".
 8. Write the paragraph for the CFO. List every figure that does not come from variances_<month>.csv in
    cited_figures_<month>.csv (figure, source file or "calc: <expression>"). Save the find_evidence output as
    evidence_<month>.txt. Run scripts/check_narrative.py <month> commentary_<month>.csv narrative_<month>.md
-   cited_figures_<month>.csv. Paste the result. Rerun it after any human edit.
+   cited_figures_<month>.csv. Paste the result. Rerun it after any human edit. It finds unfamiliar figures and single-account
+   claims with the wrong amount or direction; it lists clauses that name two accounts. Read every listed clause, and every
+   cause, against its source row before the paragraph goes to the controller.
 
 ## Rules
 - Never state a number that is not in the script output or a cited document.

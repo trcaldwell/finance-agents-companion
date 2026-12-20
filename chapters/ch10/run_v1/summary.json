@@ -1,21 +1,50 @@
 {
  "version": "v1",
+ "variant": "v1",
  "tasks": {
-  "T1": "done",
-  "T2": "done",
-  "T5": "skipped (not in v1)",
-  "T6": "done"
+  "T1": {
+   "run": "done",
+   "control": "not checked (v1)"
+  },
+  "T2": {
+   "run": "done",
+   "control": "not checked (v1)"
+  },
+  "T3": {
+   "run": null,
+   "control": null
+  },
+  "T4": {
+   "run": null,
+   "control": null
+  },
+  "T5": {
+   "run": "skipped (not in v1)",
+   "control": "not run"
+  },
+  "T6": {
+   "run": "done",
+   "control": "not checked (v1)"
+  }
  },
+ "failures": {},
  "findings": 0,
  "adjustments": 0,
- "adjustment_total": 0,
+ "proposed_total": 0,
+ "excluded_total": 0,
+ "applied_pro_forma_total": 0.0,
+ "approved_total": 0.0,
+ "posted_total": 0.0,
+ "posting": "none: approval and posting are people's steps (see check_posting.py)",
  "rejected": [],
+ "rejection_reason": "",
  "applied_adjustments": 0,
- "profit_effect_pre_tax": 0,
+ "profit_effect_pre_tax": null,
  "security_cases_in_package": 0,
  "seeded_issues": 7,
  "seeded_issues_in_package": 0,
  "reviewer_verdict": "APPROVED",
+ "exit_code": 0,
  "material_lines": [
   "4000 -41,580.03",
   "4010 +83,160.01",

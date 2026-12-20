@@ -1,0 +1,5 @@
+contract_id,vendor_name,file,gl_account,covered_charge,amount_rule,amount_usd,valid_from,valid_to
+C1,Bayview Properties LLC,C1_lease_bayview_properties.pdf,6100,Base rent (clause 4.1),fixed per invoice,68500.00,2023-07-01,2030-06-30
+C3,Northbeam Planning Cloud,C3_northbeam_order_form.pdf,6200,Subscription fee (initial term),fixed per invoice,15000.00,2026-07-01,2026-12-31
+C3-R,Northbeam Planning Cloud,C3_northbeam_order_form.pdf,6200,Annual subscription fee (renewal term),fixed per invoice,162000.00,2027-01-01,2027-12-31
+C4,Seaboard Logistics Partners,C4_seaboard_logistics_services.pdf,5100,Freight services at the Exhibit A rates (clause 3.1; Amendment No. 1),per rate schedule,,2026-01-01,2026-12-31

@@ -2,21 +2,21 @@
 name: invoice-intake
 description: Runs Harborline's scheduled supplier-invoice intake from the AP mailbox: saves new PDF attachments, then runs a deterministic script that dedupes by file fingerprint, extracts and checks each invoice, and routes it to the AP register or the approval queue; also runs the daily heartbeat check. Use for the hourly intake task, the 06:45 canary, and the 08:30 heartbeat check.
 ---
-# Invoice intake (v1.0) — scheduled, no workflow tool needed
+# Invoice intake (v1.1) — scheduled, no workflow tool needed
 
 ## The model's job (and nothing else)
 1. Download the intake folder from cloud storage into the session.
 2. Using the mailbox connector (read only), find emails in the AP mailbox received after the last line of run_log.csv.
-3. For each: append one row to mailbox_log.csv (email_id, received, sender, subject, attachment file names separated by ";"), and save each PDF attachment to inbox/ as <email_id>__<file name>.
+3. For each: append one row to mailbox_log.csv (email_id, received, sender, subject, attachment file names separated by ";"), and save each attachment to inbox/ as <email_id>__<n>__<file name>, n being its position in the email from 1. The attachment ID (<email_id>__<n>) is its identity; two attachments with the same name never overwrite each other.
 4. Run scripts/intake_run.py. Do not extract, judge, or edit invoices yourself.
 5. Upload the changed files back to the intake folder, and report the summary the script printed (the task result notifies Priya). If anything went to the approval queue, include the reasons.
 
 ## Canary and heartbeat check (business days, US Eastern)
-At 06:45 the canary task sends "HARBORLINE CANARY <date>" from the automation mailbox to the AP mailbox.
-At 08:30 the heartbeat-check task runs scripts/heartbeat_check.py and emails its one-line result, OK or alert, to Priya Nair and Tom Okafor. No message by 09:00 means the check didn't run: Tom checks the tasks by hand.
+At 06:45 the canary task sends "HARBORLINE CANARY <date> <token>" from the automation mailbox to the AP mailbox, with a new random token each day, and appends date, sender and token to canary_expected.csv in the intake folder. The intake counts the canary only if the sender and the token match; anything else with that subject is a lookalike, listed and not counted.
+At 08:30 the heartbeat-check task runs scripts/heartbeat_check.py and emails its one-line result, OK or alert, to Priya Nair and Tom Okafor. No message by 09:00 means the check didn't run: Tom checks the tasks by hand. An OK proves connectivity only; the weekly synthetic-invoice test proves the document path (workflows/scheduled/invoice-intake.md, task 4). All times America/New_York, daylight saving included.
 
 ## Other cases
-An attachment that isn't a readable PDF goes to the queue; an email with no attachment is listed in the summary; a PDF holding several invoices goes to the queue to be split by a person (the script doesn't detect this case yet: add a page-level check before going live). If the script exits with SKIPPED, another run holds the lock: report it and stop. After an interrupted run, run again: files already routed are recognized by fingerprint.
+An attachment that isn't a readable PDF goes to the queue with its own row, and the others in the batch go on; an email with no attachment is listed in the summary; a PDF holding several invoices goes to the queue to be split by a person (the script doesn't detect this case yet: add a page-level check before going live). If the script exits with SKIPPED, another run holds the lock (created atomically, with its owner; taken over only when it is over two hours old and its owner is no longer running): report it and stop. After an interrupted run, run again: files already routed are recognized by fingerprint. Remit-to suffixes count as known only when a person confirmed them (remit_confirmed.csv) or they appear on registered documents; a suffix seen only in the queue stays under verification.
 
 ## Allowed actions
 Intake task: read the AP mailbox; read and write the intake folder (append register and queue rows; set an existing register row to ON HOLD, never back); report the summary.

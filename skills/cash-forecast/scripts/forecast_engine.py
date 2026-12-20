@@ -2,8 +2,12 @@
 Every driver is derived from data available on the as-of date and written to drivers_<asof>.csv with its source.
 Usage: python forecast_engine.py DATA_DIR AS_OF [--variant base|double_count] [--scenario base|downside|late_dealers|downside_inconsistent]
 Scenarios: downside = new sales and new purchases 15% lower; late_dealers = every dealer receipt, open or new, 10 days later (LATE_DEALER_DAYS).
-Outputs: forecast_lines_<asof>.csv (one row per expected cash movement), forecast_weekly_<asof>.csv, drivers_<asof>.csv"""
-import sys, argparse, numpy as np, pandas as pd
+Outputs: forecast_lines_<asof>.csv (one row per expected cash movement), forecast_weekly_<asof>.csv, drivers_<asof>.csv
+Data available on the as-of date: dated lines (ledger, register, statement) up to the as-of date; monthly files (sales)
+for closed months only; reconciling items only for a month-end as-of date and a month the file covers. The opening
+balance comes from the statement sorted by date and sequence, with the running balance checked. Run tie_out_agings.py
+on the lines before the forecast is used."""
+import sys, os, argparse, numpy as np, pandas as pd
 from pandas.tseries.offsets import BDay
 
 CHECK_VENDORS = ["Pacific Hull Coatings Inc.", "Lakeside Paddle Works", "Saltwater Creative Studio", "Mercer & Hale CPAs LLP", "Dunmore Legal PLLC"]
@@ -24,10 +28,22 @@ def prev_biz(d):
     d = pd.Timestamp(d)
     return d if d.weekday() < 5 else d - BDay(1)
 
+def statement_balance(bank, A):
+    """Closing balance on the statement at A, independent of the file's row order: lines sorted by date and bank
+    sequence, the running balance checked line by line (each balance = previous + amount). A break stops the forecast."""
+    b = bank.sort_values(["date", "bank_txn_id"], kind="stable")
+    c = (b.amount * 100).round().astype("int64").values; bal = (b.balance * 100).round().astype("int64").values
+    breaks = [i for i in range(1, len(b)) if bal[i] != bal[i - 1] + c[i]]
+    if breaks:
+        raise ValueError(f"statement running balance breaks at {b.iloc[breaks[0]].bank_txn_id}: confirm the bank's sequence before forecasting")
+    return float(b[b.date <= pd.Timestamp(A)].balance.iloc[-1])
+
+def month_end(A): return pd.Timestamp(A) == pd.Timestamp(A) + pd.offsets.MonthEnd(0)
+
 def load(data):
     g = pd.read_csv(f"{data}/gl_2026.csv", parse_dates=["date"])
     ap = pd.read_csv(f"{data}/ap_invoice_register_2026.csv", parse_dates=["invoice_date", "due_date"])
-    bank = pd.read_csv(f"{data}/bank_boa_operating_2026.csv", parse_dates=["date"])
+    bank = pd.read_csv(f"{data}/bank_boa_operating_2026.csv", parse_dates=["date"]).sort_values(["date", "bank_txn_id"], kind="stable").reset_index(drop=True)
     bud = pd.read_csv(f"{data}/budget_2026.csv")
     sales = pd.read_csv(f"{data}/sales_by_region_channel_2026.csv")
     return g, ap, bank, bud, sales
@@ -46,10 +62,14 @@ def build(data, asof, variant="base", scenario="base", horizon_weeks=13, revenue
                               kind=kind, month=month, key=key, base_date=base_date))
 
     known = g[g.date <= A]
+    # monthly files (sales by month) count only for closed months: on a mid-month run, the current month's total
+    # did not exist yet. Month-end runs use the month that has just closed.
+    last_closed = A.strftime("%Y-%m") if month_end(A) else (A - pd.offsets.MonthEnd(1)).strftime("%Y-%m")
+    D("Last closed month used for monthly files", last_closed, "as-of date" + ("" if month_end(A) else " is mid-month: current month excluded"))
     # ---------- revenue forecast (USD, US entity) ----------
     bud["m"] = bud.period
     months = pd.period_range(A + pd.Timedelta(days=1), end, freq="M").astype(str)
-    s = sales[sales.period <= A.strftime("%Y-%m")]
+    s = sales[sales.period <= last_closed]
     us_share = 1 - s[s.region == "UK"].revenue_usd.sum() / s.revenue_usd.sum()
     mix = s[s.region != "UK"].groupby("channel").revenue_usd.sum(); mix = mix / mix.sum()
     D("US share of revenue (YTD)", round(us_share, 4), "sales_by_region_channel_2026.csv, Jan to as-of month")
@@ -60,12 +80,16 @@ def build(data, asof, variant="base", scenario="base", horizon_weeks=13, revenue
     D("Scenario revenue factor", scen, f"scenario = {scenario}")
     rev = {}
     for m in months:
-        if revenue_override is not None and m in revenue_override: total = revenue_override[m]
-        else: total = bud[(bud.m == m) & bud.account.isin([4000, 4010])].budget_usd.sum()
-        if total == 0:   # beyond the budget year: same month last year as fallback (flagged)
+        # order of precedence: scenario override (zero is a value), then the approved budget (zero is a value),
+        # then, only when the month has no budget rows at all, the same month last year (flagged)
+        brow = bud[(bud.m == m) & bud.account.isin([4000, 4010])]
+        if revenue_override is not None and m in revenue_override:
+            total = float(revenue_override[m]); D(f"Revenue {m} (scenario override)", round(total, 2), "override supplied by the user")
+        elif len(brow) and brow.budget_usd.notna().all():
+            total = float(brow.budget_usd.sum()); D(f"Revenue {m} (budget, consolidated)", round(total, 2), "budget_2026.csv accounts 4000+4010")
+        else:   # beyond the budget year
             ly = f"{int(m[:4]) - 1}{m[4:]}"; total = sales[sales.period == ly].revenue_usd.sum()
             D(f"Revenue {m} (no budget; same month prior year)", round(total, 2), "sales_by_region_channel_2026.csv")
-        else: D(f"Revenue {m} (budget, consolidated)", round(total, 2), "budget_2026.csv accounts 4000+4010")
         rev[m] = {ch: total * us_share * mix[ch] * scen for ch in mix.index}
 
     # ---------- receipts ----------
@@ -143,7 +167,14 @@ def build(data, asof, variant="base", scenario="base", horizon_weeks=13, revenue
     clear = float((m_.date_bank - m_.date_gl).dt.days.median())
     D("Check clearing days (median)", clear, "GL check date to bank clearing date, checks cleared by as-of date")
     if rec_items is not None:   # the Reconciler's month-end list: everything in the books that the bank hasn't seen yet
-        ri = pd.read_csv(rec_items, parse_dates=["date"]); ri = ri[(ri.month == A.strftime("%Y-%m")) & (ri.side == "ledger")]
+        if not month_end(A):
+            raise ValueError(f"reconciling items are month-end lists; {A.date()} is not a month end. Reconcile at the as-of date, or run without them")
+        ri = pd.read_csv(rec_items, parse_dates=["date"])
+        recs = rec_items.replace("reconciling_items_", "reconciliations_")
+        covered = set(pd.read_csv(recs).month) if os.path.exists(recs) else set(ri.month)
+        if A.strftime("%Y-%m") not in covered:
+            raise ValueError(f"{os.path.basename(rec_items)} covers {sorted(covered)}, not {A.strftime('%Y-%m')}: period not covered (not the same as no open items)")
+        ri = ri[(ri.month == A.strftime("%Y-%m")) & (ri.side == "ledger")]
         D("Reconciling items carried in", len(ri), f"{rec_items.rsplit('/', 1)[-1]}, {A.strftime('%Y-%m')}, ledger side")
         for r in ri.itertuples():
             if r.category == "Outstanding check":
@@ -161,7 +192,9 @@ def build(data, asof, variant="base", scenario="base", horizon_weeks=13, revenue
 
     # ---------- new purchases (invoices dated after as-of) ----------
     t3 = ap[(ap.invoice_date > A - pd.DateOffset(months=3)) & (ap.invoice_date <= A) & (ap.currency == "USD")]
-    rev3 = sales[(sales.period > (A - pd.DateOffset(months=3)).strftime("%Y-%m")) & (sales.period <= A.strftime("%Y-%m")) & (sales.region != "UK")].revenue_usd.sum()
+    rev3 = sales[(sales.period > (pd.Period(last_closed) - 3).strftime("%Y-%m")) & (sales.period <= last_closed) & (sales.region != "UK")].revenue_usd.sum()
+    if not month_end(A):   # numerator on the same three closed months as the denominator
+        t3 = ap[(ap.invoice_date > (pd.Period(last_closed) - 3).end_time) & (ap.invoice_date <= pd.Period(last_closed).end_time) & (ap.currency == "USD")]
     inv = t3[t3.gl_account == 1200]; fr = t3[t3.vendor_name.isin(FREIGHT)]
     inv_ratio = inv.amount_usd.sum() / rev3; fr_ratio = fr.amount_usd.sum() / rev3
     if inv_ratio_override is not None: inv_ratio = inv_ratio_override
@@ -225,8 +258,8 @@ def build(data, asof, variant="base", scenario="base", horizon_weeks=13, revenue
     build.params = params
     lines_df = pd.DataFrame(lines).sort_values("date")
     lines_df["week"] = ((lines_df.date - A).dt.days - 1) // 7 + 1
-    opening = bank[bank.date <= A].balance.iloc[-1]
-    D("Opening bank balance", opening, f"bank statement balance at {A.date()}")
+    opening = statement_balance(bank, A)
+    D("Opening bank balance", opening, f"bank statement balance at {A.date()} (sorted by date and sequence, running balance checked)")
     return lines_df, pd.DataFrame(drivers), opening
 
 def weekly(lines_df, opening, A, horizon_weeks=13):
@@ -241,8 +274,8 @@ def weekly(lines_df, opening, A, horizon_weeks=13):
 
 def actual_weekly(data, A, horizon_weeks=13):
     A = pd.Timestamp(A); end = A + pd.Timedelta(days=7 * horizon_weeks)
-    b = pd.read_csv(f"{data}/bank_boa_operating_2026.csv", parse_dates=["date"])
-    opening = b[b.date <= A].balance.iloc[-1]
+    b = pd.read_csv(f"{data}/bank_boa_operating_2026.csv", parse_dates=["date"]).sort_values(["date", "bank_txn_id"], kind="stable")
+    opening = statement_balance(b, A)
     b = b[(b.date > A) & (b.date <= end)].copy()
     b["week"] = ((b.date - A).dt.days - 1) // 7 + 1
     w = pd.DataFrame(index=range(1, horizon_weeks + 1))

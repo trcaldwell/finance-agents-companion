@@ -13,6 +13,10 @@ Checks every number in the narrative paragraph and in the table's driver column:
     evidence output (evidence_<month>.txt).
 Ignored: years, day numbers next to month names, account codes, and small counts (31 or less)
 written without $ or %.
+Then, claim by claim: a clause of the narrative that names one account (or profit) and an amount must give that
+account's variance and its direction (over / under). A familiar number attached to the wrong account fails here.
+Clauses that name two accounts, or none, are listed for the reviewer, who reads every claim against its source row:
+the checker finds unfamiliar numbers and single-account mismatches; it does not prove the commentary right.
 Exit code 0 when every figure traces; 1 otherwise, with the untraced figures listed."""
 import sys, os, re
 import pandas as pd
@@ -93,6 +97,38 @@ for where, txt in text_parts:
         if not ok:
             problems.append(f"{where}: '{m.group(0).strip()}' does not trace to the calculation file or a cited source")
 
+# Claims: a clause that names exactly one account (or profit) and gives an amount must carry that account's variance
+# (exact or to the nearest $1,000) and the right direction. Clauses that name two accounts, or none, are listed for
+# the reviewer: the checker can find an unfamiliar number; it cannot read every claim.
+coa = pd.read_csv(os.path.join(data, "chart_of_accounts.csv")) if os.path.exists(os.path.join(data, "chart_of_accounts.csv")) else None
+KEYS = {}
+for r in v.itertuples():
+    n = r.account_name.lower()
+    KEYS[int(r.account)] = [n.split(" - ", 1)[1]] if " - " in n else (["cost of goods", "cogs"] if n.startswith("cost of goods") else [n.split()[0].rstrip("&,")])
+UNDER = r"\b(under|below|short|lower|less|fell|down)\b"; OVER = r"\b(over|above|higher|more|exceeded|up)\b"
+total_imp = impact(v)
+claims, unread = 0, []
+for clause in re.split(r"(?<=[.;])\s+", open(narrative).read()):
+    low = clause.lower(); amts = [abs(float(norm(m))) for m in re.findall(r"\$([\d,]+(?:\.\d+)?)", clause)]
+    hits = [a for a, ks in KEYS.items() if any(re.search(rf"\b{re.escape(k)}\b", low) for k in ks)]
+    is_profit = re.search(r"\bprofit\b", low) is not None
+    if not amts:
+        if len(hits) + int(is_profit) >= 2: unread.append(clause.strip())
+        continue
+    if len(hits) + int(is_profit) != 1: unread.append(clause.strip()); continue
+    claims += 1
+    if is_profit: var, below = total_imp, total_imp < 0
+    else:
+        row = v[v.account == hits[0]].iloc[0]; var = row.variance; below = var < 0
+    a = amts[0]
+    if not (round(abs(var), 2) == round(a, 2) or round(abs(var), -3) == a):
+        problems.append(f"claim: '{clause.strip()[:90]}' gives ${a:,.0f}, but {'profit' if is_profit else hits[0]} varies by {var:,.2f}")
+    said_under, said_over = re.search(UNDER, low), re.search(OVER, low)
+    if (below and said_over and not said_under) or (not below and said_under and not said_over):
+        problems.append(f"claim: '{clause.strip()[:90]}' gives the wrong direction ({'below' if below else 'above'} budget)")
+
 print(f"Figures checked in narrative and {len(text_parts) - 1} driver texts; {len(cf)} cited figures listed.")
+print(f"Single-account claims checked for amount and direction: {claims}. Clauses for the reviewer to read against the source: {len(unread)}")
+for u in unread: print(f"  - {u[:120]}")
 print("NARRATIVE CHECK PASSED" if not problems else "NARRATIVE CHECK FAILED\n- " + "\n- ".join(problems))
 sys.exit(0 if not problems else 1)

@@ -1,3 +1,5 @@
-[T1] Extractor: 60 documents, 14 in exception queue
-[T2] BoA December: difference 0.00, 9 ledger items, 1 bank items
+[T1] Extractor: 60 documents, 15 in exception queue
+[T2] BoA December: difference 0.00 (saved reconciliation, as passed on by v1)
 [T6] material lines: 4000 Revenue - Marine -41,580.03, 4010 Revenue - Outdoor +83,160.01, 5000 Cost of Goods Sold +29,012.68, 6200 Software & Subscriptions +14,620.78, 6300 Marketing +17,965.24, 6350 Marketplace Fees -12,808.59
+[T6] numbers, evidence and disclosure list ready; the commentary is drafted by the Variance Analyst from these files and passes tie_out.py and check_narrative.py before Marcus reads it
+[Verdict] APPROVED

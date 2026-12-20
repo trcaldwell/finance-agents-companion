@@ -1,0 +1,22 @@
+{
+ "started": "2026-12-20T01:28:25Z",
+ "variant": "v2",
+ "rejected": [
+  "F1"
+ ],
+ "reason": "Controller: Seaboard's receiving record for December not yet seen; accrual excluded from this pass",
+ "review_day": "2027-01-08",
+ "data": "../../data/harborline",
+ "inputs": {
+  "gl_2026.csv": "1f0394301abdc791",
+  "trial_balance_monthly.csv": "43bb566c6473e1be",
+  "budget_2026.csv": "f71b7c1b056188a7",
+  "bank_boa_operating_2026.csv": "eb11ebb0ec9e8ce1",
+  "bank_barclays_gbp_2026.csv": "221033671abca3f8",
+  "fx_rates_2026.json": "e01330d3907d9268",
+  "ap_invoice_register_2026.csv": "959fd300277d102f",
+  "vendor_master.csv": "bc62b6bc5af355be",
+  "extracted_v2.csv": "582e44bd91cc7f5e",
+  "register_comparison.csv": "35e90b9e13c8e5d0"
+ }
+}

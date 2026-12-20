@@ -10,6 +10,7 @@ def gl(lid, date, desc, party, amt, account=1000, source="AP_PAYMENT"):
                         party=party, doc_ref=f"T{lid}", debit=max(amt, 0), credit=max(-amt, 0), currency="USD", amount_local=abs(amt), fx_rate=1.0, source=source))
 def bank(bid, date, desc, amt):
     bank_rows.append(dict(bank_txn_id=bid, date=date, description=desc, amount=amt, balance=0.0))
+gl(0, "2026-01-01", "Opening balances FY2026", "", 0.0, source="OPENING")   # the book balance starts from the ledger's opening line
 # A. two release dates with the same total -> held
 gl(1, "2026-10-13", "Supplier payment", GULF, -600.00); gl(2, "2026-10-13", "Supplier payment", GULF, -400.00)
 gl(3, "2026-10-14", "Supplier payment", GULF, -1000.00)

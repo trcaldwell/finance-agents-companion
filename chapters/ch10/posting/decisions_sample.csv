@@ -1,0 +1,7 @@
+entry,debit,credit,amount,decision,decided_by,reason
+F2,2000 Accounts Payable (supplier debit balance),1200 Inventory,9720.0,approved,Marcus Webb,
+F1,5100 Freight & Shipping,2100 Accrued Liabilities,23940.0,rejected,Marcus Webb,Services not evidenced in December
+F3,2000 Accounts Payable (supplier debit balance),1200 Inventory,12437.5,approved,Marcus Webb,
+F5,6900 Bank Fees,1000 Cash - Operating,454.63,approved,Marcus Webb,
+F6,1020 Cash - GBP Operating,7100 FX Gain/Loss,2972.93,approved,Marcus Webb,
+F7,6450 Office & Small Equipment,1500 Property & Equipment,19080.0,approved,Marcus Webb,

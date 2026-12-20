@@ -1,0 +1,3 @@
+file,invoice_no,register_status,decision,reason
+V1007_CM-2291.pdf,CM-2291,AMOUNT DIFFERS,CORRECT SIGN,"credit memo posted as an invoice: same amount, opposite sign"
+V2003_SBL-26-12-881.pdf,SBL-26-12-881,NOT IN REGISTER,ACCRUE,"services 2026-12-01 to 2026-12-28, received in the period, not in the register"

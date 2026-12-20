@@ -1,6 +1,11 @@
 """reconcile.py - Match bank statement lines to cash ledger lines and produce month-end reconciliations.
 
-Usage: python reconcile.py <data_dir> <aliases.csv> <out_dir> [--version v1|v1-forced|v2] [--months 2026-10,2026-11,2026-12]
+Usage: python reconcile.py <data_dir> <aliases.csv> <out_dir> --version v1|v1-forced|v2|v2.1 [--months 2026-10,2026-11,2026-12]
+All three paths and --version are required; the scheduled task uses --version v2.1.
+The book balance starts from the GL's opening line for account 1000 (source OPENING); prior-year reconciling items
+enter the ledger side for matching only, never the balance. Each open item carries its category and, separately,
+the reason it is open (for a bank line: alias missing, alias for another supplier, more than one candidate...).
+cleared_later is what the data shows later (here, through December 31): at the close it is "not yet observed".
 
 v1        : one-to-one, exact amount, dates within 3 days. No aliases, no grouping.
 v1-forced : v1 plus "close the rec" tolerance: amounts within 1% are accepted as matches.
@@ -15,12 +20,17 @@ from datetime import timedelta
 import pandas as pd
 
 DATA, ALIASES, OUT = sys.argv[1], sys.argv[2], sys.argv[3]
-VERSION = sys.argv[sys.argv.index("--version") + 1] if "--version" in sys.argv else "v2"
+if "--version" not in sys.argv:
+    sys.exit("reconcile.py: --version is required (v1, v1-forced, v2 or v2.1). The scheduled task runs v2.1; leaving it out never picks a version for you.")
+VERSION = sys.argv[sys.argv.index("--version") + 1]
 MONTHS = (sys.argv[sys.argv.index("--months") + 1] if "--months" in sys.argv else "2026-10,2026-11,2026-12").split(",")
 os.makedirs(OUT, exist_ok=True)
 
 gl = pd.read_csv(os.path.join(DATA, "gl_2026.csv"), parse_dates=["date"])
 bank = pd.read_csv(os.path.join(DATA, "bank_boa_operating_2026.csv"), parse_dates=["date"])
+opening_lines = gl[(gl.account == 1000) & (gl.source == "OPENING")]
+if opening_lines.empty: sys.exit("reconcile.py: no opening balance for account 1000 in the GL (source OPENING): nothing to start the book balance from")
+OPENING_BOOK = round(float((opening_lines.debit - opening_lines.credit).sum()), 2)   # read from the ledger, never typed into the engine
 cash = gl[(gl.account == 1000) & (gl.source != "OPENING")].copy()
 cash["amount"] = (cash.debit - cash.credit).round(2)
 cash["gl_id"] = cash.line_id
@@ -135,7 +145,7 @@ recs, items = [], []
 for month in MONTHS:
     end = pd.Timestamp(month) + pd.offsets.MonthEnd(0)
     bank_bal = bank[bank.date <= end].balance.iloc[-1]
-    book_bal = round(2_412_380.55 + 1_000_000.00 + cash[(cash.date <= end) & (cash.source != "PRIOR_YEAR_REC")].amount.sum(), 2)
+    book_bal = round(OPENING_BOOK + cash[(cash.date <= end) & (cash.source != "PRIOR_YEAR_REC")].amount.sum(), 2)   # prior-year items match, never add
     # ledger items through month end not cleared by the bank through month end
     gl_open = cash[(cash.date <= end) & (cash.match.isna() | cash.match.map(bank_last).gt(end))]
     bk_open = bank[(bank.date <= end) & (bank.match.isna() | bank.match.map(cash.groupby("match").date.max()).gt(end))]
@@ -146,12 +156,20 @@ for month in MONTHS:
     def cat_bk(r):
         if "FEE" in r.description: return "Bank fee not yet recorded"
         return "In bank, not in ledger"
+    def why_bk(r):   # the reason the line is open, beside its accounting category
+        if r.Index in held: return "held: more than one valid candidate; a person chooses"
+        if "FEE" in r.description: return "bank fee: the ledger records it when the statement is reviewed"
+        if r.description.startswith("ACH DEBIT"):
+            v = alias.get(r.description.replace("ACH DEBIT ", ""))
+            if not v: return "description not in alias table: verify the payee before proposing an alias"
+            return f"alias approved for {v}: no open ledger payment to {v} of this amount within the window"
+        return "no open ledger line of this amount within the window"
     for r in gl_open.itertuples():
         items.append(dict(month=month, side="ledger", date=r.date.date(), description=r.description, party=r.party, ref=r.doc_ref, amount=r.amount,
-                          category=cat_gl(r), cleared_later=bool(pd.notna(r.match))))
+                          category=cat_gl(r), cleared_later=bool(pd.notna(r.match)), reason="not cleared by the bank through month end"))
     for r in bk_open.itertuples():
         items.append(dict(month=month, side="bank", date=r.date.date(), description=r.description, party="", ref=r.bank_txn_id, amount=r.amount,
-                          category=cat_bk(r), cleared_later=bool(pd.notna(r.match))))
+                          category=cat_bk(r), cleared_later=bool(pd.notna(r.match)), reason=why_bk(r)))
     adj_bank = round(bank_bal + gl_open.amount.sum(), 2)
     adj_book = round(book_bal + bk_open.amount.sum(), 2)
     recs.append(dict(month=month, bank_balance=bank_bal, ledger_items_not_in_bank=round(gl_open.amount.sum(), 2),

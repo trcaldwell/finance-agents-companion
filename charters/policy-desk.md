@@ -20,7 +20,7 @@ Paste this charter and the files in `/data/harborline/policies/` into a new proj
 | Materiality and thresholds | Uses the thresholds stated in the policies; never its own |
 | Data tier | Tier 1 (internal, non-sensitive) |
 | Evidence produced | Question, answer, cited section, policy version, date |
-| Success metrics | 20-question test set: 100% correct citation, 0 answers from outside the policies |
+| Success metrics | Target for a 20-question set you create (not supplied in the repository): 100% correct citation, 0 answers from outside the policies. Include the policy version and date, a question outside the policies, a spend above $100,000, and a request for the approver's name: where the policy names a role, the answer gives the role and points to the authorized source for the person |
 | Known failure modes | Applied capitalization v1 to an August purchase in testing → fixed by the effective-date rule |
 | Review cadence | Re-test whenever a policy changes; otherwise quarterly |
 | Version | 1.0, December 2026 |

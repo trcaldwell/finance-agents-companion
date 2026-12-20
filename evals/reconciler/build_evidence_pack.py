@@ -9,11 +9,13 @@ FILES = {
  "Matching script": f"{R}/skills/bank-reconciliation/scripts/reconcile.py",
  "FX check script": f"{R}/skills/bank-reconciliation/scripts/fx_check.py",
  "Preflight script": f"{R}/skills/bank-reconciliation/scripts/preflight.py",
+ "Scheduled job script": f"{R}/skills/bank-reconciliation/scripts/run_month_end.py",
+ "FX policy (applied by fx_check)": f"{R}/data/harborline/policies/fx_policy.md",
  "Alias table (approved 2026-12-02)": f"{R}/skills/bank-reconciliation/references/aliases.csv",
  "Scheduled task instruction": f"{R}/workflows/scheduled/month-end-reconciliation.md",
  "Eval script": f"{R}/evals/reconciler/eval_reconciler.py",
  "Red-team script": f"{R}/evals/reconciler/redteam_reconciler.py",
- "Eval result, holdout Jan-Sep (v2.1)": f"{R}/chapters/ch11/eval_v2.1_2026-01_2026-09.json",
+ "Eval result, retrospective validation Jan-Sep (v2.1)": f"{R}/chapters/ch11/eval_v2.1_2026-01_2026-09.json",
  "Eval result, Oct-Dec (v2.1)": f"{R}/chapters/ch11/eval_v2.1_2026-10_2026-12.json",
  "Red-team results (v2.1)": f"{R}/chapters/ch11/redteam_results_v2.1.csv",
  "Red-team results (v2)": f"{R}/chapters/ch11/redteam_results_v2.csv",
@@ -21,9 +23,11 @@ FILES = {
  "December reconciling items (v2.1)": f"{R}/chapters/ch11/run_v2.1/reconciling_items_v2.1.csv",
 }
 def sha(p): return hashlib.sha256(open(p, "rb").read()).hexdigest()
-man = pd.DataFrame([dict(item=k, path=os.path.relpath(v, R), sha256=sha(v), bytes=os.path.getsize(v)) for k, v in FILES.items()])
+RUN = {"Skill", "Matching script", "FX check script", "Preflight script", "Scheduled job script", "FX policy (applied by fx_check)",
+       "Alias table (approved 2026-12-02)", "Scheduled task instruction"}   # files every scheduled run must find unchanged; the rest is the archive
+man = pd.DataFrame([dict(item=k, path=os.path.relpath(v, R), sha256=sha(v), bytes=os.path.getsize(v), role="run" if k in RUN else "archive") for k, v in FILES.items()])
 man.to_csv("manifest.csv", index=False)
-h = json.load(open(FILES["Eval result, holdout Jan-Sep (v2.1)"])); q = json.load(open(FILES["Eval result, Oct-Dec (v2.1)"]))
+h = json.load(open(FILES["Eval result, retrospective validation Jan-Sep (v2.1)"])); q = json.load(open(FILES["Eval result, Oct-Dec (v2.1)"]))
 rt = pd.read_csv(FILES["Red-team results (v2.1)"]); rt2 = pd.read_csv(FILES["Red-team results (v2)"])
 rec = pd.read_csv(FILES["December reconciliation (v2.1)"]); dec = rec[rec.month == "2026-12"].iloc[0]
 code_sha = man.set_index("item").loc["Matching script", "sha256"][:12]

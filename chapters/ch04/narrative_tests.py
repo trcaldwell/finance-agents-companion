@@ -22,12 +22,17 @@ t3 = os.path.join(tmp, "f3.csv"); f = pd.read_csv("cited_figures_2026-08.csv"); 
 cases.append(("3 driver and cited list both say $1,580", t2, base_narr, t3, 1))
 # 4. a reviewer's touch-up after the check: marine shortfall rounded to $140,000
 cases.append(("4 reviewer edit: marine 'about $141,000' -> 'about $140,000'", "commentary_2026-08_v2.csv", base_narr.replace("about $141,000", "about $140,000"), "cited_figures_2026-08.csv", 1))
+# 5. two true amounts swapped between accounts (each figure still traces)
+swap = base_narr.replace("about $141,000", "about $TMP").replace("about $47,000", "about $141,000").replace("about $TMP", "about $47,000")
+cases.append(("5 swap: marine $141,000 <-> freight $47,000", "commentary_2026-08_v2.csv", swap, "cited_figures_2026-08.csv", 1))
+# 6. direction reversed: freight 'under' budget
+cases.append(("6 direction: freight 'over budget' -> 'under budget'", "commentary_2026-08_v2.csv", base_narr.replace("$47,000 over budget", "$47,000 under budget"), "cited_figures_2026-08.csv", 1))
 lines = []
 for name, table, narr, cited, expect in cases:
     p = os.path.join(tmp, "n.md"); open(p, "w").write(narr)
     code, msg = run(table, p, cited)
     ok = (code == expect)
     lines.append(f"{name}: expected {'FAIL' if expect else 'PASS'}, got {'FAIL' if code else 'PASS'} -> {'OK' if ok else 'MISMATCH'}")
-    lines += ["    " + m for m in msg if m.startswith("- ")]
+    lines += ["    " + m for m in msg if m.startswith("- ") or m.startswith("Single")]
 shutil.rmtree(tmp)
 open("narrative_tests.txt", "w").write("\n".join(lines) + "\n"); print("\n".join(lines))

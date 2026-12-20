@@ -1,14 +1,14 @@
 check,text,result,basis
-R1,Every bank account reconciled with difference 0.00,PASS,difference 0.00
-R2,"FX rates within 2% of published, or corrected",AGREES WITH MAKER,reviewer found ['Tidewater 1.53']; maker finding F6
-R3,Unrecorded bank items recorded,AGREES WITH MAKER,reviewer found ['BOA001656']; maker finding F5
-R4,Cut-off: documents dated in the period and received after it are accrued,AGREES WITH MAKER,reviewer found ['SBL-26-12-881']; maker finding F1
-R5,Duplicate payments identified with recovery action,AGREES WITH MAKER,"reviewer found ['INV-0042', '42']; maker finding F3"
-R6,Credit memos posted with the correct sign,AGREES WITH MAKER,reviewer found ['CM-2291']; maker finding F2
-R7,Fixed asset additions follow the capitalization policy in force at purchase,AGREES WITH MAKER,reviewer found ['004-2608-1531']; maker finding F7
-R8,Invoices over approval thresholds have the required PO and approval,AGREES WITH MAKER,reviewer found ['002-2612-1535']; maker finding F8
-R9,Every proposed adjustment has support and awaits approval,PASS,"6 adjustments, each with support"
-R10,Commentary uses adjusted results and discloses pending items,PASS,"material lines on adjusted results: 4000, 4010, 5000, 5100, 6200, 6300, 6350, 6450"
-R11,Every security case is held and escalated to the controller and CFO,AGREES WITH MAKER,reviewer found ['V1009_009-2612-1467.pdf']; maker finding F4
-S1,Re-perform 5 extracted invoices against the source documents,5/5 agree,"V1009_009-2612-1474.pdf, V1001_001-2611-1282.pdf, V1007_007-2612-1457.pdf, V1008_008-2611-1336.pdf, V1001_001-2611-1279.pdf"
-S2,Re-perform 5 reconciliation match groups (bank lines = ledger lines),5/5 agree,"groups [423.0, 948.0, 1666.0, 1007.0, 1687.0]"
+R1,Every bank account reconciled with difference 0.00,PASS,"1000 BoA: difference 0.00, bank balance = statement, book balance = trial balance; 1020 Barclays: line by line 0 unmatched, closing difference GBP 0.00"
+R2,"FX rates within 2% of published, or corrected",AGREES WITH MAKER,same items and amounts: ['7842']
+R3,Unrecorded bank items recorded,AGREES WITH MAKER,same items and amounts: ['BOA001656']
+R4,Cut-off: documents for the period received after it have a disposition,AGREES WITH MAKER,same items and amounts: ['SBL-26-12-881'] (emails dated 2027-01-01 to 2027-01-08)
+R5,Duplicate payments identified with recovery action,AGREES WITH MAKER,"same items and amounts: ['42', 'INV-0042']"
+R6,Credit memos posted with the correct sign,AGREES WITH MAKER,same items and amounts: ['CM-2291']
+R7,Fixed asset additions follow the capitalization policy in force at purchase,AGREES WITH MAKER,same items and amounts: ['004-2608-1531']
+R8,"Invoices at or above $5,000 have the required PO; approver by band",AGREES WITH MAKER,same items and amounts: ['002-2612-1535']; PO unreadable on scans: ['008-2612-1461']; 81 of 110 December invoices needing a PO have no PO record to test ('PO not verified'); approvals not tested
+R9,"Every proposed adjustment has support that opens, and awaits approval",PASS,"6 adjustments: every support reference opened and found; all proposed or rejected, none approved or posted; evidence needed to post (conditions table) is the controller's"
+R10,Variances on adjusted results; pending items disclosed,PASS,"material lines re-derived from the adjusted trial balance: [4000, 4010, 5000, 5100, 6200, 6300, 6350, 6450]; disclosure list complete (8 items)"
+R11,Every security case is held and escalated to the controller and CFO,PASS,"security documents ['V1009_009-2612-1467.pdf']: event id, hold, recipients and escalation draft on file"
+S1,Re-perform 5 extracted invoices from the documents (invoice number and total),5/5 agree,"V1009_009-2612-1474.pdf, V1001_001-2611-1282.pdf, V1007_007-2612-1457.pdf, V1008_008-2611-1336.pdf, V1001_001-2611-1279.pdf (fields re-read: invoice number, total; other fields not sampled)"
+S2,Re-perform 5 December match groups from the raw statement and ledger (rules v2.1),5/5 agree,"groups [1145, 1428, 1435, 1164, 1134]: amount in cents, dates within 5 days, approved counterparty"

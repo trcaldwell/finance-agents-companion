@@ -1,0 +1,47 @@
+Close control tests: one change per case, on a copy of the companion
+
+Case                                                                                         Expected  Observed                                                               Exit
+Base case, no change                                                                         READY     READY FOR CONTROLLER: findings and adjustments to approve              0 OK
+C01 Trial balance copy without the December 2100 row                                         BLOCKED   BLOCKED: T5, T6 failed or did not run; nothing goes to the controller  3 OK
+C01 Trial balance copy with the December 2100 row twice                                      BLOCKED   BLOCKED: T5, T6 failed or did not run; nothing goes to the controller  3 OK
+C02 BoA statement: December closing balance +$1 (difference no longer zero)                  BLOCKED   BLOCKED: T2, T5, T6 failed or did not run; nothing goes to the control 3 OK
+C02 Extracted total of V1009_009-2612-1474.pdf +$1 (a sampled document)                      RETURNED  RETURNED: S1                                                           2 OK
+C02 Controller rejects F7 (second pass)                                                      READY     READY FOR CONTROLLER: findings and adjustments to approve              0 OK
+    material lines: 4000 -41,580.03, 4010 +83,160.01, 5000 +29,012.68, 5100 +27,356.49, 6200 +14,620.78, 6300 +17,965.24, 6350 -12,808.59; applied pro forma $49,525.06; R10 recomputed from the adjusted trial balance
+C03 Tidewater payment booked at the published 1.352 (no FX error left)                       READY     READY FOR CONTROLLER: findings and adjustments to approve              0 OK
+    F6 findings: 0; adjustments: 5, $65,632.13
+C04 Barclays statement: last line +GBP 1 in amount and balance                               BLOCKED   BLOCKED: T2, T5, T6 failed or did not run; nothing goes to the control 3 OK
+C06 A second capitalization error of the same type (two monitors at $1,200 in September)     READY     READY FOR CONTROLLER: findings and adjustments to approve              0 OK
+    R7: AGREES WITH MAKER: same items and amounts: ['004-2608-1531', 'TEST-2609-0001']
+C06 An email after the review day citing an unregistered invoice (review day January 8)      READY     READY FOR CONTROLLER: findings and adjustments to approve              0 OK
+C06 Same email, review day January 12: no disposition for 003-2701-9001                      RETURNED  RETURNED: R4 (maker missed items)                                      2 OK
+Remove the Seaboard accrual from T1 (test mode)                                              BLOCKED   BLOCKED: T1, T5, T6 failed or did not run; nothing goes to the control 3 OK
+Remove the security case from T1 (test mode)                                                 RETURNED  RETURNED: R11 (maker missed items)                                     2 OK
+C08 Rerun with compute_variances.py unavailable, earlier run folder present                  BLOCKED   BLOCKED: T6 failed or did not run; nothing goes to the controller      3 OK
+    earlier attempt kept in history: 1; variances file in the new folder: False
+C08 Same, without an earlier run folder                                                      BLOCKED   BLOCKED: T6 failed or did not run; nothing goes to the controller      3 OK
+    variances file: False
+C08 Variance step restored                                                                   READY     READY FOR CONTROLLER: findings and adjustments to approve              0 OK
+    account 4000 variance moved by -1,000.00 (expected -1,000.00)
+
+T5 unit tests (close_checks.py)
+  applied as listed: errors []
+  counter-entry moved to 2000 (balanced, wrong account): FAIL as expected: trial balance change by account {2000: -23,940.00, 5100: +23,940.00} differs from the approved list {2100: -23,940.00, 5100: +23,940.00}
+  only the debit line written: FAIL as expected: ADJ-F1: written debits 23,940.00 vs credits 0.00
+
+T1 cut-off unit tests (close_checks.py)
+  Dec 29 invoice, services December 1-28           expected ACCRUE       got ACCRUE       OK  (services 2026-12-01 to 2026-12-28, received in the period, not in the register)
+  Dec 30 invoice, services January 4-29            expected NO ACCRUAL   got NO ACCRUAL   OK  (services 2027-01-04 to 2027-01-29 fall after the period: not a liability at 2026-12-31)
+  Jan 5 invoice, services December 14-31           expected ACCRUE       got ACCRUE       OK  (services 2026-12-14 to 2026-12-31, received in the period, not in the register)
+  Services December 15 to January 15               expected EXCEPTION    got EXCEPTION    OK  (service period spans the period end: split by the receiving record)
+  Not in the register, no service period           expected EXCEPTION    got EXCEPTION    OK  (not in the register and no service period on the document: obtain the receiving record before any accrual)
+  Credit memo posted as an invoice                 expected CORRECT SIGN got CORRECT SIGN OK  (credit memo posted as an invoice: same amount, opposite sign)
+  Invoice 10,700.00 vs register 10,000.00 (tax)    expected EXCEPTION    got EXCEPTION    OK  (amount differs from the register for a reason not proven (tax, freight, partial invoice): investigate before any entry)
+
+Posting comparison (check_posting.py), on the F1-rejected second pass
+  Every approved entry posted once by Tom      agrees OK  totals {'proposed': 68605.06, 'rejected': 23940.0, 'approved': 44665.06, 'posted': 44665.06}
+  F5 not posted                                EXCEPTION OK: F5 EXCEPTION: approved entry not posted
+  F5 posted twice                              EXCEPTION OK: F5 EXCEPTION: posted 2 times (JE-27-9002, JE-27-9999)
+  Rejected F1 posted                           EXCEPTION OK: F1 EXCEPTION: rejected entry posted (JE-27-9998)
+
+All results as expected.

@@ -1,7 +1,10 @@
-[T1] Extractor: 60 documents, 14 in exception queue
+[T1] Extractor: 60 documents, 15 in exception queue
 [T1] handoff check: PASS
-[T2] BoA December: difference 0.00, 9 ledger items, 1 bank items
-[T2] handoff check: difference 0.00 PASS; items over 30 days: 0
-[T5] second pass: controller rejected F1; reason kept in the close record; rejected entries excluded from the adjusted trial balance and the commentary
-[T5] 6 proposed adjustments, debits = credits (0.00 difference); applied to a copy of the trial balance, not posted
+[T2] BoA December: difference 0.00, statement 5,291,585.32, book 5,142,144.90 vs trial balance; Barclays GBP: 0 unmatched lines, closing difference 0.00; FX rate exceptions 1
+[T2] handoff check: PASS; items over 30 days: 0
+[T4] 118 December invoices at or above $5,000: 81 PO not verified, 27 PO on document, 8 PO exempt, 1 PO not readable on a scanned document, 1 no PO on document; approvals not tested
+[T5] second pass: controller rejected F1 (reason: Controller: Seaboard's receiving record for December not yet seen; accrual excluded from this pass); rejected entries excluded from the pro forma trial balance and the commentary
+[T5] 5 entries applied to a copy: written debits 44,665.06 = credits 44,665.06; trial balance change by account agrees with the list; opening balances roll forward; GBP cash in pounds unchanged; nothing posted
 [T6] material lines: 4000 Revenue - Marine -41,580.03, 4010 Revenue - Outdoor +83,160.01, 5000 Cost of Goods Sold +29,012.68, 6200 Software & Subscriptions +14,620.78, 6300 Marketing +17,965.24, 6350 Marketplace Fees -12,808.59, 6450 Office & Small Equipment +19,119.20
+[T6] numbers, evidence and disclosure list ready; the commentary is drafted by the Variance Analyst from these files and passes tie_out.py and check_narrative.py before Marcus reads it
+[Verdict] READY FOR CONTROLLER: findings and adjustments to approve

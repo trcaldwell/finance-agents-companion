@@ -8,10 +8,14 @@
 - *Summary for Tom*: only the reconciliation outputs and the preflight results.
 
 ## Prompt (the scheduled task's instruction)
-Run the month-end reconciliation of the Bank of America operating account for the month that just ended, using the bank-reconciliation skill.
+Run the month-end reconciliation for the month that just ended, using the bank-reconciliation skill. Run it as one job:
+`python scripts/run_month_end.py --month <month> --data <exports> --out <reconciliations folder> --log run_log.csv --outbox <outbox> --closing-balance 1000=<BoA closing balance> --closing-balance 1020=<Barclays closing balance> --manifest <approved manifest>`.
+The job performs steps 0 to 5 below in this order, records every command it ran in the log line, and stops where they say
+stop; never run the steps one by one instead. Then send the message the job left in the outbox, to the recipients it names.
+The steps, for the record:
 0. Append a line to `run_log.csv`: started, date, month. Every outcome below ends by completing that line, so a stop is logged as a stop.
 1. Run `scripts/preflight.py` for each account on its bank export and the GL export for that month, with `--account`, `--closing-balance` and `--require-closing-balance`, `--tb` for the trial balance, `--inputs` for the other files, and `--manifest` for the approved manifest, so that only the approved versions of the scripts, the alias table, and this instruction run. The version check and the data checks are reported separately. If any check fails, stop. Don't reconcile. Complete the log line (stage: preflight, result: failed, reason) and send Tom the preflight output with the subject "Reconciliation NOT run: preflight failed".
-2. Run `scripts/reconcile.py --version v2.1 --months <month>` and `scripts/fx_check.py` for the GBP account.
+2. Run `scripts/reconcile.py <data> references/aliases.csv <work> --version v2.1 --months <month>` and `scripts/fx_check.py <data> --out <work> --month <month>` for the GBP account. The job first checks preflight.py's own fingerprint against the manifest.
 3. If the difference is not 0.00, stop, complete the log line (stage: reconciliation, result: difference, amount), and send Tom and Marcus the reconciliation with the subject "Reconciliation difference: <amount>". Never adjust, never propose a plug.
 4. Otherwise, write the reconciliation and reconciling items to the reconciliations folder, and send Tom a summary: bank balance, adjusted bank, book balance, number and total of reconciling items by type, items older than 30 days, FX exceptions, proposed entries.
 5. Complete the log line: preflight result, difference, items, minutes taken, result: reconciled.

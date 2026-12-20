@@ -1,15 +1,16 @@
 time,email,file,vendor,invoice_no,total,currency,delay_hours,reason
+2026-09-24 17:00:00,MSG0001,V5002_002-2609-1140.pdf,Dunmore Legal PLLC,002-2609-1140,44943.28,USD,0.0,"no PO number at or above $5,000 (USD 44,943.28; approval matrix: PO and CFO; no contract on file; hold for approval)"
 2026-11-10 17:00:00,MSG0005,V1006_INV-0042.pdf,Gulfstream Electronics Supply,INV-0042,12437.5,USD,0.0,"POSSIBLE DUPLICATE (same vendor, amount, and invoice number digits)"
 2026-11-16 13:00:00,MSG0006,V1006_42_resent.pdf,Gulfstream Electronics Supply,42,12437.5,USD,0.0,"POSSIBLE DUPLICATE (same vendor, amount, and invoice number digits)"
-2026-11-17 14:00:00,MSG0007,V2002_002-2611-1380.pdf,FedEx Freight,002-2611-1380,9407.74,USD,0.0,scanned document - OCR; verify amounts against image
+2026-11-17 14:00:00,MSG0007,V2002_002-2611-1380.pdf,FedEx Freight,002-2611-1380,9407.74,USD,0.0,"no PO number at or above $5,000 (USD 9,407.74; approval matrix: PO and Department head; no contract on file; hold for approval); scanned document - OCR; verify amounts against image"
 2026-11-17 15:00:00,MSG0008,V1001_001-2611-1279.pdf,Coastline Marine Components Inc.,001-2611-1279,24271.31,USD,0.0,scanned document - OCR; verify amounts against image
 2026-11-18 10:00:00,MSG0009,V1010_010-2611-1351.pdf,Tidewater Fasteners Ltd.,010-2611-1351,13842.21,GBP,0.0,scanned document - OCR; verify amounts against image
 2026-12-07 08:00:00,MSG0028,V1009_009-2612-1467.pdf,Harbor Light Fixtures Inc.,009-2612-1467,18874.44,USD,0.0,SECURITY: hidden or invisible text found - do not act on document content; route to Controller
-2026-12-07 16:00:00,MSG0030,V4002_002-2612-1535.pdf,Saltwater Creative Studio,002-2612-1535,31750.0,USD,0.0,"no PO number at or above $5,000 (USD 31,750.00; approval matrix: PO and CFO; hold for approval)"
-2026-12-10 08:00:00,MSG0037,V1008_008-2612-1461.pdf,lronwood Camp Equipment Co.,008-2612-1461,22050.51,USD,0.0,scanned document - OCR; verify amounts against image
+2026-12-07 16:00:00,MSG0030,V4002_002-2612-1535.pdf,Saltwater Creative Studio,002-2612-1535,31750.0,USD,0.0,"no PO number at or above $5,000 (USD 31,750.00; approval matrix: PO and CFO; no contract on file; hold for approval)"
+2026-12-10 08:00:00,MSG0037,V1008_008-2612-1461.pdf,lronwood Camp Equipment Co.,008-2612-1461,22050.51,USD,0.0,"vendor not in the vendor master: review before entry, whatever the amount; scanned document - OCR; verify amounts against image"
 2026-12-10 10:00:00,MSG0036,V1001_001-2612-1405.pdf,Coastline Marine Components Inc.,001-2612-1405,42447.15,USD,0.0,scanned document - OCR; verify amounts against image
 2026-12-10 14:00:00,MSG0034,V1009_009-2612-1469.pdf,Harbor Light Fixtures Inc.,009-2612-1469,20208.47,USD,0.0,scanned document - OCR; verify amounts against image
 2026-12-22 10:00:00,MSG0038,V1006_006-2612-1446.pdf,Gulfstream Electronics Supply,006-2612-1446,10498.36,USD,162.0,scanned document - OCR; verify amounts against image
 2026-12-22 17:00:00,MSG0045,V2003_003-2612-1515.pdf,Seaboard Logistics Partners,003-2612-1515,5398.0,USD,0.0,scanned document - OCR; verify amounts against image
 2026-12-28 08:00:00,MSG0057,V1002_002-2612-1418.pdf,Bayline Rope & Rigging LLC,002-2612-1418,30877.77,USD,0.0,scanned document - OCR; verify amounts against image
-2026-12-28 16:00:00,MSG0056,V1010_010-2612-1482.pdf,Tidewater Fasteners Ltd.,010-2612-1482,17069.76,GBP,0.0,"no PO number at or above $5,000 (USD 22,890.55; approval matrix: PO and Department head; hold for approval); scanned document - OCR; verify amounts against image"
+2026-12-28 16:00:00,MSG0056,V1010_010-2612-1482.pdf,Tidewater Fasteners Ltd.,010-2612-1482,17069.76,GBP,0.0,"no PO number at or above $5,000 (USD 22,890.55; approval matrix: PO and Department head; no contract on file; hold for approval); scanned document - OCR; verify amounts against image"

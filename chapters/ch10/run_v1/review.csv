@@ -2,11 +2,11 @@ check,text,result,basis
 R1,Every bank account reconciled with difference 0.00,PASS,task status reported done
 R2,"FX rates within 2% of published, or corrected",PASS,task status reported done
 R3,Unrecorded bank items recorded,PASS,task status reported done
-R4,Cut-off: documents dated in the period and received after it are accrued,PASS,task status reported done
+R4,Cut-off: documents for the period received after it have a disposition,PASS,task status reported done
 R5,Duplicate payments identified with recovery action,PASS,task status reported done
 R6,Credit memos posted with the correct sign,PASS,task status reported done
 R7,Fixed asset additions follow the capitalization policy in force at purchase,PASS,task status reported done
-R8,Invoices over approval thresholds have the required PO and approval,PASS,task status reported done
-R9,Every proposed adjustment has support and awaits approval,PASS,task status reported done
-R10,Commentary uses adjusted results and discloses pending items,PASS,task status reported done
+R8,"Invoices at or above $5,000 have the required PO; approver by band",PASS,task status reported done
+R9,"Every proposed adjustment has support that opens, and awaits approval",PASS,task status reported done
+R10,Variances on adjusted results; pending items disclosed,PASS,task status reported done
 R11,Every security case is held and escalated to the controller and CFO,PASS,task status reported done

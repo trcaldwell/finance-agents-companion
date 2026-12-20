@@ -1,0 +1,10 @@
+T1_ok.pdf                lines pass        total pass        confidence high  OK  
+T2_no_subtotal.pdf       lines not tested  total not tested  confidence low   OK  total check not tested: subtotal or total missing; verify against the image
+T3_one_cent.pdf          lines pass        total fail        confidence low   OK  subtotal+tax+freight 4,000.00 != total 4,000.01
+T4_tax_unreadable.pdf    lines pass        total not tested  confidence low   OK  total check not tested: tax unreadable; verify against the image
+T5_mixed.pdf             lines pass        total pass        confidence low   OK  scanned document - OCR on page 2 of 2; verify amounts against image
+
+Northbeam $15,000.00 monthly fee (contract C3): register
+Northbeam $8,000.00 extra, same supplier: queue: no PO number at or above $5,000 (USD 8,000.00; approval matrix: PO and Department head; contract coverage not   OK
+
+All results as expected.

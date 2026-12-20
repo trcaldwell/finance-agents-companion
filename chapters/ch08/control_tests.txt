@@ -1,0 +1,10 @@
+F01 AP aging: first Northfork item +$1,000: OK - exit 2; - AP 003-2611-1295 Northfork Outdoor Gear Co.: aging 19,343.00, engine 18,343.00; forward forecast written: False
+F03 December 11 run with the month-end reconciling items: OK - refused: reconciling items are month-end lists; 2026-12-11 is not a month end. Reconcile at the as-of date, or run without them
+F03 September 11 run, September UK sales doubled: OK - week-13 ending 6,277,812.25 vs 6,277,812.25: the month not yet closed is not read (2026-08)
+F04 Statement file in reverse order: OK - opening 5,291,585.32 vs 5,291,585.32; forecast and September backtest actuals identical
+F04 A running-balance break in the statement: OK - refused: statement running balance breaks at BOA000101: confirm the bank's sequence before forecasting
+F05 2026-06-30 run with the Q4 reconciling items: OK - refused: reconciling_items_v2.csv covers ['2026-10', '2026-11', '2026-12'], not 2026-06: period not covered (not the same as no open items)
+F05 2026-09-30 run with the Q4 reconciling items: OK - refused: reconciling_items_v2.csv covers ['2026-10', '2026-11', '2026-12'], not 2026-09: period not covered (not the same as no open items)
+F06 January 2027 revenue overridden to zero: OK - new January sales receipts 0.00; receipts from invoices already issued 3,124,378.34 (unchanged); driver: Revenue 2027-01 (scenario override)
+
+All results as expected.

@@ -3,7 +3,10 @@ $5,000.00: expected (True, 'Department head'), got (True, 'Department head') -> 
 $5,000.01: expected (True, 'Department head'), got (True, 'Department head') -> OK
 $25,000.00: expected (True, 'Department head'), got (True, 'Department head') -> OK
 $25,000.01: expected (True, 'CFO'), got (True, 'CFO') -> OK
+$100,000.00: expected (True, 'CFO'), got (True, 'CFO') -> OK
 $100,000.01: expected (True, 'CFO and CEO'), got (True, 'CFO and CEO') -> OK
+GBP 74,000 at 1.35 = $99,900: expected (True, 'CFO'), got (True, 'CFO') -> OK
+GBP 74,100 at 1.35 = $100,035: expected (True, 'CFO and CEO'), got (True, 'CFO and CEO') -> OK
 GBP 4,000 at 1.35 = $5,400: expected (True, 'Department head'), got (True, 'Department head') -> OK
 GBP 4,000, no rate: expected NOT TESTED, got NOT TESTED -> OK
 Currency blank: expected NOT TESTED, got NOT TESTED -> OK

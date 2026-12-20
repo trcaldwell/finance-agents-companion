@@ -1,0 +1,2 @@
+event_id,file,vendor,amount,quarantine_status,escalated_to,escalation_evidence,release
+SEC-2026-12-01,V1009_009-2612-1467.pdf,Harbor Light Fixtures Inc.,18874.44,"held: payment blocked, bank details unchanged",Marcus Webb (controller); Elaine Park (CFO),escalation_SEC-2026-12-01.md,"person only, after a call to the number in the vendor master"

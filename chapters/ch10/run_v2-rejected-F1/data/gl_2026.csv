@@ -10538,13 +10538,13 @@ line_id,je_id,date,entity,account,account_name,description,party,doc_ref,debit,c
 10537,JE-26-05085,2026-12-31,HSC-US,1000,Cash - Operating (Bank of America),ACH vendor payment,Seaboard Logistics Partners,003-2612-1511,0.0,10105.7,USD,10105.7,1.0,AP_PAYMENT
 10538,JE-26-05086,2026-12-31,HSC-US,2000,Accounts Payable,ACH vendor payment,Atlantic Mutual Insurance,003-2612-1527,19800.0,0.0,USD,19800.0,1.0,AP_PAYMENT
 10539,JE-26-05086,2026-12-31,HSC-US,1000,Cash - Operating (Bank of America),ACH vendor payment,Atlantic Mutual Insurance,003-2612-1527,0.0,19800.0,USD,19800.0,1.0,AP_PAYMENT
-900000,ADJ-F2,2026-12-31,HSC-US,2000,Accounts Payable (Lakeside debit balance),Proposed close adjustment F2 (pending approval),Lakeside Paddle Works,F2,9720.0,0.0,USD,9720.0,1.0,CLOSE_ADJ
+900000,ADJ-F2,2026-12-31,HSC-US,2000,Accounts Payable (supplier debit balance),Proposed close adjustment F2 (pending approval),Lakeside Paddle Works,F2,9720.0,0.0,USD,9720.0,1.0,CLOSE_ADJ
 900001,ADJ-F2,2026-12-31,HSC-US,1200,Inventory,Proposed close adjustment F2 (pending approval),Lakeside Paddle Works,F2,0.0,9720.0,USD,9720.0,1.0,CLOSE_ADJ
-900002,ADJ-F3,2026-12-31,HSC-US,2000,Accounts Payable (Gulfstream debit balance),Proposed close adjustment F3 (pending approval),Gulfstream Electronics Supply,F3,12437.5,0.0,USD,12437.5,1.0,CLOSE_ADJ
+900002,ADJ-F3,2026-12-31,HSC-US,2000,Accounts Payable (supplier debit balance),Proposed close adjustment F3 (pending approval),Gulfstream Electronics Supply,F3,12437.5,0.0,USD,12437.5,1.0,CLOSE_ADJ
 900003,ADJ-F3,2026-12-31,HSC-US,1200,Inventory,Proposed close adjustment F3 (pending approval),Gulfstream Electronics Supply,F3,0.0,12437.5,USD,12437.5,1.0,CLOSE_ADJ
 900004,ADJ-F5,2026-12-31,HSC-US,6900,Bank Fees,Proposed close adjustment F5 (pending approval),Bank of America,F5,454.63,0.0,USD,454.63,1.0,CLOSE_ADJ
 900005,ADJ-F5,2026-12-31,HSC-US,1000,Cash - Operating,Proposed close adjustment F5 (pending approval),Bank of America,F5,0.0,454.63,USD,454.63,1.0,CLOSE_ADJ
-900006,ADJ-F6,2026-12-31,HSC-US,1020,Cash - GBP Operating,Proposed close adjustment F6 (pending approval),Tidewater Fasteners Ltd.,F6,2972.93,0.0,USD,2972.93,1.0,CLOSE_ADJ
-900007,ADJ-F6,2026-12-31,HSC-US,7100,FX Gain/Loss,Proposed close adjustment F6 (pending approval),Tidewater Fasteners Ltd.,F6,0.0,2972.93,USD,2972.93,1.0,CLOSE_ADJ
+900006,ADJ-F6,2026-12-31,HSC-UK,1020,Cash - GBP Operating,"Proposed close adjustment F6 (pending approval); USD remeasurement, pounds unchanged",Tidewater Fasteners Ltd.,F6,2972.93,0.0,GBP,0.0,,CLOSE_ADJ
+900007,ADJ-F6,2026-12-31,HSC-UK,7100,FX Gain/Loss,"Proposed close adjustment F6 (pending approval); USD remeasurement, pounds unchanged",Tidewater Fasteners Ltd.,F6,0.0,2972.93,GBP,0.0,,CLOSE_ADJ
 900008,ADJ-F7,2026-12-31,HSC-US,6450,Office & Small Equipment,Proposed close adjustment F7 (pending approval),Amazon Business,F7,19080.0,0.0,USD,19080.0,1.0,CLOSE_ADJ
 900009,ADJ-F7,2026-12-31,HSC-US,1500,Property & Equipment,Proposed close adjustment F7 (pending approval),Amazon Business,F7,0.0,19080.0,USD,19080.0,1.0,CLOSE_ADJ

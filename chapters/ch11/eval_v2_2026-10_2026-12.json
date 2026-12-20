@@ -10,7 +10,9 @@
  "amount_rule_violations": 0,
  "id_and_amount_correct": 471,
  "id_and_amount_accuracy_pct": 100.0,
- "false_positive_rate_pct": 0.0,
+ "matches_proposed": 470,
+ "precision_pct": 100.0,
+ "wrong_matches_pct_of_proposed": 0.0,
  "exception_rate_pct": 0.2,
  "wrong_match_amount": 0.0
 }

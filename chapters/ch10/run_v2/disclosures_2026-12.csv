@@ -1,0 +1,9 @@
+item,kind,amount,status
+F2,adjustment,9720.0,Proposed - awaiting controller approval
+F1,adjustment,23940.0,Proposed - awaiting controller approval
+F3,adjustment,12437.5,Proposed - awaiting controller approval
+F5,adjustment,454.63,Proposed - awaiting controller approval
+F6,adjustment,2972.93,Proposed - conditional on bank confirmation; awaiting controller approval
+F7,adjustment,19080.0,Proposed - awaiting controller approval
+F4,hold or exception,18874.44,Hold and verify
+F8,hold or exception,31750.0,Hold; obtain written approval

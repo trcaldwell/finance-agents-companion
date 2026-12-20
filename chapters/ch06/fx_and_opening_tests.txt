@@ -1,0 +1,9 @@
+Rate 1.29336000 (+2.000% from 1.268): not flagged, expected not flagged -> OK
+Rate 1.29341072 (+2.004% from 1.268): flagged, expected flagged -> OK
+Rate 1.24264000 (-2.000% from 1.268): not flagged, expected not flagged -> OK
+Rate 1.24258928 (-2.004% from 1.268): flagged, expected flagged -> OK
+March average removed: 12 March lines reported 'no benchmark' -> OK
+Two November statement lines +GBP 100 and -GBP 100: net movement difference 0.0, unmatched lines 4, reconciled False -> OK
+Opening debit to 1000 +$1, offset in 2100: book balance 5,142,145.90, difference -1.00 (expected 5,142,145.90 and -1.00) -> OK
+
+All results as expected.

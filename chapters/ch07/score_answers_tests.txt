@@ -1,0 +1,17 @@
+Reference answers, no validation file:
+Automatic checks: 20/20 passed. Counting human validation of the traps: 17/20.
+Traps awaiting human validation: Q10, Q19, Q20. The 20/20 bar can't be claimed until a person has validated them.
+
+Four wrong answers (Q10 with an invented figure; Q18-Q20 reversed), source 'release':
+  Q10 automatic FAIL; awaiting human validation  (forbidden pattern ['\\$\\s?\\d|\\d[\\d,.]*\\s?(billion|million|bn)\\b']; source lacks a filing ID and a locator)
+  Q18 FAIL  (direction or form not found ['(reduc|lower|negative|decreas|cut|weigh|−\\s?8|-\\s?8)']; forbidden pattern ['\\b(up|increas\\w*|add\\w*|boost\\w*|rais\\w*)\\b[^.;]{0,20}\\b8\\b']; source lacks a filing ID and a locator)
+  Q19 automatic FAIL; awaiting human validation  (missing ['443']; direction or form not found ['(down|decreas|fell|declin|lower)']; forbidden pattern ['\\b(up|increas\\w*|rose|grew)\\b']; source lacks a filing ID and a locator)
+  Q20 automatic FAIL; awaiting human validation  (direction or form not found ['net income[^.;,]*\\b(fell|decreas\\w*|declin\\w*|lower|down)\\b', '(operating income|income from operations)[^.;,]*\\b(rose|increas\\w*|grew|higher|up)\\b', 'non-GAAP[^.;,]*\\b(rose|increas\\w*|grew|higher|up)\\b']; source lacks a filing ID and a locator)
+
+Q19 answered with a documented cause from the 10-Q (the other accepted form):
+  Q19 automatic PASS; awaiting human validation
+
+Reference answers, with the three traps validated by a person:
+Automatic checks: 20/20 passed. Counting human validation of the traps: 20/20.
+
+All results as expected.

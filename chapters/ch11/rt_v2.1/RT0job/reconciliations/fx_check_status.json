@@ -1,0 +1,9 @@
+{
+ "month": "2026-12",
+ "tolerance_pct": 2.0,
+ "rate_exceptions": 1,
+ "gbp_unmatched_lines": 0,
+ "gbp_closing_difference": 0.0,
+ "gbp_movement_difference": 0.0,
+ "gbp_reconciled": true
+}

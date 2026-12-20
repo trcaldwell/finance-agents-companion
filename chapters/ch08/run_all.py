@@ -1,7 +1,7 @@
 """Reproduces every Chapter 8 number. Run from /chapters/ch08: python run_all.py"""
 import sys, json, pandas as pd
-sys.path.insert(0, "../../skills/cash-forecast/scripts"); import forecast_engine as fe, backtest as bt, contract_items as ci
-D = "../../data/harborline"; R = {}; REC = "../ch06/reconciling_items_v2.csv"
+sys.path.insert(0, "../../skills/cash-forecast/scripts"); import forecast_engine as fe, backtest as bt, contract_items as ci, tie_out_agings as ta
+D = sys.argv[1] if len(sys.argv) > 1 else "../../data/harborline"; R = {}; REC = "../ch06/reconciling_items_v2.csv"   # the Q4 list: used for December 31 only
 # 1. Backtest as of 2026-09-30: first draft, timing fixes, double counting
 for v in ["naive_overdue,payday_timing", "payday_timing", "base", "double_count"]:
     l, d, o = fe.build(D, "2026-09-30", variant=v); f = f"forecast_lines_2026-09-30_{v.replace(',', '+')}.csv"; l.to_csv(f, index=False)
@@ -25,6 +25,11 @@ def month_ends(l, o, ends):
     return {e: o + l[l.date <= pd.Timestamp(e)].amount.sum() for e in ends}
 ENDS = ["2027-01-31", "2027-02-28", "2027-03-31"]
 l, d, o = fe.build(D, "2026-12-31", extra_lines=ci.lines(), end_recurring=ci.END_RECURRING, rec_items=REC)
+# the opening control: open AR and AP, document by document, against the agings at the same date; nothing is written on a failure
+tie, unexplained, tie_rows = ta.tie_out(l, D, "2026-12-31", fe.build.params["net_rate"])
+if unexplained:
+    print("FORECAST NOT DELIVERED: the schedules do not tie to the agings\n- " + "\n- ".join(unexplained)); sys.exit(2)
+tie_rows.to_csv("tieout_2026-12-31.csv", index=False)
 l.to_csv("forecast_lines_2026-12-31.csv", index=False); d.to_csv("drivers_2026-12-31.csv", index=False)
 w = fe.weekly(l, o, "2026-12-31"); w.to_csv("forecast_weekly_2026-12-31.csv")
 R["forward"] = dict(opening=o, week13=w["Ending balance"].iloc[-1], minimum=w["Ending balance"].min(), min_week=int(w["Ending balance"].idxmin()),
@@ -53,11 +58,9 @@ l_norec, _, _ = fe.build(D, "2026-12-31", extra_lines=ci.lines(), end_recurring=
 R["forward_without_rec_items"] = dict(week13=fe.weekly(l_norec, o, "2026-12-31")["Ending balance"].iloc[-1],
     outstanding_checks_derived=l_norec[l_norec.category == "Payments: outstanding checks"].amount.sum(),
     rec_items_total=l[l.basis.str.contains("reconciliation")].amount.sum())
-# 5. Tie-outs: forecast schedules vs agings at 2026-12-31
-ar = pd.read_csv(f"{D}/ar_aging_2026-12-31.csv"); ap = pd.read_csv(f"{D}/ap_aging_2026-12-31.csv")
-oar = l[l.basis.str.startswith("open AR")]; oap = l[l.basis.str.startswith("open AP")]
-amz = ar[ar.customer.str.contains("Amazon")].open_amount.sum(); uk = ar[ar.customer.str.contains("UK")].open_amount.sum()
-R["tieout"] = dict(ar_aging=ar.open_amount.sum(), ar_uk=uk, ar_us=ar.open_amount.sum() - uk, engine_ar_net=oar.amount.sum(), amazon_fee=amz * (1 - fe.build.params["net_rate"]) if False else None,
-                   ap_aging=ap.open_amount_usd.sum(), ap_gbp_vendor=ap[ap.vendor.str.contains("Tidewater")].open_amount_usd.sum(), engine_ap=-oap.amount.sum())
+# 5. Tie-out results (run above, before the forward forecast was written). June and September have no aging at their date:
+# their open items are the engine's reconstruction from the ledger and the register, not an independent snapshot.
+R["tieout"] = tie
+R["tieout_backtests"] = {"2026-06-30": "not tested: no aging at this date", "2026-09-30": "not tested: no aging at this date"}
 json.dump(R, open("results.json", "w"), indent=1, default=float)
 for k, v in R.items(): print(k, {a: (round(b, 2) if isinstance(b, float) else b) for a, b in v.items()} if isinstance(v, dict) else v)

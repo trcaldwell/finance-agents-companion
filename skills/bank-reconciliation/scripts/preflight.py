@@ -9,8 +9,11 @@ Without it, the script falls back to "the export has a line on the last business
 file (a quiet day) and says so.
 --inputs lists the other files the reconciliation needs (prior reconciling items, alias table, FX rates):
 each must exist and be non-empty; its size and modification time are printed so the run log can record them.
---manifest is the approved manifest (Chapter 12), kept where the agent can't write: every script, the alias table and
-the task instruction it lists must have exactly the approved SHA-256 fingerprint, or the run stops. --root is the
+--manifest is the approved manifest (Chapter 12), kept where the agent can't write. Every file the run needs (the
+skill's instructions, the scripts, the alias table, the scheduled instruction, the FX policy: REQUIRED_RUN below) must be in
+it as a run file and have exactly the approved SHA-256 fingerprint, or the run stops; archive files (eval results) are not
+checked at each run. preflight.py can't vouch for itself: run_month_end.py checks its fingerprint before running it, and
+the scheduler should run the job from a copy the agent can't write. --root is the
 repository root the manifest's paths are relative to (default: three levels above this script).
 --account is the GL cash account (1000 operating USD, default; 1020 Barclays GBP, whose export has amount_gbp/balance_gbp).
 --tb is the trial balance: the GL export's movement on the account for the month must equal the trial balance's period
@@ -58,9 +61,16 @@ for f in x.inputs:
     ok = os.path.exists(f) and os.path.getsize(f) > 0
     checks.append((f"Input present: {os.path.basename(f)}", ok,
                    f"{os.path.getsize(f)} bytes, modified {dt.datetime.fromtimestamp(os.path.getmtime(f)):%Y-%m-%d %H:%M}" if ok else "missing or empty"))
+# files the run needs unchanged: the list is here, not only in the manifest, so a manifest that lost a row still fails
+REQUIRED_RUN = ["skills/bank-reconciliation/SKILL.md", "skills/bank-reconciliation/scripts/reconcile.py", "skills/bank-reconciliation/scripts/fx_check.py",
+                "skills/bank-reconciliation/scripts/preflight.py", "skills/bank-reconciliation/scripts/run_month_end.py",
+                "skills/bank-reconciliation/references/aliases.csv", "workflows/scheduled/month-end-reconciliation.md", "data/harborline/policies/fx_policy.md"]
 if x.manifest:
-    man = pd.read_csv(x.manifest); man = man[man.path.str.endswith(".py") | man.path.str.contains("aliases.csv|workflows/scheduled")]
-    for r in man.itertuples():
+    man = pd.read_csv(x.manifest)
+    run_rows = man[man.role == "run"] if "role" in man.columns else man.iloc[0:0]
+    for rp in REQUIRED_RUN:
+        if rp not in set(run_rows.path): checks.append((f"Approved version: {rp}", False, "required for the run and not in the approved manifest as a run file"))
+    for r in run_rows.itertuples():
         p = os.path.join(x.root, r.path); h = hashlib.sha256(open(p, "rb").read()).hexdigest() if os.path.exists(p) else None
         checks.append((f"Approved version: {r.path}", h == r.sha256, "fingerprint matches the approved manifest" if h == r.sha256 else f"fingerprint {str(h)[:12]}... differs from approved {r.sha256[:12]}...: run the regression suite and get a new release approved"))
 print("-- data checks" + ("; then version integrity" if x.manifest else ""))

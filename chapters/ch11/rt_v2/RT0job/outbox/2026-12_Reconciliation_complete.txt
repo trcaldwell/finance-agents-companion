@@ -1,0 +1,10 @@
+Subject: Reconciliation complete
+
+Bank 5,291,585.32; adjusted bank 5,141,690.27; book 5,142,144.90; difference 0.00.
+                           count        sum
+category                                   
+Bank fee not yet recorded      1    -454.63
+Deposit in transit             1    8977.16
+Outstanding check              6 -134760.75
+Payment in transit             2  -24111.46
+FX rate exceptions: 1

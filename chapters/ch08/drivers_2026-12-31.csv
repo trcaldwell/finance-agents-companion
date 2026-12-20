@@ -1,4 +1,5 @@
 driver,value,source
+Last closed month used for monthly files,2026-12,as-of date
 US share of revenue (YTD),0.89,"sales_by_region_channel_2026.csv, Jan to as-of month"
 Channel mix: Dealer,0.62,"sales_by_region_channel_2026.csv, US regions, YTD"
 Channel mix: E-commerce,0.2,"sales_by_region_channel_2026.csv, US regions, YTD"
@@ -21,7 +22,7 @@ Collection days: Tidewater Boat Center,41.0,"GL invoice date to receipt date, me
 Collection days: harborline.com web orders,3.0,"GL invoice date to receipt date, median, last 180 days"
 Collection days: new dealer invoices (average of dealers),41.8,derived from dealer medians
 Check clearing days (median),12.0,"GL check date to bank clearing date, checks cleared by as-of date"
-Reconciling items carried in,9.0,"reconciling_items_v2.csv, 2026-12, ledger side"
+Reconciling items carried in,9,"reconciling_items_v2.csv, 2026-12, ledger side"
 Inventory purchases / US revenue (last 3 months),0.609,"AP register, inventory account 1200, USD vendors"
 Freight invoices / US revenue (last 3 months),0.0489,"AP register, UPS, FedEx, Seaboard"
 Recurring vendor: Amazon Business (monthly),6572.16,"AP register, average of last 3 months"
@@ -41,4 +42,4 @@ ADP fee per run,-1255.76,bank statement
 Expense reimbursements per month,-17593.99,"bank statement, last 3"
 Bank analysis fee per month,-420.4,"bank statement, last 3"
 Term loan payment,-72000.0,"C2 term loan, s.2.4: $72,000 on the 25th or next business day"
-Opening bank balance,5291585.32,bank statement balance at 2026-12-31
+Opening bank balance,5291585.32,"bank statement balance at 2026-12-31 (sorted by date and sequence, running balance checked)"

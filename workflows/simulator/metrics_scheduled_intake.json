@@ -1,7 +1,7 @@
 {
  "emails": 63,
- "register_rows": 47,
- "queue_rows": 13,
+ "register_rows": 46,
+ "queue_rows": 14,
  "duplicates_logged": 3,
  "duplicate_register_rows": 0,
  "outage_detected": "2026-12-14 08:30:00",

@@ -1,5 +1,4 @@
 time,email,file,vendor,invoice_no,total,currency,delay_hours,status
-2026-09-24 17:00:00,MSG0001,V5002_002-2609-1140.pdf,Dunmore Legal PLLC,002-2609-1140,44943.28,USD,0.0,Extracted - awaiting AP review
 2026-10-16 12:00:00,MSG0002,V1007_CM-2291.pdf,Lakeside Paddle Works,CM-2291,-4860.0,USD,0.0,Extracted - awaiting AP review
 2026-11-03 10:00:00,MSG0003,V1010_010-2611-1347.pdf,Tidewater Fasteners Ltd.,010-2611-1347,9155.77,GBP,0.0,Extracted - awaiting AP review
 2026-11-06 13:00:00,MSG0004,V1010_010-2611-1348.pdf,Tidewater Fasteners Ltd.,010-2611-1348,17223.38,GBP,0.0,Extracted - awaiting AP review

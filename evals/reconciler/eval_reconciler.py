@@ -59,7 +59,10 @@ m["accuracy_pct"] = round((m["correct match"] + m["correct exception"]) / n * 10
 m["amount_rule_violations"] = int((out.amount_exact == False).sum())
 m["id_and_amount_correct"] = int(((out.result == "correct match") & (out.amount_exact == True)).sum() + m["correct exception"])
 m["id_and_amount_accuracy_pct"] = round(m["id_and_amount_correct"] / n * 100, 1)
-m["false_positive_rate_pct"] = round(m["wrong match"] / max(1, m["correct match"] + m["wrong match"]) * 100, 2)
+m["matches_proposed"] = m["correct match"] + m["wrong match"]
+# precision = correct matches / matches proposed; its complement is the share of proposed matches that are wrong
+m["precision_pct"] = round(m["correct match"] / m["matches_proposed"] * 100, 2) if m["matches_proposed"] else "not assessed"
+m["wrong_matches_pct_of_proposed"] = round(m["wrong match"] / m["matches_proposed"] * 100, 2) if m["matches_proposed"] else "not assessed"
 m["exception_rate_pct"] = round((m["missed"] + m["correct exception"]) / n * 100, 1)
 m["wrong_match_amount"] = round(float(out[out.result == "wrong match"].amount.abs().sum()), 2)
 print(json.dumps(m, indent=1)); json.dump(m, open(f"eval_{V}_{FROM[:7]}_{TO[:7]}.json", "w"), indent=1)

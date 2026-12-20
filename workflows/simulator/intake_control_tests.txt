@@ -1,0 +1,14 @@
+I05 Same name 'invoice.pdf', two emails: OK - 2 rows; M0__1: 001-2611-1281 (register); M1__1: 001-2611-1282 (register)
+I05 Same name 'invoice.pdf', one email: OK - 2 rows; M0__1: 001-2611-1281 (register); M0__2: 001-2611-1282 (register)
+I05 Same name 'invoice.pdf', two runs: OK - 2 rows; M0__1: 001-2611-1281 (register); M1__1: 001-2611-1282 (register)
+I06 A .pdf that can't be read, with a valid invoice: OK - exit 0; M1__1 register: Extracted - awaiting AP review; M0__1 queue: NOT PROCESSED: file could not be read as a PDF (PdfminerException) - n
+I06 A .txt attachment, with a valid invoice: OK - exit 0; queue reasons printed: yes
+I06 Next run reads the history with the non-PDF row in it: OK - exit 0; rows 3
+I07 Suffix A registered, then B, then B again: OK - 011-2612-9001: register ; 011-2612-9002: queue SECURITY: remit-to account differs from confirmed or registe; 011-2612-9003: queue SECURITY: remit-to suffix still under verification (seen on 
+I07 Same number and amount in USD and GBP, and an invoice vs a credit memo: OK - possible-duplicate flags: 0; 011-2612-9100 USD invoice: register; 011-2612-9100 GBP invoice: register; CM-9100 USD credit_memo: register
+I08 Canary subject from the wrong sender, no token: OK - HEARTBEAT FAILED 2026-12-14 08:30:00: 1 run(s) today, but the canary sent at 06:45 was not seen. The mailbox c
+I08 The expected sender with today's token: OK - HEARTBEAT OK 2026-12-14 08:30:00: 2 run(s) today, canary from the expected sender with today's token processed
+I09 Two runs started at the same moment: OK - exit codes [0, 2]; rows 6, one per file: True
+I09 A run still alive after three hours holds the lock: OK - INTAKE RUN 2026-12-01 10:00:00: SKIPPED - /tmp/intake_67b3p80a/run.lock is held (its owner is still running; started 202
+
+All results as expected.

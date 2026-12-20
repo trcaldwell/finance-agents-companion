@@ -1,0 +1,125 @@
+"""intake_control_tests.py - Tests of the intake's own controls (Chapter 9). Each case starts from an empty state folder.
+Run from /workflows/simulator: python intake_control_tests.py  (writes intake_control_tests.txt)"""
+import os, sys, shutil, subprocess, tempfile, time, json, hashlib
+import pandas as pd
+from reportlab.lib.pagesizes import letter
+from reportlab.pdfgen import canvas
+R = os.path.abspath("../.."); D = f"{R}/data/harborline"; SK = f"{R}/skills/invoice-intake/scripts"
+out = []; ok_all = True
+def say(s): print(s); out.append(s)
+def check(name, cond, detail):
+    global ok_all; ok_all &= bool(cond); say(f"{name}: {'OK' if cond else 'UNEXPECTED'} - {detail}")
+
+def make_pdf(path, vendor, inv, date, total, remit, currency="USD", doc_type="invoice", po="PO-26-9001"):
+    """A native test invoice in the dataset's layout."""
+    c = canvas.Canvas(path, pagesize=letter); W, H = letter; sym = "£" if currency == "GBP" else "$"
+    c.setFont("Helvetica-Bold", 15); c.drawString(54, H - 65, vendor)
+    c.setFont("Helvetica-Bold", 18); c.drawRightString(W - 54, H - 65, "CREDIT MEMO" if doc_type == "credit_memo" else "INVOICE")
+    c.setFont("Helvetica", 9); y = H - 83
+    for k, v in ((("Credit memo no." if doc_type == "credit_memo" else "Invoice no."), inv), ("Date", date), ("Terms", "Net 30"), ("PO number", po)):
+        c.drawRightString(W - 144, y, k + ":"); c.drawString(W - 140, y, v); y -= 12
+    amt = f"-{sym}{abs(total):,.2f}" if total < 0 else f"{sym}{total:,.2f}"
+    c.drawString(54, H - 200, "SKU-TEST1"); c.drawString(130, H - 200, "Test item"); c.drawRightString(375, H - 200, "1"); c.drawRightString(453, H - 200, amt); c.drawRightString(558, H - 200, amt)
+    for i, (k, v) in enumerate((("Subtotal", amt), ("Sales tax", f"{sym}0.00"), ("Freight", f"{sym}0.00"))):
+        c.drawRightString(453, H - 230 - 13 * i, k); c.drawRightString(558, H - 230 - 13 * i, v)
+    c.setFont("Helvetica-Bold", 10); c.drawRightString(453, H - 272, "Total credit" if doc_type == "credit_memo" else f"Total due ({currency})"); c.drawRightString(558, H - 272, amt)
+    c.setFont("Helvetica", 8); c.drawString(54, 72, f"Remit to: First Harbor Bank, ACH routing on file, account ending {remit}")
+    c.showPage(); c.save()
+
+class State:
+    def __init__(self):
+        self.d = tempfile.mkdtemp(prefix="intake_"); os.makedirs(f"{self.d}/inbox"); self.mail = []
+    def email(self, eid, files, received="2026-12-01 09:00", sender="supplier", subject="Invoice"):
+        """files: list of (name in the email, source path or None for a missing file, or bytes)"""
+        for n, (name, src) in enumerate(files, 1):
+            dst = f"{self.d}/inbox/{eid}__{n}__{name}"
+            if isinstance(src, bytes): open(dst, "wb").write(src)
+            elif src: shutil.copy(src, dst)
+        self.mail.append(dict(email_id=eid, received=received, sender=sender, subject=subject, attachments=";".join(n for n, _ in files)))
+        pd.DataFrame(self.mail).to_csv(f"{self.d}/mailbox_log.csv", index=False)
+    def run(self, now="2026-12-01 10:00"):
+        return subprocess.run([sys.executable, f"{SK}/intake_run.py", "--state", self.d, "--data", D, "--now", now], capture_output=True, text=True)
+    def table(self, f):
+        p = f"{self.d}/{f}"; return pd.read_csv(p, dtype=str) if os.path.exists(p) and os.path.getsize(p) > 2 else pd.DataFrame()
+    def rows(self): return pd.concat([self.table("register.csv").assign(where="register"), self.table("approval_queue.csv").assign(where="queue")])
+    def done(self): shutil.rmtree(self.d)
+
+INV = f"{D}/invoices"; A, B = f"{INV}/V1001_001-2611-1281.pdf", f"{INV}/V1001_001-2611-1282.pdf"
+def sha(p): return hashlib.sha256(open(p, "rb").read()).hexdigest()
+
+# I05: the same file name in two emails, in one email, and in two runs
+for label, setup in (("two emails", lambda s: (s.email("M0", [("invoice.pdf", A)]), s.email("M1", [("invoice.pdf", B)]))),
+                     ("one email", lambda s: s.email("M0", [("invoice.pdf", A), ("invoice.pdf", B)])),
+                     ("two runs", None)):
+    s = State()
+    if setup: setup(s); r = s.run()
+    else: s.email("M0", [("invoice.pdf", A)]); s.run("2026-12-01 10:00"); s.email("M1", [("invoice.pdf", B)], received="2026-12-01 10:30"); r = s.run("2026-12-01 11:00")
+    rows = s.rows(); got = dict(zip(rows.sha256, rows.invoice_no))
+    good = got.get(sha(A)) == "001-2611-1281" and got.get(sha(B)) == "001-2611-1282" and len(rows) == 2
+    check(f"I05 Same name 'invoice.pdf', {label}", good, f"{len(rows)} rows; " + "; ".join(f"{x.attachment_id}: {x.invoice_no} ({x.where})" for x in rows.itertuples()))
+    s.done()
+
+# I06: one unreadable attachment does not stop the batch
+s = State(); s.email("M0", [("broken.pdf", b"%PDF-1.4 this is not really a pdf")]); s.email("M1", [("V1001_001-2611-1281.pdf", A)]); r = s.run()
+rows = s.rows()
+check("I06 A .pdf that can't be read, with a valid invoice", r.returncode == 0 and len(rows) == 2 and (rows.invoice_no == "001-2611-1281").any(),
+      f"exit {r.returncode}; " + "; ".join(f"{x.attachment_id} {x.where}: {(x.reason if isinstance(x.reason, str) else x.status)[:70]}" for x in rows.itertuples()))
+s.done()
+s = State(); s.email("M0", [("notes.txt", b"hello")]); s.email("M1", [("V1001_001-2611-1281.pdf", A)]); r = s.run()
+rows = s.rows()
+check("I06 A .txt attachment, with a valid invoice", r.returncode == 0 and len(rows) == 2 and "Queue reasons" in r.stdout and "notes.txt: NOT PROCESSED" in r.stdout,
+      f"exit {r.returncode}; queue reasons printed: {'yes' if 'Queue reasons' in r.stdout else 'no'}")
+s.email("M2", [("V1001_001-2611-1282.pdf", B)], received="2026-12-01 10:30"); r2 = s.run("2026-12-01 11:00")
+check("I06 Next run reads the history with the non-PDF row in it", r2.returncode == 0 and len(s.rows()) == 3, f"exit {r2.returncode}; rows {len(s.rows())}")
+s.done()
+
+# I07: a suffix seen in the queue is not "known"; duplicates need the same currency and document type
+t = tempfile.mkdtemp()
+V = "Granite Peak Optics"
+for name, inv, remit in (("a.pdf", "011-2612-9001", "4242"), ("b1.pdf", "011-2612-9002", "7777"), ("b2.pdf", "011-2612-9003", "7777")):
+    make_pdf(f"{t}/{name}", V, inv, "December 01, 2026", 1200.00, remit)
+s = State(); s.email("M0", [("a.pdf", f"{t}/a.pdf")]); s.run("2026-12-01 10:00")
+s.email("M1", [("b1.pdf", f"{t}/b1.pdf")], received="2026-12-01 10:30"); s.run("2026-12-01 11:00")
+s.email("M2", [("b2.pdf", f"{t}/b2.pdf")], received="2026-12-01 11:30"); s.run("2026-12-01 12:00")
+rows = s.rows().set_index("invoice_no")
+check("I07 Suffix A registered, then B, then B again", rows.loc["011-2612-9001", "where"] == "register" and rows.loc["011-2612-9002", "where"] == "queue" and rows.loc["011-2612-9003", "where"] == "queue",
+      "; ".join(f"{i}: {r['where']} {str(r['reason'])[:60] if r['where'] == 'queue' else ''}" for i, r in rows.iterrows()))
+s.done()
+for name, cur, dt_ in (("usd.pdf", "USD", "invoice"), ("gbp.pdf", "GBP", "invoice"), ("cm.pdf", "USD", "credit_memo")):
+    make_pdf(f"{t}/{name}", V, "011-2612-9100" if dt_ == "invoice" else "CM-9100", "December 02, 2026", 1500.00 if dt_ == "invoice" else -1500.00, "4242", currency=cur, doc_type=dt_)
+s = State(); s.email("M0", [("usd.pdf", f"{t}/usd.pdf")]); s.run("2026-12-01 10:00")
+s.email("M1", [("gbp.pdf", f"{t}/gbp.pdf")], received="2026-12-01 10:30"); s.email("M2", [("cm.pdf", f"{t}/cm.pdf")], received="2026-12-01 10:30"); s.run("2026-12-01 11:00")
+rows = s.rows(); dupflag = rows.reason.astype(str).str.contains("POSSIBLE DUPLICATE").sum()
+check("I07 Same number and amount in USD and GBP, and an invoice vs a credit memo", dupflag == 0,
+      f"possible-duplicate flags: {dupflag}; " + "; ".join(f"{x.invoice_no} {x.currency} {x.doc_type}: {x.where}" for x in rows.itertuples()))
+s.done(); shutil.rmtree(t)
+
+# I08: a message with the right subject from the wrong sender is not the canary
+s = State(); pd.DataFrame([dict(date="2026-12-14", sender="ap-automation@harborline.com", token="9f3c2a71")]).to_csv(f"{s.d}/canary_expected.csv", index=False)
+s.email("X1", [], received="2026-12-14 06:50", sender="other", subject="HARBORLINE CANARY 2026-12-14"); s.run("2026-12-14 07:00")
+hb = subprocess.run([sys.executable, f"{SK}/heartbeat_check.py", "--state", s.d, "--now", "2026-12-14 08:30"], capture_output=True, text=True)
+check("I08 Canary subject from the wrong sender, no token", hb.returncode == 1, hb.stdout.strip()[:110])
+s.email("C1", [], received="2026-12-14 07:10", sender="ap-automation@harborline.com", subject="HARBORLINE CANARY 2026-12-14 9f3c2a71"); s.run("2026-12-14 08:00")
+hb = subprocess.run([sys.executable, f"{SK}/heartbeat_check.py", "--state", s.d, "--now", "2026-12-14 08:30"], capture_output=True, text=True)
+check("I08 The expected sender with today's token", hb.returncode == 0, hb.stdout.strip()[:110])
+s.done()
+
+# I09: two runs started together; a live run with an old lock
+s = State()
+for i in range(6): s.email(f"M{i}", [(f"f{i}.pdf", f"{INV}/{sorted(os.listdir(INV))[i]}")])
+ps = [subprocess.Popen([sys.executable, f"{SK}/intake_run.py", "--state", s.d, "--data", D, "--now", "2026-12-01 10:00"], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True) for _ in range(2)]
+res = [(p.wait(), p.stdout.read()) for p in ps]
+rows = s.rows()
+check("I09 Two runs started at the same moment", sorted(c for c, _ in res) == [0, 2] and len(rows) == 6 and rows.sha256.is_unique,
+      f"exit codes {sorted(c for c, _ in res)}; rows {len(rows)}, one per file: {rows.sha256.is_unique}")
+s.done()
+s = State(); s.email("M0", [("V1001_001-2611-1281.pdf", A)])
+sleeper = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(30)"])
+json.dump(dict(pid=sleeper.pid, host=__import__("socket").gethostname(), started="2026-12-01 06:00"), open(f"{s.d}/run.lock", "w"))
+old = time.time() - 3 * 3600; os.utime(f"{s.d}/run.lock", (old, old))
+r = s.run(); sleeper.kill()
+check("I09 A run still alive after three hours holds the lock", r.returncode == 2 and len(s.rows()) == 0, r.stdout.strip()[:120])
+s.done()
+
+say("\nAll results as expected." if ok_all else "\nSOME RESULTS UNEXPECTED.")
+open("intake_control_tests.txt", "w").write("\n".join(out) + "\n")

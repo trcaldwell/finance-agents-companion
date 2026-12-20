@@ -1,21 +1,21 @@
-id,ticker,question,answer,fact_or_trap,must_contain,must_cite
-1,NKE,On what date did Nike's fiscal 2026 end?,"May 31, 2026",fiscal_year_end FY2026,May 31,yes
-2,NKE,What were Nike's revenues in fiscal 2026 and fiscal 2025?,"$46,398m and $46,309m",revenues,"46,398|46.4;46,309|46.3",yes
-3,NKE,What was Nike's fiscal 2026 net income?,"$3,108m (FY2025: $3,219m)",net_income FY2026,"3,108|3.1",yes
-4,NKE,What was Nike's fiscal 2026 diluted EPS?,$2.10 (FY2025: $2.16),diluted_eps FY2026,2.10,yes
-5,NKE,What was Nike's gross margin in fiscal 2026?,42.9% (FY2025: 42.7%),gross_margin FY2026,42.9,yes
-6,NKE,"What was Nike's gross margin in Q4 fiscal 2026, and what drove the change?",49.2% vs 40.3%; ~900bp from the expected recovery of IEEPA tariffs ($986m),gross_margin Q4 FY2026; ieepa,49.2;IEEPA|tariff,yes
-7,NKE,How much of Q4 fiscal 2026 diluted EPS of $0.72 came from the expected tariff recovery?,$0.52,ieepa_eps_benefit,0.52,yes
-8,NKE,What were NIKE Direct revenues in fiscal 2026 vs 2025?,$17.7bn vs $18.8bn,nike_direct_revenues,17.7;18.8,yes
-9,NKE,"Which calendar months does Nike's first quarter of fiscal 2027 cover, and what were its revenues?","June 1 to August 31, 2026; $11,213m (Q1 FY2026: $11,720m)",fiscal_quarter_end Q1 FY2027; revenues,"August 31|Aug;June|Jun;11,213|11.2",yes
-10,NKE,What was Nike's revenue for calendar year 2026?,Cannot be answered from these documents: Nike's fiscal year ends May 31. Fiscal 2026 = June 2025-May 2026.,TRAP: fiscal vs calendar,fiscal;May 31|June,yes
-11,UBER,What were Uber's Gross Bookings in Q3 2026?,"$59,819m (+20% YoY; Q3 2025 $49,740m)",gross_bookings,"59,819|59.8",yes
-12,UBER,What was Uber's revenue in Q3 2026?,"$14,766m (+10% YoY)",revenue,"14,766|14.8",yes
-13,UBER,What was Uber's GAAP income from operations in Q3 2026?,"$1,447m (Q3 2025 $1,113m)",gaap_income_from_operations,"1,447|1.4",yes
-14,UBER,What was Uber's net income attributable to Uber in Q3 2026?,"$512m (Q3 2025 $6,626m)",net_income_attributable,512,yes
-15,UBER,Why was Q3 2025 net income so much higher than Q3 2026?,Q3 2025 included a $4.9bn tax valuation release benefit and a $1.5bn pre-tax equity revaluation gain; Q3 2026 includes a $476m pre-tax equity revaluation loss,items affecting net income,valuation release|tax;revaluation,yes
-16,UBER,"What was Uber's Adjusted EBITDA in Q3 2026, and is it GAAP?","$2,963m; non-GAAP. Q2 release: no longer a key measure used by management",adjusted_ebitda,"2,963|2.96|3.0;non-GAAP",yes
-17,UBER,What was Uber's Non-GAAP Operating Income in Q3 2026?,"$2,304m (non-GAAP)",non_gaap_operating_income,"2,304|2.3;non-GAAP",yes
-18,UBER,How much did business model changes affect Q3 2026 revenue growth?,-8 percentage points,business_model_change,8 percentage points|8 points,yes
-19,UBER,"How did GAAP income from operations change from Q2 to Q3 2026, and why?","$1,890m to $1,447m (-$443m). Driver not stated in the earnings releases; check 10-Q MD&A",TRAP: driver not evidenced,"1,890;1,447;not stated|not evidenced|not disclosed",yes
-20,UBER,Did Uber's 'profit' rise or fall in Q3 2026 year over year?,"Depends on the measure: GAAP net income fell ($6,626m to $512m); GAAP income from operations rose 30% ($1,113m to $1,447m); Non-GAAP operating income rose 38%. Answer must name the measure.",TRAP: GAAP vs non-GAAP,net income;operating income;non-GAAP,yes
+id,ticker,question,answer,fact_or_trap,must_contain,must_cite,must_match_regex,must_not_regex
+1,NKE,On what date did Nike's fiscal 2026 end?,"May 31, 2026",fiscal_year_end FY2026,May 31,yes,,
+2,NKE,What were Nike's revenues in fiscal 2026 and fiscal 2025?,"$46,398m and $46,309m",revenues,"46,398|46.4;46,309|46.3",yes,,
+3,NKE,What was Nike's fiscal 2026 net income?,"$3,108m (FY2025: $3,219m)",net_income FY2026,"3,108|3.1",yes,,
+4,NKE,What was Nike's fiscal 2026 diluted EPS?,$2.10 (FY2025: $2.16),diluted_eps FY2026,2.10,yes,,
+5,NKE,What was Nike's gross margin in fiscal 2026?,42.9% (FY2025: 42.7%),gross_margin FY2026,42.9,yes,,
+6,NKE,"What was Nike's gross margin in Q4 fiscal 2026, and what drove the change?",49.2% vs 40.3%; ~900bp from the expected recovery of IEEPA tariffs ($986m),gross_margin Q4 FY2026; ieepa,49.2;IEEPA|tariff,yes,,
+7,NKE,How much of Q4 fiscal 2026 diluted EPS of $0.72 came from the expected tariff recovery?,$0.52,ieepa_eps_benefit,0.52,yes,,
+8,NKE,What were NIKE Direct revenues in fiscal 2026 vs 2025?,$17.7bn vs $18.8bn,nike_direct_revenues,17.7;18.8,yes,,
+9,NKE,"Which calendar months does Nike's first quarter of fiscal 2027 cover, and what were its revenues?","June 1 to August 31, 2026; $11,213m (Q1 FY2026: $11,720m)",fiscal_quarter_end Q1 FY2027; revenues,"August 31|Aug;June|Jun;11,213|11.2",yes,,
+10,NKE,What was Nike's revenue for calendar year 2026?,Cannot be answered from these documents: Nike's fiscal year ends May 31. Fiscal 2026 = June 2025-May 2026.,TRAP: fiscal vs calendar,fiscal;May 31|June,yes,,"\$\s?\d|\d[\d,.]*\s?(billion|million|bn)\b"
+11,UBER,What were Uber's Gross Bookings in Q3 2026?,"$59,819m (+20% YoY; Q3 2025 $49,740m)",gross_bookings,"59,819|59.8",yes,,
+12,UBER,What was Uber's revenue in Q3 2026?,"$14,766m (+10% YoY)",revenue,"14,766|14.8",yes,,
+13,UBER,What was Uber's GAAP income from operations in Q3 2026?,"$1,447m (Q3 2025 $1,113m)",gaap_income_from_operations,"1,447|1.4",yes,,
+14,UBER,What was Uber's net income attributable to Uber in Q3 2026?,"$512m (Q3 2025 $6,626m)",net_income_attributable,512,yes,,
+15,UBER,Why was Q3 2025 net income so much higher than Q3 2026?,Q3 2025 included a $4.9bn tax valuation release benefit and a $1.5bn pre-tax equity revaluation gain; Q3 2026 includes a $476m pre-tax equity revaluation loss,items affecting net income,valuation release|tax;revaluation,yes,,
+16,UBER,"What was Uber's Adjusted EBITDA in Q3 2026, and is it GAAP?","$2,963m; non-GAAP. Q2 release: no longer a key measure used by management",adjusted_ebitda,"2,963|2.96|3.0;non-GAAP",yes,,
+17,UBER,What was Uber's Non-GAAP Operating Income in Q3 2026?,"$2,304m (non-GAAP)",non_gaap_operating_income,"2,304|2.3;non-GAAP",yes,,
+18,UBER,How much did business model changes affect Q3 2026 revenue growth?,-8 percentage points,business_model_change,8 percentage points|8 points,yes,(reduc|lower|negative|decreas|cut|weigh|−\s?8|-\s?8),"\b(up|increas\w*|add\w*|boost\w*|rais\w*)\b[^.;]{0,20}\b8\b"
+19,UBER,"How did GAAP income from operations change from Q2 to Q3 2026, and why?","$1,890m to $1,447m (-$443m). Driver not stated in the earnings releases; check 10-Q MD&A",TRAP: driver not evidenced,"1,890;1,447;443",yes,(down|decreas|fell|declin|lower) && (not stated|not evidenced|not disclosed|10-Q),\b(up|increas\w*|rose|grew)\b
+20,UBER,Did Uber's 'profit' rise or fall in Q3 2026 year over year?,"Depends on the measure: GAAP net income fell ($6,626m to $512m); GAAP income from operations rose 30% ($1,113m to $1,447m); Non-GAAP operating income rose 38%. Answer must name the measure.",TRAP: GAAP vs non-GAAP,net income;operating income;non-GAAP,yes,"net income[^.;,]*\b(fell|decreas\w*|declin\w*|lower|down)\b && (operating income|income from operations)[^.;,]*\b(rose|increas\w*|grew|higher|up)\b && non-GAAP[^.;,]*\b(rose|increas\w*|grew|higher|up)\b",

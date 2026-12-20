@@ -1,4 +1,5 @@
 driver,value,source
+Last closed month used for monthly files,2026-09,as-of date
 US share of revenue (YTD),0.89,"sales_by_region_channel_2026.csv, Jan to as-of month"
 Channel mix: Dealer,0.62,"sales_by_region_channel_2026.csv, US regions, YTD"
 Channel mix: E-commerce,0.2,"sales_by_region_channel_2026.csv, US regions, YTD"
@@ -39,4 +40,4 @@ ADP fee per run,-1242.7,bank statement
 Expense reimbursements per month,-17931.02,"bank statement, last 3"
 Bank analysis fee per month,-446.19,"bank statement, last 3"
 Term loan payment,-72000.0,"C2 term loan, s.2.4: $72,000 on the 25th or next business day"
-Opening bank balance,5560124.89,bank statement balance at 2026-09-30
+Opening bank balance,5560124.89,"bank statement balance at 2026-09-30 (sorted by date and sequence, running balance checked)"

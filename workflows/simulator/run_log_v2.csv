@@ -1,5 +1,5 @@
 time,email,file,step,result
-2026-09-24 17:00:00,MSG0001,V5002_002-2609-1140.pdf,processed,register
+2026-09-24 17:00:00,MSG0001,V5002_002-2609-1140.pdf,processed,queue
 2026-10-16 12:00:00,MSG0002,V1007_CM-2291.pdf,processed,register
 2026-11-03 10:00:00,MSG0003,V1010_010-2611-1347.pdf,processed,register
 2026-11-06 13:00:00,MSG0004,V1010_010-2611-1348.pdf,processed,register
