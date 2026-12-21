@@ -3,41 +3,24 @@ Before anything is filtered to the P&L accounts, every account code that appears
 compared with the chart of accounts: a code the chart does not know, or knows twice, is reported with its balance and
 period, because a total that ties on the known accounts proves nothing about the ones left out.
 Then, for the accounts expected, every source must have exactly one row with a finite amount. A budget of zero is a
-number; a missing row or an empty cell is not. missing_is_zero=True fills absent rows with an explicit zero: use it
-only when the owner of the export has confirmed that the export omits zero rows.
+number; a missing row or an empty cell is not. For the budget only, an absent row may be read as an explicit zero when
+the owner of the export has confirmed, on record, that the export omits zero rows; an actual balance is never assumed.
 Before a month is declared absent from a file, its period labels are read (period_problems): a month that can't be read
 is not evidence that the month isn't there."""
 import math, re
 import pandas as pd
 
-PERIOD_RX = r"\d{4}-(0[1-9]|1[0-2])"   # a month is written YYYY-MM and nothing else
-def period_problems(d, name, window, col="period"):
-    """The period labels of a monthly file, read once, before anyone asks whether a month has rows. `window` is the list of
-    months (YYYY-MM) the caller is about to use. Three cases, kept apart:
-    - a label that is no month at all (empty, 2027-00, text): the row can't be placed in time, so it could belong to the
-      window: reported with its file line, whatever the window;
-    - a month of the window written another way (2027-1, '2027-01 ' with a space, 2027/01): reported by name with its file
-      lines and accounts, and never read as "no row for that month". If the same account also has a row written the
-      regular way, the message says so: once the label is read, that is a duplicate;
-    - a readable month outside the window, however written: not this caller's business, left alone.
-    Returns a list of problems (empty = every label that matters is a regular month)."""
-    per = d[col].map(lambda v: "" if v is None or (isinstance(v, float) and math.isnan(v)) else str(v))
-    canon = per.map(lambda v: bool(re.fullmatch(PERIOD_RX, v)))
-    def loose(v):
-        m = re.fullmatch(r"(\d{4})[-/.]?(\d{1,2})", v.strip())
-        return f"{m.group(1)}-{int(m.group(2)):02d}" if m and 1 <= int(m.group(2)) <= 12 else None
-    norm = per.map(loose); out = []
-    lines = lambda idx: ", ".join(str(i + 2) for i in idx[:6]) + ("..." if len(idx) > 6 else "")
-    undated = d.index[~canon & norm.isna()]
-    if len(undated): out.append(f"{name}: {len(undated)} rows with no period or an impossible one, e.g. '{per[undated[0]]}' (file lines {lines(undated)}): they can't be placed in time")
-    for m in window:
-        var = d.index[~canon & (norm == m)]
-        if not len(var): continue
-        accts = sorted(set(d.loc[var, "account"])) if "account" in d else []
-        regular = set(d.loc[canon & (per == m), "account"]) if "account" in d else set()
-        both = sorted(set(accts) & regular)
-        out.append(f"{name}: {len(var)} rows write {m} another way, e.g. '{per[var[0]]}' (file lines {lines(var)}" + (f"; accounts {', '.join(str(a) for a in accts[:8])}{'...' if len(accts) > 8 else ''}" if accts else "") + "): write YYYY-MM"
-                   + (f"; accounts {', '.join(str(a) for a in both)} also have a row written {m}, a duplicate once the label is read" if both else ""))
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "../../_shared"))
+from source_files import period_problems, PERIOD_RX   # the period check lives with the reader; kept here under its old name
+
+def usable(sources):
+    """Defence in depth for tables that didn't come through source_files.read: before a month is selected, every period
+    label of each table must be a regular month and each amount column must be numbers (never text that 'adds' by being
+    glued together). sources: (name, table, amount column). Returns a list of problems."""
+    out = []
+    for name, d, col in sources:
+        if "period" in d: out += period_problems(d, name)
+        if col in d and d[col].dtype.kind not in "fiu": out.append(f"{name}: column {col} was read as text, not as numbers; read the file with source_files.read")
     return out
 
 def finite(x):
@@ -81,12 +64,18 @@ def population_problems(sources, accounts, period, missing_is_zero=False):
         if missing and not missing_is_zero: out.append(f"{name}: no row for accounts {missing} in {period}")
     return out
 
-def pl_month(tb, bud, coa, month, missing_is_zero=False):
-    """All the checks for one month of actual vs budget. Returns a list of problems (empty = complete)."""
+def pl_month(tb, bud, coa, month, budget_missing_is_zero=False):
+    """All the checks for one month of actual vs budget. Returns a list of problems (empty = complete).
+    The period labels of both tables are read first, on every row: a row that could belong to the month but is written
+    another way is a problem to fix, never a missing row. budget_missing_is_zero applies to the budget only: a trial
+    balance with a missing account is never completed with a zero."""
+    probs = usable([("trial balance", tb, "period_activity"), ("budget", bud, "budget_usd")])
+    if probs: return probs
     act = tb[tb.period == month]; b = bud[bud.period == month]   # whole rows: the row number and the name go into any message
     pl = coa[coa.type.isin(["Revenue", "Expense"])]
     probs = chart_problems(coa, [("trial balance", act, "period_activity"), ("budget", b, "budget_usd")], month)
-    probs += population_problems([("trial balance", act, "period_activity"), ("budget", b, "budget_usd")], set(pl.account), month, missing_is_zero)
+    probs += population_problems([("trial balance", act, "period_activity")], set(pl.account), month, False)
+    probs += population_problems([("budget", b, "budget_usd")], set(pl.account), month, budget_missing_is_zero)
     other = sorted(set(b.account) & set(coa.account) - set(pl.account))
     if other: probs.append(f"budget: accounts {other} are not P&L accounts in the chart of accounts")
     return probs

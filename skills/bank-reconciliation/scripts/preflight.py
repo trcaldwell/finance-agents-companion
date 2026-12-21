@@ -23,13 +23,18 @@ task uses it for every account.
 Two kinds of check, reported separately: version integrity (--manifest) and the data checks."""
 import hashlib
 import sys, os, argparse, datetime as dt, pandas as pd
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "../../_shared")); import source_files as sf   # every CSV is read through source_files
 from pandas.tseries.offsets import BMonthEnd
 a = argparse.ArgumentParser(); a.add_argument("bank"); a.add_argument("gl"); a.add_argument("month")
 a.add_argument("--closing-balance", type=float); a.add_argument("--inputs", nargs="*", default=[])
 a.add_argument("--account", type=int, default=1000); a.add_argument("--tb"); a.add_argument("--require-closing-balance", action="store_true")
 a.add_argument("--manifest"); a.add_argument("--root", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..")); x = a.parse_args()
 p = pd.Period(x.month); last_bd = BMonthEnd().rollback(p.end_time.normalize())
-b = pd.read_csv(x.bank, parse_dates=["date"]); g = pd.read_csv(x.gl, parse_dates=["date"])
+try:   # the files are read whole and by contract (source_files): a column that isn't what it should be stops the run here
+    b = sf.read(x.bank, kind="bank_gbp" if "amount_gbp" in sf.header(x.bank) else "bank_usd"); g = sf.read(x.gl, kind="gl")
+    tb = sf.read(x.tb, kind="trial_balance", dates=False) if x.tb else None
+except sf.SourceError as e:
+    print(f"-- data checks\nFAIL  Source files readable  ({e})\nPREFLIGHT FAILED: do not reconcile; notify the owner"); sys.exit(1)
 b = b.rename(columns={"amount_gbp": "amount", "balance_gbp": "balance"})
 bm = b[b.date.dt.to_period("M") == p]; prev = b[b.date < p.start_time]
 checks = []
@@ -54,7 +59,7 @@ checks.append(("Running balance is consistent line by line", len(bm) > 0 and not
 gm = g[(g.date.dt.to_period("M") == p) & (g.account == x.account)]
 checks.append(("Ledger has cash entries through month end", len(gm) > 0 and gm.date.max() >= last_bd - pd.Timedelta(days=3), f"last GL cash date {gm.date.max().date() if len(gm) else None}"))
 if x.tb:
-    tb = pd.read_csv(x.tb); t = tb[(tb.period == x.month) & (tb.account == x.account)].period_activity.sum()
+    t = tb[(tb.period == x.month) & (tb.account == x.account)].period_activity.sum()
     gmov = round(float((gm[gm.source != "OPENING"].debit - gm[gm.source != "OPENING"].credit).sum()), 2)
     checks.append(("Ledger export's movement equals the trial balance", abs(gmov - round(float(t), 2)) < 0.005, f"GL export {gmov:,.2f} vs trial balance {float(t):,.2f} for account {x.account}"))
 for f in x.inputs:
@@ -63,10 +68,10 @@ for f in x.inputs:
                    f"{os.path.getsize(f)} bytes, modified {dt.datetime.fromtimestamp(os.path.getmtime(f)):%Y-%m-%d %H:%M}" if ok else "missing or empty"))
 # files the run needs unchanged: the list is here, not only in the manifest, so a manifest that lost a row still fails
 REQUIRED_RUN = ["skills/bank-reconciliation/SKILL.md", "skills/bank-reconciliation/scripts/reconcile.py", "skills/bank-reconciliation/scripts/fx_check.py",
-                "skills/bank-reconciliation/scripts/preflight.py", "skills/bank-reconciliation/scripts/run_month_end.py",
+                "skills/bank-reconciliation/scripts/preflight.py", "skills/_shared/source_files.py", "skills/bank-reconciliation/scripts/run_month_end.py",
                 "skills/bank-reconciliation/references/aliases.csv", "workflows/scheduled/month-end-reconciliation.md", "data/harborline/policies/fx_policy.md"]
 if x.manifest:
-    man = pd.read_csv(x.manifest)
+    man = sf.table(x.manifest)
     run_rows = man[man.role == "run"] if "role" in man.columns else man.iloc[0:0]
     for rp in REQUIRED_RUN:
         if rp not in set(run_rows.path): checks.append((f"Approved version: {rp}", False, "required for the run and not in the approved manifest as a run file"))

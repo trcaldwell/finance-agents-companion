@@ -8,6 +8,7 @@ for closed months only; reconciling items only for a month-end as-of date and a 
 balance comes from the statement sorted by date and sequence, with the running balance checked. Run tie_out_agings.py
 on the lines before the forecast is used."""
 import sys, os, argparse, numpy as np, pandas as pd
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "../../_shared")); import source_files as sf   # every CSV is read through source_files
 from pandas.tseries.offsets import BDay
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../variance-commentary/scripts")); import completeness   # the Chapter 4 population check
 
@@ -77,9 +78,9 @@ def sales_problems(sales, months, data):
     tbp = os.path.join(data, "trial_balance_monthly.csv")
     if not os.path.exists(tbp): return ["trial_balance_monthly.csv not found: the revenue check can't run, the forecast is withheld"], none
     expected = [str(p) for p in pd.period_range(CASE_START, max(months), freq="M")] if len(months) else []
-    per = sales.period.map(lambda v: "" if pd.isna(v) else str(v).strip())
+    per = sales.period.map(lambda v: "" if pd.isna(v) else str(v))   # as written: '2026-01 ' with a space is not a regular month, here as in every other file
     canon = per.str.fullmatch(PERIOD_RX)
-    loose = per.str.extract(r"^(\d{4})[-/.]?(\d{1,2})$")   # a month written another way, to tell in-window from later
+    loose = per.str.strip().str.extract(r"^(\d{4})[-/.]?(\d{1,2})$")   # a month written another way, to tell in-window from later
     norm = pd.Series([f"{y}-{int(m):02d}" if isinstance(y, str) and isinstance(m, str) and 1 <= int(m) <= 12 else None for y, m in zip(loose[0], loose[1])], index=sales.index)
     lines = lambda idx: ", ".join(str(i + 2) for i in idx[:5]) + ("..." if len(idx) > 5 else "")
     undated = sales.index[~canon & norm.isna()]
@@ -100,10 +101,11 @@ def sales_problems(sales, months, data):
         if len(bad): out.append(f"{c}: {len(bad)} rows blank or not in the case's list (file lines {lines(bad.index)})")
         x_all[c] = raw.str.strip()   # the uniqueness test below runs on the normalized key, so a spaced duplicate is also named as a duplicate
     combos = {(p, c, r) for p in PRODUCTS for c in CHANNELS for r in REGION_ENTITY}
-    x_all["amt"] = pd.to_numeric(x_all.revenue_usd, errors="coerce")
-    tb = pd.read_csv(tbp, dtype=str)
-    tb = tb[tb.period.astype(str).str.strip().isin(expected)].copy()        # the time cut first: a later month's cell can't change this one
-    tb["acct"] = tb.account.astype(str).str.strip(); tb["act"] = pd.to_numeric(tb.period_activity, errors="coerce")
+    strict = lambda v: (lambda n: float("nan") if n is None else n)(None if pd.isna(v) else sf._num(str(v)))   # a number written as a number: no spaces, no separators
+    x_all["amt"] = x_all.revenue_usd.map(strict)
+    tb = sf.table(tbp, dtype=str)
+    tb = tb[tb.period.astype(str).isin(expected)].copy()        # the time cut first: a later month's cell can't change this one; labels as written
+    tb["acct"] = tb.account.astype(str); tb["act"] = tb.period_activity.map(strict)
     for m in expected:
         x = x_all[x_all.period == m]
         if not len(x): continue
@@ -114,7 +116,7 @@ def sales_problems(sales, months, data):
         if not len(dup) and not miss and (have != combos or len(x) != len(combos)): out.append(f"{m}: {len(x)} rows for the {len(combos)} combinations of the case's lists")
         empty = x[~x.amt.map(lambda v: pd.notna(v) and np.isfinite(v))]
         if len(empty): out.append(f"{m}: {len(empty)} rows with no numeric amount")
-        t = tb[(tb.period.str.strip() == m) & tb.acct.isin(["4000", "4010"])]; tbok = True
+        t = tb[(tb.period == m) & tb.acct.isin(["4000", "4010"])]; tbok = True
         for a_ in ("4000", "4010"):
             ta = t[t.acct == a_]
             if len(ta) != 1: out.append(f"{m}: revenue account {a_} has {len(ta)} rows in the trial balance, one expected"); tbok = False
@@ -127,18 +129,24 @@ def sales_problems(sales, months, data):
 def month_end(A): return pd.Timestamp(A) == pd.Timestamp(A) + pd.offsets.MonthEnd(0)
 
 def load(data):
-    g = pd.read_csv(f"{data}/gl_2026.csv", parse_dates=["date"])
-    ap = pd.read_csv(f"{data}/ap_invoice_register_2026.csv", parse_dates=["invoice_date", "due_date"])
-    bank = pd.read_csv(f"{data}/bank_boa_operating_2026.csv", parse_dates=["date"]).sort_values(["date", "bank_txn_id"], kind="stable").reset_index(drop=True)
-    bud = pd.read_csv(f"{data}/budget_2026.csv")
-    sales = pd.read_csv(f"{data}/sales_by_region_channel_2026.csv")
+    g = sf.read(f"{data}/gl_2026.csv")
+    ap = sf.read(f"{data}/ap_invoice_register_2026.csv")
+    bank = sf.read(f"{data}/bank_boa_operating_2026.csv").sort_values(["date", "bank_txn_id"], kind="stable").reset_index(drop=True)
+    bud = sf.read(f"{data}/budget_2026.csv", dates=False)
+    # the sales history and the trial balance grow month by month: a forecast as of September must not be stopped or changed by
+    # a December row. So these two are read for structure only here (every column name once), and sales_problems() then
+    # converts and checks, cell by cell, exactly the rows up to the last closed month, and hands on only what it checked.
+    # Every other file is read whole and by contract: one unreadable cell anywhere stops the forecast.
+    sales = sf.table(f"{data}/sales_by_region_channel_2026.csv", dtype=str, keep_default_na=False)
     return g, ap, bank, bud, sales
 
 def build(data, asof, variant="base", scenario="base", horizon_weeks=13, revenue_override=None, extra_lines=None, inv_ratio_override=None, end_recurring=None, rec_items=None):
     A = pd.Timestamp(asof); end = A + pd.Timedelta(days=7 * horizon_weeks)
-    g, ap, bank, bud, sales = load(data)
+    try: g, ap, bank, bud, sales = load(data)
+    except sf.SourceError as e: raise ValueError(f"source file not usable, forecast not built: {e}")
     if not os.path.exists(f"{data}/chart_of_accounts.csv"): raise ValueError("chart_of_accounts.csv not found: the budget check can't run, the forecast is withheld")
-    COA = pd.read_csv(f"{data}/chart_of_accounts.csv")
+    try: COA = sf.read(f"{data}/chart_of_accounts.csv", dates=False)
+    except sf.SourceError as e: raise ValueError(f"source file not usable, forecast not built: {e}")
     g = g[g.entity == "HSC-US"]
     drivers, lines = [], []
     def D(name, value, source): drivers.append(dict(driver=name, value=value, source=source))
@@ -188,7 +196,7 @@ def build(data, asof, variant="base", scenario="base", horizon_weeks=13, revenue
         elif status == "incomplete":
             raise ValueError("budget incomplete, forecast not built: " + "; ".join(probs))
         elif status == "budgeted":
-            total = float(brow.budget_usd.sum()); D(f"Revenue {m} (budget, consolidated)", round(total, 2), "budget_2026.csv accounts 4000+4010")
+            total = float(sf.numbers(brow.budget_usd, f"budget {m}, accounts 4000 and 4010").sum()); D(f"Revenue {m} (budget, consolidated)", round(total, 2), "budget_2026.csv accounts 4000+4010")
             rev_source[m] = ("budget", f"Approved revenue budget for {m}, accounts 4000 and 4010 (budget_2026.csv)")
         else:   # beyond the budget year
             ly = f"{int(m[:4]) - 1}{m[4:]}"
@@ -275,10 +283,10 @@ def build(data, asof, variant="base", scenario="base", horizon_weeks=13, revenue
     if rec_items is not None:   # the Reconciler's month-end list: everything in the books that the bank hasn't seen yet
         if not month_end(A):
             raise ValueError(f"reconciling items are month-end lists; {A.date()} is not a month end. Reconcile at the as-of date, or run without them")
-        ri = pd.read_csv(rec_items, parse_dates=["date"])
+        ri = sf.table(rec_items, parse_dates=["date"])
         recs = rec_items.replace("reconciling_items_", "reconciliations_")
         if not os.path.exists(recs): raise ValueError(f"{os.path.basename(recs)} not found: the detail file is used only with the summary of the same reconciliation")
-        summ = pd.read_csv(recs); covered = set(summ.month); M = A.strftime("%Y-%m")
+        summ = sf.table(recs); covered = set(summ.month); M = A.strftime("%Y-%m")
         if M not in covered:
             raise ValueError(f"{os.path.basename(rec_items)} covers {sorted(covered)}, not {M}: period not covered (not the same as no open items)")
         # the detail must be the same reconciliation as the summary: count and signed sum on each side, and the summary's own identity
@@ -407,7 +415,7 @@ def weekly(lines_df, opening, A, horizon_weeks=13):
 
 def actual_weekly(data, A, horizon_weeks=13):
     A = pd.Timestamp(A); end = A + pd.Timedelta(days=7 * horizon_weeks)
-    b = pd.read_csv(f"{data}/bank_boa_operating_2026.csv", parse_dates=["date"]).sort_values(["date", "bank_txn_id"], kind="stable")
+    b = sf.read(f"{data}/bank_boa_operating_2026.csv").sort_values(["date", "bank_txn_id"], kind="stable")
     opening = statement_balance(b, A, upto=end)   # the actuals: every line read for the backtest is checked too
     b = b[(b.date > A) & (b.date <= end)].copy()
     b["week"] = ((b.date - A).dt.days - 1) // 7 + 1

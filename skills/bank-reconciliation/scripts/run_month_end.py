@@ -19,6 +19,7 @@ data set there is none, so preflight stops: run the first month only after the p
 (that prerequisite is separate from the retrospective replay of the year, which is not this job)."""
 import argparse, os, sys, subprocess, json, shutil, hashlib, tempfile, datetime as dt
 import pandas as pd
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "../../_shared")); import source_files as sf   # every CSV is read through source_files
 HERE = os.path.dirname(os.path.abspath(__file__))
 a = argparse.ArgumentParser()
 for k in ("--month", "--data", "--out", "--log", "--outbox", "--manifest"): a.add_argument(k, required=True)
@@ -31,7 +32,7 @@ NOW = dt.datetime.now(); ATTEMPT = f"{x.month}_{NOW.strftime('%Y%m%dT%H%M%S%f')}
 BOX = os.path.join(x.outbox, ATTEMPT); os.makedirs(BOX, exist_ok=True)
 line = dict(attempt=ATTEMPT, started=NOW.strftime("%Y-%m-%d %H:%M:%S"), month=x.month, stage="", result="started", commands="", reason="")
 def log_line(**kw):
-    line.update(kw); df = pd.read_csv(x.log) if os.path.exists(x.log) and os.path.getsize(x.log) > 2 else pd.DataFrame(columns=list(line))
+    line.update(kw); df = sf.table(x.log) if os.path.exists(x.log) and os.path.getsize(x.log) > 2 else pd.DataFrame(columns=list(line))
     if "attempt" not in df.columns: df["attempt"] = ""
     df = df[df.attempt != ATTEMPT]; pd.concat([df, pd.DataFrame([line])]).to_csv(x.log, index=False)
 def alert(subject, body):
@@ -48,7 +49,7 @@ def cmd(args):
 log_line()
 # 1. the checker is checked first: preflight.py must be the approved version before its result means anything
 try:
-    man = pd.read_csv(x.manifest)
+    man = sf.table(x.manifest)
     if not {"path", "sha256"} <= set(man.columns) or man.empty: raise ValueError("no path and sha256 columns, or no rows")
 except Exception as e:
     stop(1, "Reconciliation NOT run: manifest missing or unreadable", f"{x.manifest}: {e}", stage="preflight", result="preflight failed", reason=f"manifest: {e}")
@@ -74,7 +75,7 @@ r1 = cmd([sys.executable, os.path.join(HERE, "reconcile.py"), x.data, ALIASES, w
 r2 = cmd([sys.executable, os.path.join(HERE, "fx_check.py"), x.data, "--out", work, "--month", x.month, "--evidence-through", NOW.strftime("%Y-%m-%d")])   # the month cuts the transactions; evidence about them counts up to the day of the run
 try:
     if r1.returncode or r2.returncode or not os.path.exists(os.path.join(work, "reconciliations_v2.1.csv")): raise RuntimeError("reconcile.py or fx_check.py did not complete")
-    rec = pd.read_csv(os.path.join(work, "reconciliations_v2.1.csv")).set_index("month").loc[x.month]
+    rec = sf.table(os.path.join(work, "reconciliations_v2.1.csv")).set_index("month").loc[x.month]
     fxs = json.load(open(os.path.join(work, "fx_check_status.json")))
 except Exception as e:
     stop(4, "Reconciliation NOT completed: a step failed", f"{e}\n" + (r1.stdout + r1.stderr + r2.stdout + r2.stderr)[-2000:], stage="reconciliation", result="failed to run", reason=str(e))
@@ -87,7 +88,7 @@ out = os.path.join(x.out, ATTEMPT); os.makedirs(out, exist_ok=True)
 for f in os.listdir(work): shutil.copy(os.path.join(work, f), out)
 for f in os.listdir(work): shutil.copy(os.path.join(work, f), x.out)   # the latest reconciled attempt, where the next steps read it
 open(os.path.join(x.out, "attempt.txt"), "w").write(ATTEMPT + "\n")
-items = pd.read_csv(os.path.join(work, "reconciling_items_v2.1.csv")); items = items[items.month == x.month]
+items = sf.table(os.path.join(work, "reconciling_items_v2.1.csv")); items = items[items.month == x.month]
 fx_line = (f"\nFX exceptions: {fxs['rate_exceptions']} rate in the history; open: {fxs.get('open_new_this_month', 0)} new this month, {fxs.get('open_from_earlier', 0)} from earlier; "
            f"{fxs.get('rate_exceptions_resolved', 0)} resolved, {fxs.get('awaiting_posting', 0)} proposed and awaiting posting; unresolved in all (open + awaiting posting) {fxs.get('unresolved_exceptions', 0)}; "
            f"bank confirmations used {fxs.get('confirmations_used', 0)}, not counted {len(fxs.get('confirmations_not_counted', []))} (evidence read through {fxs.get('evidence_through', 'n/a')}); "

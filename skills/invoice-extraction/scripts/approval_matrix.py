@@ -5,6 +5,7 @@ contract_coverage() decides the PO exemption from the contract register (data/ha
 the vendor, the account, the date and, for a fixed fee, the amount must all agree with a contract in force. Anything
 else follows the table, as the policy says of a one-off invoice from a contracted supplier."""
 import csv, os
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "../../_shared")); import source_files as sf   # every CSV is read through source_files
 BANDS = [  # (upper bound in cents, inclusive), PO required, approver
     (499_999, False, "Budget owner"),
     (2_500_000, True, "Department head"),
@@ -31,7 +32,8 @@ def rule(amount_usd, contract_covered=False):
 
 def load_contracts(path):
     if not path or not os.path.exists(path): return []
-    return list(csv.DictReader(open(path)))
+    sf.read(path, kind="contract_register")   # read whole and by contract first: every column once, dates and amounts as such
+    return sf.table(path, dtype=str, keep_default_na=False).to_dict("records")   # then every cell as written, as the rules below expect
 
 def contract_coverage(contracts, vendor_name, gl_account, date_iso, amount_usd):
     """(covered, note). covered=True removes the PO requirement only; the approver stays the band's."""

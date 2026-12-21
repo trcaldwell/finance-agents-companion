@@ -12,6 +12,7 @@ The script extracts and checks. It never approves, pays, or changes vendor data.
 import sys, os, re, subprocess, tempfile
 import pdfplumber
 import pandas as pd, json, datetime
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "../../_shared")); import source_files as sf   # every CSV is read through source_files
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from approval_matrix import rule, usd_amount
 
@@ -19,7 +20,7 @@ FOLDER, OUT = sys.argv[1], sys.argv[2]
 VERSION = sys.argv[sys.argv.index("--version") + 1] if "--version" in sys.argv else "v2"
 MONEY = r"-?[£$]?-?[\d,]+\.\d{2}"
 DATA = os.path.join(FOLDER, "..")
-VENDOR_CATEGORY = dict(pd.read_csv(os.path.join(DATA, "vendor_master.csv"))[["vendor_name", "category"]].values) \
+VENDOR_CATEGORY = dict(sf.read(os.path.join(DATA, "vendor_master.csv"), dates=False)[["vendor_name", "category"]].values) \
     if os.path.exists(os.path.join(DATA, "vendor_master.csv")) else {}
 
 FX = json.load(open(os.path.join(DATA, "fx_rates_2026.json")))["gbpusd_monthly_avg"] if os.path.exists(os.path.join(DATA, "fx_rates_2026.json")) else {}
@@ -56,7 +57,7 @@ def field(pattern, text, flags=re.I):
     m = re.search(pattern, text, flags)
     return m.group(1).strip() if m else None
 
-VENDOR_GL = dict(pd.read_csv(os.path.join(DATA, "vendor_master.csv"))[["vendor_name", "default_gl"]].values) \
+VENDOR_GL = dict(sf.read(os.path.join(DATA, "vendor_master.csv"), dates=False)[["vendor_name", "default_gl"]].values) \
     if os.path.exists(os.path.join(DATA, "vendor_master.csv")) else {}
 from approval_matrix import load_contracts, contract_coverage
 CONTRACTS = load_contracts(os.path.join(DATA, "contracts", "contract_register.csv"))

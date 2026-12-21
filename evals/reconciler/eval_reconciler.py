@@ -10,13 +10,14 @@ Two measures are reported separately:
   amount-rule violations      - matches whose ledger lines don't sum to the bank amount to the cent (a breach of the
                                 charter, whether or not the IDs are right); and the joint measure, ID-correct AND exact."""
 import sys, re, json, pandas as pd
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "../../skills/_shared")); import source_files as sf   # every CSV is read through source_files
 RUN, V = sys.argv[1], sys.argv[2]
 FROM = sys.argv[sys.argv.index("--from") + 1] if "--from" in sys.argv else "2026-10-01"
 TO = sys.argv[sys.argv.index("--to") + 1] if "--to" in sys.argv else "2026-12-31"
 D = "../../data/harborline" if len(sys.argv) < 6 or "--data" not in sys.argv else sys.argv[sys.argv.index("--data") + 1]
-truth = pd.read_csv(f"{D}/ANSWERS/bank_boa_with_refs.csv")
-gl = pd.read_csv(f"{D}/gl_2026.csv"); cash = gl[(gl.account == 1000) & (gl.source != "OPENING")]
-bm = pd.read_csv(f"{RUN}/bank_matched_{V}.csv"); lm = pd.read_csv(f"{RUN}/ledger_matched_{V}.csv")
+truth = sf.table(f"{D}/ANSWERS/bank_boa_with_refs.csv")
+gl = sf.read(f"{D}/gl_2026.csv", dates=False); cash = gl[(gl.account == 1000) & (gl.source != "OPENING")]
+bm = sf.table(f"{RUN}/bank_matched_{V}.csv"); lm = sf.table(f"{RUN}/ledger_matched_{V}.csv")
 WEB, AMZ = "harborline.com web orders", "Amazon Marketplace"
 def truth_lines(ref, bdate):
     ref = str(ref)

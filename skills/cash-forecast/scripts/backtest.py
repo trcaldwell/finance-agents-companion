@@ -2,6 +2,7 @@
 Usage: python backtest.py DATA_DIR AS_OF forecast_lines.csv
 Reports weekly receipts, payments, and ending balance: forecast vs actual, MAPE, bias, and a category comparison."""
 import sys, pandas as pd, numpy as np
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "../../_shared")); import source_files as sf   # every CSV is read through source_files
 sys.path.insert(0, __file__.rsplit("/", 1)[0]); import forecast_engine as fe
 
 def bank_category(desc, amt):
@@ -17,8 +18,8 @@ def bank_category(desc, amt):
 
 def run(data, asof, lines_path, weeks=13, quiet=False):
     A = pd.Timestamp(asof); end = A + pd.Timedelta(days=7 * weeks)
-    lines = pd.read_csv(lines_path, parse_dates=["date"])
-    b = pd.read_csv(f"{data}/bank_boa_operating_2026.csv", parse_dates=["date"])
+    lines = sf.table(lines_path, parse_dates=["date"])
+    b = sf.read(f"{data}/bank_boa_operating_2026.csv")
     opening = fe.statement_balance(b, A)
     b = b[(b.date > A) & (b.date <= end)].copy(); b["week"] = ((b.date - A).dt.days - 1) // 7 + 1
     f = fe.weekly(lines, opening, A, weeks); act, _ = fe.actual_weekly(data, A, weeks)

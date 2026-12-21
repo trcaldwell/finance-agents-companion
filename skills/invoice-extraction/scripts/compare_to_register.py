@@ -12,6 +12,7 @@ Statuses:
 Identity uses the vendor, the invoice number as printed, the currency, and the signed amount; the normalized
 number is only a secondary search."""
 import sys, difflib, pandas as pd
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "../../_shared")); import source_files as sf   # every CSV is read through source_files
 
 def norm(x):
     return "".join(ch for ch in str(x) if ch.isdigit()).lstrip("0")
@@ -57,6 +58,6 @@ def compare(e, reg):
     return pd.DataFrame(out)
 
 if __name__ == "__main__":
-    e = pd.read_csv(sys.argv[1]); reg = pd.read_csv(sys.argv[2])
+    e = sf.table(sys.argv[1]); reg = sf.read(sys.argv[2], kind="ap_register", dates=False)   # the register is a source export: read by contract
     o = compare(e, reg); o.to_csv(sys.argv[3], index=False)
     print(o.register_status.value_counts().to_string()); print(o[o.register_status != "matched"].to_string(index=False))

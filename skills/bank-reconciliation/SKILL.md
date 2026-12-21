@@ -24,7 +24,8 @@ workflows/scheduled/month-end-reconciliation.md). By hand:
    Bank confirmations (fx_confirmations.csv: line_id, confirmed_rate, evidence, confirmed_by, confirmed_on; optional
    confirmation_id, supersedes) are read first. A usable one sets the correction rate and is compared with the booked
    dollars even when the rate passes the 2% screen: the screen flags unusual rates, the confirmation documents the payment.
-   Order of the tests. (1) The export is readable: a file of zero bytes, of blanks only, that can't be parsed, or without
+   Order of the tests. (0) Every column name appears once: two columns named confirmed_rate (or line_id, or any other)
+   mean two claims for one field; neither is used, both are named, and a corrected export is requested. (1) The export is readable: a file of zero bytes, of blanks only, that can't be parsed, or without
    one of its five columns is reported as a file that can't be read and nothing in it is used; that is not evidence
    that there are no confirmations: request the export again (a file with its header and no rows is simply no
    confirmation). (2) Each record names a GBP bank movement: one that doesn't is reported on its own row and keeps the

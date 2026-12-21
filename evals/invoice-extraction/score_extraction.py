@@ -3,8 +3,9 @@ Before any score: the files expected and the files received are compared. A miss
 batch invalid for scoring (exit 2); the coverage is printed either way, and every rate shows its numerator and its
 real denominator, so a score on 2 documents can't read as a score on 60."""
 import sys, pandas as pd
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "../../skills/_shared")); import source_files as sf   # every CSV is read through source_files
 from datetime import datetime
-t = pd.read_csv(sys.argv[1]); e = pd.read_csv(sys.argv[2])
+t = sf.table(sys.argv[1]); e = sf.table(sys.argv[2])
 exp, got = set(t.file), list(e.file)
 missing, extra = sorted(exp - set(got)), sorted(set(got) - exp)
 dups = sorted({f for f in got if got.count(f) > 1})

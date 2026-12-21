@@ -7,10 +7,11 @@ is a photograph of an earlier revision, and must be made again, not have its fin
 Exit 0 when every run agrees on every row, 1 otherwise."""
 import glob, hashlib, os, sys
 import pandas as pd
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "../skills/_shared")); import source_files as sf   # every CSV is read through source_files
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 bad = 0
 for inv in sorted(glob.glob(os.path.join(ROOT, "chapters", "ch10", "run_*", "inputs.csv"))):
-    df = pd.read_csv(inv); diff = []
+    df = sf.table(inv); diff = []
     for r in df.itertuples():
         p = os.path.join(ROOT, r.path)
         if not os.path.exists(p): diff.append(f"{r.path}: not in the repository"); continue

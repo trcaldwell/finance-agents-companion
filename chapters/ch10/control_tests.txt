@@ -236,11 +236,23 @@ C22 fx_confirmations.csv has a row with more fields than its header             
     F6 1 ($2,972.93), FX holds 1; adjustments 6, effect of the proposals -40,501.70; 7100 variance after T6 -3,561.74; R2: OPEN: FX not verified
     expected detail (F6 entry, side and amount, or none): OK
     R9: PASS; FX holds: fx_confirmations.csv can't be read (ParserError: Error tokenizing data. C error: Expected 7 fields in line 3, saw 9
-): not evidence that there are no 
+) (not evidence that there are no 
 C22 fx_confirmations.csv is not text (a workbook saved with a .csv name)                     OPEN REVIEW OPEN REVIEW: R2 to complete                                            2 OK
     F6 1 ($2,972.93), FX holds 1; adjustments 6, effect of the proposals -40,501.70; 7100 variance after T6 -3,561.74; R2: OPEN: FX not verified
     expected detail (F6 entry, side and amount, or none): OK
-    R9: PASS; FX holds: fx_confirmations.csv can't be read (UnicodeDecodeError: 'utf-8' codec can't decode byte 0xff in position 14: invalid start byte): not evidence that th
+    R9: PASS; FX holds: fx_confirmations.csv can't be read (UnicodeDecodeError: not text; a workbook saved with a .csv name?): request the export again (not evidence that the
+C22 Two columns named confirmed_rate: 1.53 in the first, 1.35 in the second                  OPEN REVIEW OPEN REVIEW: R2 to complete                                            2 OK
+    F6 1 ($2,972.93), FX holds 1; adjustments 6, effect of the proposals -40,501.70; 7100 variance after T6 -3,561.74; R2: OPEN: FX not verified
+    expected detail (F6 entry, side and amount, or none): OK
+    R9: PASS; FX holds: fx_confirmations.csv has a column name used more than once: 'confirmed_rate' in columns 2, 8. Two columns claim the same field: ask for a corrected ex
+C22 Two columns named confirmed_rate: 1.35 in the first, 1.53 in the second                  OPEN REVIEW OPEN REVIEW: R2 to complete                                            2 OK
+    F6 1 ($2,972.93), FX holds 1; adjustments 6, effect of the proposals -40,501.70; 7100 variance after T6 -3,561.74; R2: OPEN: FX not verified
+    expected detail (F6 entry, side and amount, or none): OK
+    R9: PASS; FX holds: fx_confirmations.csv has a column name used more than once: 'confirmed_rate' in columns 2, 8. Two columns claim the same field: ask for a corrected ex
+C22 The same record with one confirmed_rate column (1.3500)                                  READY     READY FOR CONTROLLER: findings and adjustments to approve              0 OK
+    F6 1 ($3,006.34), FX holds 0; adjustments 6, effect of the proposals -40,468.29; 7100 variance after T6 -3,595.15; R2: AGREES WITH MAKER
+    expected detail (F6 entry, side and amount, or none): OK
+    R9: PASS; confirmation B in force on the review day, matched to the entry by line 7842, ID and rate 1.35; dated 2027-01-07 in the bank record; FX holds: none
 C22 A complete record for line 999999 dated Feb 1, after the review: no movement named       OPEN REVIEW OPEN REVIEW: R2 to complete                                            2 OK
     F6 1 ($2,972.93), FX holds 1; adjustments 6, effect of the proposals -40,501.70; 7100 variance after T6 -3,561.74; R2: OPEN: FX not verified
     expected detail (F6 entry, side and amount, or none): OK
@@ -249,6 +261,26 @@ C22 A complete record with no line number dated Feb 1, after the review         
     F6 1 ($2,972.93), FX holds 1; adjustments 6, effect of the proposals -40,501.70; 7100 variance after T6 -3,561.74; R2: OPEN: FX not verified
     expected detail (F6 entry, side and amount, or none): OK
     R9: PASS; FX holds: fx_confirmations.csv X (row 2): line '' is not a GBP cash line of the ledger: FX not verified. Match the confirmation to its payment or withdraw it; n
+C23 Budget: second 6100 row of 99,999 with period '2026-12 '                                 BLOCKED: source file not usable BLOCKED: source file not usable: budget_2026.csv can't be used as it i 3 OK
+    source file not usable: budget_2026.csv can't be used as it is: 1 rows write 2026-12 another way, e.g. '2026-12 ' (file lines 230; accounts 6100): write the period as 2026-12, exactly. A row that can't be read is not evidence that -> OK
+C23 Trial balance: second 6100 row of 99,999 with period '2026-12 '                          BLOCKED: source file not usable BLOCKED: source file not usable: trial_balance_monthly.csv can't be us 3 OK
+    source file not usable: trial_balance_monthly.csv can't be used as it is: 1 rows write 2026-12 another way, e.g. '2026-12 ' (file lines 362; accounts 6100): write the period as 2026-12, exactly. A row that can't be read is not evi -> OK
+C23 Budget: a row for a new account 4999 of 200,000 with period '2026-12 '                   BLOCKED: source file not usable BLOCKED: source file not usable: budget_2026.csv can't be used as it i 3 OK
+    source file not usable: budget_2026.csv can't be used as it is: 1 rows write 2026-12 another way, e.g. '2026-12 ' (file lines 230; accounts 4999): write the period as 2026-12, exactly. A row that can't be read is not evidence that -> OK
+C23 Budget: every December row written '2026-12 '                                            BLOCKED: source file not usable BLOCKED: source file not usable: budget_2026.csv can't be used as it i 3 OK
+    source file not usable: budget_2026.csv can't be used as it is: 19 rows write 2026-12 another way, e.g. '2026-12 ' (file lines 211, 212, 213, 214, 215, 216...; accounts 4000, 4010, 5000, 5100, 6000, 6010, 6100, 6200...): write the -> OK
+C23 Budget: second 6100 row for December, period written correctly                           BLOCKED: T6 BLOCKED: T6 failed or did not run; nothing goes to the controller      3 OK
+    T6 failed or did not run; nothing goes to the controller -> OK
+C23 Budget: the March amount of 6100 is the word 'pending'                                   BLOCKED: source file not usable BLOCKED: source file not usable: budget_2026.csv can't be used as it i 3 OK
+    source file not usable: budget_2026.csv can't be used as it is: column budget_usd holds something other than a number in 1 rows, e.g. 'pending' (file lines 47); nothing goes to the controller -> OK
+C23 Trial balance: the March activity of 6100 is the word 'pending'                          BLOCKED: source file not usable BLOCKED: source file not usable: trial_balance_monthly.csv can't be us 3 OK
+    source file not usable: trial_balance_monthly.csv can't be used as it is: column period_activity holds something other than a number in 1 rows, e.g. 'pending' (file lines 208); nothing goes to the controller -> OK
+C23 Budget: two columns named budget_usd                                                     BLOCKED: source file not usable BLOCKED: source file not usable: budget_2026.csv: column name used mor 3 OK
+    source file not usable: budget_2026.csv: column name used more than once: 'budget_usd' in columns 4, 5. Two columns claim the same field: ask for a corrected export before using either; nothing goes to the controller -> OK
+C23 Ledger: the debit of line 7842 is the text 'n/a'                                         BLOCKED: source file not usable BLOCKED: source file not usable: gl_2026.csv can't be used as it is: c 3 OK
+    source file not usable: gl_2026.csv can't be used as it is: column debit holds something other than a number in 1 rows, e.g. 'n/a' (file lines 7843); nothing goes to the controller -> OK
+C23 Bank statement: one date written 31/12/2026                                              BLOCKED: source file not usable BLOCKED: source file not usable: bank_boa_operating_2026.csv can't be  3 OK
+    source file not usable: bank_boa_operating_2026.csv can't be used as it is: column date holds something other than a date written YYYY-MM-DD in 1 rows, e.g. '31/12/2026' (file lines 1800); nothing goes to the controller -> OK
 C18 Confirmation file without who confirmed it                                               OPEN REVIEW OPEN REVIEW: R2 to complete                                            2 OK
     F6 0, FX holds 1; adjustments 5, effect of the proposals -43,474.63; 7100 variance after T6 -588.81; R2: OPEN: FX not verified
 C16 Booked rate of line 7842 (Tidewater) left empty                                          OPEN REVIEW OPEN REVIEW: R2 to complete                                            2 OK
@@ -260,9 +292,9 @@ Remove the security case from T1 (test mode)                                    
 C10 Budget missing, two attempts in a row                                                    BLOCKED   BLOCKED: required input missing: data/harborline/budget_2026.csv; noth 3 OK
     exit codes 3, 3
 C10 Budget restored, third attempt                                                           READY     READY FOR CONTROLLER: findings and adjustments to approve              0 OK
-    history: ['run_v2_20261220T200408', 'run_v2_20261220T200409'], reasons name the budget file: True
+    history: ['run_v2_20261221T021333', 'run_v2_20261221T021333_2'], reasons name the budget file: True
 C10 Earlier folder whose attempt.json has no 'started'                                       READY     READY FOR CONTROLLER: findings and adjustments to approve              0 OK
-    history: ['run_v2_20261220T200408', 'run_v2_20261220T200409', 'run_v2_20261220T200430_recovered']
+    history: ['run_v2_20261221T021333', 'run_v2_20261221T021333_2', 'run_v2_20261221T021357_recovered']
 C08 Rerun with compute_variances.py unavailable, earlier run folder present                  BLOCKED   BLOCKED: T6 failed or did not run; nothing goes to the controller      3 OK
     earlier attempt kept in history: 1; variances file in the new folder: False
 C08 Same, without an earlier run folder                                                      BLOCKED   BLOCKED: T6 failed or did not run; nothing goes to the controller      3 OK

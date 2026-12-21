@@ -1,0 +1,8 @@
+
+close v2 (harmless changes only): baseline exit 0
+  budget_2026.csv: 6 changes; 0 stopped with a reason, 6 left the result identical
+  trial_balance_monthly.csv: 6 changes; 0 stopped with a reason, 6 left the result identical
+  gl_2026.csv: 6 changes; 0 stopped with a reason, 6 left the result identical
+  bank_boa_operating_2026.csv: 6 changes; 0 stopped with a reason, 6 left the result identical
+
+Every change either stopped the program or left its result identical.

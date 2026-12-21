@@ -4,7 +4,8 @@ Rules: every sentence with a figure cites at least one fact [F#]; every figure i
 facts (the value itself, a difference, or a % change, at the precision shown); non-GAAP facts are labelled
 non-GAAP; Nike-style fiscal years are labelled fiscal/FY; 'profit'/'earnings' names the measure; a bear case exists."""
 import re, sys, itertools, pandas as pd
-brief, facts = open(sys.argv[1], encoding="utf-8").read(), pd.read_csv(sys.argv[2])
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "../../_shared")); import source_files as sf   # every CSV is read through source_files
+brief, facts = open(sys.argv[1], encoding="utf-8").read(), sf.table(sys.argv[2])
 F = {r.id: r for r in facts.itertuples()}
 FISCAL = {"NKE"}
 NUM = re.compile(r"(?<![\w.\[])([-−+]?\$?\d[\d,]*(?:\.\d+)?)\s*(billion|million|percentage points|basis points|percent|%|bp\b)?", re.I)

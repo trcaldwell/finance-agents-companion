@@ -5,7 +5,8 @@ stated below; change them to your own platform's usage figures."""
 import glob, os, json
 pkg_chars = sum(os.path.getsize(f) for f in glob.glob("run_v2/*.csv") + glob.glob("run_v2/*.txt") + glob.glob("run_v2/*.json"))
 import pandas as pd
-g = pd.read_csv("../../data/harborline/gl_2026.csv"); a = pd.read_csv("../../data/harborline/ap_invoice_register_2026.csv")
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "../../_shared")); import source_files as sf   # every CSV is read through source_files
+g = sf.read("../../data/harborline/gl_2026.csv", dates=False); a = sf.read("../../data/harborline/ap_invoice_register_2026.csv", dates=False)
 raw_chars = len(g[g.date.str.startswith("2026-12")].to_csv(index=False)) + len(a[a.invoice_date.str.startswith("2026-12")].to_csv(index=False))
 CONTEXTS = {"summaries (findings, review, variances)": pkg_chars // 4, "December ledger and AP register, reread each turn": raw_chars // 4}
 PKG = None

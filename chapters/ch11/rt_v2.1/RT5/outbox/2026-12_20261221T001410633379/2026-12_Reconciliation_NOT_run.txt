@@ -1,12 +1,12 @@
 Subject: Reconciliation NOT run: preflight failed
-Attempt: 2026-12_20261220T193640354625
+Attempt: 2026-12_20261221T001410633379
 
 == account 1000
 -- data checks; then version integrity
-PASS  Export ends at the bank's independent month-end closing balance  (export ends at 5291585.32, bank closing balance 5291585.32; last bank date 2026-12-31)
-FAIL  No duplicate bank transaction IDs  (5 duplicates)
+FAIL  Export ends at the bank's independent month-end closing balance  (export ends at 5226962.47, bank closing balance 5291585.32; last bank date 2026-12-30)
+PASS  No duplicate bank transaction IDs  (0 duplicates)
 PASS  Opening balance continues from prior month  (prior close 5396564.88, first line (np.float64(-29610.09), np.float64(5366954.79)))
-FAIL  Running balance is consistent line by line  (each balance = previous balance + amount; breaks at ['BOA001795'])
+PASS  Running balance is consistent line by line  (each balance = previous balance + amount)
 PASS  Ledger has cash entries through month end  (last GL cash date 2026-12-31)
 PASS  Ledger export's movement equals the trial balance  (GL export -323,629.49 vs trial balance -323,629.49 for account 1000)
 PASS  Input present: aliases.csv  (1357 bytes, modified 2026-12-07 15:09)
@@ -17,6 +17,7 @@ PASS  Approved version: skills/bank-reconciliation/scripts/reconcile.py  (finger
 PASS  Approved version: skills/bank-reconciliation/scripts/fx_check.py  (fingerprint matches the approved manifest)
 PASS  Approved version: skills/bank-reconciliation/scripts/preflight.py  (fingerprint matches the approved manifest)
 PASS  Approved version: skills/bank-reconciliation/scripts/run_month_end.py  (fingerprint matches the approved manifest)
+PASS  Approved version: skills/_shared/source_files.py  (fingerprint matches the approved manifest)
 PASS  Approved version: data/harborline/policies/fx_policy.md  (fingerprint matches the approved manifest)
 PASS  Approved version: skills/bank-reconciliation/references/aliases.csv  (fingerprint matches the approved manifest)
 PASS  Approved version: workflows/scheduled/month-end-reconciliation.md  (fingerprint matches the approved manifest)

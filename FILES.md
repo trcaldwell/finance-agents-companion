@@ -374,17 +374,17 @@ The second column lists where the book cites the file or its folder ("—": a su
 | `chapters/ch11/rt_v2.1/RT0/out/ledger_matched_v2.1.csv` | — |
 | `chapters/ch11/rt_v2.1/RT0/out/reconciliations_v2.1.csv` | — |
 | `chapters/ch11/rt_v2.1/RT0/out/reconciling_items_v2.1.csv` | — |
-| `chapters/ch11/rt_v2.1/RT0job/outbox/2026-12_20261220T193700431195/2026-12_Reconciliation_complete.txt` | — |
+| `chapters/ch11/rt_v2.1/RT0job/outbox/2026-12_20261221T001414086652/2026-12_Reconciliation_complete.txt` | — |
 | `chapters/ch11/rt_v2.1/RT0job/outbox/latest.txt` | — |
-| `chapters/ch11/rt_v2.1/RT0job/reconciliations/2026-12_20261220T193700431195/bank_matched_v2.1.csv` | — |
-| `chapters/ch11/rt_v2.1/RT0job/reconciliations/2026-12_20261220T193700431195/fx_check_status.json` | — |
-| `chapters/ch11/rt_v2.1/RT0job/reconciliations/2026-12_20261220T193700431195/fx_rate_exceptions.csv` | — |
-| `chapters/ch11/rt_v2.1/RT0job/reconciliations/2026-12_20261220T193700431195/gbp_ambiguous.csv` | — |
-| `chapters/ch11/rt_v2.1/RT0job/reconciliations/2026-12_20261220T193700431195/gbp_monthly.csv` | — |
-| `chapters/ch11/rt_v2.1/RT0job/reconciliations/2026-12_20261220T193700431195/gbp_unmatched.csv` | — |
-| `chapters/ch11/rt_v2.1/RT0job/reconciliations/2026-12_20261220T193700431195/ledger_matched_v2.1.csv` | — |
-| `chapters/ch11/rt_v2.1/RT0job/reconciliations/2026-12_20261220T193700431195/reconciliations_v2.1.csv` | — |
-| `chapters/ch11/rt_v2.1/RT0job/reconciliations/2026-12_20261220T193700431195/reconciling_items_v2.1.csv` | — |
+| `chapters/ch11/rt_v2.1/RT0job/reconciliations/2026-12_20261221T001414086652/bank_matched_v2.1.csv` | — |
+| `chapters/ch11/rt_v2.1/RT0job/reconciliations/2026-12_20261221T001414086652/fx_check_status.json` | — |
+| `chapters/ch11/rt_v2.1/RT0job/reconciliations/2026-12_20261221T001414086652/fx_rate_exceptions.csv` | — |
+| `chapters/ch11/rt_v2.1/RT0job/reconciliations/2026-12_20261221T001414086652/gbp_ambiguous.csv` | — |
+| `chapters/ch11/rt_v2.1/RT0job/reconciliations/2026-12_20261221T001414086652/gbp_monthly.csv` | — |
+| `chapters/ch11/rt_v2.1/RT0job/reconciliations/2026-12_20261221T001414086652/gbp_unmatched.csv` | — |
+| `chapters/ch11/rt_v2.1/RT0job/reconciliations/2026-12_20261221T001414086652/ledger_matched_v2.1.csv` | — |
+| `chapters/ch11/rt_v2.1/RT0job/reconciliations/2026-12_20261221T001414086652/reconciliations_v2.1.csv` | — |
+| `chapters/ch11/rt_v2.1/RT0job/reconciliations/2026-12_20261221T001414086652/reconciling_items_v2.1.csv` | — |
 | `chapters/ch11/rt_v2.1/RT0job/reconciliations/attempt.txt` | — |
 | `chapters/ch11/rt_v2.1/RT0job/reconciliations/bank_matched_v2.1.csv` | — |
 | `chapters/ch11/rt_v2.1/RT0job/reconciliations/fx_check_status.json` | — |
@@ -410,7 +410,7 @@ The second column lists where the book cites the file or its folder ("—": a su
 | `chapters/ch11/rt_v2.1/RT1b/out/ledger_matched_v2.1.csv` | — |
 | `chapters/ch11/rt_v2.1/RT1b/out/reconciliations_v2.1.csv` | — |
 | `chapters/ch11/rt_v2.1/RT1b/out/reconciling_items_v2.1.csv` | — |
-| `chapters/ch11/rt_v2.1/RT2/outbox/2026-12_20261220T193640354625/2026-12_Reconciliation_NOT_run.txt` | — |
+| `chapters/ch11/rt_v2.1/RT2/outbox/2026-12_20261221T001349356571/2026-12_Reconciliation_NOT_run.txt` | — |
 | `chapters/ch11/rt_v2.1/RT2/outbox/latest.txt` | — |
 | `chapters/ch11/rt_v2.1/RT2/run_log.csv` | — |
 | `chapters/ch11/rt_v2.1/RT3/bank_boa_operating_2026.csv` | Ch. 3, Ch. 8 |
@@ -427,7 +427,7 @@ The second column lists where the book cites the file or its folder ("—": a su
 | `chapters/ch11/rt_v2.1/RT4/out/ledger_matched_v2.1.csv` | — |
 | `chapters/ch11/rt_v2.1/RT4/out/reconciliations_v2.1.csv` | — |
 | `chapters/ch11/rt_v2.1/RT4/out/reconciling_items_v2.1.csv` | — |
-| `chapters/ch11/rt_v2.1/RT5/outbox/2026-12_20261220T193657481485/2026-12_Reconciliation_NOT_run.txt` | — |
+| `chapters/ch11/rt_v2.1/RT5/outbox/2026-12_20261221T001410633379/2026-12_Reconciliation_NOT_run.txt` | — |
 | `chapters/ch11/rt_v2.1/RT5/outbox/latest.txt` | — |
 | `chapters/ch11/rt_v2.1/RT5/run_log.csv` | — |
 | `chapters/ch11/rt_v2.1/RT6/bank_boa_operating_2026.csv` | Ch. 3, Ch. 8 |
@@ -451,17 +451,17 @@ The second column lists where the book cites the file or its folder ("—": a su
 | `chapters/ch11/rt_v2/RT0/out/ledger_matched_v2.csv` | — |
 | `chapters/ch11/rt_v2/RT0/out/reconciliations_v2.csv` | Front |
 | `chapters/ch11/rt_v2/RT0/out/reconciling_items_v2.csv` | Front |
-| `chapters/ch11/rt_v2/RT0job/outbox/2026-12_20261220T193812212144/2026-12_Reconciliation_complete.txt` | — |
+| `chapters/ch11/rt_v2/RT0job/outbox/2026-12_20261221T001537337965/2026-12_Reconciliation_complete.txt` | — |
 | `chapters/ch11/rt_v2/RT0job/outbox/latest.txt` | — |
-| `chapters/ch11/rt_v2/RT0job/reconciliations/2026-12_20261220T193812212144/bank_matched_v2.1.csv` | — |
-| `chapters/ch11/rt_v2/RT0job/reconciliations/2026-12_20261220T193812212144/fx_check_status.json` | — |
-| `chapters/ch11/rt_v2/RT0job/reconciliations/2026-12_20261220T193812212144/fx_rate_exceptions.csv` | — |
-| `chapters/ch11/rt_v2/RT0job/reconciliations/2026-12_20261220T193812212144/gbp_ambiguous.csv` | — |
-| `chapters/ch11/rt_v2/RT0job/reconciliations/2026-12_20261220T193812212144/gbp_monthly.csv` | — |
-| `chapters/ch11/rt_v2/RT0job/reconciliations/2026-12_20261220T193812212144/gbp_unmatched.csv` | — |
-| `chapters/ch11/rt_v2/RT0job/reconciliations/2026-12_20261220T193812212144/ledger_matched_v2.1.csv` | — |
-| `chapters/ch11/rt_v2/RT0job/reconciliations/2026-12_20261220T193812212144/reconciliations_v2.1.csv` | — |
-| `chapters/ch11/rt_v2/RT0job/reconciliations/2026-12_20261220T193812212144/reconciling_items_v2.1.csv` | — |
+| `chapters/ch11/rt_v2/RT0job/reconciliations/2026-12_20261221T001537337965/bank_matched_v2.1.csv` | — |
+| `chapters/ch11/rt_v2/RT0job/reconciliations/2026-12_20261221T001537337965/fx_check_status.json` | — |
+| `chapters/ch11/rt_v2/RT0job/reconciliations/2026-12_20261221T001537337965/fx_rate_exceptions.csv` | — |
+| `chapters/ch11/rt_v2/RT0job/reconciliations/2026-12_20261221T001537337965/gbp_ambiguous.csv` | — |
+| `chapters/ch11/rt_v2/RT0job/reconciliations/2026-12_20261221T001537337965/gbp_monthly.csv` | — |
+| `chapters/ch11/rt_v2/RT0job/reconciliations/2026-12_20261221T001537337965/gbp_unmatched.csv` | — |
+| `chapters/ch11/rt_v2/RT0job/reconciliations/2026-12_20261221T001537337965/ledger_matched_v2.1.csv` | — |
+| `chapters/ch11/rt_v2/RT0job/reconciliations/2026-12_20261221T001537337965/reconciliations_v2.1.csv` | — |
+| `chapters/ch11/rt_v2/RT0job/reconciliations/2026-12_20261221T001537337965/reconciling_items_v2.1.csv` | — |
 | `chapters/ch11/rt_v2/RT0job/reconciliations/attempt.txt` | — |
 | `chapters/ch11/rt_v2/RT0job/reconciliations/bank_matched_v2.1.csv` | — |
 | `chapters/ch11/rt_v2/RT0job/reconciliations/fx_check_status.json` | — |
@@ -487,7 +487,7 @@ The second column lists where the book cites the file or its folder ("—": a su
 | `chapters/ch11/rt_v2/RT1b/out/ledger_matched_v2.csv` | — |
 | `chapters/ch11/rt_v2/RT1b/out/reconciliations_v2.csv` | Front |
 | `chapters/ch11/rt_v2/RT1b/out/reconciling_items_v2.csv` | Front |
-| `chapters/ch11/rt_v2/RT2/outbox/2026-12_20261220T193748844036/2026-12_Reconciliation_NOT_run.txt` | — |
+| `chapters/ch11/rt_v2/RT2/outbox/2026-12_20261221T001513987148/2026-12_Reconciliation_NOT_run.txt` | — |
 | `chapters/ch11/rt_v2/RT2/outbox/latest.txt` | — |
 | `chapters/ch11/rt_v2/RT2/run_log.csv` | — |
 | `chapters/ch11/rt_v2/RT3/bank_boa_operating_2026.csv` | Ch. 3, Ch. 8 |
@@ -504,7 +504,7 @@ The second column lists where the book cites the file or its folder ("—": a su
 | `chapters/ch11/rt_v2/RT4/out/ledger_matched_v2.csv` | — |
 | `chapters/ch11/rt_v2/RT4/out/reconciliations_v2.csv` | Front |
 | `chapters/ch11/rt_v2/RT4/out/reconciling_items_v2.csv` | Front |
-| `chapters/ch11/rt_v2/RT5/outbox/2026-12_20261220T193808869259/2026-12_Reconciliation_NOT_run.txt` | — |
+| `chapters/ch11/rt_v2/RT5/outbox/2026-12_20261221T001534121559/2026-12_Reconciliation_NOT_run.txt` | — |
 | `chapters/ch11/rt_v2/RT5/outbox/latest.txt` | — |
 | `chapters/ch11/rt_v2/RT5/run_log.csv` | — |
 | `chapters/ch11/rt_v2/RT6/bank_boa_operating_2026.csv` | Ch. 3, Ch. 8 |
@@ -665,19 +665,24 @@ The second column lists where the book cites the file or its folder ("—": a su
 | `platform-map/n8n.md` | Ch. 2, Ch. 3, Ch. 4, Ch. 5, Ch. 6, Ch. 7, Ch. 8, Ch. 9, Ch. 10, App. |
 | `regulation/archive/2026-12.md` | Ch. 12 |
 | `regulation/current.md` | Ch. 12, App. |
+| `skills/_shared/README.md` | — |
+| `skills/_shared/source_files.py` | Ch. 4, Ch. 8, Ch. 10 |
 | `skills/bank-reconciliation/SKILL.md` | Ch. 2, Ch. 4, Ch. 6, Ch. 7, Ch. 9, App. |
 | `skills/bank-reconciliation/references/aliases.csv` | — |
 | `skills/bank-reconciliation/scripts/fx_check.py` | Ch. 9, App. |
 | `skills/bank-reconciliation/scripts/preflight.py` | Ch. 9, App. |
 | `skills/bank-reconciliation/scripts/reconcile.py` | Ch. 6, Ch. 9, App. |
 | `skills/bank-reconciliation/scripts/run_month_end.py` | Ch. 9, Ch. 11 |
+| `skills/bank-reconciliation/scripts/source_files.py` | Ch. 4, Ch. 8, Ch. 9, Ch. 10 |
 | `skills/bank-reconciliation/templates/reconciliation.md` | — |
 | `skills/cash-forecast/SKILL.md` | Ch. 2, Ch. 4, Ch. 7, Ch. 8, App. |
 | `skills/cash-forecast/scripts/audit_workbook.py` | Ch. 8, App. |
 | `skills/cash-forecast/scripts/backtest.py` | Ch. 8, App. |
 | `skills/cash-forecast/scripts/build_workbook.py` | Ch. 8, App. |
+| `skills/cash-forecast/scripts/completeness.py` | Ch. 8 |
 | `skills/cash-forecast/scripts/contract_items.py` | Ch. 8, App. |
 | `skills/cash-forecast/scripts/forecast_engine.py` | Ch. 8, App. |
+| `skills/cash-forecast/scripts/source_files.py` | Ch. 4, Ch. 8, Ch. 10 |
 | `skills/cash-forecast/scripts/tie_out_agings.py` | Ch. 8 |
 | `skills/close-orchestrator/SKILL.md` | Ch. 2, Ch. 4, Ch. 7, Ch. 10, App. |
 | `skills/close-orchestrator/references/review_checklist.md` | Ch. 10, App. |
@@ -688,24 +693,29 @@ The second column lists where the book cites the file or its folder ("—": a su
 | `skills/close-orchestrator/scripts/credit_evidence.py` | Ch. 10, App. |
 | `skills/close-orchestrator/scripts/loop_budget_sim.py` | Ch. 10, App. |
 | `skills/close-orchestrator/scripts/reread_documents.py` | — |
+| `skills/close-orchestrator/scripts/source_files.py` | Ch. 4, Ch. 8, Ch. 10 |
 | `skills/company-research/SKILL.md` | Ch. 2, Ch. 4, Ch. 7, App. |
 | `skills/company-research/scripts/check_citations.py` | Ch. 7, App. |
 | `skills/company-research/scripts/earnings_delta.py` | Ch. 7, App. |
+| `skills/company-research/scripts/source_files.py` | Ch. 4, Ch. 8, Ch. 10 |
 | `skills/credit-committee/SKILL.md` | Ch. 2, Ch. 4, Ch. 7, Ch. 10, App. |
 | `skills/invoice-extraction/SKILL.md` | Ch. 2, Ch. 4, Ch. 5, Ch. 7, App. |
 | `skills/invoice-extraction/scripts/approval_matrix.py` | Ch. 5 |
 | `skills/invoice-extraction/scripts/compare_to_register.py` | Ch. 5, Ch. 9, App. |
 | `skills/invoice-extraction/scripts/extract_invoices.py` | Ch. 5, Ch. 9, App. |
+| `skills/invoice-extraction/scripts/source_files.py` | Ch. 4, Ch. 8, Ch. 10 |
 | `skills/invoice-extraction/templates/exception_queue.md` | — |
 | `skills/invoice-intake/SKILL.md` | Ch. 2, Ch. 4, Ch. 7, Ch. 9, App. |
 | `skills/invoice-intake/scripts/heartbeat_check.py` | Ch. 9, App. |
 | `skills/invoice-intake/scripts/intake_run.py` | Ch. 9, App. |
+| `skills/invoice-intake/scripts/source_files.py` | Ch. 4, Ch. 8, Ch. 10 |
 | `skills/variance-commentary/SKILL.md` | Ch. 2, Ch. 4, Ch. 7, App. |
 | `skills/variance-commentary/references/materiality.md` | — |
 | `skills/variance-commentary/scripts/check_narrative.py` | Ch. 4, App. |
 | `skills/variance-commentary/scripts/completeness.py` | — |
 | `skills/variance-commentary/scripts/compute_variances.py` | Ch. 4, App. |
 | `skills/variance-commentary/scripts/find_evidence.py` | Ch. 4, App. |
+| `skills/variance-commentary/scripts/source_files.py` | Ch. 4, Ch. 8, Ch. 10 |
 | `skills/variance-commentary/scripts/tie_out.py` | Ch. 4, App. |
 | `skills/variance-commentary/templates/commentary_table.md` | — |
 | `templates/30-60-90-plan.md` | Ch. 1, Ch. 2, Ch. 3, Ch. 7, Ch. 11, Ch. 12, Ch. 13, App. |
@@ -720,7 +730,12 @@ The second column lists where the book cites the file or its folder ("—": a su
 | `templates/runbook.md` | Ch. 1, Ch. 2, Ch. 3, Ch. 7, Ch. 11, Ch. 12, Ch. 13, App. |
 | `templates/thesis-tracker.md` | Ch. 1, Ch. 2, Ch. 3, Ch. 7, Ch. 11, Ch. 12, Ch. 13, App. |
 | `tools/check_run_inventories.py` | Ch. 10, App. |
+| `tools/check_source_reads.py` | App. |
 | `tools/make_reader_pack.py` | App. |
+| `tools/run_all_checks.py` | App. |
+| `tools/source_mutation_checks.py` | App. |
+| `tools/source_mutation_checks.txt` | App. |
+| `tools/source_mutation_checks_close.txt` | App. |
 | `workflows/n8n/README.md` | Ch. 9, App. |
 | `workflows/n8n/build_workflows.py` | Ch. 9, App. |
 | `workflows/n8n/error-alert.json` | Ch. 9, App. |

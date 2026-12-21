@@ -220,9 +220,14 @@ good = rid == "row 2" and abs(float(m.residual) - 3006.34) < 0.005 and st["fx_ve
 say(f"  {'One confirmation with no ID and no replacement (1.3500)':<76} used, recorded as {rid!r}, residual {float(m.residual):,.2f} -> {'OK' if good else 'UNEXPECTED'}")
 def bytes_(b): return lambda path: open(path, "wb").write(b)
 HEAD = b"confirmation_id,line_id,confirmed_rate,evidence,confirmed_by,confirmed_on,supersedes\n"
+TWO = b"line_id,confirmed_rate,evidence,confirmed_by,confirmed_on,confirmation_id,supersedes,confirmed_rate\n"   # audit 10/03: the same field twice
 for name, w, want in (("The export is a file of zero bytes", bytes_(b""), "is empty"), ("The export holds blanks and line ends only", bytes_(b"  \n\n \t\n"), "is empty"),
                       ("The export has a row with more fields than its header", bytes_(HEAD + b"B,7842,1.35,SIMULATED: advice,Marcus Webb,2027-01-06,\nC,7842,1.35,SIMULATED: advice,Marcus Webb,2027-01-06,,extra,extra\n"), "can't be read"),
-                      ("The export is not text (a workbook saved with a .csv name)", bytes_(b"PK\x03\x04\x14\x00\x06\x00\x08\x00\x00\x00!\x00\xff\xfe\x9c\x81\x00\x00"), "")):
+                      ("The export is not text (a workbook saved with a .csv name)", bytes_(b"PK\x03\x04\x14\x00\x06\x00\x08\x00\x00\x00!\x00\xff\xfe\x9c\x81\x00\x00"), ""),
+                      ("Two columns named confirmed_rate: 1.53 in the first, 1.35 in the second", bytes_(TWO + b"7842,1.53,Bank record,Marcus Webb,2027-01-07,B,,1.35\n"), "column name used more than once: 'confirmed_rate' in columns 2, 8"),
+                      ("The same export with the two values exchanged: 1.35, then 1.53", bytes_(TWO + b"7842,1.35,Bank record,Marcus Webb,2027-01-07,B,,1.53\n"), "column name used more than once: 'confirmed_rate' in columns 2, 8"),
+                      ("Two columns named line_id (7842 and 10494)", bytes_(b"line_id,confirmed_rate,evidence,confirmed_by,confirmed_on,confirmation_id,supersedes,line_id\n7842,1.35,Bank record,Marcus Webb,2027-01-07,B,,10494\n"), "column name used more than once: 'line_id' in columns 1, 8"),
+                      ("Two columns named Confirmed_Rate and confirmed_rate (case apart)", bytes_(TWO.replace(b",confirmed_rate\n", b",Confirmed_Rate\n") + b"7842,1.53,Bank record,Marcus Webb,2027-01-07,B,,1.35\n"), "column name used more than once")):
     st, m, orphans, rid = conf_run(w); why = orphans.reason.iloc[0] if len(orphans) else ""
     good = len(orphans) == 1 and want in why and "fx_confirmations.csv" in why and not st["fx_verified"] and st["confirmations_used"] == 0 and abs(float(m.residual) - 2972.93) < 0.005 and m.status == "open"; ok &= good
     say(f"  {name:<76} reported on the file, nothing used, FX not verified; line 7842 conditional -> {'OK' if good else 'UNEXPECTED'}  ({why[:95]})")

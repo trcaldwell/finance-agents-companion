@@ -184,10 +184,42 @@ def fwd(fn):   # (driver name, January revenue, week 13) or the refusal
 for name, fn, exp in [("F01 No 2027 budget (the published case)", lambda b: b, ("no budget; same month prior year", 2755170.00, 4057985.22)),
                       ("F01 January 2027 budget, period '2027-01'", budget27(), ("budget, consolidated", 2722500.00, 4048823.97)),
                       ("F01 January 2027 budget with revenue accounts at zero, period '2027-01'", budget27(zero=True), ("budget, consolidated", 0.00, 3285338.10)),
-                      ("F01 A June 2026 row written '2026-6' (a readable month outside the forecast months)", lambda b: pd.concat([b, b[b.period == "2026-06"].iloc[[0]].assign(period="2026-6")], ignore_index=True), ("no budget; same month prior year", 2755170.00, 4057985.22))]:
+                      ]:
     drv, val, w13, err = fwd(fn); good = err is None and exp[0] in drv and abs(val - exp[1]) < 0.005 and abs(w13 - exp[2]) < 0.005
     check(name, good, f"{drv}: {val:,.2f}; week 13 {w13:,.2f}" if err is None else f"refused: {err[:200]}")
-for name, fn, must in [("F01 The same budget, every row written '2027-1'", budget27("2027-1"), ["write 2027-01 another way", "'2027-1'", "file lines 230", "accounts 4000, 4010", "not evidence that no budget exists"]),
+def as_text(fn, ints=True, pending=False, reverse=False, dupcol=False):
+    """The budget as an export could carry it: amounts without decimals, one word in an amount cell of another month, the two
+    revenue rows in the other order, a second column with the same name."""
+    def f(b):
+        b = fn(b); j = b[b.period == "2027-01"]; b = pd.concat([b[b.period != "2027-01"], j.iloc[::-1] if reverse else j], ignore_index=True)
+        b["budget_usd"] = b.budget_usd.map(lambda v: str(int(v)) if ints and float(v).is_integer() else str(v))
+        if pending: b.loc[(b.period == "2026-08") & (b.account == 6100), "budget_usd"] = "pending"
+        if dupcol: b.insert(len(b.columns), "second", "999"); b = b.rename(columns={"second": "budget_usd"})
+        return b
+    return f
+def rev27(a4000=1633500.0, a4010=0.0):
+    def f(b):
+        b = budget27()(b); b.loc[(b.period == "2027-01") & (b.account == 4000), "budget_usd"] = a4000; b.loc[(b.period == "2027-01") & (b.account == 4010), "budget_usd"] = a4010; return b
+    return f
+import csv
+def direct_sum(fn):   # the two revenue accounts added straight from the file, without the forecast's reader
+    t = tempfile.mkdtemp(); p = f"{t}/b.csv"; fn(pd.read_csv(f"{D}/budget_2026.csv")).to_csv(p, index=False)
+    tot = sum(float(r["budget_usd"]) for r in csv.DictReader(open(p)) if r["period"] == "2027-01" and r["account"] in ("4000", "4010")); shutil.rmtree(t); return tot
+# Audit 10/02: the amounts that are added are the amounts that were checked. One word in an amount cell of another month once
+# turned the whole column into text, and 1633500 + 0 into 16335000, delivered. Each accepted case is compared with the sum
+# taken straight from the file.
+for name, fn, exp in [("F01 January 2027 budget 1,633,500 + 0, amounts exported without decimals", as_text(rev27()), (1633500.00, 3743429.16)),
+                      ("F01 The same, the two revenue rows in the other order", as_text(rev27(), reverse=True), (1633500.00, 3743429.16)),
+                      ("F01 January 2027 budget 1,633,500 + 1,089,000, without decimals", as_text(rev27(a4010=1089000.0)), (2722500.00, 4048823.97)),
+                      ("F01 January 2027 budget 1,633,500 + 1,089,000, with decimals", as_text(rev27(a4010=1089000.0), ints=False), (2722500.00, 4048823.97))]:
+    drv, val, w13, err = fwd(fn); src = direct_sum(fn)
+    check(name, err is None and abs(val - exp[0]) < 0.005 and abs(val - src) < 0.005 and abs(w13 - exp[1]) < 0.005, f"{drv}: {val:,.2f} (straight from the file: {src:,.2f}); week 13 {w13:,.2f}" if err is None else f"refused: {err[:200]}")
+for name, fn, must in [("F01 1,633,500 + 0 without decimals, and the word 'pending' in the August 2026 budget of 6100", as_text(rev27(), pending=True), ["column budget_usd holds something other than a number", "'pending'", "file lines 142"]),
+                       ("F01 1,633,500 + 1,089,000 without decimals, and 'pending' in August 2026", as_text(rev27(a4010=1089000.0), pending=True), ["column budget_usd holds something other than a number", "'pending'"]),
+                       ("F01 1,633,500 + 1,089,000 with decimals, and 'pending' in August 2026", as_text(rev27(a4010=1089000.0), ints=False, pending=True), ["column budget_usd holds something other than a number"]),
+                       ("F01 A second column named budget_usd", as_text(rev27(a4010=1089000.0), dupcol=True), ["column name used more than once: 'budget_usd' in columns 4, 5"]),
+                       ("F01 A June 2026 row written '2026-6' (outside the forecast months: the file is still returned to its owner)", lambda b: pd.concat([b, b[b.period == "2026-06"].iloc[[0]].assign(period="2026-6")], ignore_index=True), ["write 2026-06 another way", "'2026-6'", "file lines 230"]),
+                       ("F01 The same budget, every row written '2027-1'", budget27("2027-1"), ["write 2027-01 another way", "'2027-1'", "file lines 230", "accounts 4000, 4010", "not evidence that the month has no row"]),
                        ("F01 The same budget, every row written '2027-01 ' (trailing space)", budget27("2027-01 "), ["write 2027-01 another way", "'2027-01 '", "file lines 230"]),
                        ("F01 The zero budget, every row written '2027-1'", budget27("2027-1", zero=True), ["write 2027-01 another way", "'2027-1'", "accounts 4000, 4010"]),
                        ("F01 Regular January 2027 budget plus a second 4000 row written '2027-1'", budget27(extra=lambda b: b[(b.period == "2026-01") & (b.account == 4000)].assign(period="2027-1")), ["write 2027-01 another way", "accounts 4000 also have a row written 2027-01, a duplicate"]),
@@ -206,14 +238,15 @@ def wb_sources(fn):
     bw.main(f"{t}/d", "2026-12-31", f"{t}/w.xlsx"); w = load_workbook(f"{t}/w.xlsx"); shutil.rmtree(t)
     inputs = {r[0].value: (r[1].value, r[2].value) for r in w["Inputs"].iter_rows(min_row=2) if r[0].value}; log1 = [c.value for c in w["Assumption Log"][2]]
     return inputs, log1
-for name, fn, jan_val, jan_src in [("F02 Workbook, no 2027 budget (the published case)", lambda b: b, 2755170.00, "No budget rows for 2027-01: actual sales of 2026-01"),
-                                   ("F02 Workbook, budget for January 2027 only", budget27(), 2722500.00, "Approved revenue budget for 2027-01, accounts 4000 and 4010"),
-                                   ("F02 Workbook, January 2027 budget with revenue at zero", budget27(zero=True), 0.00, "Approved revenue budget for 2027-01, accounts 4000 and 4010")]:
+# the weeks in Assumption 1 are those of the first non-zero cash flow of each kind: 1/3/5 with January sales, 5/7/9 with January at zero
+for name, fn, jan_val, jan_src, wks in [("F02 Workbook, no 2027 budget (the published case)", lambda b: b, 2755170.00, "No budget rows for 2027-01: actual sales of 2026-01", (1, 3, 5)),
+                                   ("F02 Workbook, budget for January 2027 only", budget27(), 2722500.00, "Approved revenue budget for 2027-01, accounts 4000 and 4010", (1, 3, 5)),
+                                   ("F02 Workbook, January 2027 budget with revenue at zero", budget27(zero=True), 0.00, "Approved revenue budget for 2027-01, accounts 4000 and 4010", (5, 7, 9))]:
     inputs, log1 = wb_sources(fn); v, src = inputs["Revenue 2027-01 (consolidated)"]; feb, mar = inputs["Revenue 2027-02 (consolidated)"][1], inputs["Revenue 2027-03 (consolidated)"][1]
     budgeted = "Approved" in jan_src
     good = (abs(float(v) - jan_val) < 0.005 and src.startswith(jan_src) and feb.startswith("No budget rows for 2027-02: actual sales of 2026-02") and mar.startswith("No budget rows for 2027-03: actual sales of 2026-03")
             and ("2027-01: approved revenue budget" in log1[1]) == budgeted and ("2027-01" in log1[1].split(": revenue = actual sales")[0]) != budgeted
-            and "receipts from new sales first in week 1" in log1[2] and "inventory payments first in week 5" in log1[2])
+            and all(f"{lab} first in week {w}" in log1[2] for lab, w in zip(("receipts from new sales", "freight payments", "inventory payments"), wks)))
     check(name, good, f"January {float(v):,.2f}, source: {src[:62]}; February: {feb[:50]}; Assumption 1: {log1[1][:150]} | {log1[2][:120]}")
 TBF = "trial_balance_monthly.csv"; jan = lambda d, a: (d.period == "2026-01") & (d.account == a)
 named("F10 Trial balance, January: account 4010 recoded 4000 (two rows of 4000, none of 4010)", lambda d: d.assign(account=d.account.where(~jan(d, 4010), 4000)), ["2026-01: revenue account 4000 has 2 rows", "2026-01: revenue account 4010 has 0 rows"], file=TBF)

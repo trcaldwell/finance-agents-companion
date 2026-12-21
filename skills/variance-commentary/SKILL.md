@@ -21,13 +21,23 @@ description: Drafts monthly budget-vs-actual commentary for Harborline's CFO pac
    base from the trial balance and the budget, and checks one row per account, exactly one OTHER, every amount a finite number,
    the listed accounts exactly the material ones, budget/actual/variance to the cent and the percentage within 0.05 points,
    and the received amounts adding up to actual minus budgeted profit. Paste the result, both sides printed.
+   Source files are read whole and by contract before a month is selected (skills/_shared/source_files.py): a period not
+   written YYYY-MM, text in an amount, a column name used twice or an unreadable file stops both scripts, naming the file,
+   the lines and the column. Never fix such a file yourself: return it to its owner.
    compute_variances.py stops on a missing row, an empty amount or a duplicate (exit 2): a zero budget is a number, a
-   missing row is not; --missing-rows-are-zero only when the export's owner confirms it omits zero rows, with --reason; it
-   writes budget_<month>_normalized.csv with explicit zeros, and tie_out.py uses the same file (variances_<month>.json).
+   missing row is not. --missing-rows-are-zero is for the budget export only, and only on a recorded confirmation that it
+   omits zero rows: --reason (what was confirmed), --confirmed-by, --confirmed-on YYYY-MM-DD and --reference (where the
+   confirmation is filed), none blank. A missing actual balance always stops the run. It writes
+   budget_<month>_normalized.csv with explicit zeros; tie_out.py checks that file's hash, the source budget's hash (a
+   budget changed since: recompute first) and, row by row, that no source row was dropped (variances_<month>.json).
    Both scripts first compare every account code in the trial balance and the budget with the chart of accounts
    (scripts/completeness.py, shared with Chapter 8): an unknown code stops them, listed with its balance. The table needs
-   all five columns (account, budget, actual, variance, variance_pct); the calculation file must agree with the base on
-   every field.
+   all five columns (account, budget, actual, variance, variance_pct). On an account row: budget, actual and variance are
+   numbers; the percentage is empty only where the budget is zero. On the one OTHER row: only the variance (the net effect
+   on profit, signed); budget, actual and percentage stay empty. Text in a number's place is refused, not read as empty.
+   The calculation file must agree with the base on every field it has: one row per account, amounts, percentage,
+   favorable, material and test_met written out, type and account_name as in the chart of accounts. An account_name
+   column in the table must match the chart too. The driver and the evidence are not checked by the tie-out: step 8.
 7. List every NOT_EVIDENCED line and every source conflict under "Flags for reviewer".
 8. Write the paragraph for the CFO. List every figure that does not come from variances_<month>.csv in
    cited_figures_<month>.csv (figure, source file or "calc: <expression>"). Save the find_evidence output as

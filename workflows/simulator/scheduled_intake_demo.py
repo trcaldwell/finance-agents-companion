@@ -4,10 +4,11 @@ Schedule: intake hourly at :00, 07:00-19:00 on business days; canary 06:45 and h
 Injected: the mailbox connector returns nothing, without error, from Friday Dec 11 18:00 until someone reconnects it.
 Usage (from /workflows/simulator): python scheduled_intake_demo.py"""
 import os, shutil, subprocess, sys, random, json, pandas as pd
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "../../skills/_shared")); import source_files as sf   # every CSV is read through source_files
 from pandas.tseries.offsets import BDay
 R = "../.."; D = f"{R}/data/harborline"; SK = f"{R}/skills/invoice-intake/scripts"; ST = "intake_state"
 shutil.rmtree(ST, ignore_errors=True); os.makedirs(f"{ST}/inbox")
-truth = pd.read_csv(f"{D}/ANSWERS/invoices_truth.csv", parse_dates=["invoice_date"]); rng = random.Random(9)
+truth = sf.table(f"{D}/ANSWERS/invoices_truth.csv", parse_dates=["invoice_date"]); rng = random.Random(9)
 em = []; canary_expected = []
 for i, r in enumerate(truth.sort_values("invoice_date").itertuples()):
     em.append(dict(email_id=f"MSG{i + 1:04d}", received=r.invoice_date + BDay(rng.choice([1, 2])) + pd.Timedelta(hours=rng.randint(8, 17), minutes=rng.randint(0, 59)), sender=r.vendor_name, subject=f"Invoice {r.invoice_no}", attachments=r.file))
@@ -42,14 +43,14 @@ for kind, t in sorted(schedule(), key=lambda x: x[1]):
     ml = em[em.email_id.isin(logged)]
     ml.to_csv(f"{ST}/mailbox_log.csv", index=False)
     subprocess.run([sys.executable, f"{SK}/intake_run.py", "--state", ST, "--data", D, "--now", str(t)], check=True, capture_output=True)
-reg = pd.read_csv(f"{ST}/register.csv"); q = pd.read_csv(f"{ST}/approval_queue.csv"); pl = pd.read_csv(f"{ST}/processed_log.csv")
+reg = sf.table(f"{ST}/register.csv"); q = sf.table(f"{ST}/approval_queue.csv"); pl = sf.table(f"{ST}/processed_log.csv")
 inv = em[em.attachments != ""].copy(); inv["fetched"] = inv.email_id.map(fetch_time); inv["delay_h"] = (inv.fetched - inv.received).dt.total_seconds() / 3600
 normal = inv[~((inv.received >= OUT_START) & (inv.received < (fixed_at or OUT_START)))]
 m = dict(emails=len(inv), register_rows=len(reg), queue_rows=len(q), duplicates_logged=int((pl.outcome.str.startswith("DUPLICATE")).sum()),
          duplicate_register_rows=int(reg.file.duplicated().sum() + q.file.duplicated().sum()), outage_detected=str(alerts[0]["time"]) if alerts else None,
          connector_fixed=str(fixed_at), delayed_by_outage=int(((inv.received >= OUT_START) & (inv.received < fixed_at)).sum()) if fixed_at else 0,
          median_delay_hours=round(float(normal.delay_h.median()), 2), max_delay_hours_normal=round(float(normal.delay_h.max()), 1),
-         max_delay_hours_all=round(float(inv.delay_h.max()), 1), alerts=len(alerts), runs_logged=len(pd.read_csv(f"{ST}/run_log.csv")))
+         max_delay_hours_all=round(float(inv.delay_h.max()), 1), alerts=len(alerts), runs_logged=len(sf.table(f"{ST}/run_log.csv")))
 json.dump(m, open("metrics_scheduled_intake.json", "w"), indent=1); pd.DataFrame(alerts).to_csv("alerts_scheduled_intake.csv", index=False)
 for k, v in m.items(): print(f"{k}: {v}")
 print(alerts[:2])

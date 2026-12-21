@@ -320,10 +320,44 @@ def _(d): conf_bytes(d, b"  \n\n \t\n"); return orchestrate(d, "v2")
 def _(d): conf_bytes(d, CONF_HEAD + b"B,7842,1.35,SIMULATED: advice,Marcus Webb,2027-01-06,\nC,7842,1.35,SIMULATED: advice,Marcus Webb,2027-01-06,,extra,extra\n"); return orchestrate(d, "v2")
 @case("C22 fx_confirmations.csv is not text (a workbook saved with a .csv name)", "OPEN REVIEW")
 def _(d): conf_bytes(d, b"PK\x03\x04\x14\x00\x06\x00\x08\x00\x00\x00!\x00\xff\xfe\x9c\x81\x00\x00"); return orchestrate(d, "v2")
+CONF_TWO = b"line_id,confirmed_rate,evidence,confirmed_by,confirmed_on,confirmation_id,supersedes,confirmed_rate\n"
+@case("C22 Two columns named confirmed_rate: 1.53 in the first, 1.35 in the second", "OPEN REVIEW")
+def _(d): conf_bytes(d, CONF_TWO + b"7842,1.53,Bank record,Marcus Webb,2027-01-07,B,,1.35\n"); return orchestrate(d, "v2")
+@case("C22 Two columns named confirmed_rate: 1.35 in the first, 1.53 in the second", "OPEN REVIEW")
+def _(d): conf_bytes(d, CONF_TWO + b"7842,1.35,Bank record,Marcus Webb,2027-01-07,B,,1.53\n"); return orchestrate(d, "v2")
+@case("C22 The same record with one confirmed_rate column (1.3500)", "READY")
+def _(d): conf_bytes(d, CONF_TWO.replace(b",confirmed_rate\n", b"\n") + b"7842,1.35,Bank record,Marcus Webb,2027-01-07,B,\n"); return orchestrate(d, "v2")
 @case("C22 A complete record for line 999999 dated Feb 1, after the review: no movement named", "OPEN REVIEW")
 def _(d): confirm_rows(d, ("X", 1.35, "2027-02-01", "", 999999)); return orchestrate(d, "v2")
 @case("C22 A complete record with no line number dated Feb 1, after the review", "OPEN REVIEW")
 def _(d): confirm_rows(d, ("X", 1.35, "2027-02-01", "", "")); return orchestrate(d, "v2")
+# C23 (audit 10): every source export is read whole and by contract before any task starts. A row that could belong to
+# December but is written another way, a word in a column of amounts, a column name used twice: the close stops on the file.
+def src_raw(d, f, fn):   # a source file edited as text: every cell exactly as an export would carry it
+    p = f"{d}/data/harborline/{f}"; x = pd.read_csv(p, dtype=str, keep_default_na=False); fn(x).to_csv(p, index=False)
+def dec_row(col, period, amt="99999", acct="6100", **kw):
+    def fn(x):
+        r = x[(x.period == "2026-12") & (x.account == "6100")].iloc[[0]].copy(); r["period"] = period; r["account"] = acct; r[col] = amt
+        for k, v in kw.items(): r[k] = v
+        return pd.concat([x, r], ignore_index=True)
+    return fn
+def set_cell(period, acct, col, val): return lambda x: x.assign(**{col: [val if (p == period and a == acct) else v for p, a, v in zip(x.period, x.account, x[col])]})
+def two_budget_columns(d):
+    p = f"{d}/data/harborline/budget_2026.csv"; t = open(p).read().splitlines(); open(p, "w").write("\n".join([t[0] + ",budget_usd"] + [l + ",1" for l in t[1:]]) + "\n")
+SRC = "BLOCKED: source file not usable"; C23_MUST = {}
+for nm, exp, prep, must in [
+    ("C23 Budget: second 6100 row of 99,999 with period '2026-12 '", SRC, lambda d: src_raw(d, "budget_2026.csv", dec_row("budget_usd", "2026-12 ")), "budget_2026.csv can't be used as it is: 1 rows write 2026-12 another way"),
+    ("C23 Trial balance: second 6100 row of 99,999 with period '2026-12 '", SRC, lambda d: src_raw(d, "trial_balance_monthly.csv", dec_row("period_activity", "2026-12 ")), "trial_balance_monthly.csv can't be used as it is: 1 rows write 2026-12 another way"),
+    ("C23 Budget: a row for a new account 4999 of 200,000 with period '2026-12 '", SRC, lambda d: src_raw(d, "budget_2026.csv", dec_row("budget_usd", "2026-12 ", "200000", "4999", account_name="New revenue")), "budget_2026.csv can't be used as it is: 1 rows write 2026-12 another way"),
+    ("C23 Budget: every December row written '2026-12 '", SRC, lambda d: src_raw(d, "budget_2026.csv", lambda x: x.assign(period=[p + " " if p == "2026-12" else p for p in x.period])), "19 rows write 2026-12 another way"),
+    ("C23 Budget: second 6100 row for December, period written correctly", "BLOCKED: T6", lambda d: src_raw(d, "budget_2026.csv", dec_row("budget_usd", "2026-12")), "T6"),
+    ("C23 Budget: the March amount of 6100 is the word 'pending'", SRC, lambda d: src_raw(d, "budget_2026.csv", set_cell("2026-03", "6100", "budget_usd", "pending")), "column budget_usd holds something other than a number"),
+    ("C23 Trial balance: the March activity of 6100 is the word 'pending'", SRC, lambda d: src_raw(d, "trial_balance_monthly.csv", set_cell("2026-03", "6100", "period_activity", "pending")), "column period_activity holds something other than a number"),
+    ("C23 Budget: two columns named budget_usd", SRC, two_budget_columns, "column name used more than once: 'budget_usd' in columns 4, 5"),
+    ("C23 Ledger: the debit of line 7842 is the text 'n/a'", SRC, lambda d: src_raw(d, "gl_2026.csv", lambda x: x.assign(debit=[("n/a" if l == "7842" else v) for l, v in zip(x.line_id, x.debit)], period="", account=x.account).drop(columns="period")), "gl_2026.csv can't be used as it is: column debit holds something other than a number"),
+    ("C23 Bank statement: one date written 31/12/2026", SRC, lambda d: src_raw(d, "bank_boa_operating_2026.csv", lambda x: x.assign(date=[("31/12/2026" if i == len(x) - 1 else v) for i, v in enumerate(x.date)], period="", account="").drop(columns=["period", "account"])), "column date holds something other than a date written YYYY-MM-DD")]:
+    C23_MUST[nm] = must
+    CASES.append((nm, exp, (lambda prep: (lambda d: (prep(d), orchestrate(d, "v2"))[1]))(prep)))
 @case("C18 Confirmation file without who confirmed it", "OPEN REVIEW")
 def _(d): confirm(d, 1.35); edit_csv(f"{d}/data/harborline/fx_confirmations.csv", lambda c: c.assign(confirmed_by="")); return orchestrate(d, "v2")
 @case("C16 Booked rate of line 7842 (Tidewater) left empty", "OPEN REVIEW")
@@ -384,6 +418,9 @@ for name, expect, fn in CASES:
     say(f"{name:<92} {expect:<9} {v[:70]:<70} {code} {'OK' if good else 'UNEXPECTED'}")
     if name.startswith("C02 Controller rejects F7"):
         say(f"    material lines: {', '.join(s['material_lines'])}; applied pro forma ${s['applied_pro_forma_total']:,.2f}; R10 recomputed from the adjusted trial balance")
+    if name.startswith("C23"):   # the verdict names the file and the reason; a summary is written; no task ran on the file
+        g23 = C23_MUST[name] in v and code == 3 and os.path.exists(f"{out}/summary.json") and ("source file" not in v or not os.path.exists(f"{out}/findings.csv")); ok &= g23
+        say(f"    {v[v.find(':') + 2:][:230]} -> {'OK' if g23 else 'UNEXPECTED'}")
     if name.startswith("C03"):
         f6 = pd.read_csv(f"{out}/findings.csv"); say(f"    F6 findings: {int((f6.type == 'F6').sum())}; adjustments: {s['adjustments']}, ${s['proposed_total']:,.2f}")
     if name.startswith(("C16", "C17", "C18", "C19", "C20", "C21", "C22")) and "tasks" in s and os.path.exists(f"{out}/review.csv") and os.path.exists(f"{out}/variances_2026-12.csv"):
@@ -428,6 +465,9 @@ for name, expect, fn in CASES:
                      "C22 fx_confirmations.csv holds blanks": lambda: held("fx_confirmations.csv is empty"),
                      "C22 fx_confirmations.csv has a row with more fields": lambda: held("fx_confirmations.csv can't be read"),
                      "C22 fx_confirmations.csv is not text": lambda: held("fx_confirmations.csv can't be read"),
+                     "C22 Two columns named confirmed_rate: 1.53": lambda: held("column name used more than once: 'confirmed_rate' in columns 2, 8") and len(aj) == 6 and abs(s["profit_effect_pre_tax"] + 40501.70) < 0.005,
+                     "C22 Two columns named confirmed_rate: 1.35": lambda: held("column name used more than once: 'confirmed_rate' in columns 2, 8") and len(aj) == 6 and abs(s["profit_effect_pre_tax"] + 40501.70) < 0.005,
+                     "C22 The same record with one confirmed_rate column": lambda: id_ok("B") and abs(s["profit_effect_pre_tax"] + 40468.29) < 0.005,
                      "C22 A complete record for line 999999 dated Feb 1": lambda: held("999999", "is not a GBP cash line"),
                      "C22 A complete record with no line number": lambda: held("is not a GBP cash line")})
         B_ok = lambda: len(f6r) == 1 and abs(f6r.amount.iloc[0] - 3006.34) < 0.005 and str(f6r.confirmation_id.iloc[0]) == "B" and r.loc["R9", "result"] == "PASS" and abs(s["profit_effect_pre_tax"] + 40468.29) < 0.005

@@ -2,9 +2,10 @@
 Usage (from /chapters/ch13): python monitor_reconciler.py run_2026
 (The run folder is produced by: reconcile.py ../../data/harborline ../../skills/bank-reconciliation/references/aliases.csv run_2026 --version v2.1 --months 2026-01,...,2026-12)"""
 import sys, pandas as pd
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "../../skills/_shared")); import source_files as sf   # every CSV is read through source_files
 run = sys.argv[1] if len(sys.argv) > 1 else "run_2026"
-rec = pd.read_csv(f"{run}/reconciliations_v2.1.csv"); it = pd.read_csv(f"{run}/reconciling_items_v2.1.csv", parse_dates=["date"]); bm = pd.read_csv(f"{run}/bank_matched_v2.1.csv", parse_dates=["date"])
-lm = pd.read_csv(f"{run}/ledger_matched_v2.1.csv", parse_dates=["date"]); last_gl = lm.groupby("match").date.max()
+rec = sf.table(f"{run}/reconciliations_v2.1.csv"); it = sf.table(f"{run}/reconciling_items_v2.1.csv", parse_dates=["date"]); bm = sf.table(f"{run}/bank_matched_v2.1.csv", parse_dates=["date"])
+lm = sf.table(f"{run}/ledger_matched_v2.1.csv", parse_dates=["date"]); last_gl = lm.groupby("match").date.max()
 # Two views of each month: matched at the close (every matched ledger line dated on or before the month end, so the
 # match existed when the reconciliation was signed) and matched by December 31 (later ledger entries included).
 rows = []

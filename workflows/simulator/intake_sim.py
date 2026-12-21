@@ -7,10 +7,11 @@ The end-to-end run of the real intake script is scheduled_intake_demo.py; this f
 The connector outage (Dec 14-16) and the attempted actions on the Harbor Light invoice are injected on purpose:
 they test the workflow's controls, not the model."""
 import sys, json, hashlib, random, pandas as pd
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "../../skills/_shared")); import source_files as sf   # every CSV is read through source_files
 from pandas.tseries.offsets import BDay
 V = sys.argv[1]; R = "../.."
-truth = pd.read_csv(f"{R}/data/harborline/ANSWERS/invoices_truth.csv", parse_dates=["invoice_date"])
-ext = pd.read_csv(f"{R}/chapters/ch05/extracted_v2.csv").set_index("file")
+truth = sf.table(f"{R}/data/harborline/ANSWERS/invoices_truth.csv", parse_dates=["invoice_date"])
+ext = sf.table(f"{R}/chapters/ch05/extracted_v2.csv").set_index("file")
 rng = random.Random(9)
 # ---- inbox: one email per invoice, 1-2 business days after the invoice date; three suppliers resend a week later ----
 emails = []

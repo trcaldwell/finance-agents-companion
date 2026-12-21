@@ -52,6 +52,7 @@ Exit 0 every line agrees and no decision is open; 2 exceptions or open items; 3 
 import math, re, sys
 from collections import defaultdict
 import pandas as pd
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "../../_shared")); import source_files as sf   # every CSV is read through source_files
 
 ALLOWED = {"approved", "rejected", "pending"}
 def cents(x): return int(round(float(x) * 100))
@@ -225,9 +226,9 @@ def compare(prop, dec, post, period="2026-12", gl=None):
 
 if __name__ == "__main__":
     a = [x for i, x in enumerate(sys.argv[1:], 1) if not x.startswith("--") and sys.argv[i - 1] not in ("--period", "--out", "--ledger")]
-    gl = pd.read_csv(sys.argv[sys.argv.index("--ledger") + 1]) if "--ledger" in sys.argv else None
+    gl = sf.table(sys.argv[sys.argv.index("--ledger") + 1]) if "--ledger" in sys.argv else None
     period = sys.argv[sys.argv.index("--period") + 1] if "--period" in sys.argv else "2026-12"
-    prop, dec, post = pd.read_csv(a[0]), pd.read_csv(a[1]), pd.read_csv(a[2])
+    prop, dec, post = sf.table(a[0]), sf.table(a[1]), sf.table(a[2])
     out, totals, errs = compare(prop, dec, post, period, gl)
     if errs: print("INPUT INVALID\n- " + "\n- ".join(errs)); sys.exit(3)
     if "--out" in sys.argv: out.to_csv(sys.argv[sys.argv.index("--out") + 1], index=False)

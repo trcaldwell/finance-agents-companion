@@ -12,10 +12,11 @@ Usage: python heartbeat_check.py --state STATE_DIR [--now 2026-12-14T08:30]
 Exit 0 = healthy: the task sends the one-line OK to Priya and Tom, so a missing message means the check itself didn't run.
 Exit 1 = alert: the task sends the printed message to Priya and Tom."""
 import argparse, os, sys, pandas as pd
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "../../_shared")); import source_files as sf   # every CSV is read through source_files
 a = argparse.ArgumentParser(); a.add_argument("--state"); a.add_argument("--now"); x = a.parse_args()
 now = pd.Timestamp(x.now) if x.now else pd.Timestamp.now(tz="America/New_York").tz_localize(None); today = now.normalize()
 p = os.path.join(x.state, "run_log.csv")
-log = pd.read_csv(p, parse_dates=["time"]) if os.path.exists(p) else pd.DataFrame(columns=["time", "canary_seen", "canary_received"])
+log = sf.table(p, parse_dates=["time"]) if os.path.exists(p) else pd.DataFrame(columns=["time", "canary_seen", "canary_received"])
 if "canary_received" not in log: log["canary_received"] = None
 runs_today = log[(log.time >= today) & (log.time <= now)]
 rec = pd.to_datetime(runs_today.canary_received, errors="coerce")

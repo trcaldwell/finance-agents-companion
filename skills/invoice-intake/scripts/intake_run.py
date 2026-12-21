@@ -20,6 +20,7 @@ even if the processed log lost it in an interrupted run (it is logged as RECOVER
 a local folder; a cloud folder synchronised between machines needs its own test (Chapter 9)."""
 import argparse, hashlib, os, shutil, subprocess, sys, tempfile, json, socket, datetime as dt
 import pandas as pd
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "../../_shared")); import source_files as sf   # every CSV is read through source_files
 a = argparse.ArgumentParser(); a.add_argument("--state"); a.add_argument("--data"); a.add_argument("--now"); x = a.parse_args()
 S = x.state
 now = pd.Timestamp(x.now) if x.now else pd.Timestamp.now(tz="America/New_York").tz_localize(None).floor("min")   # Harborline time, DST included
@@ -32,7 +33,7 @@ QUE_COLS = REG_COLS[:-1] + ["reason"]
 # confirmed it by phone on an independent number), "observed - not verified" (seen on documents only), or "under verification".
 def load(name, cols):
     p = os.path.join(S, name)
-    df = pd.read_csv(p, dtype=TEXT) if os.path.exists(p) and os.path.getsize(p) > 2 else pd.DataFrame(columns=cols)
+    df = sf.table(p, dtype=TEXT) if os.path.exists(p) and os.path.getsize(p) > 2 else pd.DataFrame(columns=cols)
     for c in cols:
         if c not in df.columns: df[c] = None
     return df
@@ -135,7 +136,7 @@ if fresh:
     out = os.path.join(work, "extracted.csv")
     p = subprocess.run([sys.executable, EXTRACT, batch, out, "--version", "v2"], capture_output=True, text=True)
     renew_lock()
-    ext = pd.read_csv(out, dtype={"invoice_no": str, "inv_key": str, "remit_ending": str}).set_index("file") if p.returncode == 0 and os.path.exists(out) else pd.DataFrame()
+    ext = sf.table(out, dtype={"invoice_no": str, "inv_key": str, "remit_ending": str}).set_index("file") if p.returncode == 0 and os.path.exists(out) else pd.DataFrame()
     # a confirmation counts only if it is complete and could exist at this run: who confirmed it, a valid date no later than
     # the run, vendor and suffix, and not revoked. For a vendor, the latest valid confirmation is the current detail; an older
     # suffix is superseded. Rows that don't count are listed in the run summary.

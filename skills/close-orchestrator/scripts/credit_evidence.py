@@ -2,15 +2,16 @@
 Usage (from /chapters/ch10): python ../../skills/close-orchestrator/scripts/credit_evidence.py "Gulf Coast Chandlery"
 Every figure the committee agents may use comes from this file. They may not compute new figures."""
 import sys, json, pandas as pd
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "../../_shared")); import source_files as sf   # every CSV is read through source_files
 cust = sys.argv[1]; D = "../../data/harborline"
-g = pd.read_csv(f"{D}/gl_2026.csv", parse_dates=["date"])
+g = sf.read(f"{D}/gl_2026.csv")
 inv = g[(g.source == "AR") & (g.account == 1100) & (g.party == cust)][["date", "doc_ref", "debit"]]
 rec = g[(g.source == "CASH_RECEIPT") & (g.account == 1100) & (g.party == cust)][["date", "doc_ref", "credit"]]
 paid = rec.groupby("doc_ref").agg(rdate=("date", "max"), received=("credit", "sum"))
 m = inv.merge(paid, left_on="doc_ref", right_index=True, how="left"); m["days"] = (m.rdate - m.date).dt.days
 full = m[m.received.round(2) >= m.debit.round(2)]
 dealers = g[(g.source == "AR") & (g.account == 1100) & ~g.party.isin(["Amazon Marketplace", "harborline.com web orders", "UK dealers (various)"])]
-ar = pd.read_csv(f"{D}/ar_aging_2026-12-31.csv"); a = ar[ar.customer == cust]
+ar = sf.read(f"{D}/ar_aging_2026-12-31.csv", dates=False); a = ar[ar.customer == cust]
 short = m[(m.received.notna()) & (m.received.round(2) < m.debit.round(2))]
 h1 = full[full.date < "2026-07-01"].days.median(); h2 = full[full.date >= "2026-07-01"].days.median()
 peers = dealers.groupby("party").debit.sum().sort_values(ascending=False)

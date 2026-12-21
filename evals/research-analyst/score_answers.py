@@ -27,7 +27,8 @@ designated traps. The checks are patterns, written question by question: a perio
 only where a pattern was written for it (Q8, Q18-Q20), the negation test knows a handful of forms, and nothing compares
 the answer with the filing. Before relying on a brief, compare each figure with its source: unit, period, direction."""
 import sys, re, hashlib, pandas as pd
-g = pd.read_csv(sys.argv[1], keep_default_na=False).set_index("id"); a = pd.read_csv(sys.argv[2], keep_default_na=False).set_index("id")
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "../../skills/_shared")); import source_files as sf   # every CSV is read through source_files
+g = sf.table(sys.argv[1], keep_default_na=False).set_index("id"); a = sf.table(sys.argv[2], keep_default_na=False).set_index("id")
 TRAPS = (10, 19, 20)
 REQ = ["validator", "validated_on", "answer_sha256", "source_locator", "verdict", "reason"]
 def ash(answer, source=""): return hashlib.sha256((str(answer) + "\n" + str(source)).encode()).hexdigest()[:12]
@@ -36,7 +37,7 @@ def issuer_ok(ticker, src):
     mine = ISSUERS.get(str(ticker), (str(ticker),)); others = [i for t, ids in ISSUERS.items() if t != str(ticker) for i in ids]
     low = src.lower()
     return any(i.lower() in low for i in mine) and not any(i.lower() in low for i in others)
-val = pd.read_csv(sys.argv[sys.argv.index("--validated") + 1], dtype=str, keep_default_na=False) if "--validated" in sys.argv else pd.DataFrame(columns=["id"] + REQ)
+val = sf.table(sys.argv[sys.argv.index("--validated") + 1], dtype=str, keep_default_na=False) if "--validated" in sys.argv else pd.DataFrame(columns=["id"] + REQ)
 for c in REQ:
     if c not in val: val[c] = ""
 val["id"] = pd.to_numeric(val["id"], errors="coerce")

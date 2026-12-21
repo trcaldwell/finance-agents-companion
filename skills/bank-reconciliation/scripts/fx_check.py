@@ -54,14 +54,15 @@ With --out: fx_rate_exceptions.csv (one row per ledger line, with kind and scope
 gbp_ambiguous.csv and fx_check_status.json. Exit 0 when the check ran, whatever it found; 2 when an input is missing."""
 import sys, os, json, math, re
 import pandas as pd
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "../../_shared")); import source_files as sf   # every CSV is read through source_files
 args = sys.argv[1:]
 def opt(k): return args[args.index(k) + 1] if k in args else None
 OUT, MONTH, OPEN_GBP, EVID = opt("--out"), opt("--month"), opt("--opening-gbp"), opt("--evidence-through")
 pos = [a for i, a in enumerate(args) if not a.startswith("--") and (i == 0 or args[i - 1] not in ("--out", "--month", "--opening-gbp", "--evidence-through"))]
 DATA = pos[0]; TOL = float(pos[1]) if len(pos) > 1 else 2.0
 try:
-    gl = pd.read_csv(os.path.join(DATA, "gl_2026.csv"))
-    bk = pd.read_csv(os.path.join(DATA, "bank_barclays_gbp_2026.csv"))
+    gl = sf.read(os.path.join(DATA, "gl_2026.csv"), dates=False)
+    bk = sf.read(os.path.join(DATA, "bank_barclays_gbp_2026.csv"), dates=False)
     rates = {int(k): v for k, v in json.load(open(os.path.join(DATA, "fx_rates_2026.json")))["gbpusd_monthly_avg"].items()}
 except Exception as e:
     print(f"FX CHECK NOT RUN: input missing or unreadable ({e})"); sys.exit(2)
@@ -155,12 +156,17 @@ CONF_REQUIRED = ["line_id", "confirmed_rate", "evidence", "confirmed_by", "confi
 def read_confirmations(path):
     """(table or None, problem or None). The export is read before anything else is asked of it. A file of zero bytes or of
     blanks only, or one that can't be parsed, is not "no confirmations": the export failed, and the answer is to request it
-    again. A file with its header and no rows is the ordinary case of no confirmation. IDs are text from end to end: '00057'
+    again. So is a file in which two columns carry the same name (two 'confirmed_rate', two 'line_id'): a reader that
+    quietly keeps the first has chosen between two documents without saying so; here neither is used. A file with its
+    header and no rows is the ordinary case of no confirmation. IDs are text from end to end: '00057'
     is not '57', and 'NA' is an ID, not a missing value."""
     try:
         raw = open(path, "rb").read()
         if not raw.strip(): return None, "is empty (0 bytes or blanks only): the export can't be read, which is not evidence that there are no confirmations; request it again"
-        cf = pd.read_csv(path, dtype=str, keep_default_na=False)
+        cf = sf.table(path, dtype=str, keep_default_na=False)   # the header is read as written first: every column name once
+    except sf.SourceError as e:
+        if "used more than once" in str(e): return None, "has a " + str(e).split(": ", 1)[1] + ". No rate, date or ID is taken from either column"
+        return None, str(e).split(" ", 1)[1][:200] + " (not evidence that there are no confirmations)"
     except Exception as e:
         return None, f"can't be read ({type(e).__name__}: {str(e)[:80]}): not evidence that there are no confirmations; request the export again"
     lacking = [c for c in CONF_REQUIRED if c not in cf.columns]

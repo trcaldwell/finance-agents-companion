@@ -2,7 +2,8 @@
 Usage: python earnings_delta.py facts.csv UBER "Q3 2026" "Q2 2026" "Q3 2025"
 Every input number must already be in facts.csv with its source. The script only computes."""
 import sys, pandas as pd
-f = pd.read_csv(sys.argv[1]); t, cur, prev, ly = sys.argv[2:6]
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "../../_shared")); import source_files as sf   # every CSV is read through source_files
+f = sf.table(sys.argv[1]); t, cur, prev, ly = sys.argv[2:6]
 f = f[f.ticker == t]
 rows = []
 for m in f.metric.unique():

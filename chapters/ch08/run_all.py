@@ -7,6 +7,7 @@ beside new results. The workbooks are then made again, in three separate steps (
   recalculate the workbook (Excel, or LibreOffice through a recalculation script)
   python ../../skills/cash-forecast/scripts/audit_workbook.py forecast_13w_2026-12-31.xlsx <recalc script> --engine results.json"""
 import sys, os, glob, json, shutil, pandas as pd
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "../../skills/_shared")); import source_files as sf   # every CSV is read through source_files
 from datetime import datetime, timezone
 sys.path.insert(0, "../../skills/cash-forecast/scripts"); import forecast_engine as fe, backtest as bt, contract_items as ci, tie_out_agings as ta
 D = sys.argv[1] if len(sys.argv) > 1 else "../../data/harborline"; R = {}; REC = "../ch06/reconciling_items_v2.csv"   # the Q4 list: used for December 31 only
@@ -37,7 +38,7 @@ l, d, o = fe.build(D, "2026-06-30"); l.to_csv("forecast_lines_2026-06-30_holdout
 out, m, cats = bt.run(D, "2026-06-30", "forecast_lines_2026-06-30_holdout.csv", quiet=True); out.to_csv("backtest_holdout_2026-06-30.csv"); cats.to_csv("backtest_categories_holdout_2026-06-30.csv")
 R["backtest_holdout_2026-06-30"] = m; R["holdout_inventory_ratio"] = float(d[d.driver.str.startswith("Inventory purchases")].value.iloc[0])
 # dollar error measures for the September 30 backtest
-bb = pd.read_csv("backtest_base.csv")
+bb = sf.table("backtest_base.csv")
 R["backtest_base_dollars"] = {k: float(v) for k, v in dict(receipts_mean_abs=(bb.fc_receipts - bb.act_receipts).abs().mean(), receipts_max_abs=(bb.fc_receipts - bb.act_receipts).abs().max(),
     payments_mean_abs=(bb.fc_payments - bb.act_payments).abs().mean(), payments_max_abs=(bb.fc_payments - bb.act_payments).abs().max(),
     receipts_min_actual=bb.act_receipts.min(), payments_min_actual_abs=bb.act_payments.abs().min()).items()}

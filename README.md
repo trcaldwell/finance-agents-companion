@@ -21,7 +21,8 @@ Nothing here needs to be installed. Download the repository as a ZIP file, unzip
 | `regulation/` | `current.md`, the current regulation summary (Chapter 12), with earlier versions in `archive/`; not legal advice |
 | `UPDATES.md` | Changes since publication |
 | `harborline-reader-pack.zip` | The agent files only, without answer material |
-| `tools/` | `make_reader_pack.py`, which rebuilds the reader pack |
+| `tools/` | `make_reader_pack.py`, which rebuilds the reader pack; `run_all_checks.py`, which runs every test suite and structural check and gives one verdict; `check_source_reads.py` and `source_mutation_checks.py`, which keep every CSV read going through `skills/_shared/source_files.py` and test each program against damaged copies of its source files; `check_run_inventories.py` |
+| `skills/_shared/` | Not a skill: `source_files.py`, the one module through which every script reads a CSV (see its README) |
 
 **Agent files and answer material.** Agent files are the Harborline data and the files each chapter tells you to upload; `harborline-reader-pack.zip` contains exactly those (rebuild it with `python tools/make_reader_pack.py`). Answer material is everything that reveals a result: `data/harborline/ANSWERS/`, the test sets in `evals/`, `evals/traps.md`, and the finished outputs in `chapters/`. Never upload answer material, or a ZIP that contains it, to a project an agent works in. To score an attempt, open a separate chat with no project, upload only the scorer, its answer key, and your agent's output, and run the scorer there.
 

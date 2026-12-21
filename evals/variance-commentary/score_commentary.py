@@ -7,12 +7,13 @@ What it measures: the amount, the driver type, and whether the required evidence
 read the reason: a line that cites the right codes with a cause the email contradicts still scores. Causality and the
 correctness of each sentence are the reviewer's judgment (see chapters/ch04/score_limits_test.txt)."""
 import sys, pandas as pd
-g = pd.read_csv(sys.argv[1])
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "../../skills/_shared")); import source_files as sf   # every CSV is read through source_files
+g = sf.table(sys.argv[1])
 tabs = []
 strict = "--strict" in sys.argv
 for f in [a for a in sys.argv[2:] if a != "--strict"]:
     m = f.split("commentary_")[1][:7]
-    t = pd.read_csv(f); t = t[t.account.astype(str) != "OTHER"].copy(); t["account"] = t.account.astype(int); t["month"] = m
+    t = sf.table(f); t = t[t.account.astype(str) != "OTHER"].copy(); t["account"] = t.account.astype(int); t["month"] = m
     tabs.append(t)
 c = pd.concat(tabs)
 REJECT = {(2026, 6350): "E06", (2026, 6500): "E04"}

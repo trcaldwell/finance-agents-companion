@@ -2,7 +2,8 @@
 Usage: python judge_calibration.py labels.csv      (columns: item_id, human, judge; values PASS or FAIL)
 Reports agreement, Cohen's kappa, false passes (judge PASS, human FAIL) and false fails."""
 import sys, pandas as pd
-d = pd.read_csv(sys.argv[1]); n = len(d)
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "../../skills/_shared")); import source_files as sf   # every CSV is read through source_files
+d = sf.table(sys.argv[1]); n = len(d)
 agree = (d.human == d.judge).mean()
 p_h = (d.human == "PASS").mean(); p_j = (d.judge == "PASS").mean(); pe = p_h * p_j + (1 - p_h) * (1 - p_j)
 kappa = (agree - pe) / (1 - pe) if pe < 1 else 1.0

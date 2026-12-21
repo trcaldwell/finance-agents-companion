@@ -8,6 +8,7 @@ Run compute_variances.py first. Prints, for each material account:
 It proposes evidence; it does not decide the driver."""
 import sys, os, glob, re
 import pandas as pd
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "../../_shared")); import source_files as sf   # every CSV is read through source_files
 
 RATE_LIMIT = 1000.00
 def cogs_rule(rate_effect):
@@ -15,8 +16,8 @@ def cogs_rule(rate_effect):
     return "VOLUME" if abs(rate_effect) < RATE_LIMIT else "RATE_NEEDS_EVIDENCE"
 
 month = sys.argv[1]; data = sys.argv[2] if len(sys.argv) > 2 else "."
-v = pd.read_csv(f"variances_{month}.csv")
-gl = pd.read_csv(os.path.join(data, "gl_2026.csv"))
+v = sf.table(f"variances_{month}.csv")
+gl = sf.read(os.path.join(data, "gl_2026.csv"), dates=False)
 gl = gl[gl.source != "OPENING"].copy(); gl["period"] = gl.date.str[:7]; gl["net"] = gl.debit - gl.credit
 KEYWORDS = {4000: ["marine", "dealer", "sales"], 4010: ["outdoor", "dealer", "sales"], 5000: ["cogs", "margin", "inventory"],
             5100: ["freight", "carrier", "shipping", "seaboard", "ups", "fedex", "logistics"],

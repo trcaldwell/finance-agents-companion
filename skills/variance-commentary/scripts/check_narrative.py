@@ -20,11 +20,12 @@ the checker finds unfamiliar numbers and single-account mismatches; it does not 
 Exit code 0 when every figure traces; 1 otherwise, with the untraced figures listed."""
 import sys, os, re
 import pandas as pd
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "../../_shared")); import source_files as sf   # every CSV is read through source_files
 
 month, table, narrative, cited = sys.argv[1:5]
 data = sys.argv[5] if len(sys.argv) > 5 else "."
-v = pd.read_csv(f"variances_{month}.csv")
-c = pd.read_csv(table)
+v = sf.table(f"variances_{month}.csv")
+c = sf.table(table)
 text_parts = [("narrative", open(narrative).read())]
 text_parts += [(f"driver {r.account}", str(r.driver)) for r in c.itertuples() if str(r.account) != "OTHER"]
 
@@ -49,7 +50,7 @@ def norm(s):
     return s.replace(",", "").replace("$", "")
 
 cited_ok, problems = set(), []
-cf = pd.read_csv(cited)
+cf = sf.table(cited)
 calcs = []
 for r in cf.itertuples():
     fig = round(abs(float(r.figure)), 4)
@@ -100,7 +101,7 @@ for where, txt in text_parts:
 # Claims: a clause that names exactly one account (or profit) and gives an amount must carry that account's variance
 # (exact or to the nearest $1,000) and the right direction. Clauses that name two accounts, or none, are listed for
 # the reviewer: the checker can find an unfamiliar number; it cannot read every claim.
-coa = pd.read_csv(os.path.join(data, "chart_of_accounts.csv")) if os.path.exists(os.path.join(data, "chart_of_accounts.csv")) else None
+coa = sf.read(os.path.join(data, "chart_of_accounts.csv"), dates=False) if os.path.exists(os.path.join(data, "chart_of_accounts.csv")) else None
 KEYS = {}
 for r in v.itertuples():
     n = r.account_name.lower()

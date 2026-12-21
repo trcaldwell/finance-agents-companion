@@ -37,6 +37,6 @@ I08 Log: received at 08:15, after the 07:00 run that claims it: OK - HEARTBEAT F
 I06 Attachment empty at 08:00, valid at 09:00: OK - rows for the valid file: 1; M6__1 register; M6__1 queue
 I06 Unreadable file replaced, reopened on request, then a second run: OK - rows for the new file: 1; queue line:  ON REQUEST by Priya Nair 2026-12-01 11:00:00: file replaced (fingerprint 726b5efeba7f), processed in this run
 I09 Two runs started at the same moment: OK - exit codes [0, 2]; rows 6, one per file: True
-I09 A run still alive after three hours holds the lock: OK - INTAKE RUN 2026-12-01 10:00:00: SKIPPED - /tmp/intake_cwhiw5dp/run.lock is held (its owner is still running; started 202
+I09 A run still alive after three hours holds the lock: OK - INTAKE RUN 2026-12-01 10:00:00: SKIPPED - /tmp/intake_01yif4tr/run.lock is held (its owner is still running; started 202
 
 All results as expected.

@@ -18,6 +18,7 @@ v2        : rule cascade - checks by number, then one-to-many groups (vendor ACH
 import sys, os, re
 from datetime import timedelta
 import pandas as pd
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "../../_shared")); import source_files as sf   # every CSV is read through source_files
 
 DATA, ALIASES, OUT = sys.argv[1], sys.argv[2], sys.argv[3]
 if "--version" not in sys.argv:
@@ -26,8 +27,8 @@ VERSION = sys.argv[sys.argv.index("--version") + 1]
 MONTHS = (sys.argv[sys.argv.index("--months") + 1] if "--months" in sys.argv else "2026-10,2026-11,2026-12").split(",")
 os.makedirs(OUT, exist_ok=True)
 
-gl = pd.read_csv(os.path.join(DATA, "gl_2026.csv"), parse_dates=["date"])
-bank = pd.read_csv(os.path.join(DATA, "bank_boa_operating_2026.csv"), parse_dates=["date"])
+gl = sf.read(os.path.join(DATA, "gl_2026.csv"))
+bank = sf.read(os.path.join(DATA, "bank_boa_operating_2026.csv"))
 opening_lines = gl[(gl.account == 1000) & (gl.source == "OPENING")]
 if opening_lines.empty: sys.exit("reconcile.py: no opening balance for account 1000 in the GL (source OPENING): nothing to start the book balance from")
 OPENING_BOOK = round(float((opening_lines.debit - opening_lines.credit).sum()), 2)   # read from the ledger, never typed into the engine
@@ -40,7 +41,7 @@ cash = cash.sort_values(["date", "line_id"], kind="stable").reset_index(drop=Tru
 # outstanding items from the prior year-end reconciliation are part of the ledger side
 opening = os.path.join(DATA, "bank_rec_2025-12_outstanding.csv")
 if os.path.exists(opening) and VERSION.startswith("v2"):
-    o = pd.read_csv(opening, parse_dates=["date"])
+    o = sf.read(opening, kind="prior_outstanding")
     o = o.assign(account=1000, source="PRIOR_YEAR_REC", party="", doc_ref="FY2025 rec", line_id=range(-1, -len(o) - 1, -1))
     cash = pd.concat([cash, o[["date", "description", "amount", "source", "party", "doc_ref", "line_id", "account"]]], ignore_index=True)
 cash["match"] = None; bank["match"] = None; bank["rule"] = None
@@ -48,7 +49,7 @@ cash["match"] = None; bank["match"] = None; bank["rule"] = None
 cash["cents"] = (cash.amount * 100).round().astype("int64"); bank["cents"] = (bank.amount * 100).round().astype("int64")
 STRICT = VERSION == "v2.1"
 held = set()   # v2.1: bank lines with two or more valid candidates at any rule; never offered to a later rule
-aliases = pd.read_csv(ALIASES) if (VERSION.startswith("v2") and os.path.exists(ALIASES)) else pd.DataFrame(columns=["bank_descriptor", "vendor_name"])
+aliases = sf.read(ALIASES, kind="aliases") if (VERSION.startswith("v2") and os.path.exists(ALIASES)) else pd.DataFrame(columns=["bank_descriptor", "vendor_name"])
 alias = dict(zip(aliases.bank_descriptor, aliases.vendor_name))
 mid = [0]
 

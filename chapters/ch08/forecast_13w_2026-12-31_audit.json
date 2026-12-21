@@ -15,7 +15,7 @@
  "move_test": "PASS: output moved in the expected direction in every scenario",
  "schedule_to_forecast": "PASS: 143 cells agree with Schedule summed outside the workbook",
  "month_ends_vs_engine": "PASS: 9 month-end balances (3 scenarios x 3 months) agree with the engine",
- "engine_attempt": "2026-12-20T19:03:12Z: delivered",
+ "engine_attempt": "2026-12-21T00:12:03Z: delivered",
  "threshold_test": "PASS: warning level 4,110,854.87 -> WARNING; 4,110,854.86 -> Above warning level",
  "trace": {
   "Forecast!N19": [

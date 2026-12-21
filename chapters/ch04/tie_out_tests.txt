@@ -5,8 +5,8 @@ intact table: expected PASS, got PASS -> OK
 4000 percentage -5.0 -> 999.9: expected FAIL, got FAIL -> OK
     - account 4000: table % 999.9 vs computed -5.0
 4000 variance cell empty: expected FAIL, got FAIL -> OK
-    - row 4000: variance is empty or not a number ('nan')
-    - account 4000: variance is empty or not a number
+    - row 4000: variance is empty or not a number ('')
+    - account 4000: variance is empty or not a number ('')
     - table total 36,380.42 vs actual minus budgeted profit -104,694.59
 4000 budget +999,999: expected FAIL, got FAIL -> OK
     - account 4000: table budget 3,821,499.00 vs 2,821,500.00
@@ -29,12 +29,73 @@ balanced pair: 1100 debit / new account 4999 credit, $200,000: expected calc FAI
 balanced pair: 1100 debit / revenue row with no account code, $200,000: expected calc FAIL, got calc FAIL -> OK
     - trial balance: row 362 has no account code (New revenue, -200000.0 in 2026-08); ask the owner to identify the account
 calculation file: 4000 percentage set to 999.9: expected tie-out FAIL, got tie-out FAIL -> OK
-    - calculation file differs from the trial balance and budget on account 4000: variance_pct
+    - calculation file differs from the trial balance, budget and chart of accounts on account 4000: variance_pct
 calculation file: 4000 budget +999,999: expected tie-out FAIL, got tie-out FAIL -> OK
-    - calculation file differs from the trial balance and budget on account 4000: budget
+    - calculation file differs from the trial balance, budget and chart of accounts on account 4000: budget
 budget 4000 removed, no flag: expected calc FAIL, got calc FAIL -> OK
     - budget: no row for accounts [4000] in 2026-08
 budget 4000 removed, --missing-rows-are-zero with reason, table adjusted: expected PASS, got PASS -> OK
+
+Source files, the zero-row confirmation, the calculation file's fields and the OTHER row (each on a copy)
+budget 6100 written '2026-08 ' (trailing space), zero-row confirmation given: expected calc FAIL, got calc FAIL -> OK
+    - budget_2026.csv can't be used as it is: 1 rows write 2026-08 another way, e.g. '2026-08 ' (file lines 142; accounts 6100): write the period as 2026-08, exactly. A row that can't be read is not evidence that the month has no row
+budget 6100 written '2026-08 ', no confirmation: expected calc FAIL, got calc FAIL -> OK
+    - budget_2026.csv can't be used as it is: 1 rows write 2026-08 another way, e.g. '2026-08 ' (file lines 142; accounts 6100): write the period as 2026-08, exactly. A row that can't be read is not evidence that the month has no row
+budget 6100 written '2026-8': expected calc FAIL, got calc FAIL -> OK
+    - budget_2026.csv can't be used as it is: 1 rows write 2026-08 another way, e.g. '2026-8' (file lines 142; accounts 6100): write the period as 2026-08, exactly. A row that can't be read is not evidence that the month has no row
+budget: second 6100 row of 99,999 written '2026-08 ': expected calc FAIL, got calc FAIL -> OK
+    - budget_2026.csv can't be used as it is: 1 rows write 2026-08 another way, e.g. '2026-08 ' (file lines 230; accounts 6100): write the period as 2026-08, exactly. A row that can't be read is not evidence that the month has no row; accounts 6100 also have a row written 2026-08, a duplicate once the label is read
+trial balance: second 6100 row of 99,999 written '2026-08 ': expected calc FAIL, got calc FAIL -> OK
+    - trial_balance_monthly.csv can't be used as it is: 1 rows write 2026-08 another way, e.g. '2026-08 ' (file lines 362; accounts 6100): write the period as 2026-08, exactly. A row that can't be read is not evidence that the month has no row; accounts 6100 also have a row written 2026-08, a duplicate once the label is read
+budget: every December row written '2026-12 ' (the month asked for is August): expected calc FAIL, got calc FAIL -> OK
+    - budget_2026.csv can't be used as it is: 19 rows write 2026-12 another way, e.g. '2026-12 ' (file lines 211, 212, 213, 214, 215, 216...; accounts 4000, 4010, 5000, 5100, 6000, 6010, 6100, 6200...): write the period as 2026-12, exactly. A row that can't be read is not evidence that the month has no row
+budget: one row with period '2026-00': expected calc FAIL, got calc FAIL -> OK
+    - budget_2026.csv can't be used as it is: 1 rows with no period or an impossible one, e.g. '2026-00' (file lines 230): they can't be placed in time
+budget: 6100 of March is the word 'pending', amounts exported without decimals: expected calc FAIL, got calc FAIL -> OK
+    - budget_2026.csv can't be used as it is: column budget_usd holds something other than a number in 1 rows, e.g. 'pending' (file lines 47)
+trial balance: 6100 activity of March is the word 'pending': expected calc FAIL, got calc FAIL -> OK
+    - trial_balance_monthly.csv can't be used as it is: column period_activity holds something other than a number in 1 rows, e.g. 'pending' (file lines 208)
+budget: amounts exported without decimals, nothing else changed: expected PASS, got PASS -> OK
+budget: two columns named budget_usd: expected calc FAIL, got calc FAIL -> OK
+    - budget_2026.csv: column name used more than once: 'budget_usd' in columns 4, 5. Two columns claim the same field: ask for a corrected export before using either
+budget 4000 removed, confirmation with a reason of spaces only: expected calc FAIL, got calc FAIL -> OK
+    - --missing-rows-are-zero needs --reason: what was confirmed, by whom, when (YYYY-MM-DD) and where the confirmation is filed. Nothing was replaced by zero
+budget 4000 removed, confirmation without who confirmed: expected calc FAIL, got calc FAIL -> OK
+    - --missing-rows-are-zero needs --confirmed-by: what was confirmed, by whom, when (YYYY-MM-DD) and where the confirmation is filed. Nothing was replaced by zero
+budget 4000 removed, confirmation dated 'last week': expected calc FAIL, got calc FAIL -> OK
+    - --confirmed-on must be a date written YYYY-MM-DD; got 'last week'
+trial balance 6100 removed, zero-row confirmation given (it covers the budget only): expected calc FAIL, got calc FAIL -> OK
+    - trial balance: no row for accounts [6100] in 2026-08
+budget 4000 removed and confirmed; then the normalized file drops 6100 for a zero (hashes made to agree): expected tie-out FAIL, got tie-out FAIL -> OK
+    - budget_2026-08_normalized.csv: the added row for account 6100 replaces a row the source budget has
+budget 4000 removed and confirmed; then budget_2026.csv is edited before the tie-out: expected tie-out FAIL, got tie-out FAIL -> OK
+    - budget_2026.csv changed since the calculation that wrote budget_2026-08_normalized.csv: recompute the variances from the current budget, then tie out
+calculation file: 4000 favorable False -> True (revenue below budget): expected tie-out FAIL, got tie-out FAIL -> OK
+    - calculation file differs from the trial balance, budget and chart of accounts on account 4000: favorable
+calculation file: 4000 type Revenue -> Expense: expected tie-out FAIL, got tie-out FAIL -> OK
+    - calculation file differs from the trial balance, budget and chart of accounts on account 4000: type ('Expense'; the chart of accounts says Revenue)
+calculation file: 4000 named Rent & Occupancy: expected tie-out FAIL, got tie-out FAIL -> OK
+    - calculation file differs from the trial balance, budget and chart of accounts on account 4000: account_name ('Rent & Occupancy'; the chart of accounts says Revenue - Marine)
+calculation file: 4000 test_met absolute -> none: expected tie-out FAIL, got tie-out FAIL -> OK
+    - calculation file differs from the trial balance, budget and chart of accounts on account 4000: test_met ('none' where the figures give 'absolute')
+calculation file: 4000 material left empty: expected tie-out FAIL, got tie-out FAIL -> OK
+    - calculation file differs from the trial balance, budget and chart of accounts on account 4000: material (must be written True or False; found '')
+calculation file: 6100 listed twice: expected tie-out FAIL, got tie-out FAIL -> OK
+    - calculation file: accounts listed more than once: ['6100']; one row per account, or the comparison is ambiguous
+table: 4000 named Rent & Occupancy: expected tie-out FAIL, got tie-out FAIL -> OK
+    - account 4000: table name 'Rent & Occupancy' vs chart of accounts 'Revenue - Marine'
+table: OTHER row with 999,999 in the budget column: expected tie-out FAIL, got tie-out FAIL -> OK
+    - row OTHER: budget must be empty (found '999999.0'); the row carries only the net effect on profit, in the variance column
+table: 4000 percentage is the text 'not a number': expected tie-out FAIL, got tie-out FAIL -> OK
+    - account 4000: percentage 'not a number' is not a number
+budget 4000 removed and confirmed, table adjusted, 4000 percentage 'not a number' (budget zero): expected tie-out FAIL, got tie-out FAIL -> OK
+    - account 4000: percentage 'not a number' is not a number
+budget 4000 removed and confirmed, table adjusted, 4000 percentage 9.0 (budget zero): expected tie-out FAIL, got tie-out FAIL -> OK
+    - account 4000: percentage given for a zero budget
+tie-out alone, budget with a second 6100 row written '2026-08 ': expected tie-out FAIL, got tie-out FAIL -> OK
+    - budget_2026.csv can't be used as it is: 1 rows write 2026-08 another way, e.g. '2026-08 ' (file lines 230; accounts 6100): write the period as 2026-08, exactly. A row that can't be read is not evidence that the month has no row; accounts 6100 also have a row written 2026-08, a duplicate once the label is read
+tie-out alone, budget 6100 of March 'pending': expected tie-out FAIL, got tie-out FAIL -> OK
+    - budget_2026.csv can't be used as it is: column budget_usd holds something other than a number in 1 rows, e.g. 'pending' (file lines 47)
 tie-out alone, new account 4999: expected tie-out FAIL, got tie-out FAIL -> OK
     - trial balance: account 4999 is not in the chart of accounts (-200,000.00 in 2026-08); classify it before any total is trusted
 tie-out alone, row with no account code: expected tie-out FAIL, got tie-out FAIL -> OK

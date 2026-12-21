@@ -41,11 +41,16 @@ description: Builds and updates Harborline's driver-based 13-week cash forecast 
    Revenue precedence: scenario override (zero is a value), approved budget (zero is a value), and only for a month with no
    budget rows, the same month last year (flagged), if that month exists. A budgeted month must be complete (one finite row
    per revenue account: the Chapter 4 completeness check); a missing, empty or duplicate row stops the forecast.
-   Before last year's sales are used for any month, the budget file's period labels are checked: a label that isn't
-   YYYY-MM (2027-1, '2027-01 ', 2027-00, blank) stops the forecast, naming the file lines, because a month that can't be
-   read is not evidence that no budget exists. The workbook's Inputs sheet and Assumption Log name the source actually
+   The budget, the ledger, the AP register, the bank statement and the chart of accounts are read whole and by contract
+   (skills/_shared/source_files.py) before anything is selected: a period that isn't YYYY-MM in any row (2027-1,
+   '2027-01 ', 2027-00, blank), text in an amount (one word turns a column of numbers into text, and text "adds" by being
+   joined), or a column name used twice stops the forecast, naming the file, the lines and the column. A month that can't
+   be read is not evidence that no budget exists. The sales history and the trial balance grow month by month, so they
+   are checked on the rows up to the last closed month only: a later row can't stop or change an earlier forecast.
+   Before comparing the forecast with the workbook, add the two revenue accounts straight from the budget file and compare
+   the total with the monthly input: forecast and workbook agree with each other even when both inherited a wrong input. The workbook's Inputs sheet and Assumption Log name the source actually
    used, month by month (override, budget, or prior year with its month).
-5. Scenarios: Downside changes revenue only. Receipts from new sales, new inventory purchases and the freight tied to those sales move with it; invoices already issued and contractual payments don't. The first weeks affected depend on terms and lead times: read them from the Schedule (in the sample: week 1, week 5 and week 3). Late dealers moves every dealer receipt, open invoices and new sales, 10 days later and changes nothing else. Run the move test on every scenario.
+5. Scenarios: Downside changes revenue only. Receipts from new sales, new inventory purchases and the freight tied to those sales move with it; invoices already issued and contractual payments don't. The first weeks affected depend on terms and lead times: read them from the Schedule (in the sample: week 1, week 5 and week 3). The Assumption Log gives the week of the first cash flow that isn't zero, not of the first row: with a month budgeted at zero its rows are still in the Schedule, worth nothing. Late dealers moves every dealer receipt, open invoices and new sales, 10 days later and changes nothing else. Run the move test on every scenario.
    Rounding: drivers keep full precision; each cash movement is rounded to the cent, in the engine and in the workbook (ROUND), so both give the same totals.
 6. Commentary for the CFO: ending balance, lowest balance and its week, month-end headroom on the operating account (a screen: the covenant figure is the controller's, from all accounts, on the agreement's definition), the three largest items, and every assumption awaiting approval. Estimates (for example a landlord's estimated CAM shortfall) are labeled and replaced when the document arrives.
 7. Each month: backtest the forecast made 13 weeks earlier (scripts/backtest.py); log MAPE and bias by week and the category differences.

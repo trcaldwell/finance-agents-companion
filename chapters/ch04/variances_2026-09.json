@@ -2,6 +2,12 @@
  "month": "2026-09",
  "budget_file": "../../data/harborline/budget_2026.csv",
  "budget_sha256": "f71b7c1b056188a78de376456f98b2999370e9b47c7edce69160196adf1d0402",
+ "source_budget_file": "../../data/harborline/budget_2026.csv",
+ "source_budget_sha256": "f71b7c1b056188a78de376456f98b2999370e9b47c7edce69160196adf1d0402",
  "missing_rows_are_zero": false,
- "reason": ""
+ "zero_rows": [],
+ "reason": "",
+ "confirmed_by": "",
+ "confirmed_on": "",
+ "reference": ""
 }

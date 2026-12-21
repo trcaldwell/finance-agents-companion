@@ -172,10 +172,13 @@ def main(data, asof, out, paste=False):
     parts = ([f"{', '.join(by('prior year'))}: revenue = actual sales of the same month a year earlier (no budget rows for those months)"] if by("prior year") else []) \
           + ([f"{', '.join(by('budget'))}: approved revenue budget, accounts 4000 and 4010"] if by("budget") else []) \
           + ([f"{', '.join(by('override'))}: scenario override"] if by("override") else [])
-    wk = lambda kind: (lambda x: int(x.week.min()) if len(x) else None)(lines[lines.kind == kind])
-    first = [f"{label} first in week {wk(kind)}" for kind, label in (("new_sales", "receipts from new sales"), ("new_freight", "freight payments"), ("new_purchases", "inventory payments")) if wk(kind)]
+    # the first week in which money moves: the first row whose amount is not zero to the cent. A month at zero still has
+    # its rows in Schedule, dated and worth nothing; they are not a cash flow, and are not counted as one here.
+    wk = lambda kind: (lambda x: int(x.week.min()) if len(x) else None)(lines[(lines.kind == kind) & (lines.amount.round(2) != 0)])
+    first = [f"{label} first in week {wk(kind)}" if wk(kind) else f"no {label} within the {int(lines.week.max())} weeks"
+             for kind, label in (("new_sales", "receipts from new sales"), ("new_freight", "freight payments"), ("new_purchases", "inventory payments"))]
     for k, (a, why, own) in enumerate([
-        ("; ".join(parts), "Drives " + ", ".join(first) + " (weeks as in this run)", "Maya Brooks"),
+        ("; ".join(parts), "Drives " + ", ".join(first) + " (first non-zero cash flow of each kind, in this run)", "Maya Brooks"),
         ("Inventory purchases = 3-month trailing ratio to revenue", "Purchases are seasonal; backtest shows the ratio rose from 0.50 (Jul-Sep) to 0.61 (Oct-Dec)", "Maya Brooks"),
         ("Dealer collection days = average of customer medians", "Largest receipts driver; slow payers move weeks", "Tom Okafor"),
         ("Downside = revenue -15%: receipts from new sales, new inventory purchases and the freight tied to those sales fall in step; open invoices, payroll, rent, debt service and fixed contract payments unchanged", "Defines the downside the CFO reviews", "Elaine Park"),

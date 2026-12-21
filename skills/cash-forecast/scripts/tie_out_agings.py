@@ -14,6 +14,7 @@ and the engine's open items there are an internal reconstruction. When an aging 
 NOT TESTED is a stop, like a FAIL."""
 import sys, os
 import pandas as pd
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "../../_shared")); import source_files as sf   # every CSV is read through source_files
 
 def cents(x): return int(round(float(x) * 100))
 
@@ -26,7 +27,8 @@ def tie_out(lines, data, asof, net_rate):
     if not all(have):
         miss = [os.path.basename(p) for p, h in zip((pa, pp), have) if not h]
         return dict(status=f"FAIL: {', '.join(miss)} missing; the other aging exists at this date"), [f"{m} missing: the tie-out needs both agings" for m in miss], None
-    ar, ap = pd.read_csv(pa, dtype={"invoice": str}), pd.read_csv(pp, dtype={"invoice_no": str})
+    try: ar, ap = sf.read(pa, kind="ar_aging", dates=False), sf.read(pp, kind="ap_aging", dates=False)   # whole and by contract: invoice numbers as text, amounts as numbers
+    except sf.SourceError as e: return dict(status=f"FAIL: {e}"), [str(e)], None
     ar["key"] = ar.customer + "|" + ar.invoice; ap["key"] = ap.vendor + "|" + ap.invoice_no
     def eng(prefix, sign):
         x = lines[lines.basis.str.startswith(prefix)]
@@ -75,7 +77,7 @@ def tie_out(lines, data, asof, net_rate):
 
 if __name__ == "__main__":
     data, asof, lp, nr = sys.argv[1:5]
-    s, u, *t = tie_out(pd.read_csv(lp), data, asof, float(nr))
+    s, u, *t = tie_out(sf.table(lp), data, asof, float(nr))
     for k, v in s.items(): print(f"{k}: {v}")
     for x in u: print("- " + x)
     sys.exit(0 if s["status"] == "PASS" or s["status"].startswith("NOT TESTED") else 2)

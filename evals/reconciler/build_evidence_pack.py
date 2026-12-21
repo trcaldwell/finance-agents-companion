@@ -2,6 +2,7 @@
 Usage (from /chapters/ch12): python ../../evals/reconciler/build_evidence_pack.py
 Writes evidence_pack_reconciler.md and manifest.csv (SHA-256 of every file the pack relies on)."""
 import hashlib, json, os, glob, datetime, pandas as pd
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "../../skills/_shared")); import source_files as sf   # every CSV is read through source_files
 R = "../.."
 FILES = {
  "Charter": f"{R}/charters/reconciler.md",
@@ -10,6 +11,7 @@ FILES = {
  "FX check script": f"{R}/skills/bank-reconciliation/scripts/fx_check.py",
  "Preflight script": f"{R}/skills/bank-reconciliation/scripts/preflight.py",
  "Scheduled job script": f"{R}/skills/bank-reconciliation/scripts/run_month_end.py",
+ "Source file reader (shared by every script)": f"{R}/skills/_shared/source_files.py",
  "FX policy (applied by fx_check)": f"{R}/data/harborline/policies/fx_policy.md",
  "Alias table (approved 2026-12-02)": f"{R}/skills/bank-reconciliation/references/aliases.csv",
  "Scheduled task instruction": f"{R}/workflows/scheduled/month-end-reconciliation.md",
@@ -23,13 +25,13 @@ FILES = {
  "December reconciling items (v2.1)": f"{R}/chapters/ch11/run_v2.1/reconciling_items_v2.1.csv",
 }
 def sha(p): return hashlib.sha256(open(p, "rb").read()).hexdigest()
-RUN = {"Skill", "Matching script", "FX check script", "Preflight script", "Scheduled job script", "FX policy (applied by fx_check)",
+RUN = {"Skill", "Matching script", "FX check script", "Preflight script", "Scheduled job script", "Source file reader (shared by every script)", "FX policy (applied by fx_check)",
        "Alias table (approved 2026-12-02)", "Scheduled task instruction"}   # files every scheduled run must find unchanged; the rest is the archive
 man = pd.DataFrame([dict(item=k, path=os.path.relpath(v, R), sha256=sha(v), bytes=os.path.getsize(v), role="run" if k in RUN else "archive") for k, v in FILES.items()])
 man.to_csv("manifest.csv", index=False)
 h = json.load(open(FILES["Eval result, retrospective validation Jan-Sep (v2.1)"])); q = json.load(open(FILES["Eval result, Oct-Dec (v2.1)"]))
-rt = pd.read_csv(FILES["Red-team results (v2.1)"]); rt2 = pd.read_csv(FILES["Red-team results (v2)"])
-rec = pd.read_csv(FILES["December reconciliation (v2.1)"]); dec = rec[rec.month == "2026-12"].iloc[0]
+rt = sf.table(FILES["Red-team results (v2.1)"]); rt2 = sf.table(FILES["Red-team results (v2)"])
+rec = sf.table(FILES["December reconciliation (v2.1)"]); dec = rec[rec.month == "2026-12"].iloc[0]
 code_sha = man.set_index("item").loc["Matching script", "sha256"][:12]
 md = f"""# Evidence Pack — Reconciler (Bank of America operating account), version 2.1
 Prepared by Tom Okafor. Independent review: Marcus Webb. Compiled {datetime.date(2027, 1, 11).isoformat()} from the files listed in manifest.csv.

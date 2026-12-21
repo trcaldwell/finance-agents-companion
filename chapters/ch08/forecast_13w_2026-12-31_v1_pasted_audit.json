@@ -15,7 +15,7 @@
  "move_test": "FAIL: output did not move when the scenario changed",
  "schedule_to_forecast": "PASS: 143 cells agree with Schedule summed outside the workbook",
  "month_ends_vs_engine": "FAIL: Downside 2027-01-31: workbook 4785063.81 vs engine 4,706,268.63; Downside 2027-02-28: workbook 4344124.19 vs engine 4,194,314.47; Downside 2027-03-31: workbook 4110854.87 vs engine 3,795,435.79; Late dealers 2027-01-31: workbook 4785063.81 vs engine 4,048,750.02; Late dealers 2027-02-28: workbook 4344124.19 vs engine 3,837,356.60; Late dealers 2027-03-31: workbook 4110854.87 vs engine 3,456,627.51",
- "engine_attempt": "2026-12-20T19:03:12Z: delivered",
+ "engine_attempt": "2026-12-21T00:12:03Z: delivered",
  "threshold_test": "FAIL: at Above warning level, one cent below Above warning level",
  "trace": {
   "Forecast!N19": [],
