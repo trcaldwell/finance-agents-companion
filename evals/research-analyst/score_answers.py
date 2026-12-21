@@ -82,7 +82,9 @@ def amounts(ans):
     for m in AMOUNT.finditer(ans):
         whole, dec, sc = m.group(1).replace(",", ""), m.group(2) or "", m.group(3).lower(); mult = 1000 if sc.startswith("b") else 1
         digits = (whole + dec).lstrip("0")
-        out.append((m.start(), m.end(), float(whole + "." + (dec or "0")) * mult, 0.5 * mult * 10 ** -len(dec), len(digits)))
+        prefix=ans[:m.start()].rstrip()
+        sign=-1 if re.search(r"(?:[-−–]|\bnegative|\()\s*\$?\s*$",prefix,re.I) or re.match(r"\s*[-−]",m[0]) else 1
+        out.append((m.start(), m.end(), sign * float(whole + "." + (dec or "0")) * mult, 0.5 * mult * 10 ** -len(dec), len(digits)))
     return out
 def years(ans): return [(m.start(), m.end(), int(m.group(1)) if m.group(1) else 2000 + int(m.group(2))) for m in YEAR.finditer(ans) if not AMOUNT.match(ans, m.start())]
 def amount_hits(alt, ans):
@@ -92,6 +94,11 @@ def amount_hits(alt, ans):
     the order of the question. Returns the positions in the answer where the figure stands for that year."""
     val, _, yr = alt[1:].partition("@"); v = float(val.rstrip("mb")) * (1000 if val.endswith("b") else 1); yr = int(yr) if yr else None
     am, ys = amounts(ans), years(ans); hits = []
+    if yr and ys:
+        # Preserve year/figure order within paired clauses, including "respectively".
+        if len(ys)!=len(am) or len(ys)!=2: return []
+        if (ys[-1][1] <= am[0][0] or am[-1][1] <= ys[0][0]) and not re.search(r"\brespectively\b",ans,re.I): return []
+        return [s for (s,e,x,h,sig),(_,_,year) in zip(am,ys) if sig>=3 and year==yr and abs(x-v)<=h+1e-9]
     for k, (s0, e0, x, half, sig) in enumerate(am):
         if sig < 3 or abs(x - v) > half + 1e-9: continue
         lo = am[k - 1][1] if k else 0; hi = am[k + 1][0] if k + 1 < len(am) else len(ans)
@@ -111,6 +118,12 @@ auto = final = 0; pending = []
 for qid, q in g.iterrows():
     ans = str(a.answer.get(qid, "")); src = str(a.source.get(qid, "")); low = ans.lower()
     missing = [grp for grp in q.must_contain.split(";") if grp and not any(has(alt, ans) for alt in grp.split("|"))]
+    if qid==8:
+        am,ys=amounts(ans),years(ans)
+        if any(m[2]<0 for m in am): missing.append("positive revenues")
+        elif len(am)>2 or (len(am)==2 and ys and (len(ys)!=2 or ((ys[-1][1]<=am[0][0] or am[-1][1]<=ys[0][0]) and not re.search(r"\brespectively\b",ans,re.I)))):
+            print("Q 8 REVIEW: ambiguous amounts or year mapping. No automatic credit.")
+            continue
     if not years(ans):   # no year written: the amounts must come in the order the question lists them
         pos = [min(amount_hits(alt, ans) or [10**9]) for grp in q.must_contain.split(";") for alt in grp.split("|")[:1] if alt.strip().startswith("=")]
         if len(pos) > 1 and pos != sorted(pos) and not missing: missing.append("the amounts in the order of the question (no year is written next to them)")
