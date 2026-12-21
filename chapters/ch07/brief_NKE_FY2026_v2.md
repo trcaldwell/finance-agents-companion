@@ -7,7 +7,7 @@ Fiscal 2026 revenues were $46,398 million against $46,309 million in fiscal 2025
 ## What changed, and why
 - Channel mix moved toward wholesale: NIKE Brand wholesale revenue rose 6.1% to $27,453 million from $25,883 million [F22][F23]. NIKE Direct revenue fell 5.7% to $17,720 million from $18,783 million [F20][F21]. Both growth rates use the amounts in the annual report's sales channel table.
 - Q4 FY2026 gross margin was 49.2% against 40.3%, an increase of 890 basis points [F12][F13]. About 900 basis points came from the expected recovery of IEEPA tariffs of $986 million [F18][F17].
-- Q4 FY2026 diluted EPS was $0.72, of which $0.52 related to the expected tariff recovery; without it, $0.20 [F16][F19]. Q4 FY2025 diluted EPS was $0.14 [F56].
+- Q4 FY2026 diluted EPS was $0.72 [F16]. Subtracting the $0.52 tariff benefit gives an illustrative EPS of $0.20 [F16][F19]. Q4 FY2025 diluted EPS was $0.14 [F56].
 
 ## Bear case
 - The Q4 FY2026 margin improvement depends on an expected tariff recovery of $986 million, not on operations; without it, Q4 FY2026 gross margin would have been roughly flat [F17][F18][F12][F13].
@@ -15,4 +15,4 @@ Fiscal 2026 revenues were $46,398 million against $46,309 million in fiscal 2025
 - Fiscal 2026 net income fell 3.4% on flat revenues [F4][F5][F2][F3].
 
 ## Open questions
-- Timing and certainty of the expected tariff recovery (10-K notes).
+- What balance, if any, remained outstanding at the briefing date? See the separate cash collection note in tariff_cash.md.

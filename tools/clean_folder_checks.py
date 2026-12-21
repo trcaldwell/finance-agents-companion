@@ -11,7 +11,7 @@ def folder(files):
     t = tempfile.mkdtemp(prefix="reader_")
     for src, dst in files:
         s = os.path.join(ROOT, src); d = os.path.join(t, dst); os.makedirs(os.path.dirname(d) or t, exist_ok=True)
-        shutil.copytree(s, d, ignore=shutil.ignore_patterns("__pycache__")) if os.path.isdir(s) else shutil.copy(s, d)
+        shutil.copytree(s, d, ignore=shutil.ignore_patterns("__pycache__", "ANSWERS")) if os.path.isdir(s) else shutil.copy(s, d)
     return t
 def run(t, cmd): p = subprocess.run([sys.executable, "-I", *cmd], cwd=t, capture_output=True, text=True); return p.returncode, p.stdout + p.stderr
 def check(name, files, steps, expect=None, fails_with=None):
@@ -58,8 +58,10 @@ check("Chapter 11, scoring the v2 reconciliation, October to December",
 check("Chapter 8, the December 31 workbook from a project root (data, the skill folder, the two Chapter 6 files)",
       [("data/harborline", "data/harborline"), ("skills/cash-forecast", "skills/cash-forecast"), ("chapters/ch06/reconciling_items_v2.csv", "chapters/ch06/reconciling_items_v2.csv"), ("chapters/ch06/reconciliations_v2.csv", "chapters/ch06/reconciliations_v2.csv")],
       [["skills/cash-forecast/scripts/build_workbook.py", "data/harborline", "2026-12-31", "forecast.xlsx"],
+       ["skills/cash-forecast/scripts/recalc.py", "forecast.xlsx"],
+       ["-c", "from openpyxl import load_workbook; print(load_workbook('forecast.xlsx',data_only=True)['Forecast']['N19'].value)"],
        ["-c", "import sys; sys.path.insert(0, 'skills/cash-forecast/scripts'); import forecast_engine as fe, contract_items as ci; l, d, o = fe.build('data/harborline', '2026-12-31', extra_lines=ci.lines(), end_recurring=ci.END_RECURRING, rec_items='chapters/ch06/reconciling_items_v2.csv'); print(round(float(fe.weekly(l, o, '2026-12-31')['Ending balance'].iloc[-1]), 2))"]],
-      lambda o, t: ("4057985.22" in o[1][1] and os.path.exists(f"{t}/forecast.xlsx"), f"workbook written; week 13 {o[1][1].strip()}"))
+      lambda o, t: (o[2][1].strip()==o[3][1].strip()=="4057985.22" and os.path.exists(f"{t}/forecast.xlsx"), f"workbook created and recalculated; N19 and engine {o[2][1].strip()}"))
 check("Chapter 8, the same without the summary file (must stop with one message naming both files)",
       [("data/harborline", "data/harborline"), ("skills/cash-forecast", "skills/cash-forecast"), ("chapters/ch06/reconciling_items_v2.csv", "chapters/ch06/reconciling_items_v2.csv")],
       [["skills/cash-forecast/scripts/build_workbook.py", "data/harborline", "2026-12-31", "forecast.xlsx"]], fails_with="missing: reconciliations_v2.csv")
