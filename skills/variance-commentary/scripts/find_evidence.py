@@ -57,7 +57,23 @@ for f in files:
     else: late.append(os.path.basename(f))
 print(f"Evidence cutoff {cutoff} ({mode}). Emails: {len(files)} found in emails/, {len(emails)} read, {len(late)} dated after the cutoff (set aside), "
       f"{len(undated)} with no date in the name (set aside{': ' + ', '.join(undated) if undated else ''}).")
+print(f"Reporting period {month}.")
 prev = [f"{y}-{m:02d}" for m in range(mo - 3, mo) if m >= 1]
+# Check all months used by the party comparison, including the current period.
+if len(v):
+    tb = sf.read(os.path.join(data, "trial_balance_monthly.csv"), dates=False)
+    if v.account.duplicated().any(): stop("duplicate variance account")
+    for period in prev+[month]:
+        trial = tb[tb.period==period].set_index("account")
+        if trial.empty or trial.index.has_duplicates: stop(f"{period}: missing or duplicate trial balance")
+        monthly = gl[gl.period==period].groupby("account").net.sum()
+        for item in v.itertuples():
+            posted = monthly.get(item.account,0.0)
+            balance = trial.period_activity.get(item.account,0.0)
+            if abs(posted-balance)>.005:
+                stop(f"{period} account {item.account}: ledger {posted:,.2f} vs trial balance {balance:,.2f}")
+            if period==month and abs(item.actual-(-balance if item.type=="Revenue" else balance))>.005:
+                stop(f"{period} account {item.account}: variance actual disagrees with trial balance")
 for r in v[v.material].itertuples():
     print(f"\n=== {r.account} {r.account_name}: variance {r.variance:,.2f} ({r.variance_pct}%)")
     g = gl[gl.account == r.account]
@@ -71,8 +87,11 @@ for r in v[v.material].itertuples():
             brev = v[v.account.isin([4000, 4010])].budget.sum()
             vol = (rev - brev) * 0.575
             rate = cogs - rev * 0.575
+            if abs(rev)<.005: stop("5000: zero revenue, COGS ratio undefined. Review separately.")
             print(f"  ratio: COGS / revenue this month = {cogs / rev * 100:.2f}% (budget assumption 57.50%)")
             rnd = round(brev * 0.575 - v.loc[v.account == 5000, "budget"].iloc[0], 2) + 0.0   # + 0.0 avoids printing -0.00
+            if abs(round(vol,2)+round(rate,2)+rnd-r.variance)>.01001:
+                stop("5000: volume, rate and budget rounding do not reconcile to the reported variance")
             print(f"  split: volume effect {vol:,.2f} (revenue vs budget x 57.50%); rate effect {rate:,.2f} (actual revenue x ratio difference); budget-file rounding {rnd:,.2f}")
             lab = cogs_rule(rate)
             print(f"  rule: abs(rate effect) {'< 1,000' if lab == 'VOLUME' else '>= 1,000'} -> {'VOLUME' if lab == 'VOLUME' else 'rate effect is a driver of its own; needs evidence'}")
