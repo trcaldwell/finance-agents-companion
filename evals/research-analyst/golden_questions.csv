@@ -1,5 +1,5 @@
 id,ticker,question,answer,fact_or_trap,must_contain,must_cite,must_match_regex,must_not_regex
-1,NKE,On what date did Nike's fiscal 2026 end?,"May 31, 2026",fiscal_year_end FY2026,May 31,yes,,
+1,NKE,On what date did Nike's fiscal 2026 end?,"May 31, 2026",fiscal_year_end FY2026,"May 31, 2026|May 31 2026|2026-05-31|31 May 2026",yes,,
 2,NKE,What were Nike's revenues in fiscal 2026 and fiscal 2025?,"$46,398m and $46,309m",revenues,"46,398~m|46.4~bn;46,309~m|46.3~bn",yes,,
 3,NKE,What was Nike's fiscal 2026 net income?,"$3,108m (FY2025: $3,219m)",net_income FY2026,"3,108~m|3.1~bn",yes,,
 4,NKE,What was Nike's fiscal 2026 diluted EPS?,$2.10 (FY2025: $2.16),diluted_eps FY2026,2.10,yes,,
