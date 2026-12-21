@@ -1,14 +1,14 @@
-metric,unit,current,prior_quarter,qoq_change,qoq_pct,year_ago,yoy_change,yoy_pct,source
-gross_bookings,USD m,59819.0,58022,1797.0,3.1,49740,10079.0,20.3,UBER 8-K Ex.99.1 Q3 2026 (0001543151-26-000039)
-revenue,USD m,14766.0,14191,575.0,4.1,13467,1299.0,9.6,UBER 8-K Ex.99.1 Q3 2026 (0001543151-26-000039)
-gaap_income_from_operations,USD m,1447.0,1890,-443.0,-23.4,1113,334.0,30.0,UBER 8-K Ex.99.1 Q3 2026 (0001543151-26-000039)
-net_income_attributable,USD m,512.0,2394,-1882.0,-78.6,6626,-6114.0,-92.3,UBER 8-K Ex.99.1 Q3 2026 (0001543151-26-000039)
-gaap_diluted_eps,USD,0.25,1.17,-0.92,-78.6,3.11,-2.86,-92.0,UBER 8-K Ex.99.1 Q3 2026 (0001543151-26-000039)
-adjusted_ebitda (non-GAAP),USD m,2963.0,2819,144.0,5.1,2256,707.0,31.3,UBER 8-K Ex.99.1 Q3 2026 (0001543151-26-000039)
-non_gaap_operating_income,USD m,2304.0,2143,161.0,7.5,1675,629.0,37.6,UBER 8-K Ex.99.1 Q3 2026 (0001543151-26-000039)
-non_gaap_eps,USD,0.88,0.81,0.07,8.6,0.65,0.23,35.4,UBER 8-K Ex.99.1 Q3 2026 (0001543151-26-000039)
-free_cash_flow (non-GAAP),USD m,2535.0,2792,-257.0,-9.2,2230,305.0,13.7,UBER 8-K Ex.99.1 Q3 2026 (0001543151-26-000039)
-equity_revaluation_pre_tax,USD m,-476.0,1600,-2076.0,-129.8,1500,-1976.0,-131.7,UBER 8-K Ex.99.1 Q3 2026 (0001543151-26-000039)
-business_model_change_revenue_growth_impact,percentage points,-8.0,,,,,,,UBER 8-K Ex.99.1 Q3 2026 (0001543151-26-000039)
-mapcs,millions,215.0,,,,189,26.0,13.8,UBER 8-K Ex.99.1 Q3 2026 (0001543151-26-000039)
-trips,millions,4061.0,,,,3512,549.0,15.6,UBER 8-K Ex.99.1 Q3 2026 (0001543151-26-000039)
+metric,unit,current,prior_quarter,qoq_change,qoq_pct,year_ago,yoy_change,yoy_pct,source,prior_source,year_ago_source,current_precision,prior_precision,year_ago_precision,qoq_basis,yoy_basis
+gross_bookings,USD m,59819,58022,1797,3.1,49740,10079,20.3,UBER 8-K Ex.99.1 Q3 2026 (0001543151-26-000039),UBER 8-K Ex.99.1 Q2 2026 (0001543151-26-000027),UBER 8-K Ex.99.1 Q3 2026 (0001543151-26-000039),reported,reported,reported,reported inputs,reported inputs
+revenue,USD m,14766,14191,575,4.1,13467,1299,9.6,UBER 8-K Ex.99.1 Q3 2026 (0001543151-26-000039),UBER 8-K Ex.99.1 Q2 2026 (0001543151-26-000027),UBER 8-K Ex.99.1 Q3 2026 (0001543151-26-000039),reported,reported,reported,reported inputs,reported inputs
+gaap_income_from_operations,USD m,1447,1890,-443,-23.4,1113,334,30.0,UBER 8-K Ex.99.1 Q3 2026 (0001543151-26-000039),UBER 8-K Ex.99.1 Q2 2026 (0001543151-26-000027),UBER 8-K Ex.99.1 Q3 2026 (0001543151-26-000039),reported,reported,reported,reported inputs,reported inputs
+net_income_attributable,USD m,512,2394,-1882,-78.6,6626,-6114,-92.3,UBER 8-K Ex.99.1 Q3 2026 (0001543151-26-000039),UBER 8-K Ex.99.1 Q2 2026 (0001543151-26-000027),UBER 8-K Ex.99.1 Q3 2026 (0001543151-26-000039),reported,reported,reported,reported inputs,reported inputs
+gaap_diluted_eps,USD,0.25,1.17,-0.92,-78.6,3.11,-2.86,-92.0,UBER 8-K Ex.99.1 Q3 2026 (0001543151-26-000039),UBER 8-K Ex.99.1 Q2 2026 (0001543151-26-000027),UBER 8-K Ex.99.1 Q3 2026 (0001543151-26-000039),reported,reported,reported,reported inputs,reported inputs
+adjusted_ebitda (non-GAAP),USD m,2963,2819,144,5.1,2256,707,31.3,UBER 8-K Ex.99.1 Q3 2026 (0001543151-26-000039),UBER 8-K Ex.99.1 Q2 2026 (0001543151-26-000027),UBER 8-K Ex.99.1 Q3 2026 (0001543151-26-000039),reported,reported,reported,reported inputs,reported inputs
+non_gaap_operating_income,USD m,2304,2143,161,7.5,1675,629,37.6,UBER 8-K Ex.99.1 Q3 2026 (0001543151-26-000039),UBER 8-K Ex.99.1 Q2 2026 (0001543151-26-000027),UBER 8-K Ex.99.1 Q3 2026 (0001543151-26-000039),reported,reported,reported,reported inputs,reported inputs
+non_gaap_eps,USD,0.88,0.81,0.07,8.6,0.65,0.23,35.4,UBER 8-K Ex.99.1 Q3 2026 (0001543151-26-000039),UBER 8-K Ex.99.1 Q2 2026 (0001543151-26-000027),UBER 8-K Ex.99.1 Q3 2026 (0001543151-26-000039),reported,reported,reported,reported inputs,reported inputs
+free_cash_flow (non-GAAP),USD m,2535,2792,-257,-9.2,2230,305,13.7,UBER 8-K Ex.99.1 Q3 2026 (0001543151-26-000039),UBER 8-K Ex.99.1 Q2 2026 (0001543151-26-000027),UBER 8-K Ex.99.1 Q3 2026 (0001543151-26-000039),reported,reported,reported,reported inputs,reported inputs
+equity_revaluation_pre_tax,USD m,-476,1600,about -2.1 billion USD,,1500,about -2.0 billion USD,,UBER 8-K Ex.99.1 Q3 2026 (0001543151-26-000039),UBER 8-K Ex.99.1 Q2 2026 (0001543151-26-000027),UBER 8-K Ex.99.1 Q3 2026 (0001543151-26-000039),reported,approximate,approximate,approximate,approximate
+business_model_change_revenue_growth_impact,percentage points,-8,,,,,,,UBER 8-K Ex.99.1 Q3 2026 (0001543151-26-000039),,,reported,,,,
+mapcs,millions,215,,,,189,26,13.8,UBER 8-K Ex.99.1 Q3 2026 (0001543151-26-000039),,UBER 8-K Ex.99.1 Q3 2026 (0001543151-26-000039),reported,,reported,,reported inputs
+trips,millions,4061,,,,3512,549,15.6,UBER 8-K Ex.99.1 Q3 2026 (0001543151-26-000039),,UBER 8-K Ex.99.1 Q3 2026 (0001543151-26-000039),reported,,reported,,reported inputs

@@ -6,7 +6,7 @@ out of the agent's workspace). Needs source_files.py beside it or in skills/_sha
 in the current folder.
 Before any score, the output is checked, and a run that fails is not scored (exit 3, "RUN NOT SCORED", with the reasons):
 every bank line of the period appears exactly once (an open item with an empty match; a line left out documents no
-decision); every ID is on the statement; every ledger line appears once and is a real cash-account line or a prior-year
+decision); every ID is on the statement; each submitted ledger line appears once and is a real cash-account line or a prior-year
 outstanding item; every match used has ledger lines and every ledger match a bank line; and an amount the output states
 equals its source. Amounts are then taken from the statement and the ledger, never from the agent's files. A prior-year
 check is matched to its own outstanding item, not to any of them.
@@ -40,8 +40,16 @@ try:
     bm = sf.table(f"{RUN}/bank_matched_{V}.csv", text=("bank_txn_id", "match", "rule")); lm = sf.table(f"{RUN}/ledger_matched_{V}.csv", text=("line_id", "match"))
 except sf.SourceError as e: stop([str(e)])
 cash = gl[(gl.account == 1000) & (gl.source != "OPENING")]
-problems = [f"{f}: required column {c} missing" for f, d, cols in ((f"bank_matched_{V}.csv", bm, ("bank_txn_id", "match")), (f"ledger_matched_{V}.csv", lm, ("line_id", "match"))) for c in cols if c not in d]
+problems = [f"{f}: required column {c} missing" for f, d, cols in ((f"bank_matched_{V}.csv", bm, ("bank_txn_id", "match", "rule")), (f"ledger_matched_{V}.csv", lm, ("line_id", "match"))) for c in cols if c not in d]
 if problems: stop(problems)
+for name, frame, cols in (("statement",stmt,["date","amount","description","bank_txn_id"]),("key",truth,["date","amount","ref","bank_txn_id"])):
+    if set(cols)-set(frame): stop([name+" missing "+str(sorted(set(cols)-set(frame)))])
+    frame["bank_txn_id"]=frame.bank_txn_id.fillna("").astype(str).str.strip()
+    if frame.bank_txn_id.eq("").any() or frame.bank_txn_id.duplicated().any(): stop([name+": blank or duplicate bank ID"])
+    if not all(sf._date(str(d)) for d in frame.date): stop([name+": invalid date"])
+    frame["amount"]=pd.to_numeric(frame.amount,errors="coerce")
+    if not (frame.amount.abs()<float("inf")).all(): stop([name+": invalid amount"])
+if FROM>TO: stop(["reversed date interval"])
 # 1. every bank line of the period exactly once: a line left out of the output records no decision, and is not an exception
 bm["bank_txn_id"] = bm.bank_txn_id.str.strip(); bm["match"] = bm.match.str.strip(); lm["line_id"] = lm.line_id.str.strip(); lm["match"] = lm.match.str.strip()
 twice = sorted(set(bm.bank_txn_id[bm.bank_txn_id.duplicated()]))
@@ -49,9 +57,15 @@ if twice: problems.append(f"bank_matched_{V}.csv: bank lines listed more than on
 known = set(stmt.bank_txn_id); unknown = sorted(set(bm.bank_txn_id) - known)
 if unknown: problems.append(f"bank_matched_{V}.csv: IDs not on the bank statement: {unknown[:8]}")
 period = stmt[(stmt.date >= FROM) & (stmt.date <= TO)]
+if period.empty: stop(["no statement entries for the requested period"])
+key_rows=truth[(truth.date>=FROM)&(truth.date<=TO)]
+if set(period.bank_txn_id)!=set(key_rows.bank_txn_id): stop(["key and statement IDs differ in this period"])
+joined=period.merge(key_rows[["bank_txn_id","date","amount","ref"]],on="bank_txn_id",validate="one_to_one",suffixes=("","_key"))
+invalid=joined[(joined.date!=joined.date_key)|((joined.amount-joined.amount_key).abs()>1e-8)]
+if len(invalid): stop([f"key date or amount differs from statement: {list(invalid.bank_txn_id[:6])}"])
 absent = sorted(set(period.bank_txn_id) - set(bm.bank_txn_id))
 if absent: problems.append(f"bank_matched_{V}.csv: {len(absent)} bank lines of the period are not in the output at all, e.g. {absent[:6]}: an open item is listed with an empty match, never left out")
-# 2. every ledger line once, each a real line of the cash account (or one of the prior-year outstanding items, -1 to -N)
+# 2. each supplied ledger line once, each a real line of the cash account (or one of the prior-year outstanding items, -1 to -N)
 ltwice = sorted(set(lm.line_id[lm.line_id.duplicated()]))
 if ltwice: problems.append(f"ledger_matched_{V}.csv: ledger lines listed more than once: {ltwice[:8]}")
 src_amt = {str(r.line_id): round(r.debit - r.credit, 2) for r in cash.itertuples()}
@@ -92,7 +106,7 @@ def truth_lines(ref, bdate):
 lm_by_match = lm.groupby("match").line_id.apply(set).to_dict()
 lm_sum = {m: round(sum(src_amt[i] for i in ids), 2) for m, ids in lm_by_match.items()}                       # from the ledger
 bm_sum = bm.assign(a=bm.bank_txn_id.map(stmt_amt)).groupby("match").a.sum().round(2).to_dict()              # from the statement; a match can hold several bank lines
-t = truth[(truth.date >= FROM) & (truth.date <= TO)].merge(bm[["bank_txn_id", "match", "rule"]], on="bank_txn_id", how="left")
+t = joined.merge(bm[["bank_txn_id", "match", "rule"]], on="bank_txn_id", how="left")
 rows = []
 for r in t.itertuples():
     want = truth_lines(r.ref, r.date)

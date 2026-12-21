@@ -1,74 +1,74 @@
-id,ticker,metric,period,value,unit,source,gaap
-F1,NKE,fiscal_year_end,FY2026,2026-05-31,date,NKE 8-K Ex.99.1 (0000320187-26-000076),GAAP or operating
-F2,NKE,revenues,FY2026,46398,USD m,NKE 8-K Ex.99.1 (0000320187-26-000076),GAAP or operating
-F3,NKE,revenues,FY2025,46309,USD m,NKE 8-K Ex.99.1 (0000320187-26-000076),GAAP or operating
-F4,NKE,net_income,FY2026,3108,USD m,NKE 8-K Ex.99.1 (0000320187-26-000076),GAAP or operating
-F5,NKE,net_income,FY2025,3219,USD m,NKE 8-K Ex.99.1 (0000320187-26-000076),GAAP or operating
-F6,NKE,diluted_eps,FY2026,2.1,USD,NKE 8-K Ex.99.1 (0000320187-26-000076),GAAP or operating
-F7,NKE,diluted_eps,FY2025,2.16,USD,NKE 8-K Ex.99.1 (0000320187-26-000076),GAAP or operating
-F8,NKE,gross_margin,FY2026,42.9,%,NKE 8-K Ex.99.1 (0000320187-26-000076),GAAP or operating
-F9,NKE,gross_margin,FY2025,42.7,%,NKE 8-K Ex.99.1 (0000320187-26-000076),GAAP or operating
-F10,NKE,revenues,Q4 FY2026,10972,USD m,NKE 8-K Ex.99.1 (0000320187-26-000076),GAAP or operating
-F11,NKE,revenues,Q4 FY2025,11097,USD m,NKE 8-K Ex.99.1 (0000320187-26-000076),GAAP or operating
-F12,NKE,gross_margin,Q4 FY2026,49.2,%,NKE 8-K Ex.99.1 (0000320187-26-000076),GAAP or operating
-F13,NKE,gross_margin,Q4 FY2025,40.3,%,NKE 8-K Ex.99.1 (0000320187-26-000076),GAAP or operating
-F14,NKE,net_income,Q4 FY2026,1069,USD m,NKE 8-K Ex.99.1 (0000320187-26-000076),GAAP or operating
-F15,NKE,net_income,Q4 FY2025,211,USD m,NKE 8-K Ex.99.1 (0000320187-26-000076),GAAP or operating
-F16,NKE,diluted_eps,Q4 FY2026,0.72,USD,NKE 8-K Ex.99.1 (0000320187-26-000076),GAAP or operating
-F17,NKE,ieepa_tariff_recovery_expected,Q4 FY2026,986,USD m,NKE 8-K Ex.99.1 (0000320187-26-000076),GAAP or operating
-F18,NKE,ieepa_gross_margin_benefit,Q4 FY2026,900,bp (approx.),NKE 8-K Ex.99.1 (0000320187-26-000076),GAAP or operating
-F19,NKE,ieepa_eps_benefit,Q4 FY2026,0.52,USD,NKE 8-K Ex.99.1 (0000320187-26-000076),GAAP or operating
-F20,NKE,nike_direct_revenues,FY2026,17720,USD m,NKE 10-K FY2026 (0000320187-26-000088) Item 7 sales by channel,GAAP or operating
-F21,NKE,nike_direct_revenues,FY2025,18783,USD m,NKE 10-K FY2026 (0000320187-26-000088) Item 7 sales by channel,GAAP or operating
-F22,NKE,nike_brand_wholesale_revenues,FY2026,27453,USD m,NKE 10-K FY2026 (0000320187-26-000088) Item 7 sales by channel,GAAP or operating
-F23,NKE,nike_brand_wholesale_revenues,FY2025,25883,USD m,NKE 10-K FY2026 (0000320187-26-000088) Item 7 sales by channel,GAAP or operating
-F24,UBER,gross_bookings,Q3 2026,59819,USD m,UBER 8-K Ex.99.1 Q3 2026 (0001543151-26-000039),GAAP or operating
-F25,UBER,gross_bookings,Q3 2025,49740,USD m,UBER 8-K Ex.99.1 Q3 2026 (0001543151-26-000039),GAAP or operating
-F26,UBER,gross_bookings,Q2 2026,58022,USD m,UBER 8-K Ex.99.1 Q2 2026 (0001543151-26-000027),GAAP or operating
-F27,UBER,revenue,Q3 2026,14766,USD m,UBER 8-K Ex.99.1 Q3 2026 (0001543151-26-000039),GAAP or operating
-F28,UBER,revenue,Q3 2025,13467,USD m,UBER 8-K Ex.99.1 Q3 2026 (0001543151-26-000039),GAAP or operating
-F29,UBER,revenue,Q2 2026,14191,USD m,UBER 8-K Ex.99.1 Q2 2026 (0001543151-26-000027),GAAP or operating
-F30,UBER,gaap_income_from_operations,Q3 2026,1447,USD m,UBER 8-K Ex.99.1 Q3 2026 (0001543151-26-000039),GAAP or operating
-F31,UBER,gaap_income_from_operations,Q3 2025,1113,USD m,UBER 8-K Ex.99.1 Q3 2026 (0001543151-26-000039),GAAP or operating
-F32,UBER,gaap_income_from_operations,Q2 2026,1890,USD m,UBER 8-K Ex.99.1 Q2 2026 (0001543151-26-000027),GAAP or operating
-F33,UBER,net_income_attributable,Q3 2026,512,USD m,UBER 8-K Ex.99.1 Q3 2026 (0001543151-26-000039),GAAP or operating
-F34,UBER,net_income_attributable,Q3 2025,6626,USD m,UBER 8-K Ex.99.1 Q3 2026 (0001543151-26-000039),GAAP or operating
-F35,UBER,net_income_attributable,Q2 2026,2394,USD m,UBER 8-K Ex.99.1 Q2 2026 (0001543151-26-000027),GAAP or operating
-F36,UBER,gaap_diluted_eps,Q3 2026,0.25,USD,UBER 8-K Ex.99.1 Q3 2026 (0001543151-26-000039),GAAP or operating
-F37,UBER,gaap_diluted_eps,Q3 2025,3.11,USD,UBER 8-K Ex.99.1 Q3 2026 (0001543151-26-000039),GAAP or operating
-F38,UBER,gaap_diluted_eps,Q2 2026,1.17,USD,UBER 8-K Ex.99.1 Q2 2026 (0001543151-26-000027),GAAP or operating
-F39,UBER,adjusted_ebitda (non-GAAP),Q3 2026,2963,USD m,UBER 8-K Ex.99.1 Q3 2026 (0001543151-26-000039),non-GAAP
-F40,UBER,adjusted_ebitda (non-GAAP),Q3 2025,2256,USD m,UBER 8-K Ex.99.1 Q3 2026 (0001543151-26-000039),non-GAAP
-F41,UBER,adjusted_ebitda (non-GAAP),Q2 2026,2819,USD m,UBER 8-K Ex.99.1 Q2 2026 (0001543151-26-000027),non-GAAP
-F42,UBER,non_gaap_operating_income,Q3 2026,2304,USD m,UBER 8-K Ex.99.1 Q3 2026 (0001543151-26-000039),non-GAAP
-F43,UBER,non_gaap_operating_income,Q3 2025,1675,USD m,UBER 8-K Ex.99.1 Q3 2026 (0001543151-26-000039),non-GAAP
-F44,UBER,non_gaap_operating_income,Q2 2026,2143,USD m,UBER 8-K Ex.99.1 Q2 2026 (0001543151-26-000027),non-GAAP
-F45,UBER,non_gaap_eps,Q3 2026,0.88,USD,UBER 8-K Ex.99.1 Q3 2026 (0001543151-26-000039),non-GAAP
-F46,UBER,non_gaap_eps,Q3 2025,0.65,USD,UBER 8-K Ex.99.1 Q3 2026 (0001543151-26-000039),non-GAAP
-F47,UBER,non_gaap_eps,Q2 2026,0.81,USD,UBER 8-K Ex.99.1 Q2 2026 (0001543151-26-000027),non-GAAP
-F48,UBER,free_cash_flow (non-GAAP),Q3 2026,2535,USD m,UBER 8-K Ex.99.1 Q3 2026 (0001543151-26-000039),non-GAAP
-F49,UBER,free_cash_flow (non-GAAP),Q3 2025,2230,USD m,UBER 8-K Ex.99.1 Q3 2026 (0001543151-26-000039),non-GAAP
-F50,UBER,free_cash_flow (non-GAAP),Q2 2026,2792,USD m,UBER 8-K Ex.99.1 Q2 2026 (0001543151-26-000027),non-GAAP
-F51,UBER,equity_revaluation_pre_tax,Q3 2026,-476,USD m,UBER 8-K Ex.99.1 Q3 2026 (0001543151-26-000039),GAAP or operating
-F52,UBER,equity_revaluation_pre_tax,Q3 2025,1500,USD m (approx. $1.5bn),UBER 8-K Ex.99.1 Q3 2026 (0001543151-26-000039),GAAP or operating
-F53,UBER,equity_revaluation_pre_tax,Q2 2026,1600,USD m (approx. $1.6bn),UBER 8-K Ex.99.1 Q2 2026 (0001543151-26-000027),GAAP or operating
-F54,UBER,tax_valuation_release_benefit,Q3 2025,4900,USD m (approx. $4.9bn),UBER 8-K Ex.99.1 Q3 2026 (0001543151-26-000039),GAAP or operating
-F55,UBER,business_model_change_revenue_growth_impact,Q3 2026,-8,percentage points,UBER 8-K Ex.99.1 Q3 2026 (0001543151-26-000039),GAAP or operating
-F56,NKE,diluted_eps,Q4 FY2025,0.14,USD,NKE 8-K Ex.99.1 (0000320187-26-000076),GAAP or operating
-F57,UBER,mapcs,Q3 2026,215,millions,UBER 8-K Ex.99.1 Q3 2026 (0001543151-26-000039),GAAP or operating
-F58,UBER,mapcs,Q3 2025,189,millions,UBER 8-K Ex.99.1 Q3 2026 (0001543151-26-000039),GAAP or operating
-F59,UBER,trips,Q3 2026,4061,millions,UBER 8-K Ex.99.1 Q3 2026 (0001543151-26-000039),GAAP or operating
-F60,UBER,trips,Q3 2025,3512,millions,UBER 8-K Ex.99.1 Q3 2026 (0001543151-26-000039),GAAP or operating
-F61,UBER,outlook_gross_bookings_low,Q4 2026,63250,USD m,UBER 8-K Ex.99.1 Q3 2026 (0001543151-26-000039),GAAP or operating
-F62,UBER,outlook_gross_bookings_high,Q4 2026,65250,USD m,UBER 8-K Ex.99.1 Q3 2026 (0001543151-26-000039),GAAP or operating
-F63,UBER,outlook_adjusted_ebitda_low (non-GAAP),Q4 2026,3130,USD m,UBER 8-K Ex.99.1 Q3 2026 (0001543151-26-000039),non-GAAP
-F64,UBER,outlook_adjusted_ebitda_high (non-GAAP),Q4 2026,3230,USD m,UBER 8-K Ex.99.1 Q3 2026 (0001543151-26-000039),non-GAAP
-F65,NKE,fiscal_quarter_end,Q1 FY2027,2026-08-31,date,NKE 10-Q Q1 FY2027 (0000320187-26-000193),GAAP or operating
-F66,NKE,revenues,Q1 FY2027,11213,USD m,NKE 10-Q Q1 FY2027 (0000320187-26-000193),GAAP or operating
-F67,NKE,revenues,Q1 FY2026,11720,USD m,NKE 10-Q Q1 FY2027 (0000320187-26-000193),GAAP or operating
-F68,NKE,gross_profit,Q1 FY2027,4798,USD m,NKE 10-Q Q1 FY2027 (0000320187-26-000193),GAAP or operating
-F69,NKE,gross_profit,Q1 FY2026,4943,USD m,NKE 10-Q Q1 FY2027 (0000320187-26-000193),GAAP or operating
-F70,NKE,net_income,Q1 FY2027,712,USD m,NKE 10-Q Q1 FY2027 (0000320187-26-000193),GAAP or operating
-F71,NKE,net_income,Q1 FY2026,727,USD m,NKE 10-Q Q1 FY2027 (0000320187-26-000193),GAAP or operating
-F72,NKE,diluted_eps,Q1 FY2027,0.48,USD,NKE 10-Q Q1 FY2027 (0000320187-26-000193),GAAP or operating
-F73,NKE,diluted_eps,Q1 FY2026,0.49,USD,NKE 10-Q Q1 FY2027 (0000320187-26-000193),GAAP or operating
+id,ticker,metric,period,value,unit,source,gaap,precision
+F1,NKE,fiscal_year_end,FY2026,2026-05-31,date,NKE 8-K Ex.99.1 (0000320187-26-000076),GAAP or operating,reported
+F2,NKE,revenues,FY2026,46398,USD m,NKE 8-K Ex.99.1 (0000320187-26-000076),GAAP or operating,reported
+F3,NKE,revenues,FY2025,46309,USD m,NKE 8-K Ex.99.1 (0000320187-26-000076),GAAP or operating,reported
+F4,NKE,net_income,FY2026,3108,USD m,NKE 8-K Ex.99.1 (0000320187-26-000076),GAAP or operating,reported
+F5,NKE,net_income,FY2025,3219,USD m,NKE 8-K Ex.99.1 (0000320187-26-000076),GAAP or operating,reported
+F6,NKE,diluted_eps,FY2026,2.1,USD,NKE 8-K Ex.99.1 (0000320187-26-000076),GAAP or operating,reported
+F7,NKE,diluted_eps,FY2025,2.16,USD,NKE 8-K Ex.99.1 (0000320187-26-000076),GAAP or operating,reported
+F8,NKE,gross_margin,FY2026,42.9,%,NKE 8-K Ex.99.1 (0000320187-26-000076),GAAP or operating,reported
+F9,NKE,gross_margin,FY2025,42.7,%,NKE 8-K Ex.99.1 (0000320187-26-000076),GAAP or operating,reported
+F10,NKE,revenues,Q4 FY2026,10972,USD m,NKE 8-K Ex.99.1 (0000320187-26-000076),GAAP or operating,reported
+F11,NKE,revenues,Q4 FY2025,11097,USD m,NKE 8-K Ex.99.1 (0000320187-26-000076),GAAP or operating,reported
+F12,NKE,gross_margin,Q4 FY2026,49.2,%,NKE 8-K Ex.99.1 (0000320187-26-000076),GAAP or operating,reported
+F13,NKE,gross_margin,Q4 FY2025,40.3,%,NKE 8-K Ex.99.1 (0000320187-26-000076),GAAP or operating,reported
+F14,NKE,net_income,Q4 FY2026,1069,USD m,NKE 8-K Ex.99.1 (0000320187-26-000076),GAAP or operating,reported
+F15,NKE,net_income,Q4 FY2025,211,USD m,NKE 8-K Ex.99.1 (0000320187-26-000076),GAAP or operating,reported
+F16,NKE,diluted_eps,Q4 FY2026,0.72,USD,NKE 8-K Ex.99.1 (0000320187-26-000076),GAAP or operating,reported
+F17,NKE,ieepa_tariff_recovery_expected,Q4 FY2026,986,USD m,NKE 8-K Ex.99.1 (0000320187-26-000076),GAAP or operating,reported
+F18,NKE,ieepa_gross_margin_benefit,Q4 FY2026,900,bp,NKE 8-K Ex.99.1 (0000320187-26-000076),GAAP or operating,approximate
+F19,NKE,ieepa_eps_benefit,Q4 FY2026,0.52,USD,NKE 8-K Ex.99.1 (0000320187-26-000076),GAAP or operating,reported
+F20,NKE,nike_direct_revenues,FY2026,17720,USD m,NKE 10-K FY2026 (0000320187-26-000088) Item 7 sales by channel,GAAP or operating,reported
+F21,NKE,nike_direct_revenues,FY2025,18783,USD m,NKE 10-K FY2026 (0000320187-26-000088) Item 7 sales by channel,GAAP or operating,reported
+F22,NKE,nike_brand_wholesale_revenues,FY2026,27453,USD m,NKE 10-K FY2026 (0000320187-26-000088) Item 7 sales by channel,GAAP or operating,reported
+F23,NKE,nike_brand_wholesale_revenues,FY2025,25883,USD m,NKE 10-K FY2026 (0000320187-26-000088) Item 7 sales by channel,GAAP or operating,reported
+F24,UBER,gross_bookings,Q3 2026,59819,USD m,UBER 8-K Ex.99.1 Q3 2026 (0001543151-26-000039),GAAP or operating,reported
+F25,UBER,gross_bookings,Q3 2025,49740,USD m,UBER 8-K Ex.99.1 Q3 2026 (0001543151-26-000039),GAAP or operating,reported
+F26,UBER,gross_bookings,Q2 2026,58022,USD m,UBER 8-K Ex.99.1 Q2 2026 (0001543151-26-000027),GAAP or operating,reported
+F27,UBER,revenue,Q3 2026,14766,USD m,UBER 8-K Ex.99.1 Q3 2026 (0001543151-26-000039),GAAP or operating,reported
+F28,UBER,revenue,Q3 2025,13467,USD m,UBER 8-K Ex.99.1 Q3 2026 (0001543151-26-000039),GAAP or operating,reported
+F29,UBER,revenue,Q2 2026,14191,USD m,UBER 8-K Ex.99.1 Q2 2026 (0001543151-26-000027),GAAP or operating,reported
+F30,UBER,gaap_income_from_operations,Q3 2026,1447,USD m,UBER 8-K Ex.99.1 Q3 2026 (0001543151-26-000039),GAAP or operating,reported
+F31,UBER,gaap_income_from_operations,Q3 2025,1113,USD m,UBER 8-K Ex.99.1 Q3 2026 (0001543151-26-000039),GAAP or operating,reported
+F32,UBER,gaap_income_from_operations,Q2 2026,1890,USD m,UBER 8-K Ex.99.1 Q2 2026 (0001543151-26-000027),GAAP or operating,reported
+F33,UBER,net_income_attributable,Q3 2026,512,USD m,UBER 8-K Ex.99.1 Q3 2026 (0001543151-26-000039),GAAP or operating,reported
+F34,UBER,net_income_attributable,Q3 2025,6626,USD m,UBER 8-K Ex.99.1 Q3 2026 (0001543151-26-000039),GAAP or operating,reported
+F35,UBER,net_income_attributable,Q2 2026,2394,USD m,UBER 8-K Ex.99.1 Q2 2026 (0001543151-26-000027),GAAP or operating,reported
+F36,UBER,gaap_diluted_eps,Q3 2026,0.25,USD,UBER 8-K Ex.99.1 Q3 2026 (0001543151-26-000039),GAAP or operating,reported
+F37,UBER,gaap_diluted_eps,Q3 2025,3.11,USD,UBER 8-K Ex.99.1 Q3 2026 (0001543151-26-000039),GAAP or operating,reported
+F38,UBER,gaap_diluted_eps,Q2 2026,1.17,USD,UBER 8-K Ex.99.1 Q2 2026 (0001543151-26-000027),GAAP or operating,reported
+F39,UBER,adjusted_ebitda (non-GAAP),Q3 2026,2963,USD m,UBER 8-K Ex.99.1 Q3 2026 (0001543151-26-000039),non-GAAP,reported
+F40,UBER,adjusted_ebitda (non-GAAP),Q3 2025,2256,USD m,UBER 8-K Ex.99.1 Q3 2026 (0001543151-26-000039),non-GAAP,reported
+F41,UBER,adjusted_ebitda (non-GAAP),Q2 2026,2819,USD m,UBER 8-K Ex.99.1 Q2 2026 (0001543151-26-000027),non-GAAP,reported
+F42,UBER,non_gaap_operating_income,Q3 2026,2304,USD m,UBER 8-K Ex.99.1 Q3 2026 (0001543151-26-000039),non-GAAP,reported
+F43,UBER,non_gaap_operating_income,Q3 2025,1675,USD m,UBER 8-K Ex.99.1 Q3 2026 (0001543151-26-000039),non-GAAP,reported
+F44,UBER,non_gaap_operating_income,Q2 2026,2143,USD m,UBER 8-K Ex.99.1 Q2 2026 (0001543151-26-000027),non-GAAP,reported
+F45,UBER,non_gaap_eps,Q3 2026,0.88,USD,UBER 8-K Ex.99.1 Q3 2026 (0001543151-26-000039),non-GAAP,reported
+F46,UBER,non_gaap_eps,Q3 2025,0.65,USD,UBER 8-K Ex.99.1 Q3 2026 (0001543151-26-000039),non-GAAP,reported
+F47,UBER,non_gaap_eps,Q2 2026,0.81,USD,UBER 8-K Ex.99.1 Q2 2026 (0001543151-26-000027),non-GAAP,reported
+F48,UBER,free_cash_flow (non-GAAP),Q3 2026,2535,USD m,UBER 8-K Ex.99.1 Q3 2026 (0001543151-26-000039),non-GAAP,reported
+F49,UBER,free_cash_flow (non-GAAP),Q3 2025,2230,USD m,UBER 8-K Ex.99.1 Q3 2026 (0001543151-26-000039),non-GAAP,reported
+F50,UBER,free_cash_flow (non-GAAP),Q2 2026,2792,USD m,UBER 8-K Ex.99.1 Q2 2026 (0001543151-26-000027),non-GAAP,reported
+F51,UBER,equity_revaluation_pre_tax,Q3 2026,-476,USD m,UBER 8-K Ex.99.1 Q3 2026 (0001543151-26-000039),GAAP or operating,reported
+F52,UBER,equity_revaluation_pre_tax,Q3 2025,1500,USD m,UBER 8-K Ex.99.1 Q3 2026 (0001543151-26-000039),GAAP or operating,approximate
+F53,UBER,equity_revaluation_pre_tax,Q2 2026,1600,USD m,UBER 8-K Ex.99.1 Q2 2026 (0001543151-26-000027),GAAP or operating,approximate
+F54,UBER,tax_valuation_release_benefit,Q3 2025,4900,USD m,UBER 8-K Ex.99.1 Q3 2026 (0001543151-26-000039),GAAP or operating,approximate
+F55,UBER,business_model_change_revenue_growth_impact,Q3 2026,-8,percentage points,UBER 8-K Ex.99.1 Q3 2026 (0001543151-26-000039),GAAP or operating,reported
+F56,NKE,diluted_eps,Q4 FY2025,0.14,USD,NKE 8-K Ex.99.1 (0000320187-26-000076),GAAP or operating,reported
+F57,UBER,mapcs,Q3 2026,215,millions,UBER 8-K Ex.99.1 Q3 2026 (0001543151-26-000039),GAAP or operating,reported
+F58,UBER,mapcs,Q3 2025,189,millions,UBER 8-K Ex.99.1 Q3 2026 (0001543151-26-000039),GAAP or operating,reported
+F59,UBER,trips,Q3 2026,4061,millions,UBER 8-K Ex.99.1 Q3 2026 (0001543151-26-000039),GAAP or operating,reported
+F60,UBER,trips,Q3 2025,3512,millions,UBER 8-K Ex.99.1 Q3 2026 (0001543151-26-000039),GAAP or operating,reported
+F61,UBER,outlook_gross_bookings_low,Q4 2026,63250,USD m,UBER 8-K Ex.99.1 Q3 2026 (0001543151-26-000039),GAAP or operating,reported
+F62,UBER,outlook_gross_bookings_high,Q4 2026,65250,USD m,UBER 8-K Ex.99.1 Q3 2026 (0001543151-26-000039),GAAP or operating,reported
+F63,UBER,outlook_adjusted_ebitda_low (non-GAAP),Q4 2026,3130,USD m,UBER 8-K Ex.99.1 Q3 2026 (0001543151-26-000039),non-GAAP,reported
+F64,UBER,outlook_adjusted_ebitda_high (non-GAAP),Q4 2026,3230,USD m,UBER 8-K Ex.99.1 Q3 2026 (0001543151-26-000039),non-GAAP,reported
+F65,NKE,fiscal_quarter_end,Q1 FY2027,2026-08-31,date,NKE 10-Q Q1 FY2027 (0000320187-26-000193),GAAP or operating,reported
+F66,NKE,revenues,Q1 FY2027,11213,USD m,NKE 10-Q Q1 FY2027 (0000320187-26-000193),GAAP or operating,reported
+F67,NKE,revenues,Q1 FY2026,11720,USD m,NKE 10-Q Q1 FY2027 (0000320187-26-000193),GAAP or operating,reported
+F68,NKE,gross_profit,Q1 FY2027,4798,USD m,NKE 10-Q Q1 FY2027 (0000320187-26-000193),GAAP or operating,reported
+F69,NKE,gross_profit,Q1 FY2026,4943,USD m,NKE 10-Q Q1 FY2027 (0000320187-26-000193),GAAP or operating,reported
+F70,NKE,net_income,Q1 FY2027,712,USD m,NKE 10-Q Q1 FY2027 (0000320187-26-000193),GAAP or operating,reported
+F71,NKE,net_income,Q1 FY2026,727,USD m,NKE 10-Q Q1 FY2027 (0000320187-26-000193),GAAP or operating,reported
+F72,NKE,diluted_eps,Q1 FY2027,0.48,USD,NKE 10-Q Q1 FY2027 (0000320187-26-000193),GAAP or operating,reported
+F73,NKE,diluted_eps,Q1 FY2026,0.49,USD,NKE 10-Q Q1 FY2027 (0000320187-26-000193),GAAP or operating,reported

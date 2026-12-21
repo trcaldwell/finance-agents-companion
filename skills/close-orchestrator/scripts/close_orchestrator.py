@@ -404,7 +404,7 @@ if not t6_ok:
 else:
     run("T6", [sys.executable, f"../{sk}/compute_variances.py", PERIOD, "data"], cwd=OUT)
     # the evidence search reads the calculation file: it runs only if the calculation produced one in this attempt
-    ev = run("T6", [sys.executable, f"../{sk}/find_evidence.py", PERIOD, "data"], cwd=OUT).stdout if "T6" not in failures and fresh(f"{OUT}/variances_{PERIOD}.csv") else ""
+    ev = run("T6", [sys.executable, f"../{sk}/find_evidence.py", PERIOD, "data", str(REVIEW_DAY.date())], cwd=OUT).stdout if "T6" not in failures and fresh(f"{OUT}/variances_{PERIOD}.csv") else ""
     vf = f"{OUT}/variances_{PERIOD}.csv"
     if not fresh(vf): failures.setdefault("T6", []).append(f"variances_{PERIOD}.csv not produced by this attempt")
     if "T6" in failures:

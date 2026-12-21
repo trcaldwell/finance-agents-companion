@@ -3,7 +3,7 @@ Not legal advice. Check with counsel and update this file when anything below ch
 
 ## European Union
 - AI Act (Regulation (EU) 2024/1689) in force since August 1, 2024, applying in stages.
-- Digital Omnibus on AI: Regulation (EU) 2026/1744 of 8 July 2026 (adopted by Parliament on June 16 and Council on June 29, 2026), published in the Official Journal on July 24, 2026, in force from July 27, 2026. Obligations for stand-alone high-risk systems (Annex III) apply from December 2, 2027; for high-risk AI in products covered by Annex I legislation, from August 2, 2028.
+- Digital Omnibus on AI: Regulation (EU) 2026/1744 of 8 July 2026 (adopted by Parliament on June 16 and Council on June 29, 2026), published in the Official Journal on July 24, 2026, in force from July 27, 2026. Under the amended Article 113(c), Chapter III, Sections 1–3, except Article 6(5), apply from December 2, 2027 for high-risk systems under Article 6(2) and Annex III, and August 2, 2028 for those under Article 6(1) and Annex I. Other obligations have their own dates.
 - Annex III includes credit scoring and creditworthiness assessment of natural persons. Finance-operations agents of the kind in this book (reconciliation, invoice extraction, variance commentary) are generally not listed. Business-to-business credit support usually isn't either, but sole traders and personal guarantors are natural persons: what counts is whose creditworthiness the output is used to assess. Confirm for your own use.
 - Two separate questions for any system: does the Act apply to it, and if so, which risk category is it in.
 

@@ -12,9 +12,9 @@ description: Builds cited company briefs, earnings deltas, and thesis trackers f
 Never: model memory for any figure; third-party earnings call transcripts (copyright).
 
 ## Procedure
-1. Build facts.csv: one row per figure: ticker, metric, period, value, unit, GAAP or non-GAAP, source (document + accession no.), location.
+1. Build facts.csv: one row per figure: ticker, metric, period, value, unit, precision (reported or approximate), GAAP or non-GAAP, source (document + accession no.), location.
    Periods are always labelled the company's way (e.g. "Q4 FY2026") and mapped to calendar dates.
-2. company-brief: business, segments, key metrics, risks (from the 10-K risk factors), guidance. Every figure from facts.csv.
+2. company-brief: business, segments, key metrics, risks (from the 10-K risk factors), guidance. Use facts.csv and calculated deltas for figures. Consult only the listed filings and releases for definitions, explanations and management commentary. Cite the section. Name the documents reviewed when a cause is unresolved. Keep separate document notes outside the frozen exercise.
 3. earnings-delta: run scripts/earnings_delta.py; explain each material change with a cited reason or "not evidenced in <documents read>".
    Every brief states the last document it includes; "not evidenced" refers to the documents actually opened. Every source
    carries the filing's identifier and the line or section.

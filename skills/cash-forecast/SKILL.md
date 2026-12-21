@@ -37,10 +37,10 @@ description: Builds and updates Harborline's driver-based 13-week cash forecast 
    moves the previous outputs, workbooks and audits included, to history/ with their attempt record, and ends with a terminal status
    (delivered, not delivered, FAILED). Build, recalculate and audit the workbook again after a delivered run.
 3. Read the contracts for items in the 13 weeks; write them in scripts/contract_items.py with clause and date rule. List items checked that fall outside the window.
-4. Build the workbook with scripts/build_workbook.py; recalculate; run scripts/audit_workbook.py <workbook> <recalc script>
+4. Build with scripts/build_workbook.py. Keep an untouched copy. Recalculate a trusted working file with python scripts/recalc.py forecast.xlsx (LibreOffice on PATH). Run python scripts/audit_workbook.py forecast.xlsx
    --engine results.json. Every check must pass; a check that couldn't recalculate is "NOT RUN", never a pass: formulas,
    identity, move test, the Schedule summed outside the workbook against every Forecast cell, the nine month-end balances
-   against the engine, and the warning-level threshold test.
+   against the engine, and the warning-level threshold test. Verify all 39 weekly bridges and three final balances. Require a PASS verdict and exit 0. Exit 1 means failure and exit 2 means incomplete. Either blocks release.
    Revenue precedence: scenario override (zero is a value), approved budget (zero is a value), and only for a month with no
    budget rows, the same month last year (flagged), if that month exists. A budgeted month must be complete (one finite row
    per revenue account: the Chapter 4 completeness check); a missing, empty or duplicate row stops the forecast.

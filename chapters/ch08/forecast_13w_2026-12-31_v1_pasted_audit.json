@@ -21,5 +21,16 @@
   "Forecast!N19": [],
   "Schedule!I24": [],
   "Schedule!G24": []
- }
+ },
+ "weekly_reconciliation": "FAIL",
+ "errors": [
+  "Forecast requires all 242 formulas",
+  "Schedule driver formula missing",
+  "move_test",
+  "month_ends_vs_engine",
+  "threshold_test",
+  "Downside: week 13 differs from engine 3,736,586.87",
+  "Late dealers: week 13 differs from engine 3,403,757.86"
+ ],
+ "verdict": "FAIL"
 }

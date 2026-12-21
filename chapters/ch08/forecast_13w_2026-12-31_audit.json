@@ -42,5 +42,8 @@
    "Schedule!F24",
    "Inputs!B17"
   ]
- }
+ },
+ "weekly_reconciliation": "PASS: 39 weekly bridges and 3 final balances",
+ "errors": [],
+ "verdict": "PASS"
 }

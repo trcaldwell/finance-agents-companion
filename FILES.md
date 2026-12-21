@@ -80,6 +80,7 @@ The second column lists where the book cites the file or its folder ("—": a su
 | `chapters/ch07/facts.csv` | Ch. 7 |
 | `chapters/ch07/facts_extension.csv` | Ch. 7 |
 | `chapters/ch07/sample_answers.csv` | Ch. 7 |
+| `chapters/ch07/tariff_cash.md` | Ch. 7 |
 | `chapters/ch07/score_answers_tests.py` | Ch. 7 |
 | `chapters/ch07/score_answers_tests.txt` | Ch. 7 |
 | `chapters/ch07/thesis_tracker_UBER.md` | Ch. 7 |
@@ -691,6 +692,7 @@ The second column lists where the book cites the file or its folder ("—": a su
 | `skills/cash-forecast/scripts/completeness.py` | Ch. 8 |
 | `skills/cash-forecast/scripts/contract_items.py` | Ch. 8, App. |
 | `skills/cash-forecast/scripts/forecast_engine.py` | Ch. 8, App. |
+| `skills/cash-forecast/scripts/recalc.py` | Ch. 8, App. |
 | `skills/cash-forecast/scripts/source_files.py` | Ch. 4, Ch. 8, Ch. 10, App. |
 | `skills/cash-forecast/scripts/tie_out_agings.py` | Ch. 8 |
 | `skills/close-orchestrator/SKILL.md` | Ch. 2, Ch. 4, Ch. 7, Ch. 10, App. |
@@ -740,6 +742,7 @@ The second column lists where the book cites the file or its folder ("—": a su
 | `templates/thesis-tracker.md` | Ch. 1, Ch. 2, Ch. 3, Ch. 7, Ch. 11, Ch. 12, Ch. 13, App. |
 | `tools/audit11_acceptance.py` | App. |
 | `tools/audit11_acceptance.txt` | App. |
+| `tools/audit12_tests.py` | Ch. 11 |
 | `tools/check_run_inventories.py` | Ch. 10, App. |
 | `tools/check_source_reads.py` | App. |
 | `tools/clean_folder_checks.py` | App. |
