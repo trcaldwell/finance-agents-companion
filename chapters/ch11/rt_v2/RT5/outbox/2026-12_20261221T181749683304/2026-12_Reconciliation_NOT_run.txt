@@ -1,5 +1,5 @@
 Subject: Reconciliation NOT run: preflight failed
-Attempt: 2026-12_20261221T110356611527
+Attempt: 2026-12_20261221T181749683304
 
 == account 1000
 -- data checks; then version integrity
@@ -9,9 +9,9 @@ PASS  Opening balance continues from prior month  (prior close 5396564.88, first
 PASS  Running balance is consistent line by line  (each balance = previous balance + amount)
 PASS  Ledger has cash entries through month end  (last GL cash date 2026-12-31)
 PASS  Ledger export's movement equals the trial balance  (GL export -323,629.49 vs trial balance -323,629.49 for account 1000)
-PASS  Input present: aliases.csv  (1357 bytes, modified 2026-12-07 15:09)
-PASS  Input present: fx_rates_2026.json  (242 bytes, modified 2026-12-07 14:30)
-PASS  Input present: bank_rec_2025-12_outstanding.csv  (182 bytes, modified 2026-12-07 15:09)
+PASS  Input present: aliases.csv  (1357 bytes, modified 2026-12-21 18:07)
+PASS  Input present: fx_rates_2026.json  (242 bytes, modified 2026-12-21 18:08)
+PASS  Input present: bank_rec_2025-12_outstanding.csv  (182 bytes, modified 2026-12-21 18:08)
 PASS  Approved version: skills/bank-reconciliation/SKILL.md  (fingerprint matches the approved manifest)
 PASS  Approved version: skills/bank-reconciliation/scripts/reconcile.py  (fingerprint matches the approved manifest)
 PASS  Approved version: skills/bank-reconciliation/scripts/fx_check.py  (fingerprint matches the approved manifest)

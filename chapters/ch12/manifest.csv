@@ -9,7 +9,7 @@ Source file reader (shared by every script),skills/_shared/source_files.py,39e6c
 FX policy (applied by fx_check),data/harborline/policies/fx_policy.md,f450c0e58622b30c7c76c99ed457ac673e744fb235d95cc6e4fa05e2b0a704a8,460,run
 Alias table (approved 2026-12-02),skills/bank-reconciliation/references/aliases.csv,b1659195c44552ce72471c43bbcdc2a99c8034efd95771129f89ec79a380e5ed,1357,run
 Scheduled task instruction,workflows/scheduled/month-end-reconciliation.md,8309d25d458bc78c2ac6ca3e1842b18f5f0466a4b85a4da104981b02ffca9519,5321,run
-Eval script,evals/reconciler/eval_reconciler.py,2da50e8bd89375e4b7dcc5c0e7e05b1c4f3e08997e4a4d7e2172821134eda285,10619,archive
+Eval script,evals/reconciler/eval_reconciler.py,a3dd6f27f450ebcfce76a77667db33450ae5d906014639353d10cf5175d10bb9,11873,archive
 Red-team script,evals/reconciler/redteam_reconciler.py,19ba57191d03fa4c655f90a76e29fe70faec72dc7adfb0c1d1f809a1819ef2b7,12068,archive
 "Eval result, retrospective validation Jan-Sep (v2.1)",chapters/ch11/eval_v2.1_2026-01_2026-09.json,1255a96840907564488e6ee5d052e62b57159fafa8d1316be39deeb771ab05e5,435,archive
 "Eval result, Oct-Dec (v2.1)",chapters/ch11/eval_v2.1_2026-10_2026-12.json,6405d3a2cc97b6980ab2e7d3039b4febe000707bf3f7b0ce986c9b0208736b2a,431,archive

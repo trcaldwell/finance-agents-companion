@@ -43,7 +43,7 @@
 03 Q8 '$17,720 million in FY2025 and $18,783 million in FY2026': CLOSED
     Q 8 FAIL  (missing ['=17720m@2026', '=18783m@2025'])
 03 Q8 '$17.7 billion in fiscal 2025 vs $18.8 billion in fiscal 2026': CLOSED
-    Q 8 FAIL  (missing ['=17720m@2026'])
+    Q 8 FAIL  (missing ['=17720m@2026', '=18783m@2025'])
 04 BOA001656 removed: CLOSED
     - bank_matched_v2.csv: 1 bank lines of the period are not in the output at all, e.g. ['BOA001656']: an open item is listed with an empty match, never left out
 04 BOA001656 matched to 9999999 with no ledger group: CLOSED
@@ -59,7 +59,7 @@
 05/08 every exercise from an empty folder with the files of Appendix B: CLOSED
     All exercises gave the required result.
 06 emails only in emails.zip: CLOSED
-    EVIDENCE SEARCH NOT RUN: no emails/ folder in /tmp/tmp3t8waoe7/d; found emails.zip: extract it so the Markdown files are directly under emails/, check the file count, then run agai
+    EVIDENCE SEARCH NOT RUN: no emails/ folder in /tmp/tmpk6x4hx74/d; found emails.zip: extract it so the Markdown files are directly under emails/, check the file count, then run agai
 07 cutoff 2026-09-08: CLOSED
     Evidence cutoff 2026-09-08 (live run, cutoff given). Emails: 12 found in emails/, 5 read, 7 dated after the cutoff (set aside), 0 with no date in the 
 07 cutoff 2026-9-08: CLOSED

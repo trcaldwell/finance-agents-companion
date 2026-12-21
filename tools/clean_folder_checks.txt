@@ -21,6 +21,6 @@ Chapter 8, the December 31 workbook from a project root (data, the skill folder,
     workbook created and recalculated; N19 and engine 4057985.22
 Chapter 8, the same without the summary file (must stop with one message naming both files): OK
     files: data/harborline, skills/cash-forecast, chapters/ch06/reconciling_items_v2.csv
-    stops as it must (exit 2): WORKBOOK NOT BUILT: the December 31 forecast needs both files of the same Chapter 6 run in /tmp/reader_jpq8_syj/chapters/ch06: reconciling_items_v2.csv (detail) and reconciliations_v2.csv (summary); missing: reconciliations_v2.csv
+    stops as it must (exit 2): WORKBOOK NOT BUILT: the December 31 forecast needs both files of the same Chapter 6 run in /tmp/reader__u64qy1v/chapters/ch06: reconciling_items_v2.csv (detail) and reconciliations_v2.csv (summary); missing: reconciliations_v2.csv
 
 All exercises gave the required result.

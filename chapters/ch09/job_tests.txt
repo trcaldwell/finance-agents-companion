@@ -1,4 +1,4 @@
-1 December run: OK - exit 0; attempt 2026-12_20261221T112102877561; messages ['2026-12_Reconciliation_complete.txt']; log reconciled
+1 December run: OK - exit 0; attempt 2026-12_20261221T181410058112; messages ['2026-12_Reconciliation_complete.txt']; log reconciled
 2 Rerun with the BoA control balance +$1: OK - exit 1; messages of this attempt ['2026-12_Reconciliation_NOT_run.txt']; first attempt's folder unchanged ['2026-12_Reconciliation_complete.txt']; log preflight failed
 3 Manifest missing: OK - exit 1; log preflight/preflight failed: manifest: no_manifest.csv can't be read (FileNotFoundError): the file is missing or not ac; messages ['2026-12_Reconciliation_NOT_run.txt']
 4 Manifest unreadable (wrong columns): OK - exit 1; log preflight failed: manifest: no path and sha256 columns, or no rows
