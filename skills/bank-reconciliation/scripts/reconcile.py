@@ -18,7 +18,9 @@ v2        : rule cascade - checks by number, then one-to-many groups (vendor ACH
 import sys, os, re
 from datetime import timedelta
 import pandas as pd
-import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "../../_shared")); import source_files as sf   # every CSV is read through source_files
+import os as _os, sys as _sys; _sys.path[:0] = [_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "../../_shared"), _os.path.dirname(_os.path.abspath(__file__))]   # every CSV is read through source_files
+try: import source_files as sf
+except ImportError: _sys.exit("source_files.py not found: copy it next to this script (it is in skills/_shared, in every skill's scripts folder and in every scorer's folder)")
 
 DATA, ALIASES, OUT = sys.argv[1], sys.argv[2], sys.argv[3]
 if "--version" not in sys.argv:

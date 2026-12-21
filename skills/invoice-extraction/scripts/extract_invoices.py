@@ -12,7 +12,9 @@ The script extracts and checks. It never approves, pays, or changes vendor data.
 import sys, os, re, subprocess, tempfile
 import pdfplumber
 import pandas as pd, json, datetime
-import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "../../_shared")); import source_files as sf   # every CSV is read through source_files
+import os as _os, sys as _sys; _sys.path[:0] = [_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "../../_shared"), _os.path.dirname(_os.path.abspath(__file__))]   # every CSV is read through source_files
+try: import source_files as sf
+except ImportError: _sys.exit("source_files.py not found: copy it next to this script (it is in skills/_shared, in every skill's scripts folder and in every scorer's folder)")
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from approval_matrix import rule, usd_amount
 

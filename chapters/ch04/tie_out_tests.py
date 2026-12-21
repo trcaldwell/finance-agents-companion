@@ -141,6 +141,77 @@ for name, ch in (("tie-out alone, budget with a second 6100 row written '2026-08
     rt = subprocess.run([sys.executable, os.path.abspath(T), "2026-08", f"{w}/t.csv", d], cwd=w, capture_output=True, text=True); shutil.rmtree(w)
     good = rt.returncode == 1 and "TIE-OUT FAILED" in rt.stdout and "Traceback" not in rt.stderr; ok &= good
     lines.append(f"{name}: expected tie-out FAIL, got {'tie-out FAIL' if rt.returncode else 'PASS'} -> {'OK' if good else 'MISMATCH'}"); lines += ["    " + m[:330] for m in rt.stdout.splitlines() if m.startswith("- ")][:1]
+# ---- Audit 11: the file's structure (one parse for every reader), a month missing from a file, the confirmation re-read.
+# The table is built from the calculation's own output, as a reader would build it, so a wrong figure can't hide behind a
+# table that disagrees with it: only a stop with its reason is a correct answer to a damaged file.
+lines.append("\nFile structure, a missing month and the confirmation on record (table built from the calculation's output)")
+def auto_table(w):
+    v = pd.read_csv(f"{w}/variances_2026-08.csv"); m = v[v.material == True]; imp = lambda r: r.variance if r["type"] == "Revenue" else -r.variance
+    tot = round(sum(imp(r) for _, r in v.iterrows()), 2); lst = round(sum(imp(r) for _, r in m.iterrows()), 2)
+    rows = [dict(account=str(r.account), budget=r.budget, actual=r.actual, variance=r.variance, variance_pct="" if r.budget == 0 else r.variance_pct) for _, r in m.iterrows()]
+    pd.DataFrame(rows + [dict(account="OTHER", budget="", actual="", variance=round(tot - lst, 2), variance_pct="")]).to_csv(f"{w}/t.csv", index=False); return tot
+def bytes_edit(f, fn):
+    def go(d): p = f"{d}/{f}"; b = open(p, "rb").read(); open(p, "wb").write(fn(b))
+    return go
+def dup_budget(first, second, nl=b"\n", lead=b"", bom=b""):
+    def fn(b):
+        out = []
+        for i, l in enumerate(b.decode().splitlines()):
+            c = l.split(",")
+            if i == 0: out.append(l + ",budget_usd")
+            elif c[0] == "2026-08" and c[1] == "6100": out.append(",".join(c[:3] + [first, second]))
+            else: out.append(l + "," + c[3])
+        return bom + lead + nl.join(x.encode() for x in out) + nl
+    return fn
+def month_out(f, month="2026-08"): return lambda d: raw(d, f, lambda x: x[x.period != month])
+def header_only(f): return lambda d: raw(d, f, lambda x: x.iloc[0:0])
+def august_zero(d): raw(d, "budget_2026.csv", lambda x: x.assign(budget_usd=["0.0" if p == "2026-08" else b for p, b in zip(x.period, x.budget_usd)]))
+def meta_edit(**kv):
+    def go(w, d):
+        m = json.load(open(f"{w}/variances_2026-08.json")); m.update(kv); json.dump(m, open(f"{w}/variances_2026-08.json", "w"))
+    return go
+NUL = bytes_edit("budget_2026.csv", lambda b: b.replace(b"2026-08,6100,Rent & Occupancy,68500.0", b"2026-08,6100,Rent & Occupancy,68\x00500.0"))
+cases = [("budget: second budget_usd column, header on line 1", bytes_edit("budget_2026.csv", dup_budget("68500.0", "0.0")), (), None, "calc FAIL", "column name used more than once: 'budget_usd' in columns 4, 5"),
+         ("budget: blank line, then the header with two budget_usd (6100: 68,500 then 0)", bytes_edit("budget_2026.csv", dup_budget("68500.0", "0.0", lead=b"\n")), (), None, "calc FAIL", "line 1 is blank"),
+         ("budget: blank line, then the header with two budget_usd (6100: 0 then 68,500)", bytes_edit("budget_2026.csv", dup_budget("0.0", "68500.0", lead=b"\n")), (), None, "calc FAIL", "line 1 is blank"),
+         ("the same, Windows line ends (CRLF)", bytes_edit("budget_2026.csv", dup_budget("0.0", "68500.0", nl=b"\r\n", lead=b"\r\n")), (), None, "calc FAIL", "line 1 is blank"),
+         ("the same, with a byte-order mark before the blank line", bytes_edit("budget_2026.csv", dup_budget("0.0", "68500.0", lead=b"\n", bom=b"\xef\xbb\xbf")), (), None, "calc FAIL", "line 1 is blank"),
+         ("budget: blank line above the header, one budget_usd column, nothing else changed", bytes_edit("budget_2026.csv", lambda b: b"\n" + b), (), None, "calc FAIL", "line 1 is blank"),
+         ("budget: a title line above the header", bytes_edit("budget_2026.csv", lambda b: b"Budget 2026 export\n" + b), (), None, "calc FAIL", "records don't have the 1 fields of the header"),
+         ("budget: a NUL byte inside the August amount of 6100 (68<NUL>500.0)", NUL, (), None, "calc FAIL", "control character '\\x00' at line 142"),
+         ("budget: an extra unnamed field at the start of every data row", bytes_edit("budget_2026.csv", lambda b: b"\n".join([l if i == 0 else b"x," + l for i, l in enumerate(b.split(b"\n")) if l]) + b"\n"), (), None, "calc FAIL", "records don't have the 4 fields of the header"),
+         ("budget: one row with a field missing", bytes_edit("budget_2026.csv", lambda b: b.replace(b"2026-08,6100,Rent & Occupancy,68500.0", b"2026-08,6100,68500.0")), (), None, "calc FAIL", "line 142 has 3"),
+         ("budget: a blank line between two data rows (harmless)", bytes_edit("budget_2026.csv", lambda b: b.replace(b"2026-08,6100,Rent & Occupancy,68500.0\n", b"2026-08,6100,Rent & Occupancy,68500.0\n\n")), (), None, "PASS", "-104,694.59"),
+         ("budget: every row of August removed", month_out("budget_2026.csv"), (), None, "calc FAIL", "budget: no row at all for 2026-08"),
+         ("budget: every row of August removed, zero-row confirmation given", month_out("budget_2026.csv"), WAIVER, None, "calc FAIL", "covers rows left out of a month, not a month left out of the file"),
+         ("trial balance: every row of August removed", month_out("trial_balance_monthly.csv"), (), None, "calc FAIL", "trial balance: no row at all for 2026-08"),
+         ("budget: header only", header_only("budget_2026.csv"), (), None, "calc FAIL", "it has its header and no rows"),
+         ("trial balance: header only", header_only("trial_balance_monthly.csv"), (), None, "calc FAIL", "it has its header and no rows"),
+         ("budget: August complete, every amount zero", august_zero, (), None, "PASS", "TIE-OUT PASSED"),
+         ("4000 removed and confirmed; the record then names 'Another owner'", no4000, WAIVER, meta_edit(confirmed_by="Another owner"), "tie-out FAIL", "confirmed_by ('Maya Brooks, FP&A' on the row, 'Another owner'"),
+         ("4000 removed and confirmed; the record's date then 'not a date'", no4000, WAIVER, meta_edit(confirmed_on="not a date"), "tie-out FAIL", "confirmed_on 'not a date' is not a date"),
+         ("4000 removed and confirmed; the record's date then 2026-09-04 (valid, different)", no4000, WAIVER, meta_edit(confirmed_on="2026-09-04"), "tie-out FAIL", "confirmed_on ('2026-09-03' on the row, '2026-09-04'"),
+         ("4000 removed and confirmed; the record's reason then changed", no4000, WAIVER, meta_edit(reason="another reason"), "tie-out FAIL", "confirmation_reason ("),
+         ("4000 removed and confirmed; the record's reference then changed", no4000, WAIVER, meta_edit(reference="elsewhere"), "tie-out FAIL", "confirmation_reference ("),
+         ("4000 removed and confirmed, nothing altered", no4000, WAIVER, None, "PASS", "TIE-OUT PASSED")]
+for name, change, args, after, expect, must in cases:
+    w = tempfile.mkdtemp(); d = os.path.join(w, "data"); shutil.copytree(DATA, d, ignore=shutil.ignore_patterns("invoices", "emails", "ANSWERS")); change(d)
+    rc = subprocess.run([sys.executable, os.path.abspath(C), "2026-08", d, *args], cwd=w, capture_output=True, text=True); got, text, tot = "calc FAIL", rc.stdout + rc.stderr, None
+    if rc.returncode == 0:
+        tot = auto_table(w)
+        if after: after(w, d)
+        rt = subprocess.run([sys.executable, os.path.abspath(T), "2026-08", "t.csv", d], cwd=w, capture_output=True, text=True); text = rt.stdout + rt.stderr
+        got = "tie-out FAIL" if rt.returncode else "PASS"
+    shutil.rmtree(w)
+    good = got == expect and must in text and "Traceback" not in text; ok &= good
+    msg = next((m for m in text.splitlines() if must in m), text.strip().splitlines()[-1] if text.strip() else "")
+    lines.append(f"{name}: expected {expect}, got {got} -> {'OK' if good else 'MISMATCH'}"); lines.append("    " + msg.strip()[:330])
+for name, ch, must in (("tie-out alone, budget with a NUL inside the August amount of 6100", NUL, "control character"), ("tie-out alone, budget with a blank line above a doubled budget_usd header", bytes_edit("budget_2026.csv", dup_budget("0.0", "68500.0", lead=b"\n")), "line 1 is blank")):
+    w = tempfile.mkdtemp(); d = os.path.join(w, "data"); shutil.copytree(DATA, d, ignore=shutil.ignore_patterns("invoices", "emails", "ANSWERS")); ch(d)
+    shutil.copy("variances_2026-08.csv", w); base.to_csv(f"{w}/t.csv", index=False)
+    rt = subprocess.run([sys.executable, os.path.abspath(T), "2026-08", f"{w}/t.csv", d], cwd=w, capture_output=True, text=True); shutil.rmtree(w)
+    good = rt.returncode == 1 and "TIE-OUT FAILED" in rt.stdout and must in rt.stdout and "Traceback" not in rt.stderr; ok &= good
+    lines.append(f"{name}: expected tie-out FAIL, got {'tie-out FAIL' if rt.returncode else 'PASS'} -> {'OK' if good else 'MISMATCH'}"); lines += ["    " + m[:330] for m in rt.stdout.splitlines() if m.startswith("- ")][:1]
 # the independent check on its own: the published calculation file, data with the unidentified rows
 for name, code in (("tie-out alone, new account 4999", 4999), ("tie-out alone, row with no account code", None)):
     w = tempfile.mkdtemp(); d = os.path.join(w, "data"); shutil.copytree(DATA, d, ignore=shutil.ignore_patterns("invoices", "emails", "ANSWERS")); orphan(d, code)

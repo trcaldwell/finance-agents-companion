@@ -19,7 +19,9 @@ data set there is none, so preflight stops: run the first month only after the p
 (that prerequisite is separate from the retrospective replay of the year, which is not this job)."""
 import argparse, os, sys, subprocess, json, shutil, hashlib, tempfile, datetime as dt
 import pandas as pd
-import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "../../_shared")); import source_files as sf   # every CSV is read through source_files
+import os as _os, sys as _sys; _sys.path[:0] = [_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "../../_shared"), _os.path.dirname(_os.path.abspath(__file__))]   # every CSV is read through source_files
+try: import source_files as sf
+except ImportError: _sys.exit("source_files.py not found: copy it next to this script (it is in skills/_shared, in every skill's scripts folder and in every scorer's folder)")
 HERE = os.path.dirname(os.path.abspath(__file__))
 a = argparse.ArgumentParser()
 for k in ("--month", "--data", "--out", "--log", "--outbox", "--manifest"): a.add_argument(k, required=True)

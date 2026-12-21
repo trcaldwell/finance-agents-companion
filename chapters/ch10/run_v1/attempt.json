@@ -1,5 +1,5 @@
 {
- "started": "2026-12-21T01:12:50Z",
+ "started": "2026-12-21T11:04:49Z",
  "variant": "v1",
  "period": "2026-12",
  "review_day": "2027-01-08",
@@ -23,6 +23,6 @@
   "file": "inputs.csv",
   "files": 167,
   "programs": 30,
-  "sha256_16": "5c52af5c582758c0"
+  "sha256_16": "e87e9d03ee3496f1"
  }
 }

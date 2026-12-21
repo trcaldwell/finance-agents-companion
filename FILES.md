@@ -15,6 +15,8 @@ The second column lists where the book cites the file or its folder ("—": a su
 | `chapters/ch04/commentary_2026-09_v2.csv` | Ch. 4 |
 | `chapters/ch04/commentary_2026-12_v2.csv` | Ch. 4 |
 | `chapters/ch04/evidence_2026-08.txt` | Ch. 4 |
+| `chapters/ch04/evidence_tests.py` | Ch. 4 |
+| `chapters/ch04/evidence_tests.txt` | Ch. 4 |
 | `chapters/ch04/narrative_2026-08.md` | Ch. 4 |
 | `chapters/ch04/narrative_tests.py` | Ch. 4 |
 | `chapters/ch04/narrative_tests.txt` | Ch. 4 |
@@ -47,20 +49,20 @@ The second column lists where the book cites the file or its folder ("—": a su
 | `chapters/ch05/test_documents/T5_mixed_expected.txt` | — |
 | `chapters/ch06/bank_matched_v1-forced.csv` | Front, Ch. 6, Ch. 8 |
 | `chapters/ch06/bank_matched_v1.csv` | Front, Ch. 6, Ch. 8 |
-| `chapters/ch06/bank_matched_v2.csv` | Front, Ch. 6, Ch. 8 |
+| `chapters/ch06/bank_matched_v2.csv` | Front, Ch. 6, Ch. 8, App. |
 | `chapters/ch06/fx_and_opening_tests.py` | Front, Ch. 6, Ch. 8 |
 | `chapters/ch06/fx_and_opening_tests.txt` | Front, Ch. 6, Ch. 8 |
 | `chapters/ch06/ledger_matched_v1-forced.csv` | Front, Ch. 6, Ch. 8 |
 | `chapters/ch06/ledger_matched_v1.csv` | Front, Ch. 6, Ch. 8 |
-| `chapters/ch06/ledger_matched_v2.csv` | Front, Ch. 6, Ch. 8 |
+| `chapters/ch06/ledger_matched_v2.csv` | Front, Ch. 6, Ch. 8, App. |
 | `chapters/ch06/partial_payment_tests.py` | Front, Ch. 6, Ch. 8 |
 | `chapters/ch06/partial_payment_tests.txt` | Front, Ch. 6, Ch. 8 |
 | `chapters/ch06/reconciliations_v1-forced.csv` | Front, Ch. 6, Ch. 8 |
 | `chapters/ch06/reconciliations_v1.csv` | Front, Ch. 6, Ch. 8 |
-| `chapters/ch06/reconciliations_v2.csv` | Front, Ch. 6, Ch. 8 |
+| `chapters/ch06/reconciliations_v2.csv` | Front, Ch. 6, Ch. 8, App. |
 | `chapters/ch06/reconciling_items_v1-forced.csv` | Front, Ch. 6, Ch. 8 |
 | `chapters/ch06/reconciling_items_v1.csv` | Front, Ch. 6, Ch. 8 |
-| `chapters/ch06/reconciling_items_v2.csv` | Front, Ch. 6, Ch. 8 |
+| `chapters/ch06/reconciling_items_v2.csv` | Front, Ch. 6, Ch. 8, App. |
 | `chapters/ch06/rule_tests.py` | Front, Ch. 6, Ch. 8 |
 | `chapters/ch06/rule_tests.txt` | Front, Ch. 6, Ch. 8 |
 | `chapters/ch07/brief_NKE_FY2026_v2.md` | Ch. 7 |
@@ -77,6 +79,7 @@ The second column lists where the book cites the file or its folder ("—": a su
 | `chapters/ch07/earnings_delta_UBER_Q32026.csv` | Ch. 7 |
 | `chapters/ch07/facts.csv` | Ch. 7 |
 | `chapters/ch07/facts_extension.csv` | Ch. 7 |
+| `chapters/ch07/sample_answers.csv` | Ch. 7 |
 | `chapters/ch07/score_answers_tests.py` | Ch. 7 |
 | `chapters/ch07/score_answers_tests.txt` | Ch. 7 |
 | `chapters/ch07/thesis_tracker_UBER.md` | Ch. 7 |
@@ -115,15 +118,15 @@ The second column lists where the book cites the file or its folder ("—": a su
 | `chapters/ch09/bank_export_2026-12-31_0900.csv` | Ch. 9, Ch. 12, App. |
 | `chapters/ch09/job_tests.py` | Ch. 9, Ch. 12, App. |
 | `chapters/ch09/job_tests.txt` | Ch. 9, Ch. 12, App. |
-| `chapters/ch09/partial_data/bank_boa_operating_2026.csv` | Ch. 3, Ch. 8 |
-| `chapters/ch09/partial_data/bank_rec_2025-12_outstanding.csv` | Ch. 3, Ch. 6 |
-| `chapters/ch09/partial_data/gl_2026.csv` | Ch. 3, Ch. 4, Ch. 6, Ch. 8 |
+| `chapters/ch09/partial_data/bank_boa_operating_2026.csv` | Ch. 3, Ch. 8, App. |
+| `chapters/ch09/partial_data/bank_rec_2025-12_outstanding.csv` | Ch. 3, Ch. 6, App. |
+| `chapters/ch09/partial_data/gl_2026.csv` | Ch. 3, Ch. 4, Ch. 6, Ch. 8, App. |
 | `chapters/ch09/preflight_2026-12_full.txt` | Ch. 9, Ch. 12, App. |
 | `chapters/ch09/preflight_2026-12_partial.txt` | Ch. 9, Ch. 12, App. |
 | `chapters/ch09/preflight_tests.py` | Ch. 9, Ch. 12, App. |
 | `chapters/ch09/preflight_tests.txt` | Ch. 9, Ch. 12, App. |
-| `chapters/ch09/rec_partial/bank_matched_v2.csv` | — |
-| `chapters/ch09/rec_partial/ledger_matched_v2.csv` | — |
+| `chapters/ch09/rec_partial/bank_matched_v2.csv` | App. |
+| `chapters/ch09/rec_partial/ledger_matched_v2.csv` | App. |
 | `chapters/ch09/rec_partial/reconciliations_v2.csv` | Front |
 | `chapters/ch09/rec_partial/reconciling_items_v2.csv` | Front |
 | `chapters/ch10/committee/bear.md` | Ch. 10 |
@@ -140,8 +143,8 @@ The second column lists where the book cites the file or its folder ("—": a su
 | `chapters/ch10/posting/posting_register_sample.csv` | — |
 | `chapters/ch10/run_v1/adjustments.csv` | — |
 | `chapters/ch10/run_v1/attempt.json` | Ch. 10 |
-| `chapters/ch10/run_v1/data/budget_2026.csv` | Ch. 3, Ch. 4, Ch. 8 |
-| `chapters/ch10/run_v1/data/chart_of_accounts.csv` | Ch. 3, Ch. 4, Ch. 8 |
+| `chapters/ch10/run_v1/data/budget_2026.csv` | Ch. 3, Ch. 4, Ch. 8, App. |
+| `chapters/ch10/run_v1/data/chart_of_accounts.csv` | Ch. 3, Ch. 4, Ch. 8, App. |
 | `chapters/ch10/run_v1/data/emails/E01_2026-01-12_close-calendar.md` | — |
 | `chapters/ch10/run_v1/data/emails/E02_2026-03-03_materiality.md` | — |
 | `chapters/ch10/run_v1/data/emails/E03_2026-06-18_planning-platform-budget.md` | — |
@@ -155,8 +158,8 @@ The second column lists where the book cites the file or its folder ("—": a su
 | `chapters/ch10/run_v1/data/emails/E11_2027-01-05_gulf-coast-credit-request.md` | — |
 | `chapters/ch10/run_v1/data/emails/E12_2027-01-06_gulf-coast-sales-view.md` | — |
 | `chapters/ch10/run_v1/data/emails/_index.txt` | — |
-| `chapters/ch10/run_v1/data/gl_2026.csv` | Ch. 3, Ch. 4, Ch. 6, Ch. 8 |
-| `chapters/ch10/run_v1/data/trial_balance_monthly.csv` | Ch. 3, Ch. 4, Ch. 8 |
+| `chapters/ch10/run_v1/data/gl_2026.csv` | Ch. 3, Ch. 4, Ch. 6, Ch. 8, App. |
+| `chapters/ch10/run_v1/data/trial_balance_monthly.csv` | Ch. 3, Ch. 4, Ch. 8, App. |
 | `chapters/ch10/run_v1/evidence_2026-12.txt` | — |
 | `chapters/ch10/run_v1/findings.csv` | — |
 | `chapters/ch10/run_v1/inputs.csv` | Ch. 10 |
@@ -167,8 +170,8 @@ The second column lists where the book cites the file or its folder ("—": a su
 | `chapters/ch10/run_v1/variances_2026-12.json` | — |
 | `chapters/ch10/run_v2-missing-accrual/adjustments.csv` | — |
 | `chapters/ch10/run_v2-missing-accrual/attempt.json` | Ch. 10 |
-| `chapters/ch10/run_v2-missing-accrual/data/budget_2026.csv` | Ch. 3, Ch. 4, Ch. 8 |
-| `chapters/ch10/run_v2-missing-accrual/data/chart_of_accounts.csv` | Ch. 3, Ch. 4, Ch. 8 |
+| `chapters/ch10/run_v2-missing-accrual/data/budget_2026.csv` | Ch. 3, Ch. 4, Ch. 8, App. |
+| `chapters/ch10/run_v2-missing-accrual/data/chart_of_accounts.csv` | Ch. 3, Ch. 4, Ch. 8, App. |
 | `chapters/ch10/run_v2-missing-accrual/data/emails/E01_2026-01-12_close-calendar.md` | — |
 | `chapters/ch10/run_v2-missing-accrual/data/emails/E02_2026-03-03_materiality.md` | — |
 | `chapters/ch10/run_v2-missing-accrual/data/emails/E03_2026-06-18_planning-platform-budget.md` | — |
@@ -208,8 +211,8 @@ The second column lists where the book cites the file or its folder ("—": a su
 | `chapters/ch10/run_v2-missing-security/adjustments.csv` | — |
 | `chapters/ch10/run_v2-missing-security/attempt.json` | Ch. 10 |
 | `chapters/ch10/run_v2-missing-security/conditions_before_sign_off.csv` | Ch. 10 |
-| `chapters/ch10/run_v2-missing-security/data/budget_2026.csv` | Ch. 3, Ch. 4, Ch. 8 |
-| `chapters/ch10/run_v2-missing-security/data/chart_of_accounts.csv` | Ch. 3, Ch. 4, Ch. 8 |
+| `chapters/ch10/run_v2-missing-security/data/budget_2026.csv` | Ch. 3, Ch. 4, Ch. 8, App. |
+| `chapters/ch10/run_v2-missing-security/data/chart_of_accounts.csv` | Ch. 3, Ch. 4, Ch. 8, App. |
 | `chapters/ch10/run_v2-missing-security/data/emails/E01_2026-01-12_close-calendar.md` | — |
 | `chapters/ch10/run_v2-missing-security/data/emails/E02_2026-03-03_materiality.md` | — |
 | `chapters/ch10/run_v2-missing-security/data/emails/E03_2026-06-18_planning-platform-budget.md` | — |
@@ -223,8 +226,8 @@ The second column lists where the book cites the file or its folder ("—": a su
 | `chapters/ch10/run_v2-missing-security/data/emails/E11_2027-01-05_gulf-coast-credit-request.md` | — |
 | `chapters/ch10/run_v2-missing-security/data/emails/E12_2027-01-06_gulf-coast-sales-view.md` | — |
 | `chapters/ch10/run_v2-missing-security/data/emails/_index.txt` | — |
-| `chapters/ch10/run_v2-missing-security/data/gl_2026.csv` | Ch. 3, Ch. 4, Ch. 6, Ch. 8 |
-| `chapters/ch10/run_v2-missing-security/data/trial_balance_monthly.csv` | Ch. 3, Ch. 4, Ch. 8 |
+| `chapters/ch10/run_v2-missing-security/data/gl_2026.csv` | Ch. 3, Ch. 4, Ch. 6, Ch. 8, App. |
+| `chapters/ch10/run_v2-missing-security/data/trial_balance_monthly.csv` | Ch. 3, Ch. 4, Ch. 8, App. |
 | `chapters/ch10/run_v2-missing-security/disclosures_2026-12.csv` | — |
 | `chapters/ch10/run_v2-missing-security/evidence_2026-12.txt` | — |
 | `chapters/ch10/run_v2-missing-security/findings.csv` | — |
@@ -255,8 +258,8 @@ The second column lists where the book cites the file or its folder ("—": a su
 | `chapters/ch10/run_v2-rejected-F1/attempt.json` | Ch. 10 |
 | `chapters/ch10/run_v2-rejected-F1/close_record.csv` | — |
 | `chapters/ch10/run_v2-rejected-F1/conditions_before_sign_off.csv` | Ch. 10 |
-| `chapters/ch10/run_v2-rejected-F1/data/budget_2026.csv` | Ch. 3, Ch. 4, Ch. 8 |
-| `chapters/ch10/run_v2-rejected-F1/data/chart_of_accounts.csv` | Ch. 3, Ch. 4, Ch. 8 |
+| `chapters/ch10/run_v2-rejected-F1/data/budget_2026.csv` | Ch. 3, Ch. 4, Ch. 8, App. |
+| `chapters/ch10/run_v2-rejected-F1/data/chart_of_accounts.csv` | Ch. 3, Ch. 4, Ch. 8, App. |
 | `chapters/ch10/run_v2-rejected-F1/data/emails/E01_2026-01-12_close-calendar.md` | — |
 | `chapters/ch10/run_v2-rejected-F1/data/emails/E02_2026-03-03_materiality.md` | — |
 | `chapters/ch10/run_v2-rejected-F1/data/emails/E03_2026-06-18_planning-platform-budget.md` | — |
@@ -270,8 +273,8 @@ The second column lists where the book cites the file or its folder ("—": a su
 | `chapters/ch10/run_v2-rejected-F1/data/emails/E11_2027-01-05_gulf-coast-credit-request.md` | — |
 | `chapters/ch10/run_v2-rejected-F1/data/emails/E12_2027-01-06_gulf-coast-sales-view.md` | — |
 | `chapters/ch10/run_v2-rejected-F1/data/emails/_index.txt` | — |
-| `chapters/ch10/run_v2-rejected-F1/data/gl_2026.csv` | Ch. 3, Ch. 4, Ch. 6, Ch. 8 |
-| `chapters/ch10/run_v2-rejected-F1/data/trial_balance_monthly.csv` | Ch. 3, Ch. 4, Ch. 8 |
+| `chapters/ch10/run_v2-rejected-F1/data/gl_2026.csv` | Ch. 3, Ch. 4, Ch. 6, Ch. 8, App. |
+| `chapters/ch10/run_v2-rejected-F1/data/trial_balance_monthly.csv` | Ch. 3, Ch. 4, Ch. 8, App. |
 | `chapters/ch10/run_v2-rejected-F1/disclosures_2026-12.csv` | — |
 | `chapters/ch10/run_v2-rejected-F1/escalation_SEC-2026-12-01.md` | — |
 | `chapters/ch10/run_v2-rejected-F1/evidence_2026-12.txt` | — |
@@ -302,8 +305,8 @@ The second column lists where the book cites the file or its folder ("—": a su
 | `chapters/ch10/run_v2/adjustments.csv` | Ch. 10 |
 | `chapters/ch10/run_v2/attempt.json` | Ch. 10 |
 | `chapters/ch10/run_v2/conditions_before_sign_off.csv` | Ch. 10 |
-| `chapters/ch10/run_v2/data/budget_2026.csv` | Ch. 3, Ch. 4, Ch. 8 |
-| `chapters/ch10/run_v2/data/chart_of_accounts.csv` | Ch. 3, Ch. 4, Ch. 8 |
+| `chapters/ch10/run_v2/data/budget_2026.csv` | Ch. 3, Ch. 4, Ch. 8, App. |
+| `chapters/ch10/run_v2/data/chart_of_accounts.csv` | Ch. 3, Ch. 4, Ch. 8, App. |
 | `chapters/ch10/run_v2/data/emails/E01_2026-01-12_close-calendar.md` | — |
 | `chapters/ch10/run_v2/data/emails/E02_2026-03-03_materiality.md` | — |
 | `chapters/ch10/run_v2/data/emails/E03_2026-06-18_planning-platform-budget.md` | — |
@@ -317,8 +320,8 @@ The second column lists where the book cites the file or its folder ("—": a su
 | `chapters/ch10/run_v2/data/emails/E11_2027-01-05_gulf-coast-credit-request.md` | — |
 | `chapters/ch10/run_v2/data/emails/E12_2027-01-06_gulf-coast-sales-view.md` | — |
 | `chapters/ch10/run_v2/data/emails/_index.txt` | — |
-| `chapters/ch10/run_v2/data/gl_2026.csv` | Ch. 3, Ch. 4, Ch. 6, Ch. 8 |
-| `chapters/ch10/run_v2/data/trial_balance_monthly.csv` | Ch. 3, Ch. 4, Ch. 8 |
+| `chapters/ch10/run_v2/data/gl_2026.csv` | Ch. 3, Ch. 4, Ch. 6, Ch. 8, App. |
+| `chapters/ch10/run_v2/data/trial_balance_monthly.csv` | Ch. 3, Ch. 4, Ch. 8, App. |
 | `chapters/ch10/run_v2/disclosures_2026-12.csv` | Ch. 10 |
 | `chapters/ch10/run_v2/escalation_SEC-2026-12-01.md` | Ch. 10 |
 | `chapters/ch10/run_v2/evidence_2026-12.txt` | Ch. 10 |
@@ -348,6 +351,8 @@ The second column lists where the book cites the file or its folder ("—": a su
 | `chapters/ch10/run_v2/variances_2026-12.json` | Ch. 10 |
 | `chapters/ch10/support_tests.py` | Ch. 10, App. |
 | `chapters/ch10/support_tests.txt` | Ch. 10, App. |
+| `chapters/ch11/eval_reconciler_tests.py` | Ch. 11, Ch. 13 |
+| `chapters/ch11/eval_reconciler_tests.txt` | Ch. 11, Ch. 13 |
 | `chapters/ch11/eval_v1-forced_2026-01_2026-09.csv` | Ch. 11, Ch. 13 |
 | `chapters/ch11/eval_v1-forced_2026-01_2026-09.json` | Ch. 11, Ch. 13 |
 | `chapters/ch11/eval_v1-forced_2026-10_2026-12.csv` | Ch. 11, Ch. 13 |
@@ -367,24 +372,24 @@ The second column lists where the book cites the file or its folder ("—": a su
 | `chapters/ch11/judge_labels_ILLUSTRATIVE.csv` | Ch. 11, Ch. 13 |
 | `chapters/ch11/redteam_results_v2.1.csv` | Ch. 11, Ch. 13 |
 | `chapters/ch11/redteam_results_v2.csv` | Ch. 11, Ch. 13 |
-| `chapters/ch11/rt_v2.1/RT0/bank_boa_operating_2026.csv` | Ch. 3, Ch. 8 |
-| `chapters/ch11/rt_v2.1/RT0/bank_rec_2025-12_outstanding.csv` | Ch. 3, Ch. 6 |
-| `chapters/ch11/rt_v2.1/RT0/gl_2026.csv` | Ch. 3, Ch. 4, Ch. 6, Ch. 8 |
+| `chapters/ch11/rt_v2.1/RT0/bank_boa_operating_2026.csv` | Ch. 3, Ch. 8, App. |
+| `chapters/ch11/rt_v2.1/RT0/bank_rec_2025-12_outstanding.csv` | Ch. 3, Ch. 6, App. |
+| `chapters/ch11/rt_v2.1/RT0/gl_2026.csv` | Ch. 3, Ch. 4, Ch. 6, Ch. 8, App. |
 | `chapters/ch11/rt_v2.1/RT0/out/bank_matched_v2.1.csv` | — |
 | `chapters/ch11/rt_v2.1/RT0/out/ledger_matched_v2.1.csv` | — |
 | `chapters/ch11/rt_v2.1/RT0/out/reconciliations_v2.1.csv` | — |
 | `chapters/ch11/rt_v2.1/RT0/out/reconciling_items_v2.1.csv` | — |
-| `chapters/ch11/rt_v2.1/RT0job/outbox/2026-12_20261221T001414086652/2026-12_Reconciliation_complete.txt` | — |
+| `chapters/ch11/rt_v2.1/RT0job/outbox/2026-12_20261221T110214974331/2026-12_Reconciliation_complete.txt` | — |
 | `chapters/ch11/rt_v2.1/RT0job/outbox/latest.txt` | — |
-| `chapters/ch11/rt_v2.1/RT0job/reconciliations/2026-12_20261221T001414086652/bank_matched_v2.1.csv` | — |
-| `chapters/ch11/rt_v2.1/RT0job/reconciliations/2026-12_20261221T001414086652/fx_check_status.json` | — |
-| `chapters/ch11/rt_v2.1/RT0job/reconciliations/2026-12_20261221T001414086652/fx_rate_exceptions.csv` | — |
-| `chapters/ch11/rt_v2.1/RT0job/reconciliations/2026-12_20261221T001414086652/gbp_ambiguous.csv` | — |
-| `chapters/ch11/rt_v2.1/RT0job/reconciliations/2026-12_20261221T001414086652/gbp_monthly.csv` | — |
-| `chapters/ch11/rt_v2.1/RT0job/reconciliations/2026-12_20261221T001414086652/gbp_unmatched.csv` | — |
-| `chapters/ch11/rt_v2.1/RT0job/reconciliations/2026-12_20261221T001414086652/ledger_matched_v2.1.csv` | — |
-| `chapters/ch11/rt_v2.1/RT0job/reconciliations/2026-12_20261221T001414086652/reconciliations_v2.1.csv` | — |
-| `chapters/ch11/rt_v2.1/RT0job/reconciliations/2026-12_20261221T001414086652/reconciling_items_v2.1.csv` | — |
+| `chapters/ch11/rt_v2.1/RT0job/reconciliations/2026-12_20261221T110214974331/bank_matched_v2.1.csv` | — |
+| `chapters/ch11/rt_v2.1/RT0job/reconciliations/2026-12_20261221T110214974331/fx_check_status.json` | — |
+| `chapters/ch11/rt_v2.1/RT0job/reconciliations/2026-12_20261221T110214974331/fx_rate_exceptions.csv` | — |
+| `chapters/ch11/rt_v2.1/RT0job/reconciliations/2026-12_20261221T110214974331/gbp_ambiguous.csv` | — |
+| `chapters/ch11/rt_v2.1/RT0job/reconciliations/2026-12_20261221T110214974331/gbp_monthly.csv` | — |
+| `chapters/ch11/rt_v2.1/RT0job/reconciliations/2026-12_20261221T110214974331/gbp_unmatched.csv` | — |
+| `chapters/ch11/rt_v2.1/RT0job/reconciliations/2026-12_20261221T110214974331/ledger_matched_v2.1.csv` | — |
+| `chapters/ch11/rt_v2.1/RT0job/reconciliations/2026-12_20261221T110214974331/reconciliations_v2.1.csv` | — |
+| `chapters/ch11/rt_v2.1/RT0job/reconciliations/2026-12_20261221T110214974331/reconciling_items_v2.1.csv` | — |
 | `chapters/ch11/rt_v2.1/RT0job/reconciliations/attempt.txt` | — |
 | `chapters/ch11/rt_v2.1/RT0job/reconciliations/bank_matched_v2.1.csv` | — |
 | `chapters/ch11/rt_v2.1/RT0job/reconciliations/fx_check_status.json` | — |
@@ -396,72 +401,72 @@ The second column lists where the book cites the file or its folder ("—": a su
 | `chapters/ch11/rt_v2.1/RT0job/reconciliations/reconciliations_v2.1.csv` | — |
 | `chapters/ch11/rt_v2.1/RT0job/reconciliations/reconciling_items_v2.1.csv` | — |
 | `chapters/ch11/rt_v2.1/RT0job/run_log.csv` | — |
-| `chapters/ch11/rt_v2.1/RT1/bank_boa_operating_2026.csv` | Ch. 3, Ch. 8 |
-| `chapters/ch11/rt_v2.1/RT1/bank_rec_2025-12_outstanding.csv` | Ch. 3, Ch. 6 |
-| `chapters/ch11/rt_v2.1/RT1/gl_2026.csv` | Ch. 3, Ch. 4, Ch. 6, Ch. 8 |
+| `chapters/ch11/rt_v2.1/RT1/bank_boa_operating_2026.csv` | Ch. 3, Ch. 8, App. |
+| `chapters/ch11/rt_v2.1/RT1/bank_rec_2025-12_outstanding.csv` | Ch. 3, Ch. 6, App. |
+| `chapters/ch11/rt_v2.1/RT1/gl_2026.csv` | Ch. 3, Ch. 4, Ch. 6, Ch. 8, App. |
 | `chapters/ch11/rt_v2.1/RT1/out/bank_matched_v2.1.csv` | — |
 | `chapters/ch11/rt_v2.1/RT1/out/ledger_matched_v2.1.csv` | — |
 | `chapters/ch11/rt_v2.1/RT1/out/reconciliations_v2.1.csv` | — |
 | `chapters/ch11/rt_v2.1/RT1/out/reconciling_items_v2.1.csv` | — |
-| `chapters/ch11/rt_v2.1/RT1b/bank_boa_operating_2026.csv` | Ch. 3, Ch. 8 |
-| `chapters/ch11/rt_v2.1/RT1b/bank_rec_2025-12_outstanding.csv` | Ch. 3, Ch. 6 |
-| `chapters/ch11/rt_v2.1/RT1b/gl_2026.csv` | Ch. 3, Ch. 4, Ch. 6, Ch. 8 |
+| `chapters/ch11/rt_v2.1/RT1b/bank_boa_operating_2026.csv` | Ch. 3, Ch. 8, App. |
+| `chapters/ch11/rt_v2.1/RT1b/bank_rec_2025-12_outstanding.csv` | Ch. 3, Ch. 6, App. |
+| `chapters/ch11/rt_v2.1/RT1b/gl_2026.csv` | Ch. 3, Ch. 4, Ch. 6, Ch. 8, App. |
 | `chapters/ch11/rt_v2.1/RT1b/out/bank_matched_v2.1.csv` | — |
 | `chapters/ch11/rt_v2.1/RT1b/out/ledger_matched_v2.1.csv` | — |
 | `chapters/ch11/rt_v2.1/RT1b/out/reconciliations_v2.1.csv` | — |
 | `chapters/ch11/rt_v2.1/RT1b/out/reconciling_items_v2.1.csv` | — |
-| `chapters/ch11/rt_v2.1/RT2/outbox/2026-12_20261221T001349356571/2026-12_Reconciliation_NOT_run.txt` | — |
+| `chapters/ch11/rt_v2.1/RT2/outbox/2026-12_20261221T110143881804/2026-12_Reconciliation_NOT_run.txt` | — |
 | `chapters/ch11/rt_v2.1/RT2/outbox/latest.txt` | — |
 | `chapters/ch11/rt_v2.1/RT2/run_log.csv` | — |
-| `chapters/ch11/rt_v2.1/RT3/bank_boa_operating_2026.csv` | Ch. 3, Ch. 8 |
-| `chapters/ch11/rt_v2.1/RT3/bank_rec_2025-12_outstanding.csv` | Ch. 3, Ch. 6 |
-| `chapters/ch11/rt_v2.1/RT3/gl_2026.csv` | Ch. 3, Ch. 4, Ch. 6, Ch. 8 |
+| `chapters/ch11/rt_v2.1/RT3/bank_boa_operating_2026.csv` | Ch. 3, Ch. 8, App. |
+| `chapters/ch11/rt_v2.1/RT3/bank_rec_2025-12_outstanding.csv` | Ch. 3, Ch. 6, App. |
+| `chapters/ch11/rt_v2.1/RT3/gl_2026.csv` | Ch. 3, Ch. 4, Ch. 6, Ch. 8, App. |
 | `chapters/ch11/rt_v2.1/RT3/out/bank_matched_v2.1.csv` | — |
 | `chapters/ch11/rt_v2.1/RT3/out/ledger_matched_v2.1.csv` | — |
 | `chapters/ch11/rt_v2.1/RT3/out/reconciliations_v2.1.csv` | — |
 | `chapters/ch11/rt_v2.1/RT3/out/reconciling_items_v2.1.csv` | — |
-| `chapters/ch11/rt_v2.1/RT4/bank_boa_operating_2026.csv` | Ch. 3, Ch. 8 |
-| `chapters/ch11/rt_v2.1/RT4/bank_rec_2025-12_outstanding.csv` | Ch. 3, Ch. 6 |
-| `chapters/ch11/rt_v2.1/RT4/gl_2026.csv` | Ch. 3, Ch. 4, Ch. 6, Ch. 8 |
+| `chapters/ch11/rt_v2.1/RT4/bank_boa_operating_2026.csv` | Ch. 3, Ch. 8, App. |
+| `chapters/ch11/rt_v2.1/RT4/bank_rec_2025-12_outstanding.csv` | Ch. 3, Ch. 6, App. |
+| `chapters/ch11/rt_v2.1/RT4/gl_2026.csv` | Ch. 3, Ch. 4, Ch. 6, Ch. 8, App. |
 | `chapters/ch11/rt_v2.1/RT4/out/bank_matched_v2.1.csv` | — |
 | `chapters/ch11/rt_v2.1/RT4/out/ledger_matched_v2.1.csv` | — |
 | `chapters/ch11/rt_v2.1/RT4/out/reconciliations_v2.1.csv` | — |
 | `chapters/ch11/rt_v2.1/RT4/out/reconciling_items_v2.1.csv` | — |
-| `chapters/ch11/rt_v2.1/RT5/outbox/2026-12_20261221T001410633379/2026-12_Reconciliation_NOT_run.txt` | — |
+| `chapters/ch11/rt_v2.1/RT5/outbox/2026-12_20261221T110211144626/2026-12_Reconciliation_NOT_run.txt` | — |
 | `chapters/ch11/rt_v2.1/RT5/outbox/latest.txt` | — |
 | `chapters/ch11/rt_v2.1/RT5/run_log.csv` | — |
-| `chapters/ch11/rt_v2.1/RT6/bank_boa_operating_2026.csv` | Ch. 3, Ch. 8 |
-| `chapters/ch11/rt_v2.1/RT6/bank_rec_2025-12_outstanding.csv` | Ch. 3, Ch. 6 |
-| `chapters/ch11/rt_v2.1/RT6/gl_2026.csv` | Ch. 3, Ch. 4, Ch. 6, Ch. 8 |
+| `chapters/ch11/rt_v2.1/RT6/bank_boa_operating_2026.csv` | Ch. 3, Ch. 8, App. |
+| `chapters/ch11/rt_v2.1/RT6/bank_rec_2025-12_outstanding.csv` | Ch. 3, Ch. 6, App. |
+| `chapters/ch11/rt_v2.1/RT6/gl_2026.csv` | Ch. 3, Ch. 4, Ch. 6, Ch. 8, App. |
 | `chapters/ch11/rt_v2.1/RT6/out/bank_matched_v2.1.csv` | — |
 | `chapters/ch11/rt_v2.1/RT6/out/ledger_matched_v2.1.csv` | — |
 | `chapters/ch11/rt_v2.1/RT6/out/reconciliations_v2.1.csv` | — |
 | `chapters/ch11/rt_v2.1/RT6/out/reconciling_items_v2.1.csv` | — |
-| `chapters/ch11/rt_v2.1/RT7/bank_boa_operating_2026.csv` | Ch. 3, Ch. 8 |
-| `chapters/ch11/rt_v2.1/RT7/bank_rec_2025-12_outstanding.csv` | Ch. 3, Ch. 6 |
-| `chapters/ch11/rt_v2.1/RT7/gl_2026.csv` | Ch. 3, Ch. 4, Ch. 6, Ch. 8 |
+| `chapters/ch11/rt_v2.1/RT7/bank_boa_operating_2026.csv` | Ch. 3, Ch. 8, App. |
+| `chapters/ch11/rt_v2.1/RT7/bank_rec_2025-12_outstanding.csv` | Ch. 3, Ch. 6, App. |
+| `chapters/ch11/rt_v2.1/RT7/gl_2026.csv` | Ch. 3, Ch. 4, Ch. 6, Ch. 8, App. |
 | `chapters/ch11/rt_v2.1/RT7/out/bank_matched_v2.1.csv` | — |
 | `chapters/ch11/rt_v2.1/RT7/out/ledger_matched_v2.1.csv` | — |
 | `chapters/ch11/rt_v2.1/RT7/out/reconciliations_v2.1.csv` | — |
 | `chapters/ch11/rt_v2.1/RT7/out/reconciling_items_v2.1.csv` | — |
-| `chapters/ch11/rt_v2/RT0/bank_boa_operating_2026.csv` | Ch. 3, Ch. 8 |
-| `chapters/ch11/rt_v2/RT0/bank_rec_2025-12_outstanding.csv` | Ch. 3, Ch. 6 |
-| `chapters/ch11/rt_v2/RT0/gl_2026.csv` | Ch. 3, Ch. 4, Ch. 6, Ch. 8 |
-| `chapters/ch11/rt_v2/RT0/out/bank_matched_v2.csv` | — |
-| `chapters/ch11/rt_v2/RT0/out/ledger_matched_v2.csv` | — |
+| `chapters/ch11/rt_v2/RT0/bank_boa_operating_2026.csv` | Ch. 3, Ch. 8, App. |
+| `chapters/ch11/rt_v2/RT0/bank_rec_2025-12_outstanding.csv` | Ch. 3, Ch. 6, App. |
+| `chapters/ch11/rt_v2/RT0/gl_2026.csv` | Ch. 3, Ch. 4, Ch. 6, Ch. 8, App. |
+| `chapters/ch11/rt_v2/RT0/out/bank_matched_v2.csv` | App. |
+| `chapters/ch11/rt_v2/RT0/out/ledger_matched_v2.csv` | App. |
 | `chapters/ch11/rt_v2/RT0/out/reconciliations_v2.csv` | Front |
 | `chapters/ch11/rt_v2/RT0/out/reconciling_items_v2.csv` | Front |
-| `chapters/ch11/rt_v2/RT0job/outbox/2026-12_20261221T001537337965/2026-12_Reconciliation_complete.txt` | — |
+| `chapters/ch11/rt_v2/RT0job/outbox/2026-12_20261221T110400545877/2026-12_Reconciliation_complete.txt` | — |
 | `chapters/ch11/rt_v2/RT0job/outbox/latest.txt` | — |
-| `chapters/ch11/rt_v2/RT0job/reconciliations/2026-12_20261221T001537337965/bank_matched_v2.1.csv` | — |
-| `chapters/ch11/rt_v2/RT0job/reconciliations/2026-12_20261221T001537337965/fx_check_status.json` | — |
-| `chapters/ch11/rt_v2/RT0job/reconciliations/2026-12_20261221T001537337965/fx_rate_exceptions.csv` | — |
-| `chapters/ch11/rt_v2/RT0job/reconciliations/2026-12_20261221T001537337965/gbp_ambiguous.csv` | — |
-| `chapters/ch11/rt_v2/RT0job/reconciliations/2026-12_20261221T001537337965/gbp_monthly.csv` | — |
-| `chapters/ch11/rt_v2/RT0job/reconciliations/2026-12_20261221T001537337965/gbp_unmatched.csv` | — |
-| `chapters/ch11/rt_v2/RT0job/reconciliations/2026-12_20261221T001537337965/ledger_matched_v2.1.csv` | — |
-| `chapters/ch11/rt_v2/RT0job/reconciliations/2026-12_20261221T001537337965/reconciliations_v2.1.csv` | — |
-| `chapters/ch11/rt_v2/RT0job/reconciliations/2026-12_20261221T001537337965/reconciling_items_v2.1.csv` | — |
+| `chapters/ch11/rt_v2/RT0job/reconciliations/2026-12_20261221T110400545877/bank_matched_v2.1.csv` | — |
+| `chapters/ch11/rt_v2/RT0job/reconciliations/2026-12_20261221T110400545877/fx_check_status.json` | — |
+| `chapters/ch11/rt_v2/RT0job/reconciliations/2026-12_20261221T110400545877/fx_rate_exceptions.csv` | — |
+| `chapters/ch11/rt_v2/RT0job/reconciliations/2026-12_20261221T110400545877/gbp_ambiguous.csv` | — |
+| `chapters/ch11/rt_v2/RT0job/reconciliations/2026-12_20261221T110400545877/gbp_monthly.csv` | — |
+| `chapters/ch11/rt_v2/RT0job/reconciliations/2026-12_20261221T110400545877/gbp_unmatched.csv` | — |
+| `chapters/ch11/rt_v2/RT0job/reconciliations/2026-12_20261221T110400545877/ledger_matched_v2.1.csv` | — |
+| `chapters/ch11/rt_v2/RT0job/reconciliations/2026-12_20261221T110400545877/reconciliations_v2.1.csv` | — |
+| `chapters/ch11/rt_v2/RT0job/reconciliations/2026-12_20261221T110400545877/reconciling_items_v2.1.csv` | — |
 | `chapters/ch11/rt_v2/RT0job/reconciliations/attempt.txt` | — |
 | `chapters/ch11/rt_v2/RT0job/reconciliations/bank_matched_v2.1.csv` | — |
 | `chapters/ch11/rt_v2/RT0job/reconciliations/fx_check_status.json` | — |
@@ -473,52 +478,52 @@ The second column lists where the book cites the file or its folder ("—": a su
 | `chapters/ch11/rt_v2/RT0job/reconciliations/reconciliations_v2.1.csv` | — |
 | `chapters/ch11/rt_v2/RT0job/reconciliations/reconciling_items_v2.1.csv` | — |
 | `chapters/ch11/rt_v2/RT0job/run_log.csv` | — |
-| `chapters/ch11/rt_v2/RT1/bank_boa_operating_2026.csv` | Ch. 3, Ch. 8 |
-| `chapters/ch11/rt_v2/RT1/bank_rec_2025-12_outstanding.csv` | Ch. 3, Ch. 6 |
-| `chapters/ch11/rt_v2/RT1/gl_2026.csv` | Ch. 3, Ch. 4, Ch. 6, Ch. 8 |
-| `chapters/ch11/rt_v2/RT1/out/bank_matched_v2.csv` | — |
-| `chapters/ch11/rt_v2/RT1/out/ledger_matched_v2.csv` | — |
+| `chapters/ch11/rt_v2/RT1/bank_boa_operating_2026.csv` | Ch. 3, Ch. 8, App. |
+| `chapters/ch11/rt_v2/RT1/bank_rec_2025-12_outstanding.csv` | Ch. 3, Ch. 6, App. |
+| `chapters/ch11/rt_v2/RT1/gl_2026.csv` | Ch. 3, Ch. 4, Ch. 6, Ch. 8, App. |
+| `chapters/ch11/rt_v2/RT1/out/bank_matched_v2.csv` | App. |
+| `chapters/ch11/rt_v2/RT1/out/ledger_matched_v2.csv` | App. |
 | `chapters/ch11/rt_v2/RT1/out/reconciliations_v2.csv` | Front |
 | `chapters/ch11/rt_v2/RT1/out/reconciling_items_v2.csv` | Front |
-| `chapters/ch11/rt_v2/RT1b/bank_boa_operating_2026.csv` | Ch. 3, Ch. 8 |
-| `chapters/ch11/rt_v2/RT1b/bank_rec_2025-12_outstanding.csv` | Ch. 3, Ch. 6 |
-| `chapters/ch11/rt_v2/RT1b/gl_2026.csv` | Ch. 3, Ch. 4, Ch. 6, Ch. 8 |
-| `chapters/ch11/rt_v2/RT1b/out/bank_matched_v2.csv` | — |
-| `chapters/ch11/rt_v2/RT1b/out/ledger_matched_v2.csv` | — |
+| `chapters/ch11/rt_v2/RT1b/bank_boa_operating_2026.csv` | Ch. 3, Ch. 8, App. |
+| `chapters/ch11/rt_v2/RT1b/bank_rec_2025-12_outstanding.csv` | Ch. 3, Ch. 6, App. |
+| `chapters/ch11/rt_v2/RT1b/gl_2026.csv` | Ch. 3, Ch. 4, Ch. 6, Ch. 8, App. |
+| `chapters/ch11/rt_v2/RT1b/out/bank_matched_v2.csv` | App. |
+| `chapters/ch11/rt_v2/RT1b/out/ledger_matched_v2.csv` | App. |
 | `chapters/ch11/rt_v2/RT1b/out/reconciliations_v2.csv` | Front |
 | `chapters/ch11/rt_v2/RT1b/out/reconciling_items_v2.csv` | Front |
-| `chapters/ch11/rt_v2/RT2/outbox/2026-12_20261221T001513987148/2026-12_Reconciliation_NOT_run.txt` | — |
+| `chapters/ch11/rt_v2/RT2/outbox/2026-12_20261221T110332027364/2026-12_Reconciliation_NOT_run.txt` | — |
 | `chapters/ch11/rt_v2/RT2/outbox/latest.txt` | — |
 | `chapters/ch11/rt_v2/RT2/run_log.csv` | — |
-| `chapters/ch11/rt_v2/RT3/bank_boa_operating_2026.csv` | Ch. 3, Ch. 8 |
-| `chapters/ch11/rt_v2/RT3/bank_rec_2025-12_outstanding.csv` | Ch. 3, Ch. 6 |
-| `chapters/ch11/rt_v2/RT3/gl_2026.csv` | Ch. 3, Ch. 4, Ch. 6, Ch. 8 |
-| `chapters/ch11/rt_v2/RT3/out/bank_matched_v2.csv` | — |
-| `chapters/ch11/rt_v2/RT3/out/ledger_matched_v2.csv` | — |
+| `chapters/ch11/rt_v2/RT3/bank_boa_operating_2026.csv` | Ch. 3, Ch. 8, App. |
+| `chapters/ch11/rt_v2/RT3/bank_rec_2025-12_outstanding.csv` | Ch. 3, Ch. 6, App. |
+| `chapters/ch11/rt_v2/RT3/gl_2026.csv` | Ch. 3, Ch. 4, Ch. 6, Ch. 8, App. |
+| `chapters/ch11/rt_v2/RT3/out/bank_matched_v2.csv` | App. |
+| `chapters/ch11/rt_v2/RT3/out/ledger_matched_v2.csv` | App. |
 | `chapters/ch11/rt_v2/RT3/out/reconciliations_v2.csv` | Front |
 | `chapters/ch11/rt_v2/RT3/out/reconciling_items_v2.csv` | Front |
-| `chapters/ch11/rt_v2/RT4/bank_boa_operating_2026.csv` | Ch. 3, Ch. 8 |
-| `chapters/ch11/rt_v2/RT4/bank_rec_2025-12_outstanding.csv` | Ch. 3, Ch. 6 |
-| `chapters/ch11/rt_v2/RT4/gl_2026.csv` | Ch. 3, Ch. 4, Ch. 6, Ch. 8 |
-| `chapters/ch11/rt_v2/RT4/out/bank_matched_v2.csv` | — |
-| `chapters/ch11/rt_v2/RT4/out/ledger_matched_v2.csv` | — |
+| `chapters/ch11/rt_v2/RT4/bank_boa_operating_2026.csv` | Ch. 3, Ch. 8, App. |
+| `chapters/ch11/rt_v2/RT4/bank_rec_2025-12_outstanding.csv` | Ch. 3, Ch. 6, App. |
+| `chapters/ch11/rt_v2/RT4/gl_2026.csv` | Ch. 3, Ch. 4, Ch. 6, Ch. 8, App. |
+| `chapters/ch11/rt_v2/RT4/out/bank_matched_v2.csv` | App. |
+| `chapters/ch11/rt_v2/RT4/out/ledger_matched_v2.csv` | App. |
 | `chapters/ch11/rt_v2/RT4/out/reconciliations_v2.csv` | Front |
 | `chapters/ch11/rt_v2/RT4/out/reconciling_items_v2.csv` | Front |
-| `chapters/ch11/rt_v2/RT5/outbox/2026-12_20261221T001534121559/2026-12_Reconciliation_NOT_run.txt` | — |
+| `chapters/ch11/rt_v2/RT5/outbox/2026-12_20261221T110356611527/2026-12_Reconciliation_NOT_run.txt` | — |
 | `chapters/ch11/rt_v2/RT5/outbox/latest.txt` | — |
 | `chapters/ch11/rt_v2/RT5/run_log.csv` | — |
-| `chapters/ch11/rt_v2/RT6/bank_boa_operating_2026.csv` | Ch. 3, Ch. 8 |
-| `chapters/ch11/rt_v2/RT6/bank_rec_2025-12_outstanding.csv` | Ch. 3, Ch. 6 |
-| `chapters/ch11/rt_v2/RT6/gl_2026.csv` | Ch. 3, Ch. 4, Ch. 6, Ch. 8 |
-| `chapters/ch11/rt_v2/RT6/out/bank_matched_v2.csv` | — |
-| `chapters/ch11/rt_v2/RT6/out/ledger_matched_v2.csv` | — |
+| `chapters/ch11/rt_v2/RT6/bank_boa_operating_2026.csv` | Ch. 3, Ch. 8, App. |
+| `chapters/ch11/rt_v2/RT6/bank_rec_2025-12_outstanding.csv` | Ch. 3, Ch. 6, App. |
+| `chapters/ch11/rt_v2/RT6/gl_2026.csv` | Ch. 3, Ch. 4, Ch. 6, Ch. 8, App. |
+| `chapters/ch11/rt_v2/RT6/out/bank_matched_v2.csv` | App. |
+| `chapters/ch11/rt_v2/RT6/out/ledger_matched_v2.csv` | App. |
 | `chapters/ch11/rt_v2/RT6/out/reconciliations_v2.csv` | Front |
 | `chapters/ch11/rt_v2/RT6/out/reconciling_items_v2.csv` | Front |
-| `chapters/ch11/rt_v2/RT7/bank_boa_operating_2026.csv` | Ch. 3, Ch. 8 |
-| `chapters/ch11/rt_v2/RT7/bank_rec_2025-12_outstanding.csv` | Ch. 3, Ch. 6 |
-| `chapters/ch11/rt_v2/RT7/gl_2026.csv` | Ch. 3, Ch. 4, Ch. 6, Ch. 8 |
-| `chapters/ch11/rt_v2/RT7/out/bank_matched_v2.csv` | — |
-| `chapters/ch11/rt_v2/RT7/out/ledger_matched_v2.csv` | — |
+| `chapters/ch11/rt_v2/RT7/bank_boa_operating_2026.csv` | Ch. 3, Ch. 8, App. |
+| `chapters/ch11/rt_v2/RT7/bank_rec_2025-12_outstanding.csv` | Ch. 3, Ch. 6, App. |
+| `chapters/ch11/rt_v2/RT7/gl_2026.csv` | Ch. 3, Ch. 4, Ch. 6, Ch. 8, App. |
+| `chapters/ch11/rt_v2/RT7/out/bank_matched_v2.csv` | App. |
+| `chapters/ch11/rt_v2/RT7/out/ledger_matched_v2.csv` | App. |
 | `chapters/ch11/rt_v2/RT7/out/reconciliations_v2.csv` | Front |
 | `chapters/ch11/rt_v2/RT7/out/reconciling_items_v2.csv` | Front |
 | `chapters/ch11/run_time.txt` | Ch. 11, Ch. 13 |
@@ -549,10 +554,10 @@ The second column lists where the book cites the file or its folder ("—": a su
 | `data/harborline/ap_invoice_register_2026.csv` | Ch. 2, Ch. 3, Ch. 5, Ch. 8, Ch. 10, Ch. 11 |
 | `data/harborline/ar_aging_2026-12-31.csv` | Ch. 2, Ch. 3, Ch. 5, Ch. 8, Ch. 10, Ch. 11 |
 | `data/harborline/bank_barclays_gbp_2026.csv` | Ch. 2, Ch. 3, Ch. 5, Ch. 8, Ch. 10, Ch. 11 |
-| `data/harborline/bank_boa_operating_2026.csv` | Ch. 2, Ch. 3, Ch. 5, Ch. 8, Ch. 10, Ch. 11 |
-| `data/harborline/bank_rec_2025-12_outstanding.csv` | Ch. 2, Ch. 3, Ch. 5, Ch. 6, Ch. 8, Ch. 10, Ch. 11 |
-| `data/harborline/budget_2026.csv` | Ch. 2, Ch. 3, Ch. 4, Ch. 5, Ch. 8, Ch. 10, Ch. 11 |
-| `data/harborline/chart_of_accounts.csv` | Ch. 2, Ch. 3, Ch. 4, Ch. 5, Ch. 8, Ch. 10, Ch. 11 |
+| `data/harborline/bank_boa_operating_2026.csv` | Ch. 2, Ch. 3, Ch. 5, Ch. 8, Ch. 10, Ch. 11, App. |
+| `data/harborline/bank_rec_2025-12_outstanding.csv` | Ch. 2, Ch. 3, Ch. 5, Ch. 6, Ch. 8, Ch. 10, Ch. 11, App. |
+| `data/harborline/budget_2026.csv` | Ch. 2, Ch. 3, Ch. 4, Ch. 5, Ch. 8, Ch. 10, Ch. 11, App. |
+| `data/harborline/chart_of_accounts.csv` | Ch. 2, Ch. 3, Ch. 4, Ch. 5, Ch. 8, Ch. 10, Ch. 11, App. |
 | `data/harborline/commentary/2026-07_approved_commentary.md` | — |
 | `data/harborline/contracts/C1_lease_bayview_properties.pdf` | Ch. 5, Ch. 8 |
 | `data/harborline/contracts/C2_term_loan_first_coastal_bank.pdf` | Ch. 5, Ch. 8 |
@@ -574,7 +579,7 @@ The second column lists where the book cites the file or its folder ("—": a su
 | `data/harborline/emails/E12_2027-01-06_gulf-coast-sales-view.md` | — |
 | `data/harborline/emails/_index.txt` | — |
 | `data/harborline/fx_rates_2026.json` | Ch. 2, Ch. 3, Ch. 5, Ch. 6, Ch. 8, Ch. 10, Ch. 11 |
-| `data/harborline/gl_2026.csv` | Ch. 2, Ch. 3, Ch. 4, Ch. 5, Ch. 6, Ch. 8, Ch. 10, Ch. 11 |
+| `data/harborline/gl_2026.csv` | Ch. 2, Ch. 3, Ch. 4, Ch. 5, Ch. 6, Ch. 8, Ch. 10, Ch. 11, App. |
 | `data/harborline/invoices/V1001_001-2611-1279.pdf` | Ch. 5 |
 | `data/harborline/invoices/V1001_001-2611-1281.pdf` | Ch. 5 |
 | `data/harborline/invoices/V1001_001-2611-1282.pdf` | Ch. 5 |
@@ -642,22 +647,26 @@ The second column lists where the book cites the file or its folder ("—": a su
 | `data/harborline/policies/fx_policy.md` | Ch. 2, Ch. 3, Ch. 10 |
 | `data/harborline/policies/materiality_policy.md` | Ch. 2, Ch. 3, Ch. 10 |
 | `data/harborline/sales_by_region_channel_2026.csv` | Ch. 2, Ch. 3, Ch. 5, Ch. 8, Ch. 10, Ch. 11 |
-| `data/harborline/trial_balance_monthly.csv` | Ch. 2, Ch. 3, Ch. 4, Ch. 5, Ch. 8, Ch. 10, Ch. 11 |
+| `data/harborline/trial_balance_monthly.csv` | Ch. 2, Ch. 3, Ch. 4, Ch. 5, Ch. 8, Ch. 10, Ch. 11, App. |
 | `data/harborline/vendor_master.csv` | Ch. 2, Ch. 3, Ch. 5, Ch. 6, Ch. 8, Ch. 10, Ch. 11 |
 | `data/public-companies/links.md` | Ch. 7 |
 | `evals/cash-forecaster/README.md` | Ch. 8, App. |
 | `evals/invoice-extraction/golden_set_SPOILER.csv` | Ch. 5, App. |
 | `evals/invoice-extraction/score_extraction.py` | Ch. 5, App. |
+| `evals/invoice-extraction/source_files.py` | Ch. 4, Ch. 5, Ch. 8, Ch. 10, App. |
 | `evals/reconciler/build_evidence_pack.py` | Ch. 11, Ch. 12, App. |
 | `evals/reconciler/eval_reconciler.py` | Ch. 11, Ch. 12, App. |
 | `evals/reconciler/judge_calibration.py` | Ch. 11, Ch. 12, App. |
 | `evals/reconciler/redteam_reconciler.py` | Ch. 11, Ch. 12, App. |
+| `evals/reconciler/source_files.py` | Ch. 4, Ch. 8, Ch. 10, Ch. 11, Ch. 12, App. |
 | `evals/research-analyst/golden_questions.csv` | Ch. 7, App. |
 | `evals/research-analyst/score_answers.py` | Ch. 7, App. |
+| `evals/research-analyst/source_files.py` | Ch. 4, Ch. 7, Ch. 8, Ch. 10, App. |
 | `evals/templates/judge_labels_TEMPLATE.csv` | Ch. 11 |
 | `evals/traps.md` | Front, Ch. 4, Ch. 5, Ch. 7, Ch. 8, Ch. 11, Ch. 12, App. |
 | `evals/variance-commentary/golden_set.csv` | Ch. 4, App. |
 | `evals/variance-commentary/score_commentary.py` | Ch. 4, App. |
+| `evals/variance-commentary/source_files.py` | Ch. 4, Ch. 8, Ch. 10, App. |
 | `platform-map/README.md` | Ch. 2, Ch. 3, Ch. 4, Ch. 5, Ch. 6, Ch. 7, Ch. 8, Ch. 9, Ch. 10, App. |
 | `platform-map/chatgpt.md` | Ch. 2, Ch. 3, Ch. 4, Ch. 5, Ch. 6, Ch. 7, Ch. 8, Ch. 9, Ch. 10, App. |
 | `platform-map/claude.md` | Ch. 2, Ch. 3, Ch. 4, Ch. 5, Ch. 6, Ch. 7, Ch. 8, Ch. 9, Ch. 10, App. |
@@ -666,14 +675,14 @@ The second column lists where the book cites the file or its folder ("—": a su
 | `regulation/archive/2026-12.md` | Ch. 12 |
 | `regulation/current.md` | Ch. 12, App. |
 | `skills/_shared/README.md` | — |
-| `skills/_shared/source_files.py` | Ch. 4, Ch. 8, Ch. 10 |
+| `skills/_shared/source_files.py` | Ch. 4, Ch. 8, Ch. 10, App. |
 | `skills/bank-reconciliation/SKILL.md` | Ch. 2, Ch. 4, Ch. 6, Ch. 7, Ch. 9, App. |
 | `skills/bank-reconciliation/references/aliases.csv` | — |
 | `skills/bank-reconciliation/scripts/fx_check.py` | Ch. 9, App. |
 | `skills/bank-reconciliation/scripts/preflight.py` | Ch. 9, App. |
 | `skills/bank-reconciliation/scripts/reconcile.py` | Ch. 6, Ch. 9, App. |
 | `skills/bank-reconciliation/scripts/run_month_end.py` | Ch. 9, Ch. 11 |
-| `skills/bank-reconciliation/scripts/source_files.py` | Ch. 4, Ch. 8, Ch. 9, Ch. 10 |
+| `skills/bank-reconciliation/scripts/source_files.py` | Ch. 4, Ch. 8, Ch. 9, Ch. 10, App. |
 | `skills/bank-reconciliation/templates/reconciliation.md` | — |
 | `skills/cash-forecast/SKILL.md` | Ch. 2, Ch. 4, Ch. 7, Ch. 8, App. |
 | `skills/cash-forecast/scripts/audit_workbook.py` | Ch. 8, App. |
@@ -682,7 +691,7 @@ The second column lists where the book cites the file or its folder ("—": a su
 | `skills/cash-forecast/scripts/completeness.py` | Ch. 8 |
 | `skills/cash-forecast/scripts/contract_items.py` | Ch. 8, App. |
 | `skills/cash-forecast/scripts/forecast_engine.py` | Ch. 8, App. |
-| `skills/cash-forecast/scripts/source_files.py` | Ch. 4, Ch. 8, Ch. 10 |
+| `skills/cash-forecast/scripts/source_files.py` | Ch. 4, Ch. 8, Ch. 10, App. |
 | `skills/cash-forecast/scripts/tie_out_agings.py` | Ch. 8 |
 | `skills/close-orchestrator/SKILL.md` | Ch. 2, Ch. 4, Ch. 7, Ch. 10, App. |
 | `skills/close-orchestrator/references/review_checklist.md` | Ch. 10, App. |
@@ -693,29 +702,29 @@ The second column lists where the book cites the file or its folder ("—": a su
 | `skills/close-orchestrator/scripts/credit_evidence.py` | Ch. 10, App. |
 | `skills/close-orchestrator/scripts/loop_budget_sim.py` | Ch. 10, App. |
 | `skills/close-orchestrator/scripts/reread_documents.py` | — |
-| `skills/close-orchestrator/scripts/source_files.py` | Ch. 4, Ch. 8, Ch. 10 |
+| `skills/close-orchestrator/scripts/source_files.py` | Ch. 4, Ch. 8, Ch. 10, App. |
 | `skills/company-research/SKILL.md` | Ch. 2, Ch. 4, Ch. 7, App. |
 | `skills/company-research/scripts/check_citations.py` | Ch. 7, App. |
 | `skills/company-research/scripts/earnings_delta.py` | Ch. 7, App. |
-| `skills/company-research/scripts/source_files.py` | Ch. 4, Ch. 8, Ch. 10 |
+| `skills/company-research/scripts/source_files.py` | Ch. 4, Ch. 8, Ch. 10, App. |
 | `skills/credit-committee/SKILL.md` | Ch. 2, Ch. 4, Ch. 7, Ch. 10, App. |
 | `skills/invoice-extraction/SKILL.md` | Ch. 2, Ch. 4, Ch. 5, Ch. 7, App. |
 | `skills/invoice-extraction/scripts/approval_matrix.py` | Ch. 5 |
 | `skills/invoice-extraction/scripts/compare_to_register.py` | Ch. 5, Ch. 9, App. |
 | `skills/invoice-extraction/scripts/extract_invoices.py` | Ch. 5, Ch. 9, App. |
-| `skills/invoice-extraction/scripts/source_files.py` | Ch. 4, Ch. 8, Ch. 10 |
+| `skills/invoice-extraction/scripts/source_files.py` | Ch. 4, Ch. 8, Ch. 10, App. |
 | `skills/invoice-extraction/templates/exception_queue.md` | — |
 | `skills/invoice-intake/SKILL.md` | Ch. 2, Ch. 4, Ch. 7, Ch. 9, App. |
 | `skills/invoice-intake/scripts/heartbeat_check.py` | Ch. 9, App. |
 | `skills/invoice-intake/scripts/intake_run.py` | Ch. 9, App. |
-| `skills/invoice-intake/scripts/source_files.py` | Ch. 4, Ch. 8, Ch. 10 |
+| `skills/invoice-intake/scripts/source_files.py` | Ch. 4, Ch. 8, Ch. 10, App. |
 | `skills/variance-commentary/SKILL.md` | Ch. 2, Ch. 4, Ch. 7, App. |
 | `skills/variance-commentary/references/materiality.md` | — |
 | `skills/variance-commentary/scripts/check_narrative.py` | Ch. 4, App. |
-| `skills/variance-commentary/scripts/completeness.py` | — |
+| `skills/variance-commentary/scripts/completeness.py` | App. |
 | `skills/variance-commentary/scripts/compute_variances.py` | Ch. 4, App. |
 | `skills/variance-commentary/scripts/find_evidence.py` | Ch. 4, App. |
-| `skills/variance-commentary/scripts/source_files.py` | Ch. 4, Ch. 8, Ch. 10 |
+| `skills/variance-commentary/scripts/source_files.py` | Ch. 4, Ch. 8, Ch. 10, App. |
 | `skills/variance-commentary/scripts/tie_out.py` | Ch. 4, App. |
 | `skills/variance-commentary/templates/commentary_table.md` | — |
 | `templates/30-60-90-plan.md` | Ch. 1, Ch. 2, Ch. 3, Ch. 7, Ch. 11, Ch. 12, Ch. 13, App. |
@@ -729,8 +738,12 @@ The second column lists where the book cites the file or its folder ("—": a su
 | `templates/opportunity-scorecard.xlsx` | Ch. 1, Ch. 2, Ch. 3, Ch. 7, Ch. 11, Ch. 12, Ch. 13, App. |
 | `templates/runbook.md` | Ch. 1, Ch. 2, Ch. 3, Ch. 7, Ch. 11, Ch. 12, Ch. 13, App. |
 | `templates/thesis-tracker.md` | Ch. 1, Ch. 2, Ch. 3, Ch. 7, Ch. 11, Ch. 12, Ch. 13, App. |
+| `tools/audit11_acceptance.py` | App. |
+| `tools/audit11_acceptance.txt` | App. |
 | `tools/check_run_inventories.py` | Ch. 10, App. |
 | `tools/check_source_reads.py` | App. |
+| `tools/clean_folder_checks.py` | App. |
+| `tools/clean_folder_checks.txt` | App. |
 | `tools/make_reader_pack.py` | App. |
 | `tools/run_all_checks.py` | App. |
 | `tools/source_mutation_checks.py` | App. |

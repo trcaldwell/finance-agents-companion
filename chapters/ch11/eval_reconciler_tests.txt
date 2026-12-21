@@ -1,0 +1,47 @@
+Published scores, recomputed (amounts from the statement and the ledger)
+v2, October to December: OK
+    470 correct, 0 wrong, 0 missed, 1 exception, 0 amount violations, joint 100.0%
+v1-forced, October to December: OK
+    325 correct, 9 wrong, 136 missed, 1 exception, 15 amount violations, joint 67.9%
+v1, October to December: OK
+    323 correct, 0 wrong, 147 missed, 1 exception, 0 amount violations, joint 68.8%
+v2, January to September: OK
+    1328 correct, 0 wrong, 0 missed, 0 exception, 0 amount violations, joint 100.0%
+v1, January to September: OK
+    945 correct, 0 wrong, 383 missed, 0 exception, 0 amount violations, joint 71.2%
+v2.1, January to September: OK
+    1328 correct, 0 wrong, 0 missed, 0 exception, 0 amount violations, joint 100.0%
+
+Outputs that can't be scored as they are (audit 11/04): no score, a reason
+The December fee BOA001656 (-454.63) left out of the bank output: OK
+    - bank_matched_v2.csv: 1 bank lines of the period are not in the output at all, e.g. ['BOA001656']: an open item is listed with an empty match, never left out
+BOA001656 given a match 9999999 with no ledger group: OK
+    - bank_matched_v2.csv: matches with no ledger line: ['9999999']
+BOA001329 listed twice: OK
+    - bank_matched_v2.csv: bank lines listed more than once: ['BOA001329']
+100,000 added to BOA001329 and to ledger line 7851 (group 933) in the two outputs, sources untouched: OK
+    - bank_matched_v2.csv: amounts that differ from the bank statement for ['BOA001329']
+A ledger line listed twice: OK
+    - ledger_matched_v2.csv: ledger lines listed more than once: ['70']
+A ledger line ID that isn't in the ledger (123456789): OK
+    - ledger_matched_v2.csv: line IDs that are neither a cash-account line of the ledger nor a prior-year outstanding item: ['123456789']
+
+Amounts taken from the sources: an output without its amount column is scored on the ledger's amounts
+v2 without the amount column in the ledger output: OK
+    470 correct, 0 wrong, 0 missed, 1 exception, 0 amount violations, joint 100.0%
+v1-forced without the amount column in either output (its 15 breaches must still show): OK
+    325 correct, 9 wrong, 136 missed, 1 exception, 15 amount violations, joint 67.9%
+
+Prior-year outstanding checks matched to their own item (whole of 2026)
+v2, whole year: OK
+    1798 correct, 0 wrong, 0 missed, 1 exception, 0 amount violations, joint 100.0%
+The three prior-year items -1, -2, -3 replaced by one ID -1111111: OK
+    - ledger_matched_v2.csv: line IDs that are neither a cash-account line of the ledger nor a prior-year outstanding item: ['-1111111']
+Check 10447 matched to the item of check 10448, and the reverse: OK
+    1796 correct, 2 wrong, 0 missed, 1 exception, 2 amount violations, joint 99.9%
+
+Invocation
+Dates written another way (--from 2026-10-1): OK
+    - --from and --to must be dates written YYYY-MM-DD; got '2026-10-1'
+
+All results as expected.

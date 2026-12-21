@@ -20,7 +20,9 @@ even if the processed log lost it in an interrupted run (it is logged as RECOVER
 a local folder; a cloud folder synchronised between machines needs its own test (Chapter 9)."""
 import argparse, hashlib, os, shutil, subprocess, sys, tempfile, json, socket, datetime as dt
 import pandas as pd
-import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "../../_shared")); import source_files as sf   # every CSV is read through source_files
+import os as _os, sys as _sys; _sys.path[:0] = [_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "../../_shared"), _os.path.dirname(_os.path.abspath(__file__))]   # every CSV is read through source_files
+try: import source_files as sf
+except ImportError: _sys.exit("source_files.py not found: copy it next to this script (it is in skills/_shared, in every skill's scripts folder and in every scorer's folder)")
 a = argparse.ArgumentParser(); a.add_argument("--state"); a.add_argument("--data"); a.add_argument("--now"); x = a.parse_args()
 S = x.state
 now = pd.Timestamp(x.now) if x.now else pd.Timestamp.now(tz="America/New_York").tz_localize(None).floor("min")   # Harborline time, DST included

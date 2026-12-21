@@ -4,7 +4,9 @@ Rules: every sentence with a figure cites at least one fact [F#]; every figure i
 facts (the value itself, a difference, or a % change, at the precision shown); non-GAAP facts are labelled
 non-GAAP; Nike-style fiscal years are labelled fiscal/FY; 'profit'/'earnings' names the measure; a bear case exists."""
 import re, sys, itertools, pandas as pd
-import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "../../_shared")); import source_files as sf   # every CSV is read through source_files
+import os as _os, sys as _sys; _sys.path[:0] = [_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "../../_shared"), _os.path.dirname(_os.path.abspath(__file__))]   # every CSV is read through source_files
+try: import source_files as sf
+except ImportError: _sys.exit("source_files.py not found: copy it next to this script (it is in skills/_shared, in every skill's scripts folder and in every scorer's folder)")
 brief, facts = open(sys.argv[1], encoding="utf-8").read(), sf.table(sys.argv[2])
 F = {r.id: r for r in facts.itertuples()}
 FISCAL = {"NKE"}

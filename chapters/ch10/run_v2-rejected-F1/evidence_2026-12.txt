@@ -1,3 +1,4 @@
+Evidence cutoff 2027-01-31 (replay, last day of the following month). Emails: 12 found in emails/, 12 read, 0 dated after the cutoff (set aside), 0 with no date in the name (set aside).
 
 === 4000 Revenue - Marine: variance -41,580.03 (-2.0%)
   GL: Ridgeline Sports Co-op: -103,084.62 this month vs prior-3-month avg -142,704.68 (change 39,620.06)

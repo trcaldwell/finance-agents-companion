@@ -11,7 +11,7 @@ description: Drafts monthly budget-vs-actual commentary for Harborline's CFO pac
 ## Procedure
 1. Run scripts/compute_variances.py <month>. Use no other arithmetic for amounts or percentages.
 2. Keep only lines with material = True (references/materiality.md explains the two tests).
-3. Run scripts/find_evidence.py <month> [cutoff]. For a live draft, the cutoff is the date the draft is prepared. Treat its output as candidates, not conclusions.
+3. Run scripts/find_evidence.py <month> <data_dir> [cutoff YYYY-MM-DD]. For a live draft, pass the date the draft is prepared (2026-09-08 for August); without it the run is a replay to the last day of the following month. An invalid date stops the run. The emails must be Markdown files directly under emails/: if only a ZIP or a nested emails/ folder is there, extract them first and check the count; the script stops rather than report no evidence. Read its first line (cutoff, mode, emails found, read, set aside). Treat its output as candidates, not conclusions.
 4. For each material line, decide the driver:
    - EVIDENCED: a written source explains it. Cite file names.
    - VOLUME: cost moved with revenue (revenue is the proxy for volume); cite the computed ratio. For COGS, use the script's split: VOLUME only if abs(rate effect) < 1,000; if abs(rate effect) >= 1,000, keep VOLUME as the primary type and add the rate effect as a separate driver, with evidence or "Rate driver not evidenced" and whom to ask.
@@ -21,7 +21,10 @@ description: Drafts monthly budget-vs-actual commentary for Harborline's CFO pac
    base from the trial balance and the budget, and checks one row per account, exactly one OTHER, every amount a finite number,
    the listed accounts exactly the material ones, budget/actual/variance to the cent and the percentage within 0.05 points,
    and the received amounts adding up to actual minus budgeted profit. Paste the result, both sides printed.
-   Source files are read whole and by contract before a month is selected (skills/_shared/source_files.py): a period not
+   Every file is read once and parsed once (skills/_shared/source_files.py): a blank or title line above the header, a
+   control character, a row with more or fewer fields than the header, or broken quoting stops both scripts. A month
+   missing from the budget or the trial balance stops them too, with a request to the export's owner (the zero-row
+   confirmation never covers a whole month). Source files are read whole and by contract before a month is selected: a period not
    written YYYY-MM, text in an amount, a column name used twice or an unreadable file stops both scripts, naming the file,
    the lines and the column. Never fix such a file yourself: return it to its owner.
    compute_variances.py stops on a missing row, an empty amount or a duplicate (exit 2): a zero budget is a number, a

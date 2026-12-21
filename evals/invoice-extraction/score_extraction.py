@@ -3,7 +3,9 @@ Before any score: the files expected and the files received are compared. A miss
 batch invalid for scoring (exit 2); the coverage is printed either way, and every rate shows its numerator and its
 real denominator, so a score on 2 documents can't read as a score on 60."""
 import sys, pandas as pd
-import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "../../skills/_shared")); import source_files as sf   # every CSV is read through source_files
+import os as _os, sys as _sys; _sys.path[:0] = [_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "../../skills/_shared"), _os.path.dirname(_os.path.abspath(__file__))]   # every CSV is read through source_files
+try: import source_files as sf
+except ImportError: _sys.exit("source_files.py not found: copy it next to this script (it is in skills/_shared, in every skill's scripts folder and in every scorer's folder)")
 from datetime import datetime
 t = sf.table(sys.argv[1]); e = sf.table(sys.argv[2])
 exp, got = set(t.file), list(e.file)

@@ -5,7 +5,10 @@ Two results, kept apart.
 1. Automatic check, per question: the answer contains every required element (';' separates required elements, '|'
    separates acceptable alternatives). A figure is matched as a whole number, never inside a longer one ($12.10 doesn't
    contain 2.10), and with its scale when the question sets one: "59,819~m" needs million after the figure, "59.8~bn"
-   billion, "42.9~%" a percent sign, so $59.8 million is not $59.8 billion. A required word doesn't count where the
+   billion, "42.9~%" a percent sign, so $59.8 million is not $59.8 billion. An amount with its year, "=17720m@2026", is read as a value
+   (USD millions, or "b" for billions): accepted written exactly ($17,720 million, $17.72 billion) or rounded to a figure
+   with at least three significant digits that contains it ($17.7bn); the year next to the figure must be the one set,
+   and an answer that writes no year must give the amounts in the order of the question. A required word doesn't count where the
    answer negates it ("not non-GAAP"). The answer also matches each direction pattern (must_match_regex, ' && '-separated) and none of the
    forbidden ones (must_not_regex: a figure added to Q10, "up" where the change was down); and the source names a filing
    (form type or accession number) and a locator in it (exhibit, item, section, statement, table, page or line).
@@ -24,10 +27,12 @@ Two results, kept apart.
    make the file invalid (exit 3). The 20/20 bar applies only after valid records for all three traps.
 What 20/20 means, and doesn't. It means the answers passed the configured checks and a reviewer cleared the three
 designated traps. The checks are patterns, written question by question: a period swapped between two figures is caught
-only where a pattern was written for it (Q8, Q18-Q20), the negation test knows a handful of forms, and nothing compares
+only where a pattern or a year-bound amount was written for it (Q8, Q18-Q20), the negation test knows a handful of forms, and nothing compares
 the answer with the filing. Before relying on a brief, compare each figure with its source: unit, period, direction."""
 import sys, re, hashlib, pandas as pd
-import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "../../skills/_shared")); import source_files as sf   # every CSV is read through source_files
+import os as _os, sys as _sys; _sys.path[:0] = [_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "../../skills/_shared"), _os.path.dirname(_os.path.abspath(__file__))]   # every CSV is read through source_files
+try: import source_files as sf
+except ImportError: _sys.exit("source_files.py not found: copy it next to this script (it is in skills/_shared, in every skill's scripts folder and in every scorer's folder)")
 g = sf.table(sys.argv[1], keep_default_na=False).set_index("id"); a = sf.table(sys.argv[2], keep_default_na=False).set_index("id")
 TRAPS = (10, 19, 20)
 REQ = ["validator", "validated_on", "answer_sha256", "source_locator", "verdict", "reason"]
@@ -69,9 +74,35 @@ FILING = re.compile(r"\b(8-K|10-K|10-Q|\d{10}-\d{2}-\d{6})\b")
 LOCATOR = re.compile(r"(Ex\.?\s?99\.1|Exhibit|Item\s?\d|section|MD&A|statement|table|page|p\.\s?\d|line|note\s?\d|row)", re.I)
 SCALE = {"m": r"\s?(?:m|mn|mm|million)\b", "bn": r"\s?(?:b|bn|billion)\b", "%": r"\s?(?:%|percent\b|per cent\b)"}
 NEG = r"\b(?:not|no|never|isn't|is not|aren't|are not|rather than|instead of)\s+(?:an?\s+|the\s+)?"
+AMOUNT = re.compile(r"(?<![\w.,])\$?\s?(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d+))?\s?(million|mn|mm|m|billion|bn|b)\b", re.I)
+YEAR = re.compile(r"\b(?:FY\s?|fiscal\s(?:year\s)?)?(20\d\d)\b|\bFY\s?(\d\d)\b", re.I)
+def amounts(ans):
+    """Every amount written with a scale: (start, end, value in millions, half the step of its last digit, significant digits)."""
+    out = []
+    for m in AMOUNT.finditer(ans):
+        whole, dec, sc = m.group(1).replace(",", ""), m.group(2) or "", m.group(3).lower(); mult = 1000 if sc.startswith("b") else 1
+        digits = (whole + dec).lstrip("0")
+        out.append((m.start(), m.end(), float(whole + "." + (dec or "0")) * mult, 0.5 * mult * 10 ** -len(dec), len(digits)))
+    return out
+def years(ans): return [(m.start(), m.end(), int(m.group(1)) if m.group(1) else 2000 + int(m.group(2))) for m in YEAR.finditer(ans) if not AMOUNT.match(ans, m.start())]
+def amount_hits(alt, ans):
+    """'=17720m@2026': the value 17,720 USD m, for 2026. Accepted written exactly ($17,720 million, $17.72 billion) or rounded,
+    with at least three significant digits, to a figure that contains the exact value ($17.7bn). The year must be the
+    one written next to the figure, between it and the neighbouring figures; an answer with no year at all is read in
+    the order of the question. Returns the positions in the answer where the figure stands for that year."""
+    val, _, yr = alt[1:].partition("@"); v = float(val.rstrip("mb")) * (1000 if val.endswith("b") else 1); yr = int(yr) if yr else None
+    am, ys = amounts(ans), years(ans); hits = []
+    for k, (s0, e0, x, half, sig) in enumerate(am):
+        if sig < 3 or abs(x - v) > half + 1e-9: continue
+        lo = am[k - 1][1] if k else 0; hi = am[k + 1][0] if k + 1 < len(am) else len(ans)
+        near = sorted((min(abs(ys0 - e0), abs(s0 - ye0)), y) for ys0, ye0, y in ys if ys0 >= lo and ye0 <= hi)
+        if yr is None or (near and near[0][1] == yr) or (not ys): hits.append(s0)
+    return hits
 def has(alt, ans):
     """One acceptable alternative found in the answer: a figure whole and with its scale, a word not negated."""
-    alt = alt.strip(); val, _, sc = alt.partition("~")
+    alt = alt.strip()
+    if alt.startswith("="): return bool(amount_hits(alt, ans))
+    val, _, sc = alt.partition("~")
     if re.search(r"\d", val):   # a figure: not the tail or the head of a longer number, then its scale if one is set
         return bool(re.search(r"(?<![\d.,])" + re.escape(val) + (SCALE[sc] if sc else r"(?!\d)(?![.,]\d)"), ans, re.I))
     hits = [m.start() for m in re.finditer(re.escape(val), ans, re.I)]
@@ -80,6 +111,9 @@ auto = final = 0; pending = []
 for qid, q in g.iterrows():
     ans = str(a.answer.get(qid, "")); src = str(a.source.get(qid, "")); low = ans.lower()
     missing = [grp for grp in q.must_contain.split(";") if grp and not any(has(alt, ans) for alt in grp.split("|"))]
+    if not years(ans):   # no year written: the amounts must come in the order the question lists them
+        pos = [min(amount_hits(alt, ans) or [10**9]) for grp in q.must_contain.split(";") for alt in grp.split("|")[:1] if alt.strip().startswith("=")]
+        if len(pos) > 1 and pos != sorted(pos) and not missing: missing.append("the amounts in the order of the question (no year is written next to them)")
     nomatch = [p for p in str(q.get("must_match_regex", "")).split(" && ") if p and not re.search(p, ans, re.I)]
     forbidden = [p for p in str(q.get("must_not_regex", "")).split(" && ") if p and re.search(p, ans, re.I)]
     cited = bool(FILING.search(src) and LOCATOR.search(src)); same_issuer = issuer_ok(q.get("ticker", ""), src)

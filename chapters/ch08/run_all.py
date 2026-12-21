@@ -7,7 +7,9 @@ beside new results. The workbooks are then made again, in three separate steps (
   recalculate the workbook (Excel, or LibreOffice through a recalculation script)
   python ../../skills/cash-forecast/scripts/audit_workbook.py forecast_13w_2026-12-31.xlsx <recalc script> --engine results.json"""
 import sys, os, glob, json, shutil, pandas as pd
-import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "../../skills/_shared")); import source_files as sf   # every CSV is read through source_files
+import os as _os, sys as _sys; _sys.path[:0] = [_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "../../skills/_shared"), _os.path.dirname(_os.path.abspath(__file__))]   # every CSV is read through source_files
+try: import source_files as sf
+except ImportError: _sys.exit("source_files.py not found: copy it next to this script (it is in skills/_shared, in every skill's scripts folder and in every scorer's folder)")
 from datetime import datetime, timezone
 sys.path.insert(0, "../../skills/cash-forecast/scripts"); import forecast_engine as fe, backtest as bt, contract_items as ci, tie_out_agings as ta
 D = sys.argv[1] if len(sys.argv) > 1 else "../../data/harborline"; R = {}; REC = "../ch06/reconciling_items_v2.csv"   # the Q4 list: used for December 31 only

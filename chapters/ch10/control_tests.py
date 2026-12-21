@@ -325,6 +325,12 @@ CONF_TWO = b"line_id,confirmed_rate,evidence,confirmed_by,confirmed_on,confirmat
 def _(d): conf_bytes(d, CONF_TWO + b"7842,1.53,Bank record,Marcus Webb,2027-01-07,B,,1.35\n"); return orchestrate(d, "v2")
 @case("C22 Two columns named confirmed_rate: 1.35 in the first, 1.53 in the second", "OPEN REVIEW")
 def _(d): conf_bytes(d, CONF_TWO + b"7842,1.35,Bank record,Marcus Webb,2027-01-07,B,,1.53\n"); return orchestrate(d, "v2")
+for _nm, _b in (("C22 A blank line, then two confirmed_rate columns: 1.53, then 1.35", b"\n" + CONF_TWO + b"7842,1.53,Bank record,Marcus Webb,2027-01-07,B,,1.35\n"),
+                ("C22 A blank line, then two confirmed_rate columns: 1.35, then 1.53", b"\n" + CONF_TWO + b"7842,1.35,Bank record,Marcus Webb,2027-01-07,B,,1.53\n"),
+                ("C22 CRLF and a byte-order mark, a blank line, two confirmed_rate: 1.53, then 1.35", b"\xef\xbb\xbf\r\n" + CONF_TWO.replace(b"\n", b"\r\n") + b"7842,1.53,Bank record,Marcus Webb,2027-01-07,B,,1.35\r\n"),
+                ("C22 CRLF and a byte-order mark, a blank line, two confirmed_rate: 1.35, then 1.53", b"\xef\xbb\xbf\r\n" + CONF_TWO.replace(b"\n", b"\r\n") + b"7842,1.35,Bank record,Marcus Webb,2027-01-07,B,,1.53\r\n"),
+                ("C22 A NUL byte inside the confirmed rate (1.3<NUL>5)", CONF_TWO.replace(b",confirmed_rate\n", b"\n") + b"7842,1.3\x005,Bank record,Marcus Webb,2027-01-07,B,\n")):
+    CASES.append((_nm, "OPEN REVIEW", (lambda b: (lambda d: (conf_bytes(d, b), orchestrate(d, "v2"))[1]))(_b)))
 @case("C22 The same record with one confirmed_rate column (1.3500)", "READY")
 def _(d): conf_bytes(d, CONF_TWO.replace(b",confirmed_rate\n", b"\n") + b"7842,1.35,Bank record,Marcus Webb,2027-01-07,B,\n"); return orchestrate(d, "v2")
 @case("C22 A complete record for line 999999 dated Feb 1, after the review: no movement named", "OPEN REVIEW")
@@ -463,10 +469,13 @@ for name, expect, fn in CASES:
                      "C21 One confirmation with no ID": lambda: id_ok("row 2") and abs(s["profit_effect_pre_tax"] + 40468.29) < 0.005,
                      "C22 fx_confirmations.csv is a file of zero bytes": lambda: held("fx_confirmations.csv is empty", "not evidence that there are no confirmations"),
                      "C22 fx_confirmations.csv holds blanks": lambda: held("fx_confirmations.csv is empty"),
-                     "C22 fx_confirmations.csv has a row with more fields": lambda: held("fx_confirmations.csv can't be read"),
+                     "C22 fx_confirmations.csv has a row with more fields": lambda: held("records don't have the 7 fields of the header"),
                      "C22 fx_confirmations.csv is not text": lambda: held("fx_confirmations.csv can't be read"),
                      "C22 Two columns named confirmed_rate: 1.53": lambda: held("column name used more than once: 'confirmed_rate' in columns 2, 8") and len(aj) == 6 and abs(s["profit_effect_pre_tax"] + 40501.70) < 0.005,
                      "C22 Two columns named confirmed_rate: 1.35": lambda: held("column name used more than once: 'confirmed_rate' in columns 2, 8") and len(aj) == 6 and abs(s["profit_effect_pre_tax"] + 40501.70) < 0.005,
+                     "C22 A blank line, then two": lambda: held("line 1 is blank") and len(aj) == 6 and abs(s["profit_effect_pre_tax"] + 40501.70) < 0.005,
+                     "C22 CRLF and a byte-order mark": lambda: held("line 1 is blank") and len(aj) == 6 and abs(s["profit_effect_pre_tax"] + 40501.70) < 0.005,
+                     "C22 A NUL byte inside the confirmed rate": lambda: held("control character") and len(aj) == 6 and abs(s["profit_effect_pre_tax"] + 40501.70) < 0.005,
                      "C22 The same record with one confirmed_rate column": lambda: id_ok("B") and abs(s["profit_effect_pre_tax"] + 40468.29) < 0.005,
                      "C22 A complete record for line 999999 dated Feb 1": lambda: held("999999", "is not a GBP cash line"),
                      "C22 A complete record with no line number": lambda: held("is not a GBP cash line")})

@@ -2,7 +2,9 @@
 Usage: python earnings_delta.py facts.csv UBER "Q3 2026" "Q2 2026" "Q3 2025"
 Every input number must already be in facts.csv with its source. The script only computes."""
 import sys, pandas as pd
-import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "../../_shared")); import source_files as sf   # every CSV is read through source_files
+import os as _os, sys as _sys; _sys.path[:0] = [_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "../../_shared"), _os.path.dirname(_os.path.abspath(__file__))]   # every CSV is read through source_files
+try: import source_files as sf
+except ImportError: _sys.exit("source_files.py not found: copy it next to this script (it is in skills/_shared, in every skill's scripts folder and in every scorer's folder)")
 f = sf.table(sys.argv[1]); t, cur, prev, ly = sys.argv[2:6]
 f = f[f.ticker == t]
 rows = []

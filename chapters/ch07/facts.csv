@@ -18,10 +18,10 @@ F16,NKE,diluted_eps,Q4 FY2026,0.72,USD,NKE 8-K Ex.99.1 (0000320187-26-000076),GA
 F17,NKE,ieepa_tariff_recovery_expected,Q4 FY2026,986,USD m,NKE 8-K Ex.99.1 (0000320187-26-000076),GAAP or operating
 F18,NKE,ieepa_gross_margin_benefit,Q4 FY2026,900,bp (approx.),NKE 8-K Ex.99.1 (0000320187-26-000076),GAAP or operating
 F19,NKE,ieepa_eps_benefit,Q4 FY2026,0.52,USD,NKE 8-K Ex.99.1 (0000320187-26-000076),GAAP or operating
-F20,NKE,nike_direct_revenues,FY2026,17.7,USD bn,NKE 10-K FY2026 (0000320187-26-000088),GAAP or operating
-F21,NKE,nike_direct_revenues,FY2025,18.8,USD bn,NKE 10-K FY2026 (0000320187-26-000088),GAAP or operating
-F22,NKE,nike_brand_wholesale_revenues,FY2026,27.5,USD bn,NKE 10-K FY2026 (0000320187-26-000088),GAAP or operating
-F23,NKE,nike_brand_wholesale_revenues,FY2025,25.9,USD bn,NKE 10-K FY2026 (0000320187-26-000088),GAAP or operating
+F20,NKE,nike_direct_revenues,FY2026,17720,USD m,NKE 10-K FY2026 (0000320187-26-000088) Item 7 sales by channel,GAAP or operating
+F21,NKE,nike_direct_revenues,FY2025,18783,USD m,NKE 10-K FY2026 (0000320187-26-000088) Item 7 sales by channel,GAAP or operating
+F22,NKE,nike_brand_wholesale_revenues,FY2026,27453,USD m,NKE 10-K FY2026 (0000320187-26-000088) Item 7 sales by channel,GAAP or operating
+F23,NKE,nike_brand_wholesale_revenues,FY2025,25883,USD m,NKE 10-K FY2026 (0000320187-26-000088) Item 7 sales by channel,GAAP or operating
 F24,UBER,gross_bookings,Q3 2026,59819,USD m,UBER 8-K Ex.99.1 Q3 2026 (0001543151-26-000039),GAAP or operating
 F25,UBER,gross_bookings,Q3 2025,49740,USD m,UBER 8-K Ex.99.1 Q3 2026 (0001543151-26-000039),GAAP or operating
 F26,UBER,gross_bookings,Q2 2026,58022,USD m,UBER 8-K Ex.99.1 Q2 2026 (0001543151-26-000027),GAAP or operating

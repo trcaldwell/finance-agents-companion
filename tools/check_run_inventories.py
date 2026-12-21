@@ -7,7 +7,9 @@ is a photograph of an earlier revision, and must be made again, not have its fin
 Exit 0 when every run agrees on every row, 1 otherwise."""
 import glob, hashlib, os, sys
 import pandas as pd
-import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "../skills/_shared")); import source_files as sf   # every CSV is read through source_files
+import os as _os, sys as _sys; _sys.path[:0] = [_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "../skills/_shared"), _os.path.dirname(_os.path.abspath(__file__))]   # every CSV is read through source_files
+try: import source_files as sf
+except ImportError: _sys.exit("source_files.py not found: copy it next to this script (it is in skills/_shared, in every skill's scripts folder and in every scorer's folder)")
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 bad = 0
 for inv in sorted(glob.glob(os.path.join(ROOT, "chapters", "ch10", "run_*", "inputs.csv"))):

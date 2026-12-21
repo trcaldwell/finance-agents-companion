@@ -8,14 +8,18 @@ for closed months only; reconciling items only for a month-end as-of date and a 
 balance comes from the statement sorted by date and sequence, with the running balance checked. Run tie_out_agings.py
 on the lines before the forecast is used."""
 import sys, os, argparse, numpy as np, pandas as pd
-import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "../../_shared")); import source_files as sf   # every CSV is read through source_files
+import os as _os, sys as _sys; _sys.path[:0] = [_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "../../_shared"), _os.path.dirname(_os.path.abspath(__file__))]   # every CSV is read through source_files
+try: import source_files as sf
+except ImportError: _sys.exit("source_files.py not found: copy it next to this script (it is in skills/_shared, in every skill's scripts folder and in every scorer's folder)")
 from pandas.tseries.offsets import BDay
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../variance-commentary/scripts")); import completeness   # the Chapter 4 population check
 
 CHECK_VENDORS = ["Pacific Hull Coatings Inc.", "Lakeside Paddle Works", "Saltwater Creative Studio", "Mercer & Hale CPAs LLP", "Dunmore Legal PLLC"]
 FREIGHT = ["United Parcel Service", "FedEx Freight", "Seaboard Logistics Partners"]
 LATE_DEALER_DAYS = 10              # late_dealers scenario: extra collection days for dealers
-# Business days are weekdays: bank holidays are not applied (none of the dated items in the Dec 31 window falls on one).
+# This example treats Monday through Friday as business days. Some forecast dates fall on bank holidays (in the Dec 31
+# window: January 1, January 18 and February 15, 2027). See Chapter 8 for the effect of rolling settlement dates and for
+# the separate treatment of daily sales assumptions.
 
 from decimal import Decimal, ROUND_HALF_UP
 def money(x):
@@ -284,7 +288,7 @@ def build(data, asof, variant="base", scenario="base", horizon_weeks=13, revenue
         if not month_end(A):
             raise ValueError(f"reconciling items are month-end lists; {A.date()} is not a month end. Reconcile at the as-of date, or run without them")
         ri = sf.table(rec_items, parse_dates=["date"])
-        recs = rec_items.replace("reconciling_items_", "reconciliations_")
+        recs = os.path.join(os.path.dirname(rec_items), os.path.basename(rec_items).replace("reconciling_items_", "reconciliations_"))
         if not os.path.exists(recs): raise ValueError(f"{os.path.basename(recs)} not found: the detail file is used only with the summary of the same reconciliation")
         summ = sf.table(recs); covered = set(summ.month); M = A.strftime("%Y-%m")
         if M not in covered:
@@ -307,7 +311,7 @@ def build(data, asof, variant="base", scenario="base", horizon_weeks=13, revenue
         D("Reconciling items, ledger side (signed, tied to the summary)", round(float(s_.ledger_items_not_in_bank), 2),
           f"{os.path.basename(recs)}: {int(s_.n_ledger_items)} items, reconciled balance {s_.adjusted_bank:,.2f}; bank-side items ({int(s_.n_bank_items)}) are already in the statement balance")
         ri = ri[(ri.month == M) & (ri.side == "ledger")]
-        D("Reconciling items carried in", len(ri), f"{rec_items.rsplit('/', 1)[-1]}, {A.strftime('%Y-%m')}, ledger side")
+        D("Reconciling items carried in", len(ri), f"{os.path.basename(rec_items)}, {A.strftime('%Y-%m')}, ledger side")
         for r in ri.itertuples():
             if r.category == "Outstanding check":
                 L(biz(max(r.date + pd.Timedelta(days=clear), A + pd.Timedelta(days=1))), "Payments: outstanding checks", r.amount, f"{r.description} written {r.date.date()} (reconciliation)")

@@ -4,7 +4,10 @@ file into a figure is run on the copy. One rule for all of them:
     a damaged file either stops the program, with a reason and no traceback, or leaves its result exactly as it was.
     It never changes a figure and still ends well.
 
-Two families of change. Harmless ones (amounts exported without decimals, rows or columns in another order, a byte-order
+Three families of change. Structural ones (a blank or title line above the header, a column name used twice even with
+identical values, alone and combined with a blank line, a NUL or other control character in a cell, a record with a field
+more or less, an unclosed quote) must stop the program, always: a file that can be read two ways has no single meaning.
+The other two: Harmless ones (amounts exported without decimals, rows or columns in another order, a byte-order
 mark, Windows line ends, every cell quoted) must leave the result identical. Damaging ones (a word in an amount, an empty
 cell, a thousands separator, a period or a date written another way, a column name used twice) must stop the program or,
 where the damaged cell is outside what the program uses and a documented rule says so, leave the result identical.
@@ -52,7 +55,7 @@ PROGRAMS = [("variances and tie-out, August", variances, ["trial_balance_monthly
             ("forward forecast at December 31", forecast, ["gl_2026.csv", "ap_invoice_register_2026.csv", "bank_boa_operating_2026.csv", "budget_2026.csv", "sales_by_region_channel_2026.csv", "chart_of_accounts.csv", "trial_balance_monthly.csv"])]
 ONLY = sys.argv[sys.argv.index("--only") + 1] if "--only" in sys.argv else None   # development: one program by a word of its name; the published file comes from a full run
 if ONLY: PROGRAMS = [p for p in PROGRAMS if ONLY in p[0]]
-if "--close" in sys.argv: PROGRAMS = [("close v2 (harmless changes only)", close, ["budget_2026.csv", "trial_balance_monthly.csv", "gl_2026.csv", "bank_boa_operating_2026.csv"])]
+if "--close" in sys.argv: PROGRAMS = [("close v2 (harmless and structural changes)", close, ["budget_2026.csv", "trial_balance_monthly.csv", "gl_2026.csv", "bank_boa_operating_2026.csv", "fx_confirmations.csv"])]
 def rows(p): t = open(p, newline="", encoding="utf-8").read(); r = list(csv.reader(io.StringIO(t))); return r[0], r[1:]
 def write(p, head, body, quoting=csv.QUOTE_MINIMAL, nl="\n", bom=False):
     b = io.StringIO(); w = csv.writer(b, quoting=quoting, lineterminator=nl); w.writerow(head); w.writerows(body); open(p, "w", newline="", encoding="utf-8-sig" if bom else "utf-8").write(b.getvalue())
@@ -65,6 +68,27 @@ def harmless(f, schema):
     yield "byte-order mark at the start", lambda p: write(p, *rows(p), bom=True)
     yield "Windows line ends", lambda p: write(p, *rows(p), nl="\r\n")
     yield "every cell quoted", lambda p: write(p, *rows(p), quoting=csv.QUOTE_ALL)
+    yield "a blank line between two data rows", lambda p: (lambda t: open(p, "wb").write(t.replace(b"\n", b"\n\n", 2).replace(b"\n\n", b"\n", 1)))(open(p, "rb").read())
+    yield "two blank lines at the end", lambda p: (lambda t: open(p, "wb").write(t + b"\n\n"))(open(p, "rb").read())
+def structural(f, schema):
+    """Changes to the file's structure, alone and combined. Every one must stop the program: a file whose records can be
+    read in two ways has no single meaning, even when the first reading happens to give the reference total."""
+    def bts(fn): return lambda p: (lambda t: open(p, "wb").write(fn(t)))(open(p, "rb").read())
+    first_num = next((c for c, k in schema.items() if k.rstrip("?") in ("num", "int")), None)
+    def dup_same(p):   # a second column with the same name and identical values: the first reading is right by coincidence
+        h, b = rows(p); c = first_num or h[0]; i = h.index(c); write(p, h + [c], [r + [r[i]] for r in b])
+    yield "a blank line above the header", bts(lambda t: b"\n" + t)
+    yield "a blank line above the header, Windows line ends, byte-order mark", bts(lambda t: b"\xef\xbb\xbf\r\n" + t.replace(b"\n", b"\r\n"))
+    yield "a title line above the header", bts(lambda t: b"Export of " + f.encode() + b"\n" + t)
+    yield "a second column with the same name and identical values", dup_same
+    yield "a blank line above the header and a second column with the same name and identical values", lambda p: (dup_same(p), bts(lambda t: b"\n" + t)(p))
+    yield "a NUL byte inside a cell of the first data row", bts(lambda t: (lambda i: t[:i + 2] + b"\x00" + t[i + 2:])(t.index(b"\n") + 1))
+    yield "a NUL byte inside a cell of the last data row", bts(lambda t: (lambda i: t[:i + 2] + b"\x00" + t[i + 2:])(t.rstrip(b"\n").rindex(b"\n") + 1))
+    yield "a vertical-tab control character in a cell", bts(lambda t: (lambda i: t[:i + 1] + b"\x0b" + t[i + 1:])(t.index(b"\n") + 1))
+    yield "an extra unnamed field at the start of every data row", lambda p: (lambda h, b: write(p, h, [["x"] + r for r in b]))(*rows(p))
+    yield "one field more in the last data row", lambda p: (lambda h, b: write(p, h, b[:-1] + [b[-1] + ["x"]]))(*rows(p))
+    yield "one field fewer in the first data row", lambda p: (lambda h, b: write(p, h, [b[0][:-1]] + b[1:]))(*rows(p))
+    yield "an unclosed quote in the first data row", bts(lambda t: (lambda i: t[:i] + b'"' + t[i:])(t.index(b"\n") + 1))
 def damaging(f, schema):
     def cell(col, where, fn):
         def go(p):
@@ -93,16 +117,19 @@ def damaging(f, schema):
             def twice(p, col=col):
                 h, b = rows(p); i = h.index(col); write(p, h + [col], [r + [("999" if kind in ("num", "int") else r[i])] for r in b])
             yield f"{col}: a second column with the same name", twice
+def seed(d):   # the close is also run with one valid bank confirmation (line 7842 at 1.35), so that its file can be damaged too
+    if "--close" in sys.argv: open(f"{d}/fx_confirmations.csv", "w").write("line_id,confirmed_rate,evidence,confirmed_by,confirmed_on,confirmation_id,supersedes\n7842,1.35,SIMULATED: Barclays confirmation,Marcus Webb,2027-01-07,B,\n")
 out, bad = [], 0
 def say(s): print(s, flush=True); out.append(s)
 for pname, prog, files in PROGRAMS:
-    w0 = tempfile.mkdtemp(); c0, t0, base = prog(D, w0); shutil.rmtree(w0)
+    w0 = tempfile.mkdtemp(); d0 = f"{w0}/d"; shutil.copytree(D, d0); seed(d0); os.makedirs(f"{w0}/w"); c0, t0, base = prog(d0, f"{w0}/w"); shutil.rmtree(w0)
     say(f"\n{pname}: baseline exit {c0}" + ("" if base else f" NO BASELINE: {t0[-300:]}"))
     for f in files:
         schema = sf.SCHEMAS[sf.kind_of(f)]; n = {"same": 0, "stopped": 0}; notes = []
-        muts = [("harmless", *m) for m in harmless(f, schema)] + ([] if "--close" in sys.argv else [("damaging", *m) for m in damaging(f, schema)])
+        muts = [("harmless", *m) for m in harmless(f, schema)] + [("structural", *m) for m in structural(f, schema)] + ([] if "--close" in sys.argv else [("damaging", *m) for m in damaging(f, schema)])
         for fam, mname, change in muts:
             t = tempfile.mkdtemp(); d = f"{t}/d"; shutil.copytree(D, d, ignore=None if "--close" in sys.argv else shutil.ignore_patterns("invoices", "emails", "ANSWERS", "commentary")); os.makedirs(f"{t}/w")   # the close reads the documents too
+            seed(d)
             try: change(f"{d}/{f}")
             except Exception as e: notes.append(f"    (change not applicable: {mname}: {type(e).__name__})"); shutil.rmtree(t); continue
             c, text, res = prog(d, f"{t}/w"); shutil.rmtree(t)
@@ -110,7 +137,7 @@ for pname, prog, files in PROGRAMS:
             if res is not None and res == base: n["same"] += 1; verdict = "result identical"
             elif res is None and c != 0 and not trace: n["stopped"] += 1; verdict = "stopped"
             else: verdict = "WRONG: " + ("ended with a traceback" if trace else "ended well with a different result" if res is not None else f"exit {c}")
-            ok = verdict == "result identical" if fam == "harmless" else verdict in ("stopped", "result identical")
+            ok = verdict == "result identical" if fam == "harmless" else verdict == "stopped" if fam == "structural" else verdict in ("stopped", "result identical")
             if not ok: bad += 1
             if not ok or (fam == "harmless" and verdict != "result identical"): notes.append(f"    NOT AS REQUIRED  {fam}: {mname} -> {verdict}: {' '.join(text.strip().split())[-260:]}")
             elif fam == "damaging" and verdict == "result identical": notes.append(f"    left the result identical ({'column' if 'every row' in mname else 'cell'} outside what this program uses): {mname}")

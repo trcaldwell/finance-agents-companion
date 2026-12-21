@@ -74,6 +74,11 @@ lines += ["\nOne numerically false answer at a time, the three traps validated (
 for k, wrong, what in [(4, "$12.10 (FY2025: $2.16)", "EPS $12.10 for $2.10: the figure sought sits inside a longer one"),
                        (8, "NIKE Direct revenues grew from $17.7 billion in FY2025 to $18.8 billion in FY2026.", "the two years swapped, direction reversed"),
                        (8, "$17.7bn in FY2025 vs $18.8bn in FY2026", "the two years swapped, no direction word"),
+                       (8, "$17,720 million in FY2025 vs $18,783 million in FY2026", "exact amounts, the two years swapped"),
+                       (8, "$18,783 million vs $17,720 million", "exact amounts, no year, in the reverse order of the question"),
+                       (8, "$18bn vs $19bn", "rounded too far: two significant digits"),
+                       (8, "$17.8bn vs $18.8bn", "a figure that doesn't contain the exact value"),
+                       (8, "$17.7 million vs $18.8 million", "million for billion"),
                        (11, "$59.8 million in gross bookings", "million for billion"),
                        (16, "Adjusted EBITDA was $2,963m; GAAP, not non-GAAP.", "the required word present only in a negation"),
                        (5, "42.9 basis points", "42.9 without its percent")]:
@@ -81,6 +86,8 @@ for k, wrong, what in [(4, "$12.10 (FY2025: $2.16)", "EPS $12.10 for $2.10: the 
     lines += [f"  Q{k} \"{wrong}\" ({what}): {'FAIL, 19/20' if good else 'UNEXPECTED: ' + q[k] + ' ' + tot[0]}"]
 lines += ["Right answers written another way still pass:"]
 for k, right in [(4, "Diluted EPS was $2.10, against $2.16 in fiscal 2025."), (8, "NIKE Direct fell to $17.7 billion in fiscal 2026 from $18.8 billion in fiscal 2025."),
+                 (8, "NIKE Direct revenues were $17,720 million in fiscal 2026, down from $18,783 million in fiscal 2025."), (8, "$17.720 billion vs $18.783 billion"),
+                 (8, "In fiscal 2026, NIKE Direct revenues were $17,720 million, versus $18,783 million in fiscal 2025."), (8, "$17.7bn vs $18.8bn"),
                  (11, "Gross Bookings were $59.8 billion ($59,819 million), up 20%."), (16, "$2,963 million. It is a non-GAAP measure, not a GAAP one."), (5, "42.9%, up from 42.7%")]:
     q, tot = score(answers({k: right}), V3); good = q[k].startswith(f"Q{k:>2} PASS") and "20/20." in tot[0].split("Counting")[1]; ok &= good
     lines += [f"  Q{k} \"{right}\": {'PASS, 20/20' if good else 'UNEXPECTED: ' + q[k]}"]

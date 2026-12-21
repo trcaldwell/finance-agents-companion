@@ -2,8 +2,10 @@
 Usage: python backtest.py DATA_DIR AS_OF forecast_lines.csv
 Reports weekly receipts, payments, and ending balance: forecast vs actual, MAPE, bias, and a category comparison."""
 import sys, pandas as pd, numpy as np
-import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "../../_shared")); import source_files as sf   # every CSV is read through source_files
-sys.path.insert(0, __file__.rsplit("/", 1)[0]); import forecast_engine as fe
+import os as _os, sys as _sys; _sys.path[:0] = [_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "../../_shared"), _os.path.dirname(_os.path.abspath(__file__))]   # every CSV is read through source_files
+try: import source_files as sf
+except ImportError: _sys.exit("source_files.py not found: copy it next to this script (it is in skills/_shared, in every skill's scripts folder and in every scorer's folder)")
+import os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import forecast_engine as fe
 
 def bank_category(desc, amt):
     d = desc.upper()

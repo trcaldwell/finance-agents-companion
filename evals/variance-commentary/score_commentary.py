@@ -7,7 +7,9 @@ What it measures: the amount, the driver type, and whether the required evidence
 read the reason: a line that cites the right codes with a cause the email contradicts still scores. Causality and the
 correctness of each sentence are the reviewer's judgment (see chapters/ch04/score_limits_test.txt)."""
 import sys, pandas as pd
-import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "../../skills/_shared")); import source_files as sf   # every CSV is read through source_files
+import os as _os, sys as _sys; _sys.path[:0] = [_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "../../skills/_shared"), _os.path.dirname(_os.path.abspath(__file__))]   # every CSV is read through source_files
+try: import source_files as sf
+except ImportError: _sys.exit("source_files.py not found: copy it next to this script (it is in skills/_shared, in every skill's scripts folder and in every scorer's folder)")
 g = sf.table(sys.argv[1])
 tabs = []
 strict = "--strict" in sys.argv

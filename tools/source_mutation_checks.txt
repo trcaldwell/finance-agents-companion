@@ -1,52 +1,52 @@
 
 variances and tie-out, August: baseline exit 0
-  trial_balance_monthly.csv: 55 changes; 43 stopped with a reason, 12 left the result identical
+  trial_balance_monthly.csv: 69 changes; 55 stopped with a reason, 14 left the result identical
     left the result identical (cell outside what this program uses): account, first row: empty
     left the result identical (cell outside what this program uses): account, last row: empty
     left the result identical (cell outside what this program uses): period_activity, first row: empty
     left the result identical (cell outside what this program uses): period_activity, last row: empty
     left the result identical (cell outside what this program uses): ending_balance, first row: empty
     left the result identical (cell outside what this program uses): ending_balance, last row: empty
-  budget_2026.csv: 42 changes; 34 stopped with a reason, 8 left the result identical
+  budget_2026.csv: 56 changes; 46 stopped with a reason, 10 left the result identical
     left the result identical (cell outside what this program uses): budget_usd, first row: empty
     left the result identical (cell outside what this program uses): budget_usd, last row: empty
-  chart_of_accounts.csv: 19 changes; 13 stopped with a reason, 6 left the result identical
+  chart_of_accounts.csv: 33 changes; 25 stopped with a reason, 8 left the result identical
 
 bank reconciliation v2.1: baseline exit 0
-  gl_2026.csv: 94 changes; 84 stopped with a reason, 10 left the result identical
+  gl_2026.csv: 108 changes; 96 stopped with a reason, 12 left the result identical
     left the result identical (cell outside what this program uses): amount_local, first row: empty
     left the result identical (cell outside what this program uses): amount_local, last row: empty
     left the result identical (cell outside what this program uses): fx_rate, first row: empty
     left the result identical (cell outside what this program uses): fx_rate, last row: empty
-  bank_boa_operating_2026.csv: 42 changes; 36 stopped with a reason, 6 left the result identical
-  bank_rec_2025-12_outstanding.csv: 29 changes; 23 stopped with a reason, 6 left the result identical
+  bank_boa_operating_2026.csv: 56 changes; 48 stopped with a reason, 8 left the result identical
+  bank_rec_2025-12_outstanding.csv: 43 changes; 35 stopped with a reason, 8 left the result identical
 
 FX check, December: baseline exit 0
-  gl_2026.csv: 94 changes; 84 stopped with a reason, 10 left the result identical
+  gl_2026.csv: 108 changes; 96 stopped with a reason, 12 left the result identical
     left the result identical (cell outside what this program uses): amount_local, first row: empty
     left the result identical (cell outside what this program uses): amount_local, last row: empty
     left the result identical (cell outside what this program uses): fx_rate, first row: empty
     left the result identical (cell outside what this program uses): fx_rate, last row: empty
-  bank_barclays_gbp_2026.csv: 42 changes; 36 stopped with a reason, 6 left the result identical
+  bank_barclays_gbp_2026.csv: 56 changes; 48 stopped with a reason, 8 left the result identical
 
 forward forecast at December 31: baseline exit 0
-  gl_2026.csv: 94 changes; 84 stopped with a reason, 10 left the result identical
+  gl_2026.csv: 108 changes; 96 stopped with a reason, 12 left the result identical
     left the result identical (cell outside what this program uses): amount_local, first row: empty
     left the result identical (cell outside what this program uses): amount_local, last row: empty
     left the result identical (cell outside what this program uses): fx_rate, first row: empty
     left the result identical (cell outside what this program uses): fx_rate, last row: empty
-  ap_invoice_register_2026.csv: 65 changes; 59 stopped with a reason, 6 left the result identical
-  bank_boa_operating_2026.csv: 42 changes; 36 stopped with a reason, 6 left the result identical
-  budget_2026.csv: 42 changes; 32 stopped with a reason, 10 left the result identical
+  ap_invoice_register_2026.csv: 79 changes; 71 stopped with a reason, 8 left the result identical
+  bank_boa_operating_2026.csv: 56 changes; 48 stopped with a reason, 8 left the result identical
+  budget_2026.csv: 56 changes; 44 stopped with a reason, 12 left the result identical
     left the result identical (cell outside what this program uses): account, first row: empty
     left the result identical (cell outside what this program uses): account, last row: empty
     left the result identical (cell outside what this program uses): budget_usd, first row: empty
     left the result identical (cell outside what this program uses): budget_usd, last row: empty
-  sales_by_region_channel_2026.csv: 29 changes; 23 stopped with a reason, 6 left the result identical
-  chart_of_accounts.csv: 19 changes; 11 stopped with a reason, 8 left the result identical
+  sales_by_region_channel_2026.csv: 43 changes; 35 stopped with a reason, 8 left the result identical
+  chart_of_accounts.csv: 33 changes; 23 stopped with a reason, 10 left the result identical
     left the result identical (cell outside what this program uses): account, first row: empty
     left the result identical (cell outside what this program uses): account, last row: empty
-  trial_balance_monthly.csv: 55 changes; 15 stopped with a reason, 40 left the result identical
+  trial_balance_monthly.csv: 69 changes; 27 stopped with a reason, 42 left the result identical
     left the result identical (cell outside what this program uses): period, first row: a space after the month
     left the result identical (cell outside what this program uses): period, first row: month without its zero
     left the result identical (cell outside what this program uses): period, first row: empty

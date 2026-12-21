@@ -5,7 +5,9 @@ contract_coverage() decides the PO exemption from the contract register (data/ha
 the vendor, the account, the date and, for a fixed fee, the amount must all agree with a contract in force. Anything
 else follows the table, as the policy says of a one-off invoice from a contracted supplier."""
 import csv, os
-import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "../../_shared")); import source_files as sf   # every CSV is read through source_files
+import os as _os, sys as _sys; _sys.path[:0] = [_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "../../_shared"), _os.path.dirname(_os.path.abspath(__file__))]   # every CSV is read through source_files
+try: import source_files as sf
+except ImportError: _sys.exit("source_files.py not found: copy it next to this script (it is in skills/_shared, in every skill's scripts folder and in every scorer's folder)")
 BANDS = [  # (upper bound in cents, inclusive), PO required, approver
     (499_999, False, "Budget owner"),
     (2_500_000, True, "Department head"),

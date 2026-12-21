@@ -23,7 +23,7 @@ for dp, dn, fn in os.walk(ROOT):
     for f in fn:
         if not f.endswith(".py"): continue
         p = os.path.join(dp, f); rel = os.path.relpath(p, ROOT).replace(os.sep, "/")
-        if rel.endswith("/source_files.py") or rel in ("tools/check_source_reads.py", "tools/source_mutation_checks.py") or TESTS.search(rel): continue   # the mutation tool writes damaged files as text, on purpose
+        if rel.endswith("/source_files.py") or rel in ("tools/check_source_reads.py", "tools/source_mutation_checks.py", "tools/audit11_acceptance.py", "tools/clean_folder_checks.py") or TESTS.search(rel): continue   # test tools write damaged files as text, on purpose, and read them back the same way
         n_files += 1
         for i, line in enumerate(open(p, encoding="utf-8").read().splitlines(), 1):
             code = line.split("#")[0] if not line.lstrip().startswith(('"', "'")) else line
@@ -37,7 +37,7 @@ for dp, dn, fn in os.walk(ROOT):
 # completeness check), found when skills/_shared is not beside it. The copies must be the master, byte for byte.
 import glob, hashlib
 h = lambda q: hashlib.sha256(open(q, "rb").read()).hexdigest(); n_copies = 0
-for d in sorted(glob.glob(os.path.join(ROOT, "skills", "*", "scripts"))):
+for d in sorted(glob.glob(os.path.join(ROOT, "skills", "*", "scripts")) + glob.glob(os.path.join(ROOT, "evals", "*"))):   # skill scripts and scorers: each must run copied on its own
     uses = any(("source_files as sf" in open(q, encoding="utf-8").read() or "from source_files" in open(q, encoding="utf-8").read()) for q in glob.glob(d + "/*.py") if not q.endswith("source_files.py"))
     c = os.path.join(d, "source_files.py"); rel = os.path.relpath(c, ROOT).replace(os.sep, "/")
     if uses and not os.path.exists(c): bad.append(f"{rel}: missing; copy skills/_shared/source_files.py there")
@@ -46,7 +46,7 @@ for d in sorted(glob.glob(os.path.join(ROOT, "skills", "*", "scripts"))):
         if h(c) != h(os.path.join(ROOT, "skills/_shared/source_files.py")): bad.append(f"{rel}: differs from skills/_shared/source_files.py; copy the master again")
 cc = os.path.join(ROOT, "skills/cash-forecast/scripts/completeness.py")
 if not os.path.exists(cc) or h(cc) != h(os.path.join(ROOT, "skills/variance-commentary/scripts/completeness.py")): bad.append("skills/cash-forecast/scripts/completeness.py: missing or different from the one in variance-commentary")
-print(f"{n_copies} skill folders carry an identical copy of the reader")
+print(f"{n_copies} skill and scorer folders carry an identical copy of the reader")
 print(f"{n_files} programs, {n_reads} file reads through source_files; {len(ALLOWED)} documented readings of a source export as written")
 if bad: print("NOT ALLOWED:\n- " + "\n- ".join(bad)); sys.exit(1)
 print("Every CSV is read through source_files.")

@@ -17,6 +17,9 @@ description: Builds and updates Harborline's driver-based 13-week cash forecast 
    reconciliation: count and signed sum on each side must match it, the statement balance must equal its bank balance and its book
    balance account 1000 at the date, and both adjusted balances must rebuild, or the forecast isn't built. The opening balance comes from the
    statement sorted by date and sequence, running balance checked up to the as-of date (the backtest checks the actuals it reads).
+   For the December 31 replay, build_workbook.py reads the two files of the same Chapter 6 run, reconciling_items_v2.csv
+   (detail) and reconciliations_v2.csv (summary), from chapters/ch06 under the project root that holds chapters/, data/
+   and skills/, or from --rec-dir. If either is missing, it stops and names both. June and September don't use them.
    Every month of sales history used (mix, HSC-US share, prior-year fallback) must hold exactly the product/channel/region
    combinations of the case's lists, each once, with an amount, and agree with revenue in the trial balance within $1.00 (one
    row per revenue account and month). Keys are read once, as written: a period that isn't YYYY-MM, or a product, channel or

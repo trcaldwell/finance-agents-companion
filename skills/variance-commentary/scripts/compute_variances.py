@@ -11,13 +11,15 @@ zero, and only on a recorded confirmation that the export omits zero rows: what 
 and where the confirmation is filed, all four required and none blank. It never applies to the trial balance (a missing
 actual balance always stops the run), and it never turns a row that is there but unreadable into a zero: the files are
 checked first. The run then writes budget_<month>_normalized.csv with the zeros made explicit and the confirmation on
-each added row; variances_<month>.json names that file and the source budget, each with its hash, and lists the accounts
+each added row (four fields: what, who, when, where filed); variances_<month>.json names that file and the source budget, each with its hash, and lists the accounts
 set to zero. tie_out.py reads both and checks that no source row was dropped on the way.
 Sign convention: variance = actual - budget. For revenue, actual is shown as a positive number;
 a negative variance is unfavorable. For costs, a positive variance is unfavorable."""
 import sys, os, json, hashlib, re
 import pandas as pd
-import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "../../_shared")); import source_files as sf   # every CSV is read through source_files
+import os as _os, sys as _sys; _sys.path[:0] = [_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "../../_shared"), _os.path.dirname(_os.path.abspath(__file__))]   # every CSV is read through source_files
+try: import source_files as sf
+except ImportError: _sys.exit("source_files.py not found: copy it next to this script (it is in skills/_shared, in every skill's scripts folder and in every scorer's folder)")
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import completeness
 
 def stop(problems): print("VARIANCES NOT COMPUTED:\n- " + "\n- ".join(problems)); sys.exit(2)
@@ -48,9 +50,10 @@ b = bud[(bud.period == month) & bud.account.isin(pl.account)][["account", "budge
 budget_file, zero_rows = budget_src, []
 if MISSING_IS_ZERO:   # make the zeros explicit, keep the confirmation on each added row, and hand the same file to the tie-out
     zero_rows = sorted(int(a) for a in set(pl.account) - set(b.account))
-    note = f"explicit zero: {WAIVER['reason']} (confirmed by {WAIVER['confirmed_by']} on {WAIVER['confirmed_on']}; filed: {WAIVER['reference']})"
-    norm = pd.concat([bud[bud.period == month].assign(source="budget_2026.csv"),
-                      pd.DataFrame([dict(period=month, account=a, budget_usd=0.0, source=note) for a in zero_rows])], ignore_index=True)
+    # each added row carries the confirmation in four fields of its own, the same four recorded in variances_<month>.json
+    conf = dict(confirmation_reason=WAIVER["reason"], confirmed_by=WAIVER["confirmed_by"], confirmed_on=WAIVER["confirmed_on"], confirmation_reference=WAIVER["reference"])
+    norm = pd.concat([bud[bud.period == month].assign(source="budget_2026.csv", **{k: "" for k in conf}),
+                      pd.DataFrame([dict(period=month, account=a, budget_usd=0.0, source="explicit zero", **conf) for a in zero_rows])], ignore_index=True)
     budget_file = f"budget_{month}_normalized.csv"; norm.to_csv(budget_file, index=False); b = norm[norm.account.isin(pl.account)][["account", "budget_usd"]]
 sha = lambda p: hashlib.sha256(open(p, "rb").read()).hexdigest()
 json.dump(dict(month=month, budget_file=os.path.relpath(budget_file), budget_sha256=sha(budget_file), source_budget_file=os.path.relpath(budget_src), source_budget_sha256=sha(budget_src),

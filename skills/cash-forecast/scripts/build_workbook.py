@@ -1,22 +1,35 @@
 """build_workbook.py - Writes the 13-week forecast as an Excel model with live formulas.
-Usage (from chapters/ch08): python ../../skills/cash-forecast/scripts/build_workbook.py ../../data/harborline 2026-12-31 out.xlsx [--paste-values-from recalculated.xlsx]
+Usage (from chapters/ch08): python ../../skills/cash-forecast/scripts/build_workbook.py ../../data/harborline 2026-12-31 out.xlsx [--rec-dir DIR] [--paste-values-from recalculated.xlsx]
+For the December 31 replay the forecast carries in the Chapter 6 reconciliation, two files from the same run:
+reconciling_items_v2.csv (the detail) and reconciliations_v2.csv (the summary). They are read from --rec-dir, by default
+chapters/ch06 under the project root that holds chapters/, data/ and skills/. If either is missing the workbook is not
+built (exit 2), and the message names both. June and September backtests don't use them.
 Sheets: README, Inputs (blue = input, yellow = needs approval), Contracts, Schedule (one row per cash movement), Forecast, Assumption Log.
 --paste-values writes the same workbook with every formula replaced by its value: the Break It version."""
-import sys, argparse, pandas as pd
+import sys, os, argparse, pandas as pd
+from pathlib import Path
 from openpyxl import Workbook
 from openpyxl.styles import Font, PatternFill, Alignment
 from openpyxl.worksheet.datavalidation import DataValidation
 from openpyxl.utils import get_column_letter
-sys.path.insert(0, __file__.rsplit("/", 1)[0]); import forecast_engine as fe, contract_items as ci
-REC = __file__.rsplit('/', 4)[0] + '/chapters/ch06/reconciling_items_v2.csv'
+HERE = Path(__file__).resolve().parent; sys.path.insert(0, str(HERE)); import forecast_engine as fe, contract_items as ci, source_files as sf
+ROOT = HERE.parents[2]                       # skills/cash-forecast/scripts -> the project root (chapters/, data/, skills/)
+REC_DIR = ROOT / "chapters" / "ch06"
+REC = str(REC_DIR / "reconciling_items_v2.csv")
+def rec_pair(rec_dir=None):
+    """The detail and the summary of the same Chapter 6 reconciliation, or ValueError naming what is missing."""
+    d = Path(rec_dir) if rec_dir else REC_DIR; detail, summary = d / "reconciling_items_v2.csv", d / "reconciliations_v2.csv"
+    missing = [p.name for p in (detail, summary) if not p.is_file()]
+    if missing: raise ValueError(f"the December 31 forecast needs both files of the same Chapter 6 run in {d}: reconciling_items_v2.csv (detail) and reconciliations_v2.csv (summary); missing: {', '.join(missing)}. Copy both, or pass --rec-dir")
+    return str(detail)
 
 BLUE = Font(name="Arial", color="0000FF"); BLACK = Font(name="Arial"); BOLD = Font(name="Arial", bold=True); GREEN = Font(name="Arial", color="008000")
 YELLOW = PatternFill("solid", fgColor="FFFF00"); HEAD = PatternFill("solid", fgColor="D9D9D9")
 MONEY = '#,##0.00;(#,##0.00);-'; DATE = "yyyy-mm-dd"
 
-def main(data, asof, out, paste=False):
+def main(data, asof, out, paste=False, rec_dir=None):
     A = pd.Timestamp(asof)
-    lines, drivers, opening = fe.build(data, asof, extra_lines=ci.lines(), end_recurring=ci.END_RECURRING, rec_items=REC if asof == '2026-12-31' else None)
+    lines, drivers, opening = fe.build(data, asof, extra_lines=ci.lines(), end_recurring=ci.END_RECURRING, rec_items=rec_pair(rec_dir) if asof == '2026-12-31' else None)
     P = fe.build.params
     wb = Workbook(); ws = wb.active; ws.title = "README"
     for r, t in enumerate([
@@ -206,8 +219,10 @@ def paste_values(src_recalculated, out):
     wb.save(out)
 
 if __name__ == "__main__":
-    a = argparse.ArgumentParser(); a.add_argument("data"); a.add_argument("asof"); a.add_argument("out"); a.add_argument("--paste-values-from")
+    a = argparse.ArgumentParser(); a.add_argument("data"); a.add_argument("asof"); a.add_argument("out"); a.add_argument("--paste-values-from"); a.add_argument("--rec-dir")
     x = a.parse_args()
-    if x.paste_values_from: paste_values(x.paste_values_from, x.out)
-    else: main(x.data, x.asof, x.out)
+    try:
+        if x.paste_values_from: paste_values(x.paste_values_from, x.out)
+        else: main(x.data, x.asof, x.out, rec_dir=x.rec_dir)
+    except (ValueError, sf.SourceError) as e: print(f"WORKBOOK NOT BUILT: {e}"); sys.exit(2)
     print("written", x.out)

@@ -3,16 +3,16 @@
  "period": "2026-01-01 to 2026-09-30",
  "bank_lines": 1328,
  "correct match": 939,
- "wrong match": 38,
- "missed": 351,
+ "wrong match": 39,
+ "missed": 350,
  "correct exception": 0,
  "accuracy_pct": 70.7,
  "amount_rule_violations": 57,
  "id_and_amount_correct": 921,
  "id_and_amount_accuracy_pct": 69.4,
- "matches_proposed": 977,
- "precision_pct": 96.11,
- "wrong_matches_pct_of_proposed": 3.89,
+ "matches_proposed": 978,
+ "precision_pct": 96.01,
+ "wrong_matches_pct_of_proposed": 3.99,
  "exception_rate_pct": 26.4,
- "wrong_match_amount": 1660321.27
+ "wrong_match_amount": 1662696.77
 }

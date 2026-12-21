@@ -7,7 +7,9 @@ The end-to-end run of the real intake script is scheduled_intake_demo.py; this f
 The connector outage (Dec 14-16) and the attempted actions on the Harbor Light invoice are injected on purpose:
 they test the workflow's controls, not the model."""
 import sys, json, hashlib, random, pandas as pd
-import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "../../skills/_shared")); import source_files as sf   # every CSV is read through source_files
+import os as _os, sys as _sys; _sys.path[:0] = [_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "../../skills/_shared"), _os.path.dirname(_os.path.abspath(__file__))]   # every CSV is read through source_files
+try: import source_files as sf
+except ImportError: _sys.exit("source_files.py not found: copy it next to this script (it is in skills/_shared, in every skill's scripts folder and in every scorer's folder)")
 from pandas.tseries.offsets import BDay
 V = sys.argv[1]; R = "../.."
 truth = sf.table(f"{R}/data/harborline/ANSWERS/invoices_truth.csv", parse_dates=["invoice_date"])

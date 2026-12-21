@@ -54,7 +54,9 @@ With --out: fx_rate_exceptions.csv (one row per ledger line, with kind and scope
 gbp_ambiguous.csv and fx_check_status.json. Exit 0 when the check ran, whatever it found; 2 when an input is missing."""
 import sys, os, json, math, re
 import pandas as pd
-import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "../../_shared")); import source_files as sf   # every CSV is read through source_files
+import os as _os, sys as _sys; _sys.path[:0] = [_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "../../_shared"), _os.path.dirname(_os.path.abspath(__file__))]   # every CSV is read through source_files
+try: import source_files as sf
+except ImportError: _sys.exit("source_files.py not found: copy it next to this script (it is in skills/_shared, in every skill's scripts folder and in every scorer's folder)")
 args = sys.argv[1:]
 def opt(k): return args[args.index(k) + 1] if k in args else None
 OUT, MONTH, OPEN_GBP, EVID = opt("--out"), opt("--month"), opt("--opening-gbp"), opt("--evidence-through")

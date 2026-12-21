@@ -7,10 +7,12 @@ net effect on profit, with its sign): its budget, actual and percentage stay emp
 number's place ('n/a', 'not a number') is refused, never read as empty.
 The base is computed here, independently, from the trial balance and the budget, both read whole and by contract
 (skills/_shared/source_files.py) before the month is selected. When the calculation ran with --missing-rows-are-zero,
-the budget used is the normalized file named in variances_<month>.json, and three things are checked before it is
+the budget used is the normalized file named in variances_<month>.json, and four things are checked before it is
 trusted: its hash; the hash of the source budget it was built from (a budget changed since the calculation means
-recompute first); and, row by row, that every source row of the month is in it unchanged and that each added zero
-stands for an account with no source row at all and carries the recorded confirmation. The hash proves the two programs
+recompute first); row by row, that every source row of the month is in it unchanged and that each added zero stands for
+an account with no source row at all; and that the confirmation on each added row (what, who, when, where filed) is the
+one recorded for the calculation, with a valid date. Those checks show the record is consistent; whether the confirmation
+is genuine is for the reviewer to see in the document it points to. The hash proves the two programs
 read the same file; only the row-by-row comparison proves the file didn't lose a row on the way.
 The population is checked next, against the chart of accounts: an account the chart does not know stops the tie-out,
 because a total that ties on the known accounts says nothing about the others.
@@ -30,7 +32,9 @@ It checks the table only: the driver text and the evidence cited are the reviewe
 check_narrative.py on the final text, after any edit."""
 import sys, os, math, json, hashlib
 import pandas as pd
-import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "../../_shared")); import source_files as sf   # every CSV is read through source_files
+import os as _os, sys as _sys; _sys.path[:0] = [_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "../../_shared"), _os.path.dirname(_os.path.abspath(__file__))]   # every CSV is read through source_files
+try: import source_files as sf
+except ImportError: _sys.exit("source_files.py not found: copy it next to this script (it is in skills/_shared, in every skill's scripts folder and in every scorer's folder)")
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import completeness
 month, table = sys.argv[1], sys.argv[2]
 data = sys.argv[3] if len(sys.argv) > 3 else "."
@@ -53,11 +57,14 @@ try:
         if sha(src) != meta.get("source_budget_sha256"): fail([f"budget_2026.csv changed since the calculation that wrote {bfile}: recompute the variances from the current budget, then tie out"])
         lacking = [k for k in ("reason", "confirmed_by", "confirmed_on", "reference") if not str(meta.get(k) or "").strip()]
         if lacking: fail([f"{side}: the confirmation that the budget export omits zero rows lacks {', '.join(lacking)}; zeros can't be accepted without it"])
+        if not sf._date(str(meta["confirmed_on"])): fail([f"{side}: confirmed_on '{meta['confirmed_on']}' is not a date written YYYY-MM-DD"])
         norm = sf.read(bfile, kind="budget", dates=False)
         if "source" not in norm: fail([f"{bfile} has no source column: the origin of each row can't be traced"])
         # every source row of the month is in the normalized file unchanged; each added zero stands for an account with no source row
         s_rows = sorted((int(a), cents(v)) for a, v in zip(bud[bud.period == month].account, bud[bud.period == month].budget_usd) if not blank(a) and not blank(v))
         kept = norm[norm.source == "budget_2026.csv"]; added = norm[norm.source != "budget_2026.csv"]
+        CONF = dict(confirmation_reason="reason", confirmed_by="confirmed_by", confirmed_on="confirmed_on", confirmation_reference="reference")
+        if any(c not in norm for c in CONF): fail([f"{bfile} lacks the confirmation fields {', '.join(c for c in CONF if c not in norm)}: who confirmed the zeros can't be traced"])
         n_rows = sorted((int(a), cents(v)) for a, v in zip(kept.account, kept.budget_usd) if not blank(a) and not blank(v))
         trace = []
         if len(norm[norm.period != month]): trace.append(f"{bfile} holds rows of another month")
@@ -65,7 +72,10 @@ try:
         src_accts = {a for a, _ in s_rows}
         for r in added.itertuples():
             if blank(r.account) or int(r.account) in src_accts: trace.append(f"{bfile}: the added row for account {r.account} replaces a row the source budget has")
-            elif blank(r.budget_usd) or cents(r.budget_usd) != 0 or not str(r.source).startswith("explicit zero: "): trace.append(f"{bfile}: the added row for account {int(r.account)} is not an explicit zero with its confirmation")
+            elif blank(r.budget_usd) or cents(r.budget_usd) != 0 or str(r.source) != "explicit zero": trace.append(f"{bfile}: the added row for account {int(r.account)} is not an explicit zero")
+            else:   # the same confirmation, field by field, on the row and in the record of the calculation
+                differ = [f"{k} ('{getattr(r, k) or ''}' on the row, '{meta.get(m)}' in {side})" for k, m in CONF.items() if str(getattr(r, k) or "").strip() != str(meta.get(m) or "").strip()]
+                if differ: trace.append(f"{bfile}: the confirmation on the added row for account {int(r.account)} differs from the one recorded for the calculation: {'; '.join(differ)}")
         if sorted(int(r.account) for r in added.itertuples() if not blank(r.account)) != sorted(meta.get("zero_rows", [])): trace.append(f"{bfile}: the accounts set to zero differ from those recorded in {side}")
         if trace: fail(trace)
         bud = norm

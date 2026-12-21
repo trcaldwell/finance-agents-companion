@@ -96,6 +96,58 @@ tie-out alone, budget with a second 6100 row written '2026-08 ': expected tie-ou
     - budget_2026.csv can't be used as it is: 1 rows write 2026-08 another way, e.g. '2026-08 ' (file lines 230; accounts 6100): write the period as 2026-08, exactly. A row that can't be read is not evidence that the month has no row; accounts 6100 also have a row written 2026-08, a duplicate once the label is read
 tie-out alone, budget 6100 of March 'pending': expected tie-out FAIL, got tie-out FAIL -> OK
     - budget_2026.csv can't be used as it is: column budget_usd holds something other than a number in 1 rows, e.g. 'pending' (file lines 47)
+
+File structure, a missing month and the confirmation on record (table built from the calculation's output)
+budget: second budget_usd column, header on line 1: expected calc FAIL, got calc FAIL -> OK
+    - budget_2026.csv: column name used more than once: 'budget_usd' in columns 4, 5. Two columns claim the same field: ask for a corrected export before using either
+budget: blank line, then the header with two budget_usd (6100: 68,500 then 0): expected calc FAIL, got calc FAIL -> OK
+    - budget_2026.csv: line 1 is blank: the column names must be on the first line (another reader would skip it and take the next line as the header)
+budget: blank line, then the header with two budget_usd (6100: 0 then 68,500): expected calc FAIL, got calc FAIL -> OK
+    - budget_2026.csv: line 1 is blank: the column names must be on the first line (another reader would skip it and take the next line as the header)
+the same, Windows line ends (CRLF): expected calc FAIL, got calc FAIL -> OK
+    - budget_2026.csv: line 1 is blank: the column names must be on the first line (another reader would skip it and take the next line as the header)
+the same, with a byte-order mark before the blank line: expected calc FAIL, got calc FAIL -> OK
+    - budget_2026.csv: line 1 is blank: the column names must be on the first line (another reader would skip it and take the next line as the header)
+budget: blank line above the header, one budget_usd column, nothing else changed: expected calc FAIL, got calc FAIL -> OK
+    - budget_2026.csv: line 1 is blank: the column names must be on the first line (another reader would skip it and take the next line as the header)
+budget: a title line above the header: expected calc FAIL, got calc FAIL -> OK
+    - budget_2026.csv: 229 records don't have the 1 fields of the header, e.g. line 2 has 4 (lines 2, 3, 4, 5, 6, 7...): a field would be shifted into the wrong column; request the export again
+budget: a NUL byte inside the August amount of 6100 (68<NUL>500.0): expected calc FAIL, got calc FAIL -> OK
+    - budget_2026.csv: control character '\x00' at line 142, position 33: a reader can cut the cell there, so no value of this file is used; request the export again
+budget: an extra unnamed field at the start of every data row: expected calc FAIL, got calc FAIL -> OK
+    - budget_2026.csv: 228 records don't have the 4 fields of the header, e.g. line 2 has 5 (lines 2, 3, 4, 5, 6, 7...): a field would be shifted into the wrong column; request the export again
+budget: one row with a field missing: expected calc FAIL, got calc FAIL -> OK
+    - budget_2026.csv: 1 records don't have the 4 fields of the header, e.g. line 142 has 3 (lines 142): a field would be shifted into the wrong column; request the export again
+budget: a blank line between two data rows (harmless): expected PASS, got PASS -> OK
+    Actual profit minus budgeted profit (trial balance and budget): -104,694.59
+budget: every row of August removed: expected calc FAIL, got calc FAIL -> OK
+    - budget: no row at all for 2026-08; it has 209 rows for other months (2026-01 to 2026-12). Ask the owner of the budget export to confirm that the file covers 2026-08 and send it again
+budget: every row of August removed, zero-row confirmation given: expected calc FAIL, got calc FAIL -> OK
+    - budget: no row at all for 2026-08; it has 209 rows for other months (2026-01 to 2026-12). Ask the owner of the budget export to confirm that the file covers 2026-08 and send it again. The confirmation that the export omits zero rows covers rows left out of a month, not a month left out of the file
+trial balance: every row of August removed: expected calc FAIL, got calc FAIL -> OK
+    - trial balance: no row at all for 2026-08; it has 330 rows for other months (2026-01 to 2026-12). Ask the owner of the trial balance export to confirm that the file covers 2026-08 and send it again. A month missing from the trial balance always stops the run
+budget: header only: expected calc FAIL, got calc FAIL -> OK
+    - budget: no row at all for 2026-08; it has its header and no rows. Ask the owner of the budget export to confirm that the file covers 2026-08 and send it again
+trial balance: header only: expected calc FAIL, got calc FAIL -> OK
+    - trial balance: no row at all for 2026-08; it has its header and no rows. Ask the owner of the trial balance export to confirm that the file covers 2026-08 and send it again. A month missing from the trial balance always stops the run
+budget: August complete, every amount zero: expected PASS, got PASS -> OK
+    TIE-OUT PASSED
+4000 removed and confirmed; the record then names 'Another owner': expected tie-out FAIL, got tie-out FAIL -> OK
+    - budget_2026-08_normalized.csv: the confirmation on the added row for account 4000 differs from the one recorded for the calculation: confirmed_by ('Maya Brooks, FP&A' on the row, 'Another owner' in variances_2026-08.json)
+4000 removed and confirmed; the record's date then 'not a date': expected tie-out FAIL, got tie-out FAIL -> OK
+    - variances_2026-08.json: confirmed_on 'not a date' is not a date written YYYY-MM-DD
+4000 removed and confirmed; the record's date then 2026-09-04 (valid, different): expected tie-out FAIL, got tie-out FAIL -> OK
+    - budget_2026-08_normalized.csv: the confirmation on the added row for account 4000 differs from the one recorded for the calculation: confirmed_on ('2026-09-03' on the row, '2026-09-04' in variances_2026-08.json)
+4000 removed and confirmed; the record's reason then changed: expected tie-out FAIL, got tie-out FAIL -> OK
+    - budget_2026-08_normalized.csv: the confirmation on the added row for account 4000 differs from the one recorded for the calculation: confirmation_reason ('test: the budget export omits zero rows' on the row, 'another reason' in variances_2026-08.json)
+4000 removed and confirmed; the record's reference then changed: expected tie-out FAIL, got tie-out FAIL -> OK
+    - budget_2026-08_normalized.csv: the confirmation on the added row for account 4000 differs from the one recorded for the calculation: confirmation_reference ('test: email filed in Close/2026-08/budget' on the row, 'elsewhere' in variances_2026-08.json)
+4000 removed and confirmed, nothing altered: expected PASS, got PASS -> OK
+    TIE-OUT PASSED
+tie-out alone, budget with a NUL inside the August amount of 6100: expected tie-out FAIL, got tie-out FAIL -> OK
+    - budget_2026.csv: control character '\x00' at line 142, position 33: a reader can cut the cell there, so no value of this file is used; request the export again
+tie-out alone, budget with a blank line above a doubled budget_usd header: expected tie-out FAIL, got tie-out FAIL -> OK
+    - budget_2026.csv: line 1 is blank: the column names must be on the first line (another reader would skip it and take the next line as the header)
 tie-out alone, new account 4999: expected tie-out FAIL, got tie-out FAIL -> OK
     - trial balance: account 4999 is not in the chart of accounts (-200,000.00 in 2026-08); classify it before any total is trusted
 tie-out alone, row with no account code: expected tie-out FAIL, got tie-out FAIL -> OK

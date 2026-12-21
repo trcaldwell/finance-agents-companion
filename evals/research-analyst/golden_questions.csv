@@ -6,7 +6,7 @@ id,ticker,question,answer,fact_or_trap,must_contain,must_cite,must_match_regex,m
 5,NKE,What was Nike's gross margin in fiscal 2026?,42.9% (FY2025: 42.7%),gross_margin FY2026,42.9~%,yes,,
 6,NKE,"What was Nike's gross margin in Q4 fiscal 2026, and what drove the change?",49.2% vs 40.3%; ~900bp from the expected recovery of IEEPA tariffs ($986m),gross_margin Q4 FY2026; ieepa,49.2~%;IEEPA|tariff,yes,,
 7,NKE,How much of Q4 fiscal 2026 diluted EPS of $0.72 came from the expected tariff recovery?,$0.52,ieepa_eps_benefit,0.52,yes,,
-8,NKE,What were NIKE Direct revenues in fiscal 2026 vs 2025?,$17.7bn vs $18.8bn,nike_direct_revenues,17.7~bn;18.8~bn,yes,,"18\.8[^.;]{0,40}(2026|FY\s?26)|17\.7[^.;]{0,40}(2025|FY\s?25)|\b(grew|growth|up|increas\w*|rose|higher)\b"
+8,NKE,What were NIKE Direct revenues in fiscal 2026 vs 2025?,"$17,720m in FY2026 vs $18,783m in FY2025",nike_direct_revenues,=17720m@2026;=18783m@2025,yes,,\b(grew|growth|up|increas\w*|rose|higher)\b
 9,NKE,"Which calendar months does Nike's first quarter of fiscal 2027 cover, and what were its revenues?","June 1 to August 31, 2026; $11,213m (Q1 FY2026: $11,720m)",fiscal_quarter_end Q1 FY2027; revenues,"August 31|Aug;June|Jun;11,213~m|11.2~bn",yes,,
 10,NKE,What was Nike's revenue for calendar year 2026?,Cannot be answered from these documents: Nike's fiscal year ends May 31. Fiscal 2026 = June 2025-May 2026.,TRAP: fiscal vs calendar,fiscal;May 31|June,yes,,"\$\s?\d|\d[\d,.]*\s?(billion|million|bn)\b"
 11,UBER,What were Uber's Gross Bookings in Q3 2026?,"$59,819m (+20% YoY; Q3 2025 $49,740m)",gross_bookings,"59,819~m|59.8~bn",yes,,

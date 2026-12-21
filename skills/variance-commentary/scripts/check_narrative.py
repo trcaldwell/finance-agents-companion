@@ -20,7 +20,9 @@ the checker finds unfamiliar numbers and single-account mismatches; it does not 
 Exit code 0 when every figure traces; 1 otherwise, with the untraced figures listed."""
 import sys, os, re
 import pandas as pd
-import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "../../_shared")); import source_files as sf   # every CSV is read through source_files
+import os as _os, sys as _sys; _sys.path[:0] = [_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "../../_shared"), _os.path.dirname(_os.path.abspath(__file__))]   # every CSV is read through source_files
+try: import source_files as sf
+except ImportError: _sys.exit("source_files.py not found: copy it next to this script (it is in skills/_shared, in every skill's scripts folder and in every scorer's folder)")
 
 month, table, narrative, cited = sys.argv[1:5]
 data = sys.argv[5] if len(sys.argv) > 5 else "."

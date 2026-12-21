@@ -1,0 +1,26 @@
+Chapter 4, variances, evidence and tie-out for August (reference implementation): OK
+    files: scripts, data/trial_balance_monthly.csv, data/budget_2026.csv, data/chart_of_accounts.csv, data/gl_2026.csv, data/emails, commentary_2026-08_v2.csv
+    Actual profit minus budgeted profit (trial balance and budget): -104,694.59; TIE-OUT PASSED
+Chapter 4, the four programs copied without their two modules (must fail, so the book says to copy the folder): OK
+    files: compute_variances.py, find_evidence.py, tie_out.py, check_narrative.py, data/trial_balance_monthly.csv, data/budget_2026.csv, data/chart_of_accounts.csv, data/gl_2026.csv, data/emails
+    stops as it must (exit 1): source_files.py not found: copy it next to this script (it is in skills/_shared, in every skill's scripts folder and in every scorer's folder)
+Chapter 4, scoring the three commentary tables (strict): OK
+    files: score_commentary.py, source_files.py, golden_set.csv, commentary_2026-08_v2.csv, commentary_2026-09_v2.csv, commentary_2026-12_v2.csv
+    Rubric: strict (sufficient source per claim). PASSED 15 of 15
+Chapter 5, scoring the v2 extraction: OK
+    files: score_extraction.py, source_files.py, invoices_truth.csv, extracted_v2.csv
+    Coverage: 60/60 expected documents received; missing 0, extra 0, duplicated 0
+Chapter 7, scoring answers to the golden questions: OK
+    files: score_answers.py, source_files.py, golden_questions.csv, answers.csv
+    Automatic checks: 20/20 passed. Counting human validation of the traps: 17/20.
+Chapter 11, scoring the v2 reconciliation, October to December: OK
+    files: eval_reconciler.py, source_files.py, run/bank_matched_v2.csv, run/ledger_matched_v2.csv, data/gl_2026.csv, data/bank_boa_operating_2026.csv, data/bank_rec_2025-12_outstanding.csv, data/ANSWERS/bank_boa_with_refs.csv
+    470 correct matches, 1 correct exception
+Chapter 8, the December 31 workbook from a project root (data, the skill folder, the two Chapter 6 files): OK
+    files: data/harborline, skills/cash-forecast, chapters/ch06/reconciling_items_v2.csv, chapters/ch06/reconciliations_v2.csv
+    workbook written; week 13 4057985.22
+Chapter 8, the same without the summary file (must stop with one message naming both files): OK
+    files: data/harborline, skills/cash-forecast, chapters/ch06/reconciling_items_v2.csv
+    stops as it must (exit 2): WORKBOOK NOT BUILT: the December 31 forecast needs both files of the same Chapter 6 run in /tmp/reader_uj47ixnz/chapters/ch06: reconciling_items_v2.csv (detail) and reconciliations_v2.csv (summary); missing: reconciliations_v2.csv
+
+All exercises gave the required result.

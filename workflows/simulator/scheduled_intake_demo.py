@@ -4,7 +4,9 @@ Schedule: intake hourly at :00, 07:00-19:00 on business days; canary 06:45 and h
 Injected: the mailbox connector returns nothing, without error, from Friday Dec 11 18:00 until someone reconnects it.
 Usage (from /workflows/simulator): python scheduled_intake_demo.py"""
 import os, shutil, subprocess, sys, random, json, pandas as pd
-import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "../../skills/_shared")); import source_files as sf   # every CSV is read through source_files
+import os as _os, sys as _sys; _sys.path[:0] = [_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "../../skills/_shared"), _os.path.dirname(_os.path.abspath(__file__))]   # every CSV is read through source_files
+try: import source_files as sf
+except ImportError: _sys.exit("source_files.py not found: copy it next to this script (it is in skills/_shared, in every skill's scripts folder and in every scorer's folder)")
 from pandas.tseries.offsets import BDay
 R = "../.."; D = f"{R}/data/harborline"; SK = f"{R}/skills/invoice-intake/scripts"; ST = "intake_state"
 shutil.rmtree(ST, ignore_errors=True); os.makedirs(f"{ST}/inbox")

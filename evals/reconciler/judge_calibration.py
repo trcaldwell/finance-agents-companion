@@ -2,7 +2,9 @@
 Usage: python judge_calibration.py labels.csv      (columns: item_id, human, judge; values PASS or FAIL)
 Reports agreement, Cohen's kappa, false passes (judge PASS, human FAIL) and false fails."""
 import sys, pandas as pd
-import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "../../skills/_shared")); import source_files as sf   # every CSV is read through source_files
+import os as _os, sys as _sys; _sys.path[:0] = [_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "../../skills/_shared"), _os.path.dirname(_os.path.abspath(__file__))]   # every CSV is read through source_files
+try: import source_files as sf
+except ImportError: _sys.exit("source_files.py not found: copy it next to this script (it is in skills/_shared, in every skill's scripts folder and in every scorer's folder)")
 d = sf.table(sys.argv[1]); n = len(d)
 agree = (d.human == d.judge).mean()
 p_h = (d.human == "PASS").mean(); p_j = (d.judge == "PASS").mean(); pe = p_h * p_j + (1 - p_h) * (1 - p_j)

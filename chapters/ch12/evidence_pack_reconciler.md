@@ -21,7 +21,7 @@ See charters/reconciler.md. Forbidden: matching different amounts; adjusting or 
 Passed to the model: only the figures the scripts print (balances, item counts and totals by type, exceptions), for the summary it writes; no statement or ledger lines. In development (Chapters 6 and 11) the scripts also read the full-year GL, both bank statements, the vendor master, and the policies. No bank credentials. No ERP write access. Data processed under the company's enterprise AI agreement (no training on company data), retained with the reconciliation for the period set by the records policy.
 
 ## 4. Design and version
-Rule cascade: checks by number; supplier ACH batches via approved aliases; lockbox and card deposits by day; payroll wage plus fee; bank fees recorded up to 40 days later; exact one-to-one within 5 days, and from v2.1 an ACH debit only to the supplier its descriptor is approved for. Matching script fingerprint (SHA-256, first 12 characters): ec385dadc7a9.
+Rule cascade: checks by number; supplier ACH batches via approved aliases; lockbox and card deposits by day; payroll wage plus fee; bank fees recorded up to 40 days later; exact one-to-one within 5 days, and from v2.1 an ACH debit only to the supplier its descriptor is approved for. Matching script fingerprint (SHA-256, first 12 characters): cb6eabce30b0.
 
 ## 5. Controls
 | Control | Performed by | Agent's role | Evidence |

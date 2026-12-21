@@ -2,7 +2,9 @@
 Usage (from /chapters/ch13): python monitor_reconciler.py run_2026
 (The run folder is produced by: reconcile.py ../../data/harborline ../../skills/bank-reconciliation/references/aliases.csv run_2026 --version v2.1 --months 2026-01,...,2026-12)"""
 import sys, pandas as pd
-import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "../../skills/_shared")); import source_files as sf   # every CSV is read through source_files
+import os as _os, sys as _sys; _sys.path[:0] = [_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "../../skills/_shared"), _os.path.dirname(_os.path.abspath(__file__))]   # every CSV is read through source_files
+try: import source_files as sf
+except ImportError: _sys.exit("source_files.py not found: copy it next to this script (it is in skills/_shared, in every skill's scripts folder and in every scorer's folder)")
 run = sys.argv[1] if len(sys.argv) > 1 else "run_2026"
 rec = sf.table(f"{run}/reconciliations_v2.1.csv"); it = sf.table(f"{run}/reconciling_items_v2.1.csv", parse_dates=["date"]); bm = sf.table(f"{run}/bank_matched_v2.1.csv", parse_dates=["date"])
 lm = sf.table(f"{run}/ledger_matched_v2.1.csv", parse_dates=["date"]); last_gl = lm.groupby("match").date.max()

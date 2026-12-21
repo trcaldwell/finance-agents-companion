@@ -1,0 +1,80 @@
+01 A August as published: CLOSED
+    total -104,694.59; TIE-OUT PASSED
+01 A budget_usd twice, header on line 1: CLOSED
+    - budget_2026.csv: column name used more than once: 'budget_usd' in columns 4, 5. Two columns claim the same field: ask for a corrected export before using either
+01 A blank line, then 68,500 and 0: CLOSED
+    - budget_2026.csv: line 1 is blank: the column names must be on the first line (another reader would skip it and take the next line as the header)
+01 A blank line, then 0 and 68,500: CLOSED
+    - budget_2026.csv: line 1 is blank: the column names must be on the first line (another reader would skip it and take the next line as the header)
+01 A the same, CRLF: CLOSED
+    - budget_2026.csv: line 1 is blank: the column names must be on the first line (another reader would skip it and take the next line as the header)
+01 A the same, BOM: CLOSED
+    - budget_2026.csv: line 1 is blank: the column names must be on the first line (another reader would skip it and take the next line as the header)
+01 B close v2, blank line, then rates 1.53 and 1.35: CLOSED
+    OPEN REVIEW: R2 to complete; 6 proposals, effect -40501.7; F6 2,972.93 Proposed - conditional on bank confirmat
+01 B close v2, blank line, then rates 1.35 and 1.53: CLOSED
+    OPEN REVIEW: R2 to complete; 6 proposals, effect -40501.7; F6 2,972.93 Proposed - conditional on bank confirmat
+01 B close v2, one valid rate column (p. 182 control): CLOSED
+    READY FOR CONTROLLER: findings and adjus; 6 proposals, effect -40468.29; F6 3,006.34 Proposed - rate confirmed by the bank; a
+02 NUL inside the August budget of 6100: CLOSED
+    - budget_2026.csv: control character '\x00' at line 142, position 33: a reader can cut the cell there, so no value of this file is used; request the export again
+02 an unnamed leading field on every data row: CLOSED
+    - budget_2026.csv: 228 records don't have the 4 fields of the header, e.g. line 2 has 5 (lines 2, 3, 4, 5, 6, 7...): a field would be shifted into the wrong column; request the export again
+02 positive control: CRLF only: CLOSED
+    total -104,694.59; TIE-OUT PASSED
+02 positive control: BOM only: CLOSED
+    total -104,694.59; TIE-OUT PASSED
+02 positive control: every field quoted: CLOSED
+    total -104,694.59; TIE-OUT PASSED
+02 positive control: columns reordered: CLOSED
+    total -104,694.59; TIE-OUT PASSED
+03 facts F20-F23 in USD m: CLOSED
+    F20 17720 USD m, F21 18783 USD m, F22 27453 USD m, F23 25883 USD m
+03 brief: 6.1% and 5.7% from the millions: CLOSED
+    both sentences present, old rates gone
+03 citation check on the corrected brief: CLOSED
+    CITATION CHECK PASSED
+03 Q8 '$17.7bn vs $18.8bn': CLOSED
+    Q 8 PASS
+03 Q8 '$17,720 million and $18,783 million': CLOSED
+    Q 8 PASS
+03 Q8 '$17.720 billion and $18.783 billion': CLOSED
+    Q 8 PASS
+03 Q8 '$17,720 million in FY2025 and $18,783 million in FY2026': CLOSED
+    Q 8 FAIL  (missing ['=17720m@2026', '=18783m@2025'])
+03 Q8 '$17.7 billion in fiscal 2025 vs $18.8 billion in fiscal 2026': CLOSED
+    Q 8 FAIL  (missing ['=17720m@2026'])
+04 BOA001656 removed: CLOSED
+    - bank_matched_v2.csv: 1 bank lines of the period are not in the output at all, e.g. ['BOA001656']: an open item is listed with an empty match, never left out
+04 BOA001656 matched to 9999999 with no ledger group: CLOSED
+    - bank_matched_v2.csv: matches with no ledger line: ['9999999']
+04 BOA001329 duplicated: CLOSED
+    - bank_matched_v2.csv: bank lines listed more than once: ['BOA001329']
+04 100,000 added to BOA001329 and line 7851, sources untouched: CLOSED
+    - bank_matched_v2.csv: amounts that differ from the bank statement for ['BOA001329']
+04 whole 2026, the three prior-year IDs replaced by -1111111: CLOSED
+    - ledger_matched_v2.csv: ledger lines listed more than once: ['-1111111']
+04 amount column removed from the ledger output: scored on the ledger's own amounts: CLOSED
+    470 correct, 0 violations, amounts from gl_2026.csv
+05/08 every exercise from an empty folder with the files of Appendix B: CLOSED
+    All exercises gave the required result.
+06 emails only in emails.zip: CLOSED
+    EVIDENCE SEARCH NOT RUN: no emails/ folder in /tmp/tmp3t8waoe7/d; found emails.zip: extract it so the Markdown files are directly under emails/, check the file count, then run agai
+07 cutoff 2026-09-08: CLOSED
+    Evidence cutoff 2026-09-08 (live run, cutoff given). Emails: 12 found in emails/, 5 read, 7 dated after the cutoff (set aside), 0 with no date in the 
+07 cutoff 2026-9-08: CLOSED
+    EVIDENCE SEARCH NOT RUN: the cutoff '2026-9-08' is not a date written YYYY-MM-DD; for the live August draft pass 2026-09-08
+07 replay default: CLOSED
+    Evidence cutoff 2026-09-30 (replay, last day of the following month). Emails: 12 found in emails/, 6 read, 6 dated after the cutoff (set aside), 0 wit
+09 August removed from budget_2026.csv: CLOSED
+    - budget: no row at all for 2026-08; it has 209 rows for other months (2026-01 to 2026-12). Ask the owner of the budget export to confirm that the file covers 2026-08 and send it again
+09 August removed from trial_balance_monthly.csv: CLOSED
+    - trial balance: no row at all for 2026-08; it has 330 rows for other months (2026-01 to 2026-12). Ask the owner of the trial balance export to confirm that the file covers 2026-08 and send it again. 
+09 August removed from budget_2026.csv with the full zero-row confirmation: CLOSED
+    - budget: no row at all for 2026-08; it has 209 rows for other months (2026-01 to 2026-12). Ask the owner of the budget export to confirm that the file covers 2026-08 and send it again. The confirmati
+12 engine comment on bank holidays: CLOSED
+    comment replaced
+10 confirmation altered in the record, one field at a time (chapters/ch04/tie_out_tests.txt): CLOSED
+    five cases recorded OK
+
+Every proof of audit 11 now gives the required answer.

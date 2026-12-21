@@ -2,7 +2,10 @@
 
 Not a skill: one module used by the scripts of every skill.
 
-`source_files.py` is the only place where this repository reads a CSV file. A source export (the files under
+`source_files.py` is the only place where this repository reads a CSV file. Each file is read once and parsed once
+(`snapshot()`): the header that is checked, the table that is built and the line numbers in every message come from that
+single parse, so two readers can never see two different files. A blank or title line above the header, a NUL or other
+control character, a record with more or fewer fields than the header, or broken quoting refuses the file. A source export (the files under
 `data/`, the bank confirmations, the alias table) is read whole, checked against a fixed description of its columns
 (`SCHEMAS`: a month, a date, a number, a whole number, text), and returned with those types, or the run stops with the
 file, the file lines and the column. Column types never depend on what the cells happen to hold, a column name may

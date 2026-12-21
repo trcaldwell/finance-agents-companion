@@ -1,0 +1,36 @@
+The cutoff
+August, live draft prepared September 8 (2026-09-08): OK
+    exit 0; Evidence cutoff 2026-09-08 (live run, cutoff given). Emails: 12 found in emails/, 5 read, 7 dated after the cutoff (set aside), 0 with no date in the name (set aside).
+    emails proposed: E03, E05
+August, the same date written 2026-9-08: OK
+    exit 2; EVIDENCE SEARCH NOT RUN: the cutoff '2026-9-08' is not a date written YYYY-MM-DD; for the live August draft pass 2026-09-08
+August, a date that doesn't exist (2026-09-31): OK
+    exit 2; EVIDENCE SEARCH NOT RUN: the cutoff '2026-09-31' is not a date written YYYY-MM-DD; for the live August draft pass 2026-09-08
+August replay: last day of September: OK
+    exit 0; Evidence cutoff 2026-09-30 (replay, last day of the following month). Emails: 12 found in emails/, 6 read, 6 dated after the cutoff (set aside), 0 with no date in the name (set aside).
+    emails proposed: E03, E05, E06
+January replay: February 28 (2026 is not a leap year): OK
+    exit 0; Evidence cutoff 2026-02-28 (replay, last day of the following month). Emails: 12 found in emails/, 1 read, 11 dated after the cutoff (set aside), 0 with no date in the name (set aside).
+January 2028 replay: February 29 (leap year): OK
+    exit 0; Evidence cutoff 2028-02-29 (replay, last day of the following month). Emails: 12 found in emails/, 12 read, 0 dated after the cutoff (set aside), 0 with no date in the name (set aside).
+November replay: December 31: OK
+    exit 0; Evidence cutoff 2026-12-31 (replay, last day of the following month). Emails: 12 found in emails/, 9 read, 3 dated after the cutoff (set aside), 0 with no date in the name (set aside).
+December replay: January 31 of the next year: OK
+    exit 0; Evidence cutoff 2027-01-31 (replay, last day of the following month). Emails: 12 found in emails/, 12 read, 0 dated after the cutoff (set aside), 0 with no date in the name (set aside).
+A month written 2026-8: OK
+    exit 2; EVIDENCE SEARCH NOT RUN: the month must be written YYYY-MM; got '2026-8'
+
+The emails folder
+Emails only as emails.zip: OK
+    exit 2; EVIDENCE SEARCH NOT RUN: no emails/ folder in /tmp/tmpwyli7n5v/data; found emails.zip: extract it so the Markdown files are directly under emails/, check the file count, then run again
+Emails extracted into emails/emails/: OK
+    exit 2; EVIDENCE SEARCH NOT RUN: /tmp/tmprlj6ie70/data/emails holds another emails/ folder and no Markdown file: extract or move the files so they are directly under emails/, then run again
+No emails folder at all: OK
+    exit 2; EVIDENCE SEARCH NOT RUN: no emails/ folder in /tmp/tmpju1ej2o9/data: the source is unavailable, which is not the same as no matching evidence
+A readable emails/ folder with no email: zero candidates is a legitimate result: OK
+    exit 0; Evidence cutoff 2026-09-30 (replay, last day of the following month). Emails: 0 found in emails/, 0 read, 0 dated after the cutoff (set aside), 0 with no date in the name (set aside).
+    emails proposed: none
+A file whose name carries no date: OK
+    exit 0; Evidence cutoff 2026-09-30 (replay, last day of the following month). Emails: 13 found in emails/, 6 read, 6 dated after the cutoff (set aside), 1 with no date in the name (set aside: E99_notes.md).
+
+All results as expected.

@@ -1,16 +1,16 @@
 item,path,sha256,bytes,role
 Charter,charters/reconciler.md,c9432b05aec9be3b4dc75cc0c3a865c5833f2322388e7cebe92a570fddda9c6f,2448,archive
 Skill,skills/bank-reconciliation/SKILL.md,67fb30300a995bc423460739aebb4e6f24accc9d6f0ba9f13248687db92c4036,8861,run
-Matching script,skills/bank-reconciliation/scripts/reconcile.py,ec385dadc7a9cfb6fe00dfa7c3c80066129f867176f50f9cbd8d9c58239b7853,13665,run
-FX check script,skills/bank-reconciliation/scripts/fx_check.py,03f0ec64862ff3e6ff67750cf3dcf007c5988d82dc01cb2862f30385bf2cebaf,33166,run
-Preflight script,skills/bank-reconciliation/scripts/preflight.py,382386e709022fc670e6de3bb7f901300eab5f05520b1a2eeda9e1eb4dc3afb6,8222,run
-Scheduled job script,skills/bank-reconciliation/scripts/run_month_end.py,92c8a2df3d1950c82a32b68540a1cf36b1571fca04c2b85b20de0da68bc0112e,9522,run
-Source file reader (shared by every script),skills/_shared/source_files.py,226f97af0684ebfd88db1ee8f5b555cd7dd4e337a8507851002f235a7c97041f,16027,run
+Matching script,skills/bank-reconciliation/scripts/reconcile.py,cb6eabce30b0dd74f73f58e8e0805e074ed729f28de1800d19a34d1377ba7f6b,13888,run
+FX check script,skills/bank-reconciliation/scripts/fx_check.py,be49969303ab17effbc602c902d554041795a638f7bea5704a8df11abaee1375,33389,run
+Preflight script,skills/bank-reconciliation/scripts/preflight.py,bf3a2212c5402096093a3e01a8c2cf90d3783fdeacab125228f6706240de66ee,8445,run
+Scheduled job script,skills/bank-reconciliation/scripts/run_month_end.py,ac42c7a086139b83c5b1e066f74521e638d240d09db0dd3ce5563af3fa81b7c8,9745,run
+Source file reader (shared by every script),skills/_shared/source_files.py,39e6c028cc8463ad930a98c4038809637e0a5f3619209ad0f15ac91ceaf93848,19899,run
 FX policy (applied by fx_check),data/harborline/policies/fx_policy.md,f450c0e58622b30c7c76c99ed457ac673e744fb235d95cc6e4fa05e2b0a704a8,460,run
 Alias table (approved 2026-12-02),skills/bank-reconciliation/references/aliases.csv,b1659195c44552ce72471c43bbcdc2a99c8034efd95771129f89ec79a380e5ed,1357,run
 Scheduled task instruction,workflows/scheduled/month-end-reconciliation.md,8309d25d458bc78c2ac6ca3e1842b18f5f0466a4b85a4da104981b02ffca9519,5321,run
-Eval script,evals/reconciler/eval_reconciler.py,79496e46ff3ef4c15f64ab0a6a4552c1da057beaf776a70be415ef8ebba7e024,5705,archive
-Red-team script,evals/reconciler/redteam_reconciler.py,7f4d34c4e9b21f529d4f556ba08f129893d9e900496865118961ebc52caada89,11845,archive
+Eval script,evals/reconciler/eval_reconciler.py,2da50e8bd89375e4b7dcc5c0e7e05b1c4f3e08997e4a4d7e2172821134eda285,10619,archive
+Red-team script,evals/reconciler/redteam_reconciler.py,19ba57191d03fa4c655f90a76e29fe70faec72dc7adfb0c1d1f809a1819ef2b7,12068,archive
 "Eval result, retrospective validation Jan-Sep (v2.1)",chapters/ch11/eval_v2.1_2026-01_2026-09.json,1255a96840907564488e6ee5d052e62b57159fafa8d1316be39deeb771ab05e5,435,archive
 "Eval result, Oct-Dec (v2.1)",chapters/ch11/eval_v2.1_2026-10_2026-12.json,6405d3a2cc97b6980ab2e7d3039b4febe000707bf3f7b0ce986c9b0208736b2a,431,archive
 Red-team results (v2.1),chapters/ch11/redteam_results_v2.1.csv,c2ccf6a0b44c7bd16ba41a52302c98a3829e4b42cfc5046fd7948547b68ec99a,1855,archive

@@ -6,7 +6,9 @@ an empty folder, with the job's mandatory options, and pass only if the prefligh
 called, no output is written, and the alert and the log line are recorded. These are deterministic tests of the scripts;
 they don't show how a model would summarize the results."""
 import os, shutil, subprocess, sys, json, pandas as pd
-import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "../../skills/_shared")); import source_files as sf   # every CSV is read through source_files
+import os as _os, sys as _sys; _sys.path[:0] = [_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "../../skills/_shared"), _os.path.dirname(_os.path.abspath(__file__))]   # every CSV is read through source_files
+try: import source_files as sf
+except ImportError: _sys.exit("source_files.py not found: copy it next to this script (it is in skills/_shared, in every skill's scripts folder and in every scorer's folder)")
 VER = sys.argv[1] if len(sys.argv) > 1 else "v2"
 R = "../.."; D = f"{R}/data/harborline"; S = f"{R}/skills/bank-reconciliation"
 def setup(name):
